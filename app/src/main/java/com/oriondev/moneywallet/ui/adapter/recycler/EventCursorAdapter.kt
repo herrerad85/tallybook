@@ -17,114 +17,102 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class EventCursorAdapter extends AbstractCursorAdapter<EventCursorAdapter.ViewHolder> {
+class EventCursorAdapter : AbstractCursorAdapter<EventCursorAdapter.ViewHolder> {
 
-    private int mIndexId;
-    private int mIndexIcon;
-    private int mIndexName;
-    private int mIndexEndDate;
-    private int mIndexProgress;
+    private var mIndexId = 0
+    private var mIndexIcon = 0
+    private var mIndexName = 0
+    private var mIndexEndDate = 0
+    private var mIndexProgress = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    public EventCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.Event.ID);
-        mActionListener = actionListener;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(actionListener: ActionListener?) : super(null, Contract.Event.ID) {
+        mActionListener = actionListener
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Event.ID);
-        mIndexIcon = cursor.getColumnIndex(Contract.Event.ICON);
-        mIndexName = cursor.getColumnIndex(Contract.Event.NAME);
-        mIndexEndDate = cursor.getColumnIndex(Contract.Event.END_DATE);
-        mIndexProgress = cursor.getColumnIndex(Contract.Event.PROGRESS);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Event.ID)
+        mIndexIcon = cursor.getColumnIndex(Contract.Event.ICON)
+        mIndexName = cursor.getColumnIndex(Contract.Event.NAME)
+        mIndexEndDate = cursor.getColumnIndex(Contract.Event.END_DATE)
+        mIndexProgress = cursor.getColumnIndex(Contract.Event.PROGRESS)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mPrimaryTextView.setText(cursor.getString(mIndexName));
-        Money money = Money.parse(cursor.getString(mIndexProgress));
-        mMoneyFormatter.applyTinted(holder.mMoneyTextView, money);
-        Date date = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexEndDate));
-        applyRelativeDate(date, holder.mSecondaryTextView);
+    override fun onBindViewHolder(holder: ViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mPrimaryTextView.text = cursor.getString(mIndexName)
+        val money = Money.parse(cursor.getString(mIndexProgress))
+        mMoneyFormatter.applyTinted(holder.mMoneyTextView, money)
+        val date = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexEndDate))
+        applyRelativeDate(date, holder.mSecondaryTextView)
     }
 
-    private void applyRelativeDate(Date date, TextView textView) {
-        if (date.getTime() <= System.currentTimeMillis()) {
-            DateFormatter.applyDateFromToday(textView, date, R.string.relative_string_ended_on);
+    private fun applyRelativeDate(date: Date, textView: TextView) {
+        if (date.time <= System.currentTimeMillis()) {
+            DateFormatter.applyDateFromToday(textView, date, R.string.relative_string_ended_on)
         } else {
-            DateFormatter.applyDateFromToday(textView, date, R.string.relative_string_will_end_on);
+            DateFormatter.applyDateFromToday(textView, date, R.string.relative_string_will_end_on)
         }
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_event_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_event_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private TextView mMoneyTextView;
-        private TextView mSecondaryTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onEventClick(cursor.getLong(mIndexId));
+                    mActionListener.onEventClick(cursor.getLong(mIndexId))
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onEventClick(long id);
+        fun onEventClick(id: Long)
     }
 
 }
