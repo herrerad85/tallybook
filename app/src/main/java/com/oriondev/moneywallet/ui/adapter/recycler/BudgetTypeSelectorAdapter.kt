@@ -17,96 +17,89 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
 
 /**
  * Created by andre on 20/03/2018.
  */
-public class BudgetTypeSelectorAdapter extends RecyclerView.Adapter<BudgetTypeSelectorAdapter.ViewHolder> {
+class BudgetTypeSelectorAdapter : RecyclerView.Adapter<BudgetTypeSelectorAdapter.ViewHolder> {
 
-    private static final Contract.BudgetType[] BUDGET_TYPES = new Contract.BudgetType[] {
-            Contract.BudgetType.INCOMES,
-            Contract.BudgetType.EXPENSES,
-            Contract.BudgetType.CATEGORY
-    };
+    companion object {
 
-    private final Controller mController;
-
-    public BudgetTypeSelectorAdapter(Controller controller) {
-        mController = controller;
+        private val BUDGET_TYPES: Array<Contract.BudgetType> = arrayOf(
+                Contract.BudgetType.INCOMES,
+                Contract.BudgetType.EXPENSES,
+                Contract.BudgetType.CATEGORY
+        )
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_budget_type_selector_item, parent, false);
-        return new ViewHolder(itemView);
+    private val mController: Controller?
+
+    constructor(controller: Controller?) {
+        mController = controller
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Contract.BudgetType budgetType = BUDGET_TYPES[position];
-        switch (budgetType) {
-            case INCOMES:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_bank_transfer_in_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_incomes);
-                break;
-            case EXPENSES:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_bank_transfer_out_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_expenses);
-                break;
-            case CATEGORY:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_table_large_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_category);
-                break;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_budget_type_selector_item, parent, false)
+        return ViewHolder(itemView)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val budgetType = BUDGET_TYPES[position]
+        when (budgetType) {
+            Contract.BudgetType.INCOMES -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_bank_transfer_in_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_incomes)
+            }
+            Contract.BudgetType.EXPENSES -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_bank_transfer_out_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_expenses)
+            }
+            Contract.BudgetType.CATEGORY -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_table_large_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_category)
+            }
         }
-        boolean selected = mController.isBudgetTypeSelected(budgetType);
-        holder.mSelectorImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
+        val selected = mController!!.isBudgetTypeSelected(budgetType)
+        holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
     }
 
-    @Override
-    public int getItemCount() {
-        return BUDGET_TYPES.length;
+    override fun getItemCount(): Int {
+        return BUDGET_TYPES.size
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    /*package-local*/ inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private ImageView mSelectorImageView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSelectorImageView: ImageView = itemView.findViewById(R.id.selector_image_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSelectorImageView = itemView.findViewById(R.id.selector_image_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
-            if (mController != null) {;
-                mController.onBudgetTypeSelected(BUDGET_TYPES[getAdapterPosition()]);
+        override fun onClick(v: View) {
+            if (mController != null) {
+                mController.onBudgetTypeSelected(BUDGET_TYPES[adapterPosition])
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onBudgetTypeSelected(Contract.BudgetType budgetType);
+        fun onBudgetTypeSelected(budgetType: Contract.BudgetType)
 
-        boolean isBudgetTypeSelected(Contract.BudgetType budgetType);
+        fun isBudgetTypeSelected(budgetType: Contract.BudgetType): Boolean
     }
 }
