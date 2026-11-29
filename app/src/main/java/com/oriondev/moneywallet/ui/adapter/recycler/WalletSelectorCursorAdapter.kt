@@ -17,117 +17,105 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
 /**
  * Created by andre on 18/03/2018.
  */
-public class WalletSelectorCursorAdapter extends AbstractCursorAdapter<WalletSelectorCursorAdapter.ViewHolder> {
+class WalletSelectorCursorAdapter : AbstractCursorAdapter<WalletSelectorCursorAdapter.ViewHolder> {
 
-    private int mIndexId;
-    private int mIndexName;
-    private int mIndexIcon;
-    private int mIndexCurrency;
-    private int mIndexStartMoney;
-    private int mIndexTotalMoney;
+    private var mIndexId = 0
+    private var mIndexName = 0
+    private var mIndexIcon = 0
+    private var mIndexCurrency = 0
+    private var mIndexStartMoney = 0
+    private var mIndexTotalMoney = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    private final Controller mController;
+    private val mController: Controller?
 
-    public WalletSelectorCursorAdapter(Controller controller) {
-        super(null, Contract.Wallet.ID);
-        mController = controller;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(controller: Controller?) : super(null, Contract.Wallet.ID) {
+        mController = controller
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Wallet.ID);
-        mIndexName = cursor.getColumnIndex(Contract.Wallet.NAME);
-        mIndexIcon = cursor.getColumnIndex(Contract.Wallet.ICON);
-        mIndexCurrency = cursor.getColumnIndex(Contract.Wallet.CURRENCY);
-        mIndexStartMoney = cursor.getColumnIndex(Contract.Wallet.START_MONEY);
-        mIndexTotalMoney = cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Wallet.ID)
+        mIndexName = cursor.getColumnIndex(Contract.Wallet.NAME)
+        mIndexIcon = cursor.getColumnIndex(Contract.Wallet.ICON)
+        mIndexCurrency = cursor.getColumnIndex(Contract.Wallet.CURRENCY)
+        mIndexStartMoney = cursor.getColumnIndex(Contract.Wallet.START_MONEY)
+        mIndexTotalMoney = cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, Cursor cursor) {
-        IconLoader.parseAndLoad(cursor.getString(mIndexIcon), holder.mIconView);
-        holder.mNameView.setText(cursor.getString(mIndexName));
-        CurrencyUnit currency = CurrencyManager.getCurrency(cursor.getString(mIndexCurrency));
-        long money = cursor.getLong(mIndexStartMoney) + cursor.getLong(mIndexTotalMoney);
-        mMoneyFormatter.applyNotTinted(holder.mMoneyView, currency, money);
+    override fun onBindViewHolder(holder: ViewHolder, cursor: Cursor) {
+        IconLoader.parseAndLoad(cursor.getString(mIndexIcon), holder.mIconView)
+        holder.mNameView.text = cursor.getString(mIndexName)
+        val currency = CurrencyManager.getCurrency(cursor.getString(mIndexCurrency))
+        val money = cursor.getLong(mIndexStartMoney) + cursor.getLong(mIndexTotalMoney)
+        mMoneyFormatter.applyNotTinted(holder.mMoneyView, currency, money)
         if (mController != null) {
-            long id = cursor.getLong(mIndexId);
-            int visibility = mController.isWalletSelected(id) ? View.VISIBLE : View.INVISIBLE;
-            holder.mSelectorImageView.setVisibility(visibility);
+            val id = cursor.getLong(mIndexId)
+            val visibility = if (mController.isWalletSelected(id)) View.VISIBLE else View.INVISIBLE
+            holder.mSelectorImageView.visibility = visibility
         }
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_wallet_selector_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_wallet_selector_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mIconView;
-        private TextView mNameView;
-        private TextView mMoneyView;
-        private ImageView mSelectorImageView;
+        internal val mIconView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mNameView: TextView = itemView.findViewById(R.id.name_text_view)
+        internal val mMoneyView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mSelectorImageView: ImageView = itemView.findViewById(R.id.selector_image_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mIconView = itemView.findViewById(R.id.avatar_image_view);
-            mNameView = itemView.findViewById(R.id.name_text_view);
-            mMoneyView = itemView.findViewById(R.id.money_text_view);
-            mSelectorImageView = itemView.findViewById(R.id.selector_image_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    Wallet wallet = new Wallet(
+                    val wallet = Wallet(
                             cursor.getLong(mIndexId),
                             cursor.getString(mIndexName),
                             IconLoader.parse(cursor.getString(mIndexIcon)),
                             CurrencyManager.getCurrency(cursor.getString(mIndexCurrency)),
                             cursor.getLong(mIndexStartMoney),
                             cursor.getLong(mIndexTotalMoney)
-                    );
-                    mController.onWalletClick(wallet);
+                    )
+                    mController.onWalletClick(wallet)
                 }
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onWalletClick(Wallet wallet);
+        fun onWalletClick(wallet: Wallet)
 
-        boolean isWalletSelected(long id);
+        fun isWalletSelected(id: Long): Boolean
     }
 }
