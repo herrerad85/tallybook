@@ -17,33 +17,31 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import androidx.annotation.NonNull;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import androidx.viewpager.widget.PagerAdapter
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.PeriodDetailFlowData;
-import com.oriondev.moneywallet.ui.view.chart.PieChart;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.PeriodDetailFlowData
+import com.oriondev.moneywallet.ui.view.chart.PieChart
 
 /**
  * Created by andrea on 14/08/18.
  */
-public class PieChartViewPagerAdapter extends PagerAdapter {
+class PieChartViewPagerAdapter : PagerAdapter {
 
-    private PeriodDetailFlowData mData;
+    private var mData: PeriodDetailFlowData? = null
 
-    public PieChartViewPagerAdapter() {
+    constructor() {
         // empty constructor
     }
 
-    @NonNull
-    public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        View view = LayoutInflater.from(container.getContext()).inflate(R.layout.adapter_pie_chart_item, container, false);
-        PieChart pieChart = view.findViewById(R.id.pie_chart_view);
+    override fun instantiateItem(container: ViewGroup, position: Int): Any {
+        val view = LayoutInflater.from(container.context).inflate(R.layout.adapter_pie_chart_item, container, false)
+        val pieChart = view.findViewById<PieChart>(R.id.pie_chart_view)
         /*
         pieChart.setUsePercentValues(true);
         pieChart.getDescription().setEnabled(false);
@@ -56,36 +54,34 @@ public class PieChartViewPagerAdapter extends PagerAdapter {
         } else {
             pieChart.setData(null);
         }*/
-        if (mData != null && mData.getChartCount() > 0) {
-            pieChart.setChartData(mData.getChartData(position));
+        val data = mData
+        if (data != null && data.getChartCount() > 0) {
+            pieChart.setChartData(data.getChartData(position))
         } else {
-            pieChart.setChartData(null);
+            pieChart.setChartData(null)
         }
-        container.addView(view);
-        return view;
+        container.addView(view)
+        return view
     }
 
-    public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        container.removeView((View) object);
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        container.removeView(`object` as View)
     }
 
-    @Override
-    public int getCount() {
-        return mData != null ? mData.getChartCount() : 1;
+    override fun getCount(): Int {
+        return mData?.getChartCount() ?: 1
     }
 
-    @Override
-    public boolean isViewFromObject(@NonNull View view, @NonNull Object object) {
-        return view == object;
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view === `object`
     }
 
-    @Override
-    public int getItemPosition(@NonNull Object object) {
-        return POSITION_NONE;
+    override fun getItemPosition(`object`: Any): Int {
+        return POSITION_NONE
     }
 
-    public void setData(PeriodDetailFlowData data) {
-        mData = data;
-        notifyDataSetChanged();
+    fun setData(data: PeriodDetailFlowData?) {
+        mData = data
+        notifyDataSetChanged()
     }
 }
