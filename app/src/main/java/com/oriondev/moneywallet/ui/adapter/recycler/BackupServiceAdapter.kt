@@ -17,77 +17,66 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.BackupService;
-import com.oriondev.moneywallet.storage.database.backup.BackupManager;
-
-import java.util.List;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.BackupService
+import com.oriondev.moneywallet.storage.database.backup.BackupManager
 
 /**
  * Created by andre on 21/03/2018.
  */
-public class BackupServiceAdapter extends RecyclerView.Adapter<BackupServiceAdapter.ViewHolder> {
+class BackupServiceAdapter : RecyclerView.Adapter<BackupServiceAdapter.ViewHolder> {
 
-    private final List<BackupService> mBackupServices;
-    private final Controller mController;
+    private val mBackupServices: List<BackupService>
+    private val mController: Controller?
 
-    public BackupServiceAdapter(Controller controller) {
-        mBackupServices = BackupManager.getBackupServices();
-        mController = controller;
+    constructor(controller: Controller?) {
+        mBackupServices = BackupManager.getBackupServices()
+        mController = controller
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_backup_service_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_backup_service_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        BackupService backupService = mBackupServices.get(position);
-        holder.mAvatarImageView.setImageResource(backupService.getIconRes());
-        holder.mPrimaryTextView.setText(backupService.getNameRes());
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val backupService = mBackupServices[position]
+        holder.mAvatarImageView.setImageResource(backupService.getIconRes())
+        holder.mPrimaryTextView.setText(backupService.getNameRes())
     }
 
-    @Override
-    public int getItemCount() {
-        return mBackupServices.size();
+    override fun getItemCount(): Int {
+        return mBackupServices.size
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    /*package-local*/ inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                mController.onBackupServiceClick(mBackupServices.get(getAdapterPosition()));
+                mController.onBackupServiceClick(mBackupServices[adapterPosition])
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onBackupServiceClick(BackupService service);
+        fun onBackupServiceClick(service: BackupService)
     }
 }
