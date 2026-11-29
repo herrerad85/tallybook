@@ -17,117 +17,108 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import androidx.annotation.NonNull;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import androidx.viewpager.widget.PagerAdapter
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.components.YAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.formatter.ValueFormatter;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.PeriodDetailSummaryData;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.github.mikephil.charting.charts.BarChart
+import com.github.mikephil.charting.formatter.ValueFormatter
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.PeriodDetailSummaryData
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Locale;
+import java.util.Locale
 
 /**
  * Created by andrea on 16/08/18.
  */
-public class BarChartViewPagerAdapter  extends PagerAdapter {
+class BarChartViewPagerAdapter : PagerAdapter {
 
-    private PeriodDetailSummaryData mData;
+    private var mData: PeriodDetailSummaryData? = null
 
-    public BarChartViewPagerAdapter() {
+    constructor() {
         // empty constructor
     }
 
-    @NonNull
-    public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        View view = LayoutInflater.from(container.getContext()).inflate(R.layout.adapter_bar_chart_item, container, false);
-        BarChart barChart = view.findViewById(R.id.bar_chart_view);
-        barChart.getDescription().setEnabled(false);
-        barChart.setDrawBarShadow(false);
-        barChart.setDrawGridBackground(false);
-        barChart.setDrawMarkers(true);
-        if (mData != null && mData.getChartCount() > 0) {
-            BarData barData = mData.getChartData(position);
-            CurrencyUnit currencyUnit = mData.getChartCurrency(position);
-            barChart.setData(barData);
-            XAxis xAxis = barChart.getXAxis();
-            xAxis.setGranularity(1f);
-            xAxis.setCenterAxisLabels(true);
-            xAxis.setAxisMinimum(0f);
-            xAxis.setAxisMaximum(mData.getPeriodCount());
-            xAxis.setValueFormatter(new ValueFormatter() {
+    override fun instantiateItem(container: ViewGroup, position: Int): Any {
+        val view = LayoutInflater.from(container.context).inflate(R.layout.adapter_bar_chart_item, container, false)
+        val barChart = view.findViewById<BarChart>(R.id.bar_chart_view)
+        barChart.description.isEnabled = false
+        barChart.setDrawBarShadow(false)
+        barChart.setDrawGridBackground(false)
+        barChart.setDrawMarkers(true)
+        val data = mData
+        if (data != null && data.getChartCount() > 0) {
+            val barData = data.getChartData(position)
+            val currencyUnit = data.getChartCurrency(position)
+            barChart.data = barData
+            val xAxis = barChart.xAxis
+            xAxis.granularity = 1f
+            xAxis.setCenterAxisLabels(true)
+            xAxis.axisMinimum = 0f
+            xAxis.axisMaximum = data.getPeriodCount().toFloat()
+            xAxis.valueFormatter = object : ValueFormatter() {
 
-                @Override
-                public String getFormattedValue(float value) {
-                    return String.format(Locale.getDefault(), "%d", (int) value + 1);
+                override fun getFormattedValue(value: Float): String {
+                    return String.format(Locale.getDefault(), "%d", value.toInt() + 1)
                 }
 
-            });
-            YAxis leftAxis = barChart.getAxisLeft();
-            leftAxis.setValueFormatter(new IMoneyFormatter(currencyUnit));
-            leftAxis.setDrawGridLines(false);
-            leftAxis.setSpaceTop(35f);
-            leftAxis.setAxisMinimum(0f);
-            barChart.getAxisRight().setEnabled(false);
-            barData.setBarWidth(0.4f);
-            barData.setHighlightEnabled(false);
-            barData.setValueTextColor(xAxis.getTextColor());
-            barData.setValueFormatter(new IMoneyFormatter(currencyUnit));
-            barChart.groupBars(0, 0.08f, 0.06f);
+            }
+            val leftAxis = barChart.axisLeft
+            leftAxis.valueFormatter = IMoneyFormatter(currencyUnit)
+            leftAxis.setDrawGridLines(false)
+            leftAxis.spaceTop = 35f
+            leftAxis.axisMinimum = 0f
+            barChart.axisRight.isEnabled = false
+            barData.barWidth = 0.4f
+            barData.isHighlightEnabled = false
+            barData.setValueTextColor(xAxis.textColor)
+            barData.setValueFormatter(IMoneyFormatter(currencyUnit))
+            barChart.groupBars(0f, 0.08f, 0.06f)
         } else {
-            barChart.setData(null);
+            barChart.data = null
         }
-        container.addView(view);
-        return view;
+        container.addView(view)
+        return view
     }
 
-    public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        container.removeView((View) object);
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        container.removeView(`object` as View)
     }
 
-    @Override
-    public int getCount() {
-        return mData != null ? mData.getChartCount() : 1;
+    override fun getCount(): Int {
+        return mData?.getChartCount() ?: 1
     }
 
-    @Override
-    public boolean isViewFromObject(@NonNull View view, @NonNull Object object) {
-        return view == object;
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view === `object`
     }
 
-    @Override
-    public int getItemPosition(@NonNull Object object) {
-        return POSITION_NONE;
+    override fun getItemPosition(`object`: Any): Int {
+        return POSITION_NONE
     }
 
-    public void setData(PeriodDetailSummaryData data) {
-        mData = data;
-        notifyDataSetChanged();
+    fun setData(data: PeriodDetailSummaryData?) {
+        mData = data
+        notifyDataSetChanged()
     }
 
-    private static class IMoneyFormatter extends ValueFormatter {
+    private class IMoneyFormatter : ValueFormatter {
 
-        private final CurrencyUnit mCurrencyUnit;
-        private final MoneyFormatter mMoneyFormatter;
+        private val mCurrencyUnit: CurrencyUnit?
+        private val mMoneyFormatter: MoneyFormatter
 
-        private IMoneyFormatter(CurrencyUnit currencyUnit) {
-            mCurrencyUnit = currencyUnit;
-            mMoneyFormatter = MoneyFormatter.getInstance();
+        internal constructor(currencyUnit: CurrencyUnit?) {
+            mCurrencyUnit = currencyUnit
+            mMoneyFormatter = MoneyFormatter.getInstance()
         }
 
-        @Override
-        public String getFormattedValue(float value) {
-            return mMoneyFormatter.getNotTintedString(mCurrencyUnit, (long) value);
+        override fun getFormattedValue(value: Float): String {
+            return mMoneyFormatter.getNotTintedString(mCurrencyUnit, value.toLong())
         }
     }
 }
