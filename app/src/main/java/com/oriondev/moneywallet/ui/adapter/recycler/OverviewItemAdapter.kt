@@ -17,93 +17,86 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.OverviewData;
-import com.oriondev.moneywallet.model.PeriodMoney;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.OverviewData
+import com.oriondev.moneywallet.model.PeriodMoney
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
 /**
  * Created by andrea on 17/08/18.
  */
-public class OverviewItemAdapter extends RecyclerView.Adapter<OverviewItemAdapter.ViewHolder> {
+class OverviewItemAdapter : RecyclerView.Adapter<OverviewItemAdapter.ViewHolder> {
 
-    private final Controller mController;
+    private val mController: Controller?
 
-    private OverviewData mData;
+    private var mData: OverviewData? = null
 
-    private final MoneyFormatter mMoneyFormatter;
+    private val mMoneyFormatter: MoneyFormatter
 
-    public OverviewItemAdapter(Controller controller) {
-        mController = controller;
-        mMoneyFormatter = MoneyFormatter.getInstance();
-        mMoneyFormatter.setDivider("\n");
+    constructor(controller: Controller?) {
+        mController = controller
+        mMoneyFormatter = MoneyFormatter.getInstance()
+        mMoneyFormatter.setDivider("\n")
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_overview_item, parent, false));
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        return ViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.adapter_overview_item, parent, false))
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        PeriodMoney periodMoney = mData.getPeriodMoney(position);
-        DateFormatter.applyDateRange(holder.mNameTextView, periodMoney.getStartDate(), periodMoney.getEndDate());
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val periodMoney = mData!!.getPeriodMoney(position)
+        DateFormatter.applyDateRange(holder.mNameTextView, periodMoney.getStartDate(), periodMoney.getEndDate())
         // TODO: maybe can be useful to display also incomes and expenses
         // the plain buffer, since with a SPANNABLE one the text is laid out past maxLines and
         // the view cuts it off with no ellipsis
-        holder.mMoneyTextView.setText(mMoneyFormatter.getTintedString(periodMoney.getNetIncomes()));
+        holder.mMoneyTextView.text = mMoneyFormatter.getTintedString(periodMoney.getNetIncomes())
         // one currency per line, and the name as tall so it stays level with the first of them
-        int lines = TransactionCursorAdapter.lines(periodMoney.getNetIncomes());
-        holder.mMoneyTextView.setMaxLines(lines);
-        holder.mNameTextView.setMinLines(lines);
+        val lines = TransactionCursorAdapter.lines(periodMoney.getNetIncomes())
+        holder.mMoneyTextView.maxLines = lines
+        holder.mNameTextView.minLines = lines
     }
 
-    @Override
-    public int getItemCount() {
-        return mData != null ? mData.getPeriodCount() : 0;
+    override fun getItemCount(): Int {
+        return mData?.getPeriodCount() ?: 0
     }
 
-    public void setData(OverviewData data) {
-        mData = data;
-        notifyDataSetChanged();
+    fun setData(data: OverviewData?) {
+        mData = data
+        notifyDataSetChanged()
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private TextView mNameTextView;
-        private TextView mMoneyTextView;
+        internal val mNameTextView: TextView = itemView.findViewById(R.id.name_text_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
 
-        public ViewHolder(View itemView) {
-            super(itemView);
-            mNameTextView = itemView.findViewById(R.id.name_text_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                int index = getAdapterPosition();
-                if (mData != null) {
-                    PeriodMoney periodMoney = mData.getPeriodMoney(index);
-                    mController.onPeriodClick(periodMoney);
+                val index = adapterPosition
+                val data = mData
+                if (data != null) {
+                    val periodMoney = data.getPeriodMoney(index)
+                    mController.onPeriodClick(periodMoney)
                 }
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onPeriodClick(PeriodMoney periodMoney);
+        fun onPeriodClick(periodMoney: PeriodMoney)
     }
 }
