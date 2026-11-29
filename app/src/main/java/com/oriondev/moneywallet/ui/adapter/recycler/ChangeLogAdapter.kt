@@ -17,109 +17,97 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.content.Context;
-import androidx.recyclerview.widget.RecyclerView;
-import android.text.Html;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.text.Html
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.ChangeLog;
-import com.oriondev.moneywallet.storage.cache.TypefaceCache;
-
-import java.util.List;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.ChangeLog
+import com.oriondev.moneywallet.storage.cache.TypefaceCache
 
 /**
  * Created by andrea on 06/04/18.
  */
-public class ChangeLogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+class ChangeLogAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private List<ChangeLog> mChangeLogList;
+    private var mChangeLogList: List<ChangeLog>? = null
 
-    public ChangeLogAdapter() {
+    constructor() {
 
     }
 
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        switch (viewType) {
-            case ChangeLog.TYPE_HEADER:
-                return new HeaderViewHolder(inflater.inflate(R.layout.adapter_change_log_header, parent, false));
-            case ChangeLog.TYPE_ITEM:
-                return new ItemViewHolder(inflater.inflate(R.layout.adapter_change_log_item, parent, false));
-            default:
-                throw new IllegalArgumentException("Invalid item view type: " + viewType);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        when (viewType) {
+            ChangeLog.TYPE_HEADER ->
+                return HeaderViewHolder(inflater.inflate(R.layout.adapter_change_log_header, parent, false))
+            ChangeLog.TYPE_ITEM ->
+                return ItemViewHolder(inflater.inflate(R.layout.adapter_change_log_item, parent, false))
+            else ->
+                throw IllegalArgumentException("Invalid item view type: " + viewType)
         }
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        return mChangeLogList.get(position).getType();
+    override fun getItemViewType(position: Int): Int {
+        return mChangeLogList!![position].getType()
     }
 
-    @Override
-    public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-        ChangeLog item = mChangeLogList.get(position);
-        if (holder instanceof HeaderViewHolder) {
-            Context context = ((HeaderViewHolder) holder).mVersionTextView.getContext();
-            String versionName = String.format(context.getString(R.string.relative_string_version_name), item.getVersionName());
-            ((HeaderViewHolder) holder).mVersionTextView.setText(versionName);
-            ((HeaderViewHolder) holder).mDateTextView.setText(item.getVersionDate());
-        } else if (holder instanceof ItemViewHolder) {
-            ((ItemViewHolder) holder).mDescriptionTextView.setText(Html.fromHtml(item.getChangeText()));
-            ((ItemViewHolder) holder).mIndexTextView.setText(getIndex(position));
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = mChangeLogList!![position]
+        if (holder is HeaderViewHolder) {
+            val context = holder.mVersionTextView.context
+            val versionName = String.format(context.getString(R.string.relative_string_version_name), item.getVersionName())
+            holder.mVersionTextView.text = versionName
+            holder.mDateTextView.text = item.getVersionDate()
+        } else if (holder is ItemViewHolder) {
+            holder.mDescriptionTextView.text = Html.fromHtml(item.getChangeText())
+            holder.mIndexTextView.text = getIndex(position)
         }
     }
 
-    private String getIndex(int position) {
-        int index = 0;
-        while (mChangeLogList.get(position).getType() != ChangeLog.TYPE_HEADER) {
-            index ++;
-            position --;
+    private fun getIndex(position: Int): String {
+        var position = position
+        var index = 0
+        while (mChangeLogList!![position].getType() != ChangeLog.TYPE_HEADER) {
+            index++
+            position--
         }
-        return String.valueOf(index) + " - ";
+        return index.toString() + " - "
     }
 
-    public void setChangeLogs(List<ChangeLog> changeLogList) {
-        mChangeLogList = changeLogList;
-        notifyDataSetChanged();
+    fun setChangeLogs(changeLogList: List<ChangeLog>?) {
+        mChangeLogList = changeLogList
+        notifyDataSetChanged()
     }
 
-    @Override
-    public int getItemCount() {
-        return mChangeLogList != null ? mChangeLogList.size() : 0;
+    override fun getItemCount(): Int {
+        return if (mChangeLogList != null) mChangeLogList!!.size else 0
     }
 
-    /*package-local*/ static class HeaderViewHolder extends RecyclerView.ViewHolder {
+    /*package-local*/ private class HeaderViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
-        private TextView mVersionTextView;
-        private TextView mDateTextView;
+        internal val mVersionTextView: TextView = itemView.findViewById(R.id.version_name_text_view)
+        internal val mDateTextView: TextView = itemView.findViewById(R.id.version_date_text_view)
 
-        /*package-local*/ HeaderViewHolder(View itemView) {
-            super(itemView);
-            mVersionTextView = itemView.findViewById(R.id.version_name_text_view);
-            mDateTextView = itemView.findViewById(R.id.version_date_text_view);
-            mVersionTextView.setTypeface(TypefaceCache.get(itemView.getContext(), TypefaceCache.ROBOTO_MEDIUM));
-            mDateTextView.setTypeface(TypefaceCache.get(itemView.getContext(), TypefaceCache.ROBOTO_MEDIUM));
+        init {
+            mVersionTextView.typeface = TypefaceCache.get(itemView.context, TypefaceCache.ROBOTO_MEDIUM)
+            mDateTextView.typeface = TypefaceCache.get(itemView.context, TypefaceCache.ROBOTO_MEDIUM)
         }
     }
 
-    /*package-local*/ static class ItemViewHolder extends RecyclerView.ViewHolder {
+    /*package-local*/ private class ItemViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
-        private TextView mDescriptionTextView;
-        private TextView mIndexTextView;
+        internal val mDescriptionTextView: TextView = itemView.findViewById(R.id.description_text_view)
+        internal val mIndexTextView: TextView = itemView.findViewById(R.id.index_text_view)
 
-        /*package-local*/ ItemViewHolder(View itemView) {
-            super(itemView);
-            mDescriptionTextView = itemView.findViewById(R.id.description_text_view);
-            mIndexTextView = itemView.findViewById(R.id.index_text_view);
-            mDescriptionTextView.setTypeface(TypefaceCache.get(itemView.getContext(), TypefaceCache.ROBOTO_REGULAR));
-            mIndexTextView.setTypeface(TypefaceCache.get(itemView.getContext(), TypefaceCache.ROBOTO_REGULAR));
+        init {
+            mDescriptionTextView.typeface = TypefaceCache.get(itemView.context, TypefaceCache.ROBOTO_REGULAR)
+            mIndexTextView.typeface = TypefaceCache.get(itemView.context, TypefaceCache.ROBOTO_REGULAR)
         }
     }
 }
