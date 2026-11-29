@@ -66,6 +66,8 @@ public class BudgetListFragmentTest {
 
     private Context mContext;
     private long mCurrentWallet;
+    private boolean mBudgetSortEndDateEnabled;
+    private boolean mBudgetPreviousPeriodsEnabled;
 
     @Before
     public void setUp() {
@@ -74,12 +76,16 @@ public class BudgetListFragmentTest {
         SplitLedger.build(mContext);
         SplitLedger.insertCategoryBudget(mContext, 1100, SplitLedger.GROCERIES);
         mCurrentWallet = PreferenceManager.getCurrentWallet();
+        mBudgetSortEndDateEnabled = PreferenceManager.isBudgetSortEndDateEnabled();
+        mBudgetPreviousPeriodsEnabled = PreferenceManager.isBudgetPreviousPeriodsEnabled();
         PreferenceManager.setCurrentWallet(mContext, PreferenceManager.TOTAL_WALLET_ID);
     }
 
     @After
     public void tearDown() {
         PreferenceManager.setCurrentWallet(mContext, mCurrentWallet);
+        PreferenceManager.setBudgetSortEndDateEnabled(mBudgetSortEndDateEnabled);
+        PreferenceManager.setBudgetPreviousPeriodsEnabled(mBudgetPreviousPeriodsEnabled);
     }
 
     @Test
@@ -129,6 +135,13 @@ public class BudgetListFragmentTest {
     public void theRunningTabPutsOverspentExpensesFirstThenEveryBudgetByTheFractionUsed() {
         insertRunningBudgets();
         assertEquals(Arrays.asList(1202L, 1201L, 1203L, 1204L, 1205L, 1206L, 1207L), budgetIds(false, 7));
+    }
+
+    @Test
+    public void theRunningTabSortedByEndDateKeepsTheEarliestEndDateFirst() {
+        PreferenceManager.setBudgetSortEndDateEnabled(true);
+        insertRunningBudgets();
+        assertEquals(Arrays.asList(1207L, 1201L, 1202L, 1203L, 1206L, 1205L, 1204L), budgetIds(false, 7));
     }
 
     @Test
@@ -201,7 +214,25 @@ public class BudgetListFragmentTest {
     }
 
     @Test
+    public void runningBudgetsSortedByEndDateAtTheSameEndDateKeepTheIdOrder() {
+        insertBudget(1214, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2099-08-31", 100000, 30000);
+        insertBudget(1215, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2099-08-31", 100000, 90000);
+        assertEquals(Arrays.asList(1215L, 1214L), budgetIds(false, 2));
+        PreferenceManager.setBudgetSortEndDateEnabled(true);
+        assertEquals(Arrays.asList(1214L, 1215L), budgetIds(false, 2));
+    }
+
+    @Test
     public void theExpiredTabKeepsTheLatestEndDateFirst() {
+        insertRunningBudgets();
+        insertBudget(1211, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2026-02-28", 100000, 150000);
+        insertBudget(1212, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2026-03-31", 100000, 10000);
+        assertEquals(Arrays.asList(1212L, 1211L, 1100L), budgetIds(true, 3));
+    }
+
+    @Test
+    public void theExpiredTabSortedByEndDateKeepsTheLatestEndDateFirst() {
+        PreferenceManager.setBudgetSortEndDateEnabled(true);
         insertRunningBudgets();
         insertBudget(1211, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2026-02-28", 100000, 150000);
         insertBudget(1212, Contract.BudgetType.EXPENSES, 0, "2026-01-01", "2026-03-31", 100000, 10000);
@@ -298,6 +329,28 @@ public class BudgetListFragmentTest {
         assertEquals(Arrays.asList(EXPIRED_BUDGET, 1100L), new ArrayList<>(periods.keySet()));
         assertNull(periods.get(EXPIRED_BUDGET));
         assertNull(periods.get(1100L));
+    }
+
+    @Test
+    public void theRunningTabWithoutPreviousPeriodsGetsNoPeriods() {
+        PreferenceManager.setBudgetPreviousPeriodsEnabled(false);
+        insertPeriodBudgets();
+        for (List<String> budgetPeriods : periods(false, 5).values()) {
+            assertNull(budgetPeriods);
+        }
+    }
+
+    @Test
+    public void theRunningTabWithoutPreviousPeriodsSortedByEndDateKeepsTheEarliestEndDateFirst() {
+        PreferenceManager.setBudgetPreviousPeriodsEnabled(false);
+        PreferenceManager.setBudgetSortEndDateEnabled(true);
+        insertPeriodBudgets();
+        Map<Long, List<String>> periods = periods(false, 5);
+        assertEquals(Arrays.asList(EXPENSES_BUDGET, CATEGORY_BUDGET, ONE_OFF_BUDGET, EMPTY_BUDGET, NOT_STARTED_BUDGET),
+                new ArrayList<>(periods.keySet()));
+        for (List<String> budgetPeriods : periods.values()) {
+            assertNull(budgetPeriods);
+        }
     }
 
     @Test
@@ -435,7 +488,8 @@ public class BudgetListFragmentTest {
                      ActivityScenario.launch(BackupListActivity.class)) {
             scenario.onActivity(activity -> {
                 Cursor cursor = ((BudgetCursorAdapter) list(activity, expired, count).getAdapter()).getCursor();
-                assertTrue(expired || cursor instanceof BudgetPeriodCursor);
+                assertTrue(expired
+                        || (cursor instanceof BudgetPeriodCursor) == PreferenceManager.isBudgetPreviousPeriodsEnabled());
                 for (int i = 0; cursor.moveToPosition(i); i++) {
                     List<String> budgetPeriods = null;
                     if (cursor instanceof BudgetPeriodCursor) {

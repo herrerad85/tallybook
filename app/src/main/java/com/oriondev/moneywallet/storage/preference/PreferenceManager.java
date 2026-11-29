@@ -63,6 +63,8 @@ public class PreferenceManager {
     private static final String ROUND_DECIMALS = "round_decimals";
     private static final String SHOW_PLUS_MINUS_SYMBOL = "show_plus_minus_symbol";
     private static final String DEBT_FINISHED_ONLY = "debt_finished_only";
+    private static final String BUDGET_SORT_END_DATE = "budget_sort_end_date";
+    private static final String BUDGET_PREVIOUS_PERIODS = "budget_previous_periods";
     private static final String AUTO_OPEN_CALCULATOR = "auto_open_calculator";
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
     private static final String DATE_FORMAT = "date_format";
@@ -404,6 +406,22 @@ public class PreferenceManager {
 
     public static void setDebtFinishedOnlyEnabled(boolean enabled) {
         mPreferences.edit().putBoolean(DEBT_FINISHED_ONLY, enabled).apply();
+    }
+
+    public static boolean isBudgetSortEndDateEnabled() {
+        return mPreferences.getBoolean(BUDGET_SORT_END_DATE, false);
+    }
+
+    public static void setBudgetSortEndDateEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(BUDGET_SORT_END_DATE, enabled).apply();
+    }
+
+    public static boolean isBudgetPreviousPeriodsEnabled() {
+        return mPreferences.getBoolean(BUDGET_PREVIOUS_PERIODS, true);
+    }
+
+    public static void setBudgetPreviousPeriodsEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(BUDGET_PREVIOUS_PERIODS, enabled).apply();
     }
 
     public static int getCurrentDateFormatIndex() {

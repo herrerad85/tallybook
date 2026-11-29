@@ -311,6 +311,7 @@
     <string name="menu_action_open_map">"Map"</string>
     <string name="menu_action_sort_items">"Sort"</string>
     <string name="menu_action_show_finished_only">"Show finished only"</string>
+    <string name="menu_action_show_previous_periods">"Show last 3 periods"</string>
     <string name="menu_action_show_transaction_list">"Show transactions"</string>
     <string name="menu_action_service_disconnect">"Disconnect"</string>
     <string name="menu_action_service_change_folder">"Change folder"</string>
@@ -329,6 +330,7 @@
     <string name="dialog_event_picker_title">"Events"</string>
     <string name="dialog_category_picker_title">"Categories"</string>
     <string name="dialog_budget_type_picker_title">"Budget types"</string>
+    <string name="dialog_budget_sort_title">"Sort budgets"</string>
     <string name="dialog_place_picker_title">"Places"</string>
     <string name="dialog_people_picker_title">"People"</string>
     <string name="dialog_change_log_title">"Change Log"</string>
@@ -1002,6 +1004,8 @@
     <string name="search_sort_category">"Category A to Z"</string>
     <string name="search_sort_largest">"Largest amount"</string>
     <string name="search_sort_smallest">"Smallest amount"</string>
+    <string name="budget_sort_most_used">"Most used"</string>
+    <string name="budget_sort_end_date">"End date"</string>
     <string name="search_sort_description">"Sort, %1$s"</string>
     <string name="search_currency_header">"%1$s (%2$s)"</string>
 
