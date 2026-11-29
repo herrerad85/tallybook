@@ -17,194 +17,174 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.wrapper.TransferHeaderCursor;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.wrapper.TransferHeaderCursor
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Date;
-import java.util.Locale;
+import java.util.Date
+import java.util.Locale
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class TransferCursorAdapter extends AbstractCursorAdapter<RecyclerView.ViewHolder> {
+class TransferCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    private int mIndexType;
-    private int mIndexHeaderStartDate;
-    private int mIndexHeaderEndDate;
-    private int mIndexHeaderGroupType;
-    private int mIndexTransferId;
-    private int mIndexWalletFromName;
-    private int mIndexWalletFromIcon;
-    private int mIndexWalletFromCurrency;
-    private int mIndexWalletToName;
-    private int mIndexWalletToIcon;
-    private int mIndexWalletToCurrency;
-    private int mIndexMoneyFrom;
-    private int mIndexMoneyTo;
-    private int mIndexMoneyTax;
-    private int mIndexDate;
-    private int mIndexDescription;
+    private var mIndexType = 0
+    private var mIndexHeaderStartDate = 0
+    private var mIndexHeaderEndDate = 0
+    private var mIndexHeaderGroupType = 0
+    private var mIndexTransferId = 0
+    private var mIndexWalletFromName = 0
+    private var mIndexWalletFromIcon = 0
+    private var mIndexWalletFromCurrency = 0
+    private var mIndexWalletToName = 0
+    private var mIndexWalletToIcon = 0
+    private var mIndexWalletToCurrency = 0
+    private var mIndexMoneyFrom = 0
+    private var mIndexMoneyTo = 0
+    private var mIndexMoneyTax = 0
+    private var mIndexDate = 0
+    private var mIndexDescription = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    public TransferCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.Transfer.ID);
-        mActionListener = actionListener;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(actionListener: ActionListener?) : super(null, Contract.Transfer.ID) {
+        mActionListener = actionListener
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexType = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_ITEM_TYPE);
-        mIndexHeaderStartDate = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_START_DATE);
-        mIndexHeaderEndDate = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_END_DATE);
-        mIndexHeaderGroupType = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_GROUP_TYPE);
-        mIndexTransferId = cursor.getColumnIndex(Contract.Transfer.ID);
-        mIndexWalletFromName = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_NAME);
-        mIndexWalletFromIcon = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_ICON);
-        mIndexWalletFromCurrency = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_CURRENCY);
-        mIndexWalletToName = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_NAME);
-        mIndexWalletToIcon = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_ICON);
-        mIndexWalletToCurrency = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_CURRENCY);
-        mIndexMoneyFrom = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_MONEY);
-        mIndexMoneyTo = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_MONEY);
-        mIndexMoneyTax = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TAX_MONEY);
-        mIndexDate = cursor.getColumnIndex(Contract.Transfer.DATE);
-        mIndexDescription = cursor.getColumnIndex(Contract.Transfer.DESCRIPTION);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexType = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_ITEM_TYPE)
+        mIndexHeaderStartDate = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_START_DATE)
+        mIndexHeaderEndDate = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_END_DATE)
+        mIndexHeaderGroupType = cursor.getColumnIndex(TransferHeaderCursor.COLUMN_HEADER_GROUP_TYPE)
+        mIndexTransferId = cursor.getColumnIndex(Contract.Transfer.ID)
+        mIndexWalletFromName = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_NAME)
+        mIndexWalletFromIcon = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_ICON)
+        mIndexWalletFromCurrency = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_CURRENCY)
+        mIndexWalletToName = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_NAME)
+        mIndexWalletToIcon = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_ICON)
+        mIndexWalletToCurrency = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_CURRENCY)
+        mIndexMoneyFrom = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_MONEY)
+        mIndexMoneyTo = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_MONEY)
+        mIndexMoneyTax = cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TAX_MONEY)
+        mIndexDate = cursor.getColumnIndex(Contract.Transfer.DATE)
+        mIndexDescription = cursor.getColumnIndex(Contract.Transfer.DESCRIPTION)
     }
 
-    @Override
-    public void onBindViewHolder(RecyclerView.ViewHolder holder, Cursor cursor) {
-        if (holder instanceof HeaderViewHolder) {
-            onBindHeaderViewHolder((HeaderViewHolder) holder, cursor);
-        } else if (holder instanceof TransferViewHolder) {
-            onBindItemViewHolder((TransferViewHolder) holder, cursor);
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, cursor: Cursor) {
+        if (holder is HeaderViewHolder) {
+            onBindHeaderViewHolder(holder, cursor)
+        } else if (holder is TransferViewHolder) {
+            onBindItemViewHolder(holder, cursor)
         }
     }
 
-    private void onBindItemViewHolder(TransferViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexWalletToIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        String walletFrom = cursor.getString(mIndexWalletFromName);
-        String walletTo = cursor.getString(mIndexWalletToName);
-        holder.mPrimaryTextView.setText(String.format(Locale.ENGLISH, "%s -> %s", walletFrom, walletTo));
-        holder.mSecondaryTextView.setText(cursor.getString(mIndexDescription));
-        if (DateUtils.isDatedAhead(cursor.getString(mIndexDate), DateUtils.getSQLDateTimeString(new Date()))) {
-            holder.mFutureImageView.setVisibility(View.VISIBLE);
-            holder.mFutureImageView.setContentDescription(
-                    holder.itemView.getResources().getString(R.string.description_dated_ahead));
+    private fun onBindItemViewHolder(holder: TransferViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexWalletToIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        val walletFrom = cursor.getString(mIndexWalletFromName)
+        val walletTo = cursor.getString(mIndexWalletToName)
+        holder.mPrimaryTextView.text = String.format(Locale.ENGLISH, "%s -> %s", walletFrom, walletTo)
+        holder.mSecondaryTextView.text = cursor.getString(mIndexDescription)
+        if (DateUtils.isDatedAhead(cursor.getString(mIndexDate), DateUtils.getSQLDateTimeString(Date()))) {
+            holder.mFutureImageView.visibility = View.VISIBLE
+            holder.mFutureImageView.contentDescription =
+                    holder.itemView.resources.getString(R.string.description_dated_ahead)
         } else {
-            holder.mFutureImageView.setVisibility(View.GONE);
-            holder.mFutureImageView.setContentDescription(null);
+            holder.mFutureImageView.visibility = View.GONE
+            holder.mFutureImageView.contentDescription = null
         }
-        CurrencyUnit currency = CurrencyManager.getCurrency(cursor.getString(mIndexWalletFromCurrency));
-        long money = cursor.getLong(mIndexMoneyFrom);
-        mMoneyFormatter.applyNotTinted(holder.mMoneyTextView, currency, money);
-        Date date = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexDate));
-        DateFormatter.applyDate(holder.mDateTextView, date);
+        val currency = CurrencyManager.getCurrency(cursor.getString(mIndexWalletFromCurrency))
+        val money = cursor.getLong(mIndexMoneyFrom)
+        mMoneyFormatter.applyNotTinted(holder.mMoneyTextView, currency, money)
+        val date = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexDate))
+        DateFormatter.applyDate(holder.mDateTextView, date)
     }
 
-    private void onBindHeaderViewHolder(HeaderViewHolder holder, Cursor cursor) {
-        Date start = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexHeaderStartDate));
-        Date end = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexHeaderEndDate));
-        DateFormatter.applyDateRange(holder.mLeftTextView, start, end);
+    private fun onBindHeaderViewHolder(holder: HeaderViewHolder, cursor: Cursor) {
+        val start = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexHeaderStartDate))
+        val end = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexHeaderEndDate))
+        DateFormatter.applyDateRange(holder.mLeftTextView, start, end)
     }
 
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
         if (viewType == TransferHeaderCursor.TYPE_HEADER) {
-            View itemView = inflater.inflate(R.layout.adapter_header_item, parent, false);
-            return new HeaderViewHolder(itemView);
-        } else if (viewType == TransferHeaderCursor.TYPE_ITEM){
-            View itemView = inflater.inflate(R.layout.adapter_transfer_item, parent, false);
-            return new TransferViewHolder(itemView);
+            val itemView = inflater.inflate(R.layout.adapter_header_item, parent, false)
+            return HeaderViewHolder(itemView)
+        } else if (viewType == TransferHeaderCursor.TYPE_ITEM) {
+            val itemView = inflater.inflate(R.layout.adapter_transfer_item, parent, false)
+            return TransferViewHolder(itemView)
         } else {
-            throw new IllegalArgumentException("Invalid view type: " + viewType);
+            throw IllegalArgumentException("Invalid view type: " + viewType)
         }
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        return getSafeCursor(position).getInt(mIndexType);
+    override fun getItemViewType(position: Int): Int {
+        return getSafeCursor(position)!!.getInt(mIndexType)
     }
 
-    public class HeaderViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class HeaderViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private TextView mLeftTextView;
-        private TextView mRightTextView;
+        internal val mLeftTextView: TextView = itemView.findViewById(R.id.left_text_view)
+        private val mRightTextView: TextView = itemView.findViewById(R.id.right_text_view)
 
-        /*package-local*/ HeaderViewHolder(View itemView) {
-            super(itemView);
-            mLeftTextView = itemView.findViewById(R.id.left_text_view);
-            mRightTextView = itemView.findViewById(R.id.right_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                mActionListener.onHeaderClick();
+                mActionListener.onHeaderClick()
             }
         }
     }
 
-    /*package-local*/ class TransferViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class TransferViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private ImageView mFutureImageView;
-        private TextView mMoneyTextView;
-        private TextView mSecondaryTextView;
-        private TextView mDateTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mFutureImageView: ImageView = itemView.findViewById(R.id.future_image_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        internal val mDateTextView: TextView = itemView.findViewById(R.id.date_text_view)
 
-        /*package-local*/ TransferViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mFutureImageView = itemView.findViewById(R.id.future_image_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            mDateTextView = itemView.findViewById(R.id.date_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onTransferClick(cursor.getLong(mIndexTransferId));
+                    mActionListener.onTransferClick(cursor.getLong(mIndexTransferId))
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onHeaderClick();
+        fun onHeaderClick()
 
-        void onTransferClick(long id);
+        fun onTransferClick(id: Long)
     }
 }
