@@ -17,190 +17,192 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.view.theme;
+package com.oriondev.moneywallet.ui.view.theme
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.content.res.Configuration;
-import android.content.res.Resources;
+import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.content.res.Resources
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.util.ReflectionHelpers;
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.util.ReflectionHelpers
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
-@RunWith(RobolectricTestRunner.class)
-public class FollowSystemThemeTest {
+@RunWith(RobolectricTestRunner::class)
+class FollowSystemThemeTest {
 
-    private static final String MODE = "mode";
+    companion object {
 
-    private Context mEngineContext;
-    private SharedPreferences mEnginePreferences;
-    private boolean mOriginalStored;
-    private int mOriginalMode;
-    private int mOriginalNight;
+        private const val MODE = "mode"
+    }
 
-    private int mNotified;
+    private lateinit var mEngineContext: Context
+    private lateinit var mEnginePreferences: SharedPreferences
+    private var mOriginalStored: Boolean = false
+    private var mOriginalMode: Int = 0
+    private var mOriginalNight: Int = 0
 
-    private final ThemeEngine.ThemeObserver mObserver = new ThemeEngine.ThemeObserver() {
+    private var mNotified: Int = 0
 
-        @Override
-        public void onThemeChanged(ITheme theme) {
-            mNotified++;
+    private val mObserver: ThemeEngine.ThemeObserver = object : ThemeEngine.ThemeObserver {
+
+        override fun onThemeChanged(theme: ITheme?) {
+            mNotified++
         }
 
-    };
+    }
 
     @Before
-    public void saveTheStoredModeAndTheNightMode() {
-        ITheme theme = ThemeEngine.getTheme();
-        mEngineContext = ReflectionHelpers.getField(theme, "mContext");
-        mEnginePreferences = ReflectionHelpers.getField(theme, "mPreferences");
-        mOriginalStored = mEnginePreferences.contains(MODE);
-        mOriginalMode = mEnginePreferences.getInt(MODE, 0);
-        mOriginalNight = mEngineContext.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
+    fun saveTheStoredModeAndTheNightMode() {
+        val theme: ITheme = ThemeEngine.getTheme()
+        mEngineContext = ReflectionHelpers.getField<Context>(theme, "mContext")
+        mEnginePreferences = ReflectionHelpers.getField<SharedPreferences>(theme, "mPreferences")
+        mOriginalStored = mEnginePreferences.contains(MODE)
+        mOriginalMode = mEnginePreferences.getInt(MODE, 0)
+        mOriginalNight = mEngineContext.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK
     }
 
     @After
-    public void restoreTheStoredModeAndTheNightMode() {
-        ThemeEngine.unregisterObserver(mObserver);
+    fun restoreTheStoredModeAndTheNightMode() {
+        ThemeEngine.unregisterObserver(mObserver)
         if (mOriginalStored) {
-            mEnginePreferences.edit().putInt(MODE, mOriginalMode).apply();
+            mEnginePreferences.edit().putInt(MODE, mOriginalMode).apply()
         } else {
-            mEnginePreferences.edit().remove(MODE).apply();
+            mEnginePreferences.edit().remove(MODE).apply()
         }
-        setNight(mOriginalNight);
+        setNight(mOriginalNight)
     }
 
-    private void store(int mode) {
-        mEnginePreferences.edit().putInt(MODE, mode).apply();
+    private fun store(mode: Int) {
+        mEnginePreferences.edit().putInt(MODE, mode).apply()
     }
 
-    private void setNight(int night) {
-        Resources resources = mEngineContext.getResources();
-        Configuration configuration = new Configuration(resources.getConfiguration());
-        configuration.uiMode = (configuration.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
-        resources.updateConfiguration(configuration, resources.getDisplayMetrics());
+    private fun setNight(night: Int) {
+        val resources: Resources = mEngineContext.resources
+        val configuration = Configuration(resources.configuration)
+        configuration.uiMode = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+        resources.updateConfiguration(configuration, resources.displayMetrics)
         assertEquals("the night mode did not reach the configuration the engine reads", night,
-                mEngineContext.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK);
+                mEngineContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
     }
 
-    private static ThemeEngine.Mode mode() {
-        return ThemeEngine.getTheme().getMode();
+    private fun mode(): ThemeEngine.Mode {
+        return ThemeEngine.getTheme().mode
     }
 
     @Test
-    public void eachStoredModeGivesItsModeWhateverTheSystemNightMode() {
-        int[] nights = {Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES};
-        for (int night : nights) {
-            setNight(night);
-            store(0);
-            assertEquals(ThemeEngine.Mode.LIGHT, mode());
-            store(1);
-            assertEquals(ThemeEngine.Mode.DARK, mode());
-            store(2);
-            assertEquals(ThemeEngine.Mode.DEEP_DARK, mode());
-            assertFalse(ThemeEngine.isFollowingSystem());
+    fun eachStoredModeGivesItsModeWhateverTheSystemNightMode() {
+        val nights = intArrayOf(Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES)
+        for (night in nights) {
+            setNight(night)
+            store(0)
+            assertEquals(ThemeEngine.Mode.LIGHT, mode())
+            store(1)
+            assertEquals(ThemeEngine.Mode.DARK, mode())
+            store(2)
+            assertEquals(ThemeEngine.Mode.DEEP_DARK, mode())
+            assertFalse(ThemeEngine.isFollowingSystem())
         }
     }
 
     @Test
-    public void followSystemGivesDarkWhileTheSystemIsInNightMode() {
-        store(3);
-        setNight(Configuration.UI_MODE_NIGHT_YES);
-        assertTrue(ThemeEngine.isFollowingSystem());
-        assertEquals(ThemeEngine.Mode.DARK, mode());
-        assertTrue(ThemeEngine.getTheme().isDark());
+    fun followSystemGivesDarkWhileTheSystemIsInNightMode() {
+        store(3)
+        setNight(Configuration.UI_MODE_NIGHT_YES)
+        assertTrue(ThemeEngine.isFollowingSystem())
+        assertEquals(ThemeEngine.Mode.DARK, mode())
+        assertTrue(ThemeEngine.getTheme().isDark)
     }
 
     @Test
-    public void followSystemGivesLightWhileTheSystemIsNotInNightMode() {
-        store(3);
-        setNight(Configuration.UI_MODE_NIGHT_NO);
-        assertTrue(ThemeEngine.isFollowingSystem());
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
+    fun followSystemGivesLightWhileTheSystemIsNotInNightMode() {
+        store(3)
+        setNight(Configuration.UI_MODE_NIGHT_NO)
+        assertTrue(ThemeEngine.isFollowingSystem())
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
     }
 
     @Test
-    public void nothingStoredGivesLightEvenInNightMode() {
-        mEnginePreferences.edit().remove(MODE).apply();
-        setNight(Configuration.UI_MODE_NIGHT_YES);
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
-        assertFalse(ThemeEngine.isFollowingSystem());
+    fun nothingStoredGivesLightEvenInNightMode() {
+        mEnginePreferences.edit().remove(MODE).apply()
+        setNight(Configuration.UI_MODE_NIGHT_YES)
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
+        assertFalse(ThemeEngine.isFollowingSystem())
     }
 
     @Test
-    public void anUnknownStoredValueGivesLight() {
-        setNight(Configuration.UI_MODE_NIGHT_YES);
-        store(7);
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
-        store(-1);
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
-        assertFalse(ThemeEngine.isFollowingSystem());
+    fun anUnknownStoredValueGivesLight() {
+        setNight(Configuration.UI_MODE_NIGHT_YES)
+        store(7)
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
+        store(-1)
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
+        assertFalse(ThemeEngine.isFollowingSystem())
     }
 
     @Test
-    public void choosingDarkWhileFollowingASystemInNightModeStoresDark() {
-        store(3);
-        setNight(Configuration.UI_MODE_NIGHT_YES);
-        assertEquals(ThemeEngine.Mode.DARK, mode());
+    fun choosingDarkWhileFollowingASystemInNightModeStoresDark() {
+        store(3)
+        setNight(Configuration.UI_MODE_NIGHT_YES)
+        assertEquals(ThemeEngine.Mode.DARK, mode())
 
-        ThemeEngine.setMode(ThemeEngine.Mode.DARK);
-        assertFalse(ThemeEngine.isFollowingSystem());
-        assertEquals(1, mEnginePreferences.getInt(MODE, 0));
+        ThemeEngine.setMode(ThemeEngine.Mode.DARK)
+        assertFalse(ThemeEngine.isFollowingSystem())
+        assertEquals(1, mEnginePreferences.getInt(MODE, 0))
 
-        setNight(Configuration.UI_MODE_NIGHT_NO);
-        assertEquals(ThemeEngine.Mode.DARK, mode());
+        setNight(Configuration.UI_MODE_NIGHT_NO)
+        assertEquals(ThemeEngine.Mode.DARK, mode())
     }
 
     @Test
-    public void choosingLightWhileFollowingASystemNotInNightModeStoresLight() {
-        store(3);
-        setNight(Configuration.UI_MODE_NIGHT_NO);
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
+    fun choosingLightWhileFollowingASystemNotInNightModeStoresLight() {
+        store(3)
+        setNight(Configuration.UI_MODE_NIGHT_NO)
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
 
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        assertFalse(ThemeEngine.isFollowingSystem());
-        assertEquals(0, mEnginePreferences.getInt(MODE, 3));
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        assertFalse(ThemeEngine.isFollowingSystem())
+        assertEquals(0, mEnginePreferences.getInt(MODE, 3))
 
-        setNight(Configuration.UI_MODE_NIGHT_YES);
-        assertEquals(ThemeEngine.Mode.LIGHT, mode());
+        setNight(Configuration.UI_MODE_NIGHT_YES)
+        assertEquals(ThemeEngine.Mode.LIGHT, mode())
     }
 
     @Test
-    public void choosingTheStoredModeAgainNotifiesNothing() {
-        store(1);
-        ThemeEngine.registerObserver(mObserver);
-        ThemeEngine.setMode(ThemeEngine.Mode.DARK);
-        assertEquals(0, mNotified);
-        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK);
-        assertEquals(1, mNotified);
-        assertEquals(2, mEnginePreferences.getInt(MODE, 0));
+    fun choosingTheStoredModeAgainNotifiesNothing() {
+        store(1)
+        ThemeEngine.registerObserver(mObserver)
+        ThemeEngine.setMode(ThemeEngine.Mode.DARK)
+        assertEquals(0, mNotified)
+        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK)
+        assertEquals(1, mNotified)
+        assertEquals(2, mEnginePreferences.getInt(MODE, 0))
     }
 
     @Test
-    public void followSystemStoresItAndNotifiesWhenItChangesTheStoredValue() {
-        store(0);
-        ThemeEngine.registerObserver(mObserver);
-        ThemeEngine.setFollowSystem();
-        assertEquals(1, mNotified);
-        assertEquals(3, mEnginePreferences.getInt(MODE, 0));
-        assertTrue(ThemeEngine.isFollowingSystem());
+    fun followSystemStoresItAndNotifiesWhenItChangesTheStoredValue() {
+        store(0)
+        ThemeEngine.registerObserver(mObserver)
+        ThemeEngine.setFollowSystem()
+        assertEquals(1, mNotified)
+        assertEquals(3, mEnginePreferences.getInt(MODE, 0))
+        assertTrue(ThemeEngine.isFollowingSystem())
     }
 
     @Test
-    public void followSystemNotifiesNothingWhenItIsAlreadyStored() {
-        store(3);
-        ThemeEngine.registerObserver(mObserver);
-        ThemeEngine.setFollowSystem();
-        assertEquals(0, mNotified);
-        assertTrue(ThemeEngine.isFollowingSystem());
+    fun followSystemNotifiesNothingWhenItIsAlreadyStored() {
+        store(3)
+        ThemeEngine.registerObserver(mObserver)
+        ThemeEngine.setFollowSystem()
+        assertEquals(0, mNotified)
+        assertTrue(ThemeEngine.isFollowingSystem())
     }
 }
