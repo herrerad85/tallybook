@@ -17,99 +17,88 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andre on 19/03/2018.
  */
-public class ParentCategorySelectorCursorAdapter extends AbstractCursorAdapter<ParentCategorySelectorCursorAdapter.ViewHolder> {
+class ParentCategorySelectorCursorAdapter : AbstractCursorAdapter<ParentCategorySelectorCursorAdapter.ViewHolder> {
 
-    private int mIndexId;
-    private int mIndexName;
-    private int mIndexIcon;
-    private int mIndexType;
+    private var mIndexId = 0
+    private var mIndexName = 0
+    private var mIndexIcon = 0
+    private var mIndexType = 0
 
-    private Controller mController;
+    private var mController: Controller?
 
-    public ParentCategorySelectorCursorAdapter(Controller controller) {
-        super(null, Contract.Category.ID);
-        mController = controller;
+    constructor(controller: Controller?) : super(null, Contract.Category.ID) {
+        mController = controller
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Category.ID);
-        mIndexName = cursor.getColumnIndex(Contract.Category.NAME);
-        mIndexIcon = cursor.getColumnIndex(Contract.Category.ICON);
-        mIndexType = cursor.getColumnIndex(Contract.Category.TYPE);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Category.ID)
+        mIndexName = cursor.getColumnIndex(Contract.Category.NAME)
+        mIndexIcon = cursor.getColumnIndex(Contract.Category.ICON)
+        mIndexType = cursor.getColumnIndex(Contract.Category.TYPE)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mPrimaryTextView.setText(cursor.getString(mIndexName));
-        boolean selected = mController.isCategorySelected(cursor.getLong(mIndexId));
-        holder.mSelectorImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
+    override fun onBindViewHolder(holder: ViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mPrimaryTextView.text = cursor.getString(mIndexName)
+        val selected = mController!!.isCategorySelected(cursor.getLong(mIndexId))
+        holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_parent_category_selector_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_parent_category_selector_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private ImageView mSelectorImageView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSelectorImageView: ImageView = itemView.findViewById(R.id.selector_image_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSelectorImageView = itemView.findViewById(R.id.selector_image_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    Category category = new Category(
+                    val category = Category(
                             cursor.getLong(mIndexId),
                             cursor.getString(mIndexName),
                             IconLoader.parse(cursor.getString(mIndexIcon)),
                             Contract.CategoryType.fromValue(cursor.getInt(mIndexType))
-                    );
-                    mController.onCategorySelected(category);
+                    )
+                    mController!!.onCategorySelected(category)
                 }
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onCategorySelected(Category category);
+        fun onCategorySelected(category: Category)
 
-        boolean isCategorySelected(long id);
+        fun isCategorySelected(id: Long): Boolean
     }
 }
