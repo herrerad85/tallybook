@@ -17,63 +17,58 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.os.Bundle;
-import androidx.fragment.app.FragmentManager;
-import androidx.appcompat.widget.Toolbar;
-import android.view.View;
+import android.os.Bundle
+import androidx.appcompat.widget.Toolbar
+import android.view.View
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.ToolbarController;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.ToolbarController
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment
 
 /**
  * Created by andrea on 06/04/18.
  */
-public abstract class MultiPanelActivity extends BaseActivity implements ToolbarController {
+abstract class MultiPanelActivity : BaseActivity(), ToolbarController {
 
-    private MultiPanelFragment mFragment;
+    private var mFragment: MultiPanelFragment? = null
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_root_container);
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        String tag = getMultiPanelFragmentTag();
-        mFragment = (MultiPanelFragment) fragmentManager.findFragmentByTag(tag);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_root_container)
+        val fragmentManager = supportFragmentManager
+        val tag = getMultiPanelFragmentTag()
+        mFragment = fragmentManager.findFragmentByTag(tag) as MultiPanelFragment?
         if (mFragment != null) {
-            fragmentManager.beginTransaction().show(mFragment).commit();
+            fragmentManager.beginTransaction().show(mFragment!!).commit()
         } else {
-            mFragment = onCreateMultiPanelFragment();
+            mFragment = onCreateMultiPanelFragment()
             fragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, mFragment, tag)
-                    .commit();
+                    .replace(R.id.fragment_container, mFragment!!, tag)
+                    .commit()
         }
     }
 
-    protected abstract MultiPanelFragment onCreateMultiPanelFragment();
+    protected abstract fun onCreateMultiPanelFragment(): MultiPanelFragment?
 
-    protected abstract String getMultiPanelFragmentTag();
+    protected abstract fun getMultiPanelFragmentTag(): String?
 
-    @Override
-    public void onBackPressed() {
-        if (mFragment != null && !mFragment.navigateBack()) {
-            super.onBackPressed();
+    override fun onBackPressed() {
+        if (mFragment != null && !mFragment!!.navigateBack()) {
+            super.onBackPressed()
         }
     }
 
-    @Override
-    public void setToolbar(Toolbar toolbar) {
-        toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
-        toolbar.setNavigationContentDescription(R.string.hint_navigate_up);
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
+    override fun setToolbar(toolbar: Toolbar?) {
+        toolbar!!.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
+        toolbar.setNavigationContentDescription(R.string.hint_navigate_up)
+        toolbar.setNavigationOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                onBackPressed();
+            override fun onClick(view: View) {
+                onBackPressed()
             }
 
-        });
+        })
     }
 }
