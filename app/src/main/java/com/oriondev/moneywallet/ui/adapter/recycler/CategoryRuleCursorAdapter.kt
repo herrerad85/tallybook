@@ -17,97 +17,86 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.database.Cursor
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.RecyclerView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
 
-public class CategoryRuleCursorAdapter extends AbstractCursorAdapter<CategoryRuleCursorAdapter.ViewHolder> {
+class CategoryRuleCursorAdapter : AbstractCursorAdapter<CategoryRuleCursorAdapter.ViewHolder> {
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    private int mIndexId;
-    private int mIndexPattern;
-    private int mIndexCategoryName;
+    private var mIndexId = 0
+    private var mIndexPattern = 0
+    private var mIndexCategoryName = 0
 
-    public CategoryRuleCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.CategoryRule.ID);
-        mActionListener = actionListener;
+    constructor(actionListener: ActionListener?) : super(null, Contract.CategoryRule.ID) {
+        mActionListener = actionListener
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.CategoryRule.ID);
-        mIndexPattern = cursor.getColumnIndex(Contract.CategoryRule.PATTERN);
-        mIndexCategoryName = cursor.getColumnIndex(Contract.CategoryRule.CATEGORY_NAME);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.CategoryRule.ID)
+        mIndexPattern = cursor.getColumnIndex(Contract.CategoryRule.PATTERN)
+        mIndexCategoryName = cursor.getColumnIndex(Contract.CategoryRule.CATEGORY_NAME)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, Cursor cursor) {
-        holder.mPatternTextView.setText(cursor.getString(mIndexPattern));
-        holder.mCategoryTextView.setText(cursor.getString(mIndexCategoryName));
+    override fun onBindViewHolder(holder: ViewHolder, cursor: Cursor) {
+        holder.mPatternTextView.text = cursor.getString(mIndexPattern)
+        holder.mCategoryTextView.text = cursor.getString(mIndexCategoryName)
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_category_rule_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_category_rule_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener, View.OnLongClickListener {
 
-        private final TextView mPatternTextView;
-        private final TextView mCategoryTextView;
+        internal val mPatternTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mCategoryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mPatternTextView = itemView.findViewById(R.id.primary_text_view);
-            mCategoryTextView = itemView.findViewById(R.id.secondary_text_view);
-            itemView.setOnClickListener(this);
-            itemView.setOnLongClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
+            itemView.setOnLongClickListener(this)
         }
 
-        @Override
-        public void onClick(View view) {
+        override fun onClick(view: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onCategoryRuleClick(cursor.getLong(mIndexId));
+                    mActionListener.onCategoryRuleClick(cursor.getLong(mIndexId))
                 }
             }
         }
 
-        @Override
-        public boolean onLongClick(View view) {
+        override fun onLongClick(view: View): Boolean {
             if (mActionListener == null) {
-                return false;
+                return false
             }
-            Cursor cursor = getSafeCursor(getAdapterPosition());
+            val cursor = getSafeCursor(adapterPosition)
             if (cursor != null) {
                 mActionListener.onCategoryRuleLongClick(cursor.getLong(mIndexId),
-                        cursor.getString(mIndexPattern));
+                        cursor.getString(mIndexPattern))
             }
             // consumed whenever there is a listener to consume it, so the release that follows
             // cannot run performClick and open the editor on the row being deleted
-            return true;
+            return true
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onCategoryRuleClick(long id);
+        fun onCategoryRuleClick(id: Long)
 
-        void onCategoryRuleLongClick(long id, String pattern);
+        fun onCategoryRuleLongClick(id: Long, pattern: String?)
     }
 }
