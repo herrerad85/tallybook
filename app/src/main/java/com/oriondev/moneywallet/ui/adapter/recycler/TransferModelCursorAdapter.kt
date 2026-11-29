@@ -17,140 +17,122 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.ui.view.CardButton;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.ui.view.CardButton
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Locale;
+import java.util.Locale
 
 /**
  * Created by andrea on 14/03/18.
  */
-public class TransferModelCursorAdapter extends AbstractCursorAdapter<TransferModelCursorAdapter.TransferModelViewHolder> {
+class TransferModelCursorAdapter : AbstractCursorAdapter<TransferModelCursorAdapter.TransferModelViewHolder> {
 
-    private int mIndexId;
-    private int mIndexWalletFromName;
-    private int mIndexWalletFromCurrency;
-    private int mIndexWalletToName;
-    private int mIndexWalletToIcon;
-    private int mIndexMoneyFrom;
-    private int mIndexMoneyTax;
+    private var mIndexId = 0
+    private var mIndexWalletFromName = 0
+    private var mIndexWalletFromCurrency = 0
+    private var mIndexWalletToName = 0
+    private var mIndexWalletToIcon = 0
+    private var mIndexMoneyFrom = 0
+    private var mIndexMoneyTax = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    public TransferModelCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.TransferModel.ID);
-        mActionListener = actionListener;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(actionListener: ActionListener?) : super(null, Contract.TransferModel.ID) {
+        mActionListener = actionListener
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.TransferModel.ID);
-        mIndexWalletFromName = cursor.getColumnIndex(Contract.TransferModel.WALLET_FROM_NAME);
-        mIndexWalletFromCurrency = cursor.getColumnIndex(Contract.TransferModel.WALLET_FROM_CURRENCY);
-        mIndexWalletToName = cursor.getColumnIndex(Contract.TransferModel.WALLET_TO_NAME);
-        mIndexWalletToIcon = cursor.getColumnIndex(Contract.TransferModel.WALLET_TO_ICON);
-        mIndexMoneyFrom = cursor.getColumnIndex(Contract.TransferModel.MONEY_FROM);
-        mIndexMoneyTax = cursor.getColumnIndex(Contract.TransferModel.MONEY_TAX);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.TransferModel.ID)
+        mIndexWalletFromName = cursor.getColumnIndex(Contract.TransferModel.WALLET_FROM_NAME)
+        mIndexWalletFromCurrency = cursor.getColumnIndex(Contract.TransferModel.WALLET_FROM_CURRENCY)
+        mIndexWalletToName = cursor.getColumnIndex(Contract.TransferModel.WALLET_TO_NAME)
+        mIndexWalletToIcon = cursor.getColumnIndex(Contract.TransferModel.WALLET_TO_ICON)
+        mIndexMoneyFrom = cursor.getColumnIndex(Contract.TransferModel.MONEY_FROM)
+        mIndexMoneyTax = cursor.getColumnIndex(Contract.TransferModel.MONEY_TAX)
     }
 
-    @Override
-    public void onBindViewHolder(TransferModelViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexWalletToIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mPrimaryTextView.setText(R.string.system_category_transfer);
-        long moneyFrom = cursor.getLong(mIndexMoneyFrom);
-        long moneyTax = cursor.getLong(mIndexMoneyTax);
-        CurrencyUnit currencyFrom = CurrencyManager.getCurrency(cursor.getString(mIndexWalletFromCurrency));
-        mMoneyFormatter.applyNotTinted(holder.mMoneyTextView, currencyFrom, moneyFrom);
-        String walletFrom = cursor.getString(mIndexWalletFromName);
-        String walletTo = cursor.getString(mIndexWalletToName);
-        holder.mSecondaryTextView.setText(String.format(Locale.ENGLISH, "%s -> %s", walletFrom, walletTo));
+    override fun onBindViewHolder(holder: TransferModelViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexWalletToIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mPrimaryTextView.setText(R.string.system_category_transfer)
+        val moneyFrom = cursor.getLong(mIndexMoneyFrom)
+        val moneyTax = cursor.getLong(mIndexMoneyTax)
+        val currencyFrom = CurrencyManager.getCurrency(cursor.getString(mIndexWalletFromCurrency))
+        mMoneyFormatter.applyNotTinted(holder.mMoneyTextView, currencyFrom, moneyFrom)
+        val walletFrom = cursor.getString(mIndexWalletFromName)
+        val walletTo = cursor.getString(mIndexWalletToName)
+        holder.mSecondaryTextView.text = String.format(Locale.ENGLISH, "%s -> %s", walletFrom, walletTo)
         if (moneyTax != 0L) {
-            holder.mTaxLayout.setVisibility(View.VISIBLE);
-            mMoneyFormatter.applyNotTinted(holder.mTaxTextView, currencyFrom, moneyTax);
+            holder.mTaxLayout.visibility = View.VISIBLE
+            mMoneyFormatter.applyNotTinted(holder.mTaxTextView, currencyFrom, moneyTax)
         } else {
-            holder.mTaxLayout.setVisibility(View.GONE);
+            holder.mTaxLayout.visibility = View.GONE
         }
     }
 
-    @NonNull
-    @Override
-    public TransferModelViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_model_transfer_item, parent, false);
-        return new TransferModelViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TransferModelViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_model_transfer_item, parent, false)
+        return TransferModelViewHolder(itemView)
     }
 
-    /*package-local*/ class TransferModelViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class TransferModelViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private TextView mMoneyTextView;
-        private TextView mSecondaryTextView;
-        private ViewGroup mTaxLayout;
-        private TextView mTaxTextView;
-        private CardButton mAddButton;
-        private CardButton mEditButton;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        internal val mTaxLayout: ViewGroup = itemView.findViewById(R.id.tax_layout)
+        internal val mTaxTextView: TextView = itemView.findViewById(R.id.tax_body_text_view)
+        private val mAddButton: CardButton = itemView.findViewById(R.id.add_button)
+        private val mEditButton: CardButton = itemView.findViewById(R.id.edit_button)
 
-        /*package-local*/ TransferModelViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            mTaxLayout = itemView.findViewById(R.id.tax_layout);
-            mTaxTextView = itemView.findViewById(R.id.tax_body_text_view);
-            mAddButton = itemView.findViewById(R.id.add_button);
-            mEditButton = itemView.findViewById(R.id.edit_button);
-            itemView.setOnClickListener(this);
-            mAddButton.setOnClickListener(this);
-            mEditButton.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
+            mAddButton.setOnClickListener(this)
+            mEditButton.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    long id = cursor.getLong(mIndexId);
-                    if (v == mAddButton) {
-                        mActionListener.onModelAddClick(id);
-                    } else if (v == mEditButton) {
-                        mActionListener.onModelEditClick(id);
+                    val id = cursor.getLong(mIndexId)
+                    if (v === mAddButton) {
+                        mActionListener.onModelAddClick(id)
+                    } else if (v === mEditButton) {
+                        mActionListener.onModelEditClick(id)
                     } else {
-                        mActionListener.onModelClick(id);
+                        mActionListener.onModelClick(id)
                     }
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onModelClick(long id);
+        fun onModelClick(id: Long)
 
-        void onModelAddClick(long id);
+        fun onModelAddClick(id: Long)
 
-        void onModelEditClick(long id);
+        fun onModelEditClick(id: Long)
     }
 }
