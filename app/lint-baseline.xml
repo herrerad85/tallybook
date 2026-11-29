@@ -13385,22 +13385,22 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
+        errorLine1="        notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/BackupFileAdapter.java"
-            line="63"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/BackupFileAdapter.kt"
+            line="60"
             column="9"/>
     </issue>
 
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
+        errorLine1="        notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/BackupFileAdapter.java"
-            line="74"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/BackupFileAdapter.kt"
+            line="71"
             column="9"/>
     </issue>
 

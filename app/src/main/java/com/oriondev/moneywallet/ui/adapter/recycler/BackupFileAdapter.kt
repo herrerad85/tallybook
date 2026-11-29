@@ -17,158 +17,145 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.bumptech.glide.Glide;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.IFile;
-import com.oriondev.moneywallet.utils.Utils;
+import com.bumptech.glide.Glide
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.IFile
+import com.oriondev.moneywallet.utils.Utils
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.ArrayList
+import java.util.Collections
+import java.util.Comparator
 
 /**
  * Created by andre on 21/03/2018.
  */
-public class BackupFileAdapter extends RecyclerView.Adapter<BackupFileAdapter.ViewHolder> implements Comparator<IFile> {
+class BackupFileAdapter : RecyclerView.Adapter<BackupFileAdapter.ViewHolder>, Comparator<IFile> {
 
-    private final Controller mController;
+    private val mController: Controller?
 
-    private List<IFile> mFileList;
-    private boolean mCanNavigateBack;
+    private var mFileList: MutableList<IFile?>?
+    private var mCanNavigateBack: Boolean
 
-    public BackupFileAdapter(Controller controller) {
-        mController = controller;
-        mFileList = null;
-        mCanNavigateBack = false;
+    constructor(controller: Controller?) {
+        mController = controller
+        mFileList = null
+        mCanNavigateBack = false
     }
 
-    public void setFileList(List<IFile> fileList, boolean canNavigateBack) {
-        mFileList = fileList;
-        mCanNavigateBack = canNavigateBack;
+    fun setFileList(fileList: MutableList<IFile?>?, canNavigateBack: Boolean) {
+        mFileList = fileList
+        mCanNavigateBack = canNavigateBack
         if (mFileList != null) {
-            Collections.sort(mFileList, this);
+            Collections.sort(mFileList!!, this)
         }
-        notifyDataSetChanged();
+        notifyDataSetChanged()
     }
 
-    public void addFileToList(IFile file) {
+    fun addFileToList(file: IFile?) {
         if (mFileList != null) {
-            mFileList.add(file);
-            Collections.sort(mFileList, this);
+            mFileList!!.add(file)
+            Collections.sort(mFileList!!, this)
         } else {
-            mFileList = new ArrayList<>();
-            mFileList.add(file);
+            mFileList = ArrayList()
+            mFileList!!.add(file)
         }
-        notifyDataSetChanged();
+        notifyDataSetChanged()
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_backup_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_backup_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull BackupFileAdapter.ViewHolder holder, int position) {
+    override fun onBindViewHolder(holder: BackupFileAdapter.ViewHolder, position: Int) {
         if (mCanNavigateBack && position == 0) {
-            holder.mAvatarImageView.setVisibility(View.INVISIBLE);
-            holder.mPrimaryTextView.setText(" ... ");
-            holder.mSecondaryTextView.setText(R.string.hint_navigate_up);
+            holder.mAvatarImageView.visibility = View.INVISIBLE
+            holder.mPrimaryTextView.text = " ... "
+            holder.mSecondaryTextView.setText(R.string.hint_navigate_up)
         } else {
-            holder.mAvatarImageView.setVisibility(View.VISIBLE);
-            IFile file = mFileList.get(position - (mCanNavigateBack ? 1 : 0));
-            holder.mPrimaryTextView.setText(file.getName());
+            holder.mAvatarImageView.visibility = View.VISIBLE
+            val file = mFileList!![position - (if (mCanNavigateBack) 1 else 0)]
+            holder.mPrimaryTextView.text = file!!.getName()
             if (file.isDirectory()) {
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_folder_open_black_24dp);
-                holder.mSecondaryTextView.setText(R.string.hint_directory);
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_folder_open_black_24dp)
+                holder.mSecondaryTextView.setText(R.string.hint_directory)
             } else {
-                Context context = holder.mAvatarImageView.getContext();
-                String extension = file.getExtension();
+                val context = holder.mAvatarImageView.context
+                val extension = file.getExtension()
                 Glide.with(context)
                         .load(Utils.getFileIcon(extension))
-                        .into(holder.mAvatarImageView);
-                long size = file.getSize();
+                        .into(holder.mAvatarImageView)
+                val size = file.getSize()
                 if (size >= 0) {
-                    holder.mSecondaryTextView.setText(Utils.readableFileSize(size));
+                    holder.mSecondaryTextView.text = Utils.readableFileSize(size)
                 } else {
-                    holder.mSecondaryTextView.setText(R.string.hint_size_unknown);
+                    holder.mSecondaryTextView.setText(R.string.hint_size_unknown)
                 }
             }
         }
     }
 
-    @Override
-    public int getItemCount() {
-        return (mFileList != null ? mFileList.size() : 0) + (mCanNavigateBack ? 1 : 0);
+    override fun getItemCount(): Int {
+        return (if (mFileList != null) mFileList!!.size else 0) + (if (mCanNavigateBack) 1 else 0)
     }
 
-    @Override
-    public int compare(IFile file1, IFile file2) {
+    override fun compare(file1: IFile, file2: IFile): Int {
         if (file1.isDirectory()) {
             if (file2.isDirectory()) {
-                return file1.getName().compareTo(file2.getName());
+                return file1.getName()!!.compareTo(file2.getName()!!)
             } else {
-                return -1;
+                return -1
             }
         } else {
             if (file2.isDirectory()) {
-                return 1;
+                return 1
             } else {
                 // a backup name carries the time it was made, so reverse name order lists the newest first
-                return file2.getName().compareTo(file1.getName());
+                return file2.getName()!!.compareTo(file1.getName()!!)
             }
         }
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    /*package-local*/ inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private TextView mSecondaryTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                int position = getAdapterPosition();
+                val position = adapterPosition
                 if (mCanNavigateBack) {
                     if (position == 0) {
-                        mController.navigateBack();
+                        mController.navigateBack()
                     } else {
-                        mController.onFileClick(mFileList.get(position - 1));
+                        mController.onFileClick(mFileList!![position - 1])
                     }
                 } else {
-                    mController.onFileClick(mFileList.get(position));
+                    mController.onFileClick(mFileList!![position])
                 }
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void navigateBack();
+        fun navigateBack()
 
-        void onFileClick(IFile file);
+        fun onFileClick(file: IFile?)
     }
 }
