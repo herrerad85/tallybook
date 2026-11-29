@@ -13407,22 +13407,22 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
+        errorLine1="        notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategoryCursorAdapter.java"
-            line="137"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategoryCursorAdapter.kt"
+            line="102"
             column="9"/>
     </issue>
 
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        notifyDataSetChanged();"
+        errorLine1="        notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategoryCursorAdapter.java"
-            line="149"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategoryCursorAdapter.kt"
+            line="172"
             column="9"/>
     </issue>
 
