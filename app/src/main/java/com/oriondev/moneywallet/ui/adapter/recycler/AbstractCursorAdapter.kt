@@ -17,140 +17,133 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import android.database.DataSetObserver;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import android.database.Cursor
+import android.database.DataSetObserver
+import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Created by andrea on 26/01/18.
  */
 
-public abstract class AbstractCursorAdapter<VH extends RecyclerView.ViewHolder> extends RecyclerView.Adapter<VH> {
+abstract class AbstractCursorAdapter<VH : RecyclerView.ViewHolder> : RecyclerView.Adapter<VH> {
 
-    private Cursor mCursor;
+    private var mCursor: Cursor?
 
-    private boolean mDataValid;
-    private String mIdColumn;
-    private int mRowIdColumn;
+    private var mDataValid: Boolean
+    private var mIdColumn: String
+    private var mRowIdColumn: Int
 
-    private DataSetObserver mDataSetObserver;
+    private var mDataSetObserver: DataSetObserver?
 
-    public AbstractCursorAdapter(Cursor cursor, String id) {
-        mCursor = cursor;
-        mDataValid = cursor != null;
-        mIdColumn = id;
-        mRowIdColumn = mDataValid ? mCursor.getColumnIndex(id) : -1;
-        mDataSetObserver = new NotifyingDataSetObserver();
+    constructor(cursor: Cursor?, id: String) {
+        mCursor = cursor
+        mDataValid = cursor != null
+        mIdColumn = id
+        mRowIdColumn = if (mDataValid) mCursor!!.getColumnIndex(id) else -1
+        mDataSetObserver = NotifyingDataSetObserver()
         if (cursor != null) {
-            mCursor.registerDataSetObserver(mDataSetObserver);
-            onLoadColumnIndices(mCursor);
+            mCursor!!.registerDataSetObserver(mDataSetObserver)
+            onLoadColumnIndices(mCursor!!)
         }
     }
 
-    private void prepareNewCursor(@NonNull Cursor cursor) {
-        onLoadColumnIndices(cursor);
+    private fun prepareNewCursor(cursor: Cursor) {
+        onLoadColumnIndices(cursor)
     }
 
-    protected abstract void onLoadColumnIndices(@NonNull Cursor cursor);
+    protected abstract fun onLoadColumnIndices(cursor: Cursor)
 
-    public boolean isDataValid() {
-        return mDataValid;
+    fun isDataValid(): Boolean {
+        return mDataValid
     }
 
-    public Cursor getCursor() {
-        return mCursor;
+    fun getCursor(): Cursor? {
+        return mCursor
     }
 
-    @Override
-    public int getItemCount() {
+    override fun getItemCount(): Int {
         if (mDataValid && mCursor != null) {
-            return mCursor.getCount();
+            return mCursor!!.count
         }
-        return 0;
+        return 0
     }
 
-    @Override
-    public long getItemId(int position) {
-        if (mDataValid && mCursor != null && mCursor.moveToPosition(position)) {
-            return mCursor.getLong(mRowIdColumn);
+    override fun getItemId(position: Int): Long {
+        if (mDataValid && mCursor != null && mCursor!!.moveToPosition(position)) {
+            return mCursor!!.getLong(mRowIdColumn)
         }
-        return 0L;
+        return 0L
     }
 
-    protected Cursor getSafeCursor(int position) {
-        if (mDataValid && mCursor != null && mCursor.moveToPosition(position)) {
-            return mCursor;
+    protected fun getSafeCursor(position: Int): Cursor? {
+        if (mDataValid && mCursor != null && mCursor!!.moveToPosition(position)) {
+            return mCursor
         }
-        return null;
+        return null
     }
 
-    @Override
-    public void setHasStableIds(boolean hasStableIds) {
-        super.setHasStableIds(true);
+    override fun setHasStableIds(hasStableIds: Boolean) {
+        super.setHasStableIds(true)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull VH holder, int position) {
+    override fun onBindViewHolder(holder: VH, position: Int) {
         if (!mDataValid) {
-            throw new IllegalStateException("this should only be called when cursor data is valid");
+            throw IllegalStateException("this should only be called when cursor data is valid")
         }
-        if (!mCursor.moveToPosition(position)) {
-            throw new IllegalStateException("couldn't move cursor to position: " + position);
+        if (!mCursor!!.moveToPosition(position)) {
+            throw IllegalStateException("couldn't move cursor to position: " + position)
         }
-        onBindViewHolder(holder, mCursor);
+        onBindViewHolder(holder, mCursor!!)
     }
 
-    public abstract void onBindViewHolder(VH holder, Cursor cursor);
+    abstract fun onBindViewHolder(holder: VH, cursor: Cursor)
 
-    public void changeCursor(Cursor cursor) {
-        Cursor old = swapCursor(cursor);
+    fun changeCursor(cursor: Cursor?) {
+        val old = swapCursor(cursor)
         if (old != null) {
-            old.close();
+            old.close()
         }
     }
 
-    public Cursor swapCursor(Cursor newCursor) {
-        if (newCursor == mCursor) {
-            return null;
+    open fun swapCursor(newCursor: Cursor?): Cursor? {
+        if (newCursor === mCursor) {
+            return null
         }
-        final Cursor oldCursor = mCursor;
+        val oldCursor = mCursor
         if (oldCursor != null && mDataSetObserver != null) {
-            oldCursor.unregisterDataSetObserver(mDataSetObserver);
+            oldCursor.unregisterDataSetObserver(mDataSetObserver)
         }
-        mCursor = newCursor;
+        mCursor = newCursor
         if (mCursor != null) {
             if (mDataSetObserver != null) {
-                mCursor.registerDataSetObserver(mDataSetObserver);
+                mCursor!!.registerDataSetObserver(mDataSetObserver)
             }
-            mRowIdColumn = newCursor.getColumnIndexOrThrow(mIdColumn);
-            mDataValid = true;
-            prepareNewCursor(mCursor);
-            notifyDataSetChanged();
+            mRowIdColumn = newCursor!!.getColumnIndexOrThrow(mIdColumn)
+            mDataValid = true
+            prepareNewCursor(mCursor!!)
+            notifyDataSetChanged()
         } else {
-            mRowIdColumn = -1;
-            mDataValid = false;
-            notifyDataSetChanged();
+            mRowIdColumn = -1
+            mDataValid = false
+            notifyDataSetChanged()
         }
-        return oldCursor;
+        return oldCursor
     }
 
-    private class NotifyingDataSetObserver extends DataSetObserver {
+    private inner class NotifyingDataSetObserver : DataSetObserver() {
 
-        @Override
-        public void onChanged() {
-            super.onChanged();
-            mDataValid = true;
-            notifyDataSetChanged();
+        override fun onChanged() {
+            super.onChanged()
+            mDataValid = true
+            notifyDataSetChanged()
         }
 
-        @Override
-        public void onInvalidated() {
-            super.onInvalidated();
-            mDataValid = false;
-            notifyDataSetChanged();
+        override fun onInvalidated() {
+            super.onInvalidated()
+            mDataValid = false
+            notifyDataSetChanged()
         }
     }
 }

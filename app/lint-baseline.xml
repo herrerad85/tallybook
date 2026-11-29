@@ -13341,44 +13341,44 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            notifyDataSetChanged();"
+        errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.java"
-            line="131"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.kt"
+            line="126"
             column="13"/>
     </issue>
 
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            notifyDataSetChanged();"
+        errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.java"
-            line="135"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.kt"
+            line="130"
             column="13"/>
     </issue>
 
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            notifyDataSetChanged();"
+        errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.kt"
+            line="140"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="            notifyDataSetChanged()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.kt"
             line="146"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="            notifyDataSetChanged();"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/AbstractCursorAdapter.java"
-            line="153"
             column="13"/>
     </issue>
 
