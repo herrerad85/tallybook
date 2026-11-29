@@ -17,74 +17,65 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import com.google.android.material.tabs.TabLayout;
-import androidx.fragment.app.FragmentManager;
-import androidx.viewpager.widget.PagerAdapter;
-import androidx.viewpager.widget.ViewPager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import com.google.android.material.tabs.TabLayout
+import androidx.fragment.app.FragmentManager
+import androidx.viewpager.widget.PagerAdapter
+import androidx.viewpager.widget.ViewPager
+import android.view.LayoutInflater
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
 /**
  * Created by andre on 17/03/2018.
  */
-public abstract class SinglePanelViewPagerActivity extends SinglePanelAppBarActivity implements ViewPager.OnPageChangeListener {
+abstract class SinglePanelViewPagerActivity : SinglePanelAppBarActivity(), ViewPager.OnPageChangeListener {
 
-    private TabLayout mTabLayout;
-    private ViewPager mViewPager;
+    private var mTabLayout: TabLayout? = null
+    private var mViewPager: ViewPager? = null
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.view_multi_panel_view_pager_app_bar, parent, true);
-        mTabLayout = view.findViewById(R.id.tab_layout);
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.view_multi_panel_view_pager_app_bar, parent, true)
+        mTabLayout = view.findViewById(R.id.tab_layout)
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.view_multi_panel_view_pager_body, parent, true);
-        mViewPager = view.findViewById(R.id.view_pager);
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.view_multi_panel_view_pager_body, parent, true)
+        mViewPager = view.findViewById(R.id.view_pager)
         // setup the view pager and the tab layout
-        mViewPager.setOffscreenPageLimit(3);
-        mViewPager.setAdapter(onCreatePagerAdapter(getSupportFragmentManager()));
-        mViewPager.addOnPageChangeListener(this);
-        mTabLayout.setupWithViewPager(mViewPager);
+        mViewPager!!.offscreenPageLimit = 3
+        mViewPager!!.adapter = onCreatePagerAdapter(supportFragmentManager)
+        mViewPager!!.addOnPageChangeListener(this)
+        mTabLayout!!.setupWithViewPager(mViewPager)
     }
 
-    @NonNull
-    protected abstract PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager);
+    protected abstract fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter
 
-    protected void setViewPagerPosition(int position) {
-        mViewPager.setCurrentItem(position);
+    protected fun setViewPagerPosition(position: Int) {
+        mViewPager!!.currentItem = position
     }
 
-    protected int getViewPagerPosition() {
-        return mViewPager.getCurrentItem();
+    protected fun getViewPagerPosition(): Int {
+        return mViewPager!!.currentItem
     }
 
-    @Override
-    public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-
-    }
-
-    @Override
-    public void onPageSelected(int position) {
+    override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
 
     }
 
-    @Override
-    public void onPageScrollStateChanged(int state) {
+    override fun onPageSelected(position: Int) {
 
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mViewPager.removeOnPageChangeListener(this);
+    override fun onPageScrollStateChanged(state: Int) {
+
+    }
+
+    public override fun onDestroy() {
+        super.onDestroy()
+        mViewPager!!.removeOnPageChangeListener(this)
     }
 }
