@@ -17,111 +17,97 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Event;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
-
-import java.util.Date;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Event
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class EventSelectorCursorAdapter extends AbstractCursorAdapter<EventSelectorCursorAdapter.ViewHolder> {
+class EventSelectorCursorAdapter : AbstractCursorAdapter<EventSelectorCursorAdapter.ViewHolder> {
 
-    private int mIndexId;
-    private int mIndexIcon;
-    private int mIndexName;
-    private int mIndexStartDate;
-    private int mIndexEndDate;
+    private var mIndexId = 0
+    private var mIndexIcon = 0
+    private var mIndexName = 0
+    private var mIndexStartDate = 0
+    private var mIndexEndDate = 0
 
-    private final Controller mController;
+    private val mController: Controller?
 
-    public EventSelectorCursorAdapter(Controller controller) {
-        super(null, Contract.Event.ID);
-        mController = controller;
+    constructor(controller: Controller?) : super(null, Contract.Event.ID) {
+        mController = controller
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Event.ID);
-        mIndexIcon = cursor.getColumnIndex(Contract.Event.ICON);
-        mIndexName = cursor.getColumnIndex(Contract.Event.NAME);
-        mIndexStartDate = cursor.getColumnIndex(Contract.Event.START_DATE);
-        mIndexEndDate = cursor.getColumnIndex(Contract.Event.END_DATE);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Event.ID)
+        mIndexIcon = cursor.getColumnIndex(Contract.Event.ICON)
+        mIndexName = cursor.getColumnIndex(Contract.Event.NAME)
+        mIndexStartDate = cursor.getColumnIndex(Contract.Event.START_DATE)
+        mIndexEndDate = cursor.getColumnIndex(Contract.Event.END_DATE)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mPrimaryTextView.setText(cursor.getString(mIndexName));
-        Date endDate = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexEndDate));
-        DateFormatter.applyDateFromToday(holder.mSecondaryTextView, endDate, R.string.relative_string_will_end_on);
-        boolean selected = mController.isEventSelected(cursor.getLong(mIndexId));
-        holder.mSelectorImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
+    override fun onBindViewHolder(holder: ViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mPrimaryTextView.text = cursor.getString(mIndexName)
+        val endDate = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexEndDate))
+        DateFormatter.applyDateFromToday(holder.mSecondaryTextView, endDate, R.string.relative_string_will_end_on)
+        val selected = mController!!.isEventSelected(cursor.getLong(mIndexId))
+        holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_event_selector_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_event_selector_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private TextView mSecondaryTextView;
-        private ImageView mSelectorImageView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        internal val mSelectorImageView: ImageView = itemView.findViewById(R.id.selector_image_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            mSelectorImageView = itemView.findViewById(R.id.selector_image_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    Event event = new Event(
+                    val event = Event(
                             cursor.getLong(mIndexId),
                             cursor.getString(mIndexName),
                             IconLoader.parse(cursor.getString(mIndexIcon)),
                             DateUtils.getDateFromSQLDateString(cursor.getString(mIndexStartDate)),
                             DateUtils.getDateFromSQLDateString(cursor.getString(mIndexEndDate))
-                    );
-                    mController.onEventClick(event);
+                    )
+                    mController.onEventClick(event)
                 }
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onEventClick(Event event);
+        fun onEventClick(event: Event)
 
-        boolean isEventSelected(long id);
+        fun isEventSelected(id: Long): Boolean
     }
 
 }
