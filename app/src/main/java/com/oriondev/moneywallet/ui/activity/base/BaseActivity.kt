@@ -17,46 +17,48 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.content.Intent;
+import android.content.Intent
 
-import com.oriondev.moneywallet.model.LockMode;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.LockActivity;
+import com.oriondev.moneywallet.model.LockMode
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.LockActivity
 
 /**
  * Created by andrea on 24/07/18.
  */
-public abstract class BaseActivity extends ThemedActivity {
+abstract class BaseActivity : ThemedActivity() {
 
-    private static final int REQUEST_CODE_LOCK_ACTIVITY = 20;
+    companion object {
 
-    private static final long MAX_LOCK_TIME_INTERVAL = 1000;
+        private const val REQUEST_CODE_LOCK_ACTIVITY = 20
 
-    boolean mActivityLocked = true;
-    boolean mActivityLockEnabled = true;
-    boolean mActivityResultOk = true;
+        private const val MAX_LOCK_TIME_INTERVAL = 1000L
+    }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+    private var mActivityLocked = true
+    private var mActivityLockEnabled = true
+    private var mActivityResultOk = true
+
+    override fun onResume() {
+        super.onResume()
         if (PreferenceManager.getCurrentLockMode() != LockMode.NONE) {
             if ((System.currentTimeMillis() - PreferenceManager.getLastLockTime()) > MAX_LOCK_TIME_INTERVAL) {
-                mActivityLocked = true;
+                mActivityLocked = true
                 if (mActivityResultOk) {
-                    Intent intent = new Intent(this, LockActivity.class);
-                    startActivityForResult(new Intent(this, LockActivity.class), REQUEST_CODE_LOCK_ACTIVITY);
+                    val intent = Intent(this, LockActivity::class.java)
+                    startActivityForResult(Intent(this, LockActivity::class.java), REQUEST_CODE_LOCK_ACTIVITY)
                 } else {
-                    mActivityResultOk = true;
+                    mActivityResultOk = true
                 }
             } else {
-                mActivityLocked = false;
+                mActivityLocked = false
             }
-            mActivityLockEnabled = true;
+            mActivityLockEnabled = true
         } else {
-            mActivityLocked = false;
-            mActivityLockEnabled = false;
+            mActivityLocked = false
+            mActivityLockEnabled = false
         }
     }
 
@@ -64,29 +66,27 @@ public abstract class BaseActivity extends ThemedActivity {
      * Whether the lock screen is being shown over this activity. Only meaningful from onResume
      * onwards, after the check above has run.
      */
-    protected boolean isActivityLocked() {
-        return mActivityLocked;
+    protected fun isActivityLocked(): Boolean {
+        return mActivityLocked
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_CODE_LOCK_ACTIVITY) {
             if (resultCode != RESULT_OK) {
-                moveTaskToBack(true);
-                mActivityResultOk = false;
+                moveTaskToBack(true)
+                mActivityResultOk = false
             } else {
-                mActivityResultOk = true;
+                mActivityResultOk = true
             }
         } else {
-            super.onActivityResult(requestCode, resultCode, data);
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
+    override fun onPause() {
+        super.onPause()
         if (mActivityLockEnabled && !mActivityLocked) {
-            PreferenceManager.setLastLockTime(System.currentTimeMillis());
+            PreferenceManager.setLastLockTime(System.currentTimeMillis())
         }
     }
 }
