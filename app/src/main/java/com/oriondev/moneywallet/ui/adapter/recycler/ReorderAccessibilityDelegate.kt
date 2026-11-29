@@ -17,17 +17,16 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.os.Bundle;
-import android.view.View;
-import android.view.ViewParent;
+import android.os.Bundle
+import android.view.View
 
-import androidx.core.view.AccessibilityDelegateCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.recyclerview.widget.RecyclerView
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
 /**
  * Set it on the row in onBindViewHolder, not onCreateViewHolder. With accessibility on,
@@ -36,73 +35,74 @@ import com.oriondev.moneywallet.R;
  * accessibility off loses its delegate when it goes to the recycled pool, and the next bind
  * puts it back.
  */
-public class ReorderAccessibilityDelegate extends AccessibilityDelegateCompat {
+class ReorderAccessibilityDelegate : AccessibilityDelegateCompat {
 
-    public interface Mover {
+    fun interface Mover {
 
-        boolean moveItem(int from, int to);
+        fun moveItem(from: Int, to: Int): Boolean
     }
 
-    private final Mover mMover;
+    private val mMover: Mover?
 
-    public ReorderAccessibilityDelegate(Mover mover) {
-        mMover = mover;
+    constructor(mover: Mover?) {
+        mMover = mover
     }
 
-    @Override
-    public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfoCompat info) {
-        super.onInitializeAccessibilityNodeInfo(host, info);
-        int position = getPosition(host);
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        val position = getPosition(host)
         if (position == RecyclerView.NO_POSITION) {
-            return;
+            return
         }
         if (position > 0) {
-            addAction(host, info, R.id.action_move_to_top, R.string.action_move_to_top);
-            addAction(host, info, R.id.action_move_up, R.string.action_move_up);
+            addAction(host, info, R.id.action_move_to_top, R.string.action_move_to_top)
+            addAction(host, info, R.id.action_move_up, R.string.action_move_up)
         }
         if (position < getLastPosition(host)) {
-            addAction(host, info, R.id.action_move_down, R.string.action_move_down);
-            addAction(host, info, R.id.action_move_to_bottom, R.string.action_move_to_bottom);
+            addAction(host, info, R.id.action_move_down, R.string.action_move_down)
+            addAction(host, info, R.id.action_move_to_bottom, R.string.action_move_to_bottom)
         }
     }
 
-    @Override
-    public boolean performAccessibilityAction(View host, int action, Bundle args) {
-        int position = getPosition(host);
+    override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+        val position = getPosition(host)
         if (position != RecyclerView.NO_POSITION) {
-            int target = RecyclerView.NO_POSITION;
+            var target = RecyclerView.NO_POSITION
             if (action == R.id.action_move_to_top) {
-                target = 0;
+                target = 0
             } else if (action == R.id.action_move_up) {
-                target = position - 1;
+                target = position - 1
             } else if (action == R.id.action_move_down) {
-                target = position + 1;
+                target = position + 1
             } else if (action == R.id.action_move_to_bottom) {
-                target = getLastPosition(host);
+                target = getLastPosition(host)
             }
             if (target != RecyclerView.NO_POSITION) {
-                boolean moved = target != position && mMover.moveItem(position, target);
+                val moved = target != position && mMover!!.moveItem(position, target)
                 if (moved) {
-                    ((RecyclerView) host.getParent()).scrollToPosition(target);
+                    (host.parent as RecyclerView).scrollToPosition(target)
                 }
-                return moved;
+                return moved
             }
         }
-        return super.performAccessibilityAction(host, action, args);
+        return super.performAccessibilityAction(host, action, args)
     }
 
-    private static int getPosition(View host) {
-        ViewParent parent = host.getParent();
-        return parent instanceof RecyclerView
-                ? ((RecyclerView) parent).getChildAdapterPosition(host) : RecyclerView.NO_POSITION;
-    }
+    companion object {
 
-    private static int getLastPosition(View host) {
-        RecyclerView.Adapter<?> adapter = ((RecyclerView) host.getParent()).getAdapter();
-        return adapter != null ? adapter.getItemCount() - 1 : -1;
-    }
+        private fun getPosition(host: View): Int {
+            val parent = host.parent
+            return if (parent is RecyclerView)
+                parent.getChildAdapterPosition(host) else RecyclerView.NO_POSITION
+        }
 
-    private static void addAction(View host, AccessibilityNodeInfoCompat info, int id, int label) {
-        info.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(id, host.getContext().getString(label)));
+        private fun getLastPosition(host: View): Int {
+            val adapter = (host.parent as RecyclerView).adapter
+            return if (adapter != null) adapter.itemCount - 1 else -1
+        }
+
+        private fun addAction(host: View, info: AccessibilityNodeInfoCompat, id: Int, label: Int) {
+            info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(id, host.context.getString(label)))
+        }
     }
 }
