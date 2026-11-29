@@ -17,99 +17,90 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.annotation.DrawableRes;
-import androidx.annotation.StringRes;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayList
 
 /**
  * Created by andrea on 06/03/18.
  */
-public class SettingCategoryAdapter extends RecyclerView.Adapter<SettingCategoryAdapter.ViewHolder> {
+class SettingCategoryAdapter : RecyclerView.Adapter<SettingCategoryAdapter.ViewHolder> {
 
-    private final List<Item> mItems;
-    private final ActionListener mActionListener;
+    private val mItems: MutableList<Item>
+    private val mActionListener: ActionListener?
 
-    public SettingCategoryAdapter(ActionListener actionListener) {
-        mItems = new ArrayList<>();
-        mActionListener = actionListener;
+    constructor(actionListener: ActionListener?) {
+        mItems = ArrayList()
+        mActionListener = actionListener
     }
 
-    public void addCategory(int id, @DrawableRes int icon, @StringRes int primaryText, @StringRes int secondaryText) {
-        mItems.add(new Item(id, icon, primaryText, secondaryText));
+    fun addCategory(id: Int, @DrawableRes icon: Int, @StringRes primaryText: Int, @StringRes secondaryText: Int) {
+        mItems.add(Item(id, icon, primaryText, secondaryText))
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_setting_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_setting_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        Item item = mItems.get(position);
-        holder.mIconImageView.setImageResource(item.mIconRes);
-        holder.mPrimaryTextView.setText(item.mPrimaryTextRes);
-        holder.mSecondaryTextView.setText(item.mSecondaryTextRes);
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = mItems[position]
+        holder.mIconImageView.setImageResource(item.mIconRes)
+        holder.mPrimaryTextView.setText(item.mPrimaryTextRes)
+        holder.mSecondaryTextView.setText(item.mSecondaryTextRes)
     }
 
-    @Override
-    public int getItemCount() {
-        return mItems.size();
+    override fun getItemCount(): Int {
+        return mItems.size
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mIconImageView;
-        private TextView mPrimaryTextView;
-        private TextView mSecondaryTextView;
+        internal val mIconImageView: ImageView = itemView.findViewById(R.id.icon_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
 
-        public ViewHolder(View itemView) {
-            super(itemView);
-            mIconImageView = itemView.findViewById(R.id.icon_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View view) {
+        override fun onClick(view: View) {
             if (mActionListener != null) {
-                Item item = mItems.get(getAdapterPosition());
-                mActionListener.onSettingCategoryClick(item.mId);
+                val item = mItems[adapterPosition]
+                mActionListener.onSettingCategoryClick(item.mId)
             }
         }
     }
 
-    private class Item {
+    private inner class Item {
 
-        private final int mId;
-        private final int mIconRes;
-        private final int mPrimaryTextRes;
-        private final int mSecondaryTextRes;
+        internal val mId: Int
+        internal val mIconRes: Int
+        internal val mPrimaryTextRes: Int
+        internal val mSecondaryTextRes: Int
 
-        private Item(int id, int iconRes, int primaryTextRes, int secondaryTextRes) {
-            mId = id;
-            mIconRes = iconRes;
-            mPrimaryTextRes = primaryTextRes;
-            mSecondaryTextRes = secondaryTextRes;
+        internal constructor(id: Int, iconRes: Int, primaryTextRes: Int, secondaryTextRes: Int) {
+            mId = id
+            mIconRes = iconRes
+            mPrimaryTextRes = primaryTextRes
+            mSecondaryTextRes = secondaryTextRes
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onSettingCategoryClick(int id);
+        fun onSettingCategoryClick(id: Int)
     }
 }
