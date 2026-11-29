@@ -17,54 +17,45 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.fragment.primary.TransactionListFragment;
-import com.oriondev.moneywallet.ui.fragment.primary.TransferListFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.fragment.primary.TransactionListFragment
+import com.oriondev.moneywallet.ui.fragment.primary.TransferListFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class TransactionViewPagerAdapter extends FragmentPagerAdapter {
+class TransactionViewPagerAdapter : FragmentPagerAdapter {
 
-    private final Context mContext;
+    private val mContext: Context?
 
-    public TransactionViewPagerAdapter(FragmentManager fm, Context context) {
-        super(fm);
-        mContext = context;
+    constructor(fm: FragmentManager, context: Context?) : super(fm) {
+        mContext = context
     }
 
-    @Override
-    public Fragment getItem(int position) {
-        switch (position) {
-            case 0:
-                return new TransactionListFragment();
-            case 1:
-                return new TransferListFragment();
-            default:
-                throw new IllegalArgumentException("Invalid adapter position: " + position);
+    override fun getItem(position: Int): Fragment {
+        when (position) {
+            0 -> return TransactionListFragment()
+            1 -> return TransferListFragment()
+            else -> throw IllegalArgumentException("Invalid adapter position: " + position)
         }
     }
 
-    @Override
-    public int getCount() {
-        return 2;
+    override fun getCount(): Int {
+        return 2
     }
 
-    @Override
-    public CharSequence getPageTitle(int position) {
-        switch (position) {
-            case 0:
-                return mContext.getString(R.string.menu_transaction_tab_transactions);
-            case 1:
-                return mContext.getString(R.string.menu_transaction_tab_transfers);
+    override fun getPageTitle(position: Int): CharSequence? {
+        when (position) {
+            0 -> return mContext!!.getString(R.string.menu_transaction_tab_transactions)
+            1 -> return mContext!!.getString(R.string.menu_transaction_tab_transfers)
         }
-        return null;
+        return null
     }
 }
