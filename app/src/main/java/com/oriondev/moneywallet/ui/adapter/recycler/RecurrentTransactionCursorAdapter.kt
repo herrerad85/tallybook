@@ -17,125 +17,108 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
-
-import java.util.Date;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class RecurrentTransactionCursorAdapter extends AbstractCursorAdapter<RecurrentTransactionCursorAdapter.RecurrentTransactionViewHolder> {
+class RecurrentTransactionCursorAdapter : AbstractCursorAdapter<RecurrentTransactionCursorAdapter.RecurrentTransactionViewHolder> {
 
-    private int mIndexId;
-    private int mIndexCategoryName;
-    private int mIndexCategoryIcon;
-    private int mIndexWalletCurrency;
-    private int mIndexDirection;
-    private int mIndexMoney;
-    private int mIndexDescription;
-    private int mIndexNextOccurrence;
+    private var mIndexId = 0
+    private var mIndexCategoryName = 0
+    private var mIndexCategoryIcon = 0
+    private var mIndexWalletCurrency = 0
+    private var mIndexDirection = 0
+    private var mIndexMoney = 0
+    private var mIndexDescription = 0
+    private var mIndexNextOccurrence = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    public RecurrentTransactionCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.RecurrentTransaction.ID);
-        mActionListener = actionListener;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(actionListener: ActionListener?) : super(null, Contract.RecurrentTransaction.ID) {
+        mActionListener = actionListener
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.RecurrentTransaction.ID);
-        mIndexCategoryName = cursor.getColumnIndex(Contract.RecurrentTransaction.CATEGORY_NAME);
-        mIndexCategoryIcon = cursor.getColumnIndex(Contract.RecurrentTransaction.CATEGORY_ICON);
-        mIndexWalletCurrency = cursor.getColumnIndex(Contract.RecurrentTransaction.WALLET_CURRENCY);
-        mIndexDirection = cursor.getColumnIndex(Contract.RecurrentTransaction.DIRECTION);
-        mIndexMoney = cursor.getColumnIndex(Contract.RecurrentTransaction.MONEY);
-        mIndexDescription = cursor.getColumnIndex(Contract.RecurrentTransaction.DESCRIPTION);
-        mIndexNextOccurrence = cursor.getColumnIndex(Contract.RecurrentTransaction.NEXT_OCCURRENCE);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.RecurrentTransaction.ID)
+        mIndexCategoryName = cursor.getColumnIndex(Contract.RecurrentTransaction.CATEGORY_NAME)
+        mIndexCategoryIcon = cursor.getColumnIndex(Contract.RecurrentTransaction.CATEGORY_ICON)
+        mIndexWalletCurrency = cursor.getColumnIndex(Contract.RecurrentTransaction.WALLET_CURRENCY)
+        mIndexDirection = cursor.getColumnIndex(Contract.RecurrentTransaction.DIRECTION)
+        mIndexMoney = cursor.getColumnIndex(Contract.RecurrentTransaction.MONEY)
+        mIndexDescription = cursor.getColumnIndex(Contract.RecurrentTransaction.DESCRIPTION)
+        mIndexNextOccurrence = cursor.getColumnIndex(Contract.RecurrentTransaction.NEXT_OCCURRENCE)
     }
 
-    @Override
-    public void onBindViewHolder(RecurrentTransactionViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexCategoryIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mPrimaryTextView.setText(cursor.getString(mIndexCategoryName));
-        CurrencyUnit currency = CurrencyManager.getCurrency(cursor.getString(mIndexWalletCurrency));
-        long money = cursor.getLong(mIndexMoney);
+    override fun onBindViewHolder(holder: RecurrentTransactionViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexCategoryIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mPrimaryTextView.text = cursor.getString(mIndexCategoryName)
+        val currency = CurrencyManager.getCurrency(cursor.getString(mIndexWalletCurrency))
+        val money = cursor.getLong(mIndexMoney)
         if (cursor.getInt(mIndexDirection) == Contract.Direction.INCOME) {
-            mMoneyFormatter.applyTintedIncome(holder.mMoneyTextView, currency, money);
+            mMoneyFormatter.applyTintedIncome(holder.mMoneyTextView, currency, money)
         } else {
-            mMoneyFormatter.applyTintedExpense(holder.mMoneyTextView, currency, money);
+            mMoneyFormatter.applyTintedExpense(holder.mMoneyTextView, currency, money)
         }
-        holder.mSecondaryTextView.setText(cursor.getString(mIndexDescription));
+        holder.mSecondaryTextView.text = cursor.getString(mIndexDescription)
         if (cursor.isNull(mIndexNextOccurrence)) {
-            holder.mDateTextView.setText(R.string.hint_recurrence_finished);
+            holder.mDateTextView.setText(R.string.hint_recurrence_finished)
         } else {
-            Date nextOccurrence = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexNextOccurrence));
-            DateFormatter.applyDate(holder.mDateTextView, nextOccurrence);
+            val nextOccurrence = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexNextOccurrence))
+            DateFormatter.applyDate(holder.mDateTextView, nextOccurrence)
         }
     }
 
-    @NonNull
-    @Override
-    public RecurrentTransactionViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_transaction_item, parent, false);
-        return new RecurrentTransactionViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecurrentTransactionViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_transaction_item, parent, false)
+        return RecurrentTransactionViewHolder(itemView)
     }
 
-    /*package-local*/ class RecurrentTransactionViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class RecurrentTransactionViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private TextView mMoneyTextView;
-        private TextView mSecondaryTextView;
-        private TextView mDateTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        internal val mDateTextView: TextView = itemView.findViewById(R.id.date_text_view)
 
-        /*package-local*/ RecurrentTransactionViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            mDateTextView = itemView.findViewById(R.id.date_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onRecurrentTransactionClick(cursor.getLong(mIndexId));
+                    mActionListener.onRecurrentTransactionClick(cursor.getLong(mIndexId))
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onRecurrentTransactionClick(long id);
+        fun onRecurrentTransactionClick(id: Long)
     }
 }
