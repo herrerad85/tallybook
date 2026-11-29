@@ -17,64 +17,53 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.fragment.single.PeriodDetailFlowFragment;
-import com.oriondev.moneywallet.ui.fragment.single.PeriodDetailSummaryFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.fragment.single.PeriodDetailFlowFragment
+import com.oriondev.moneywallet.ui.fragment.single.PeriodDetailSummaryFragment
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 09/04/18.
  */
-public class PeriodViewPagerAdapter extends FragmentPagerAdapter {
+class PeriodViewPagerAdapter : FragmentPagerAdapter {
 
-    private final Context mContext;
-    private final Date mStartDate;
-    private final Date mEndDate;
+    private val mContext: Context
+    private val mStartDate: Date?
+    private val mEndDate: Date?
 
-    public PeriodViewPagerAdapter(FragmentManager fm, Context context, Date startDate, Date endDate) {
-        super(fm);
-        mContext = context;
-        mStartDate = startDate;
-        mEndDate = endDate;
+    constructor(fm: FragmentManager, context: Context, startDate: Date?, endDate: Date?) : super(fm) {
+        mContext = context
+        mStartDate = startDate
+        mEndDate = endDate
     }
 
-    @Override
-    public Fragment getItem(int position) {
-        switch (position) {
-            case 0:
-                return PeriodDetailFlowFragment.newInstance(mStartDate, mEndDate, true);
-            case 1:
-                return PeriodDetailFlowFragment.newInstance(mStartDate, mEndDate, false);
-            case 2:
-                return PeriodDetailSummaryFragment.newInstance(mStartDate, mEndDate);
-            default:
-                throw new IllegalArgumentException("Invalid position");
+    override fun getItem(position: Int): Fragment {
+        when (position) {
+            0 -> return PeriodDetailFlowFragment.newInstance(mStartDate, mEndDate, true)
+            1 -> return PeriodDetailFlowFragment.newInstance(mStartDate, mEndDate, false)
+            2 -> return PeriodDetailSummaryFragment.newInstance(mStartDate, mEndDate)
+            else -> throw IllegalArgumentException("Invalid position")
         }
     }
 
-    @Override
-    public int getCount() {
-        return 3;
+    override fun getCount(): Int {
+        return 3
     }
 
-    @Override
-    public CharSequence getPageTitle(int position) {
-        switch (position) {
-            case 0:
-                return mContext.getString(R.string.hint_incomes);
-            case 1:
-                return mContext.getString(R.string.hint_expenses);
-            case 2:
-                return mContext.getString(R.string.hint_summary);
+    override fun getPageTitle(position: Int): CharSequence? {
+        when (position) {
+            0 -> return mContext.getString(R.string.hint_incomes)
+            1 -> return mContext.getString(R.string.hint_expenses)
+            2 -> return mContext.getString(R.string.hint_summary)
         }
-        return null;
+        return null
     }
 }
