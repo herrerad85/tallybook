@@ -17,107 +17,96 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andrea on 04/03/18.
  */
-public class PersonCursorAdapter extends AbstractCursorAdapter<PersonCursorAdapter.ViewHolder> {
+class PersonCursorAdapter : AbstractCursorAdapter<PersonCursorAdapter.ViewHolder> {
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    private int mIndexId;
-    private int mIndexName;
-    private int mIndexIcon;
+    private var mIndexId = 0
+    private var mIndexName = 0
+    private var mIndexIcon = 0
 
-    public PersonCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.Person.ID);
-        mActionListener = actionListener;
+    constructor(actionListener: ActionListener?) : super(null, Contract.Person.ID) {
+        mActionListener = actionListener
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Person.ID);
-        mIndexName = cursor.getColumnIndex(Contract.Person.NAME);
-        mIndexIcon = cursor.getColumnIndex(Contract.Person.ICON);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Person.ID)
+        mIndexName = cursor.getColumnIndex(Contract.Person.NAME)
+        mIndexIcon = cursor.getColumnIndex(Contract.Person.ICON)
     }
 
-    @Override
-    public void onBindViewHolder(PersonCursorAdapter.ViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mNameTextView.setText(cursor.getString(mIndexName));
+    override fun onBindViewHolder(holder: PersonCursorAdapter.ViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mNameTextView.text = cursor.getString(mIndexName)
     }
 
-    @Override
-    public PersonCursorAdapter.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_person_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PersonCursorAdapter.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_person_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener, View.OnLongClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mNameTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mNameTextView: TextView = itemView.findViewById(R.id.primary_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mNameTextView = itemView.findViewById(R.id.primary_text_view);
-            itemView.setOnClickListener(this);
-            itemView.setOnLongClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
+            itemView.setOnLongClickListener(this)
             ViewCompat.replaceAccessibilityAction(itemView,
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
-                    itemView.getContext().getString(R.string.action_open_person_details), null);
+                    itemView.context.getString(R.string.action_open_person_details), null)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onPersonClick(cursor.getLong(mIndexId));
+                    mActionListener.onPersonClick(cursor.getLong(mIndexId))
                 }
             }
         }
 
-        @Override
-        public boolean onLongClick(View v) {
+        override fun onLongClick(v: View): Boolean {
             if (mActionListener == null) {
-                return false;
+                return false
             }
-            Cursor cursor = getSafeCursor(getAdapterPosition());
+            val cursor = getSafeCursor(adapterPosition)
             if (cursor != null) {
-                mActionListener.onPersonLongClick(cursor.getLong(mIndexId));
+                mActionListener.onPersonLongClick(cursor.getLong(mIndexId))
             }
             // Consumed whenever there is a listener to consume it. Declining it would let the
             // release that follows run performClick instead, so a long press that lost its row
             // would open the transaction list rather than the panel the user was reaching for.
-            return true;
+            return true
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onPersonClick(long id);
+        fun onPersonClick(id: Long)
 
-        void onPersonLongClick(long id);
+        fun onPersonLongClick(id: Long)
     }
 }
