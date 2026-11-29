@@ -17,91 +17,77 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.ui.fragment.primary.CategoryListFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.ui.fragment.primary.CategoryListFragment
 
 /**
  * Created by andrea on 10/02/18.
  */
-public class CategoryViewPagerAdapter extends FragmentPagerAdapter {
+class CategoryViewPagerAdapter : FragmentPagerAdapter {
 
-    private final Context mContext;
-    private final boolean mShowSubCategories;
-    private final boolean mShowSystemCategories;
-    private final Contract.CategoryType mOnlyType;
+    private val mContext: Context?
+    private val mShowSubCategories: Boolean
+    private val mShowSystemCategories: Boolean
+    private val mOnlyType: Contract.CategoryType?
 
-    public CategoryViewPagerAdapter(FragmentManager fm, Context context, boolean showSubCategories, boolean showSystemCategories) {
-        this(fm, context, showSubCategories, showSystemCategories, null);
-    }
+    constructor(fm: FragmentManager, context: Context?, showSubCategories: Boolean, showSystemCategories: Boolean) :
+            this(fm, context, showSubCategories, showSystemCategories, null)
 
     /**
      * @param onlyType the one type to show as the only page, or null for every type.
      */
-    public CategoryViewPagerAdapter(FragmentManager fm, Context context, boolean showSubCategories,
-                                    boolean showSystemCategories, Contract.CategoryType onlyType) {
-        super(fm);
-        mContext = context;
-        mShowSubCategories = showSubCategories;
-        mShowSystemCategories = showSystemCategories;
-        mOnlyType = onlyType;
+    constructor(fm: FragmentManager, context: Context?, showSubCategories: Boolean,
+                showSystemCategories: Boolean, onlyType: Contract.CategoryType?) : super(fm) {
+        mContext = context
+        mShowSubCategories = showSubCategories
+        mShowSystemCategories = showSystemCategories
+        mOnlyType = onlyType
     }
 
     /**
      * The page a type is shown on when every type is.
      */
-    private int pageOf(int position) {
+    private fun pageOf(position: Int): Int {
         if (mOnlyType == null) {
-            return position;
+            return position
         }
-        switch (mOnlyType) {
-            case INCOME:
-                return 0;
-            case EXPENSE:
-                return 1;
-            default:
-                return 2;
+        when (mOnlyType) {
+            Contract.CategoryType.INCOME -> return 0
+            Contract.CategoryType.EXPENSE -> return 1
+            else -> return 2
         }
     }
 
-    @Override
-    public Fragment getItem(int position) {
-        switch (pageOf(position)) {
-            case 0:
-                return CategoryListFragment.newInstance(Contract.CategoryType.INCOME, mShowSubCategories);
-            case 1:
-                return CategoryListFragment.newInstance(Contract.CategoryType.EXPENSE, mShowSubCategories);
-            case 2:
-                return CategoryListFragment.newInstance(Contract.CategoryType.SYSTEM, mShowSubCategories);
+    override fun getItem(position: Int): Fragment {
+        when (pageOf(position)) {
+            0 -> return CategoryListFragment.newInstance(Contract.CategoryType.INCOME, mShowSubCategories)
+            1 -> return CategoryListFragment.newInstance(Contract.CategoryType.EXPENSE, mShowSubCategories)
+            2 -> return CategoryListFragment.newInstance(Contract.CategoryType.SYSTEM, mShowSubCategories)
+            else -> throw IllegalArgumentException("Invalid adapter position: " + position)
         }
-        return null;
     }
 
-    @Override
-    public int getCount() {
+    override fun getCount(): Int {
         if (mOnlyType != null) {
-            return 1;
+            return 1
         }
-        return mShowSystemCategories ? 3 : 2;
+        return if (mShowSystemCategories) 3 else 2
     }
 
-    @Override
-    public CharSequence getPageTitle(int position) {
-        switch (pageOf(position)) {
-            case 0:
-                return mContext.getString(R.string.menu_category_tab_income);
-            case 1:
-                return mContext.getString(R.string.menu_category_tab_expense);
-            case 2:
-                return mContext.getString(R.string.menu_category_tab_system);
+    override fun getPageTitle(position: Int): CharSequence? {
+        when (pageOf(position)) {
+            0 -> return mContext!!.getString(R.string.menu_category_tab_income)
+            1 -> return mContext!!.getString(R.string.menu_category_tab_expense)
+            2 -> return mContext!!.getString(R.string.menu_category_tab_system)
         }
-        return null;
+        return null
     }
 }
