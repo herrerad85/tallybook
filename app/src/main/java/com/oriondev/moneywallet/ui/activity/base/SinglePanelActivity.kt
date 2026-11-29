@@ -17,153 +17,149 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.os.Bundle;
-import androidx.annotation.DrawableRes;
-import androidx.annotation.MenuRes;
-import androidx.annotation.StringRes;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.appcompat.widget.Toolbar;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import androidx.annotation.DrawableRes
+import androidx.annotation.MenuRes
+import androidx.annotation.StringRes
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.appcompat.widget.Toolbar
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.utils.SystemBars;
-import com.oriondev.moneywallet.utils.Utils;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.utils.SystemBars
+import com.oriondev.moneywallet.utils.Utils
 
 /**
  * Created by andrea on 09/02/18.
  */
-public abstract class SinglePanelActivity extends BaseActivity implements Toolbar.OnMenuItemClickListener {
+abstract class SinglePanelActivity : BaseActivity(), Toolbar.OnMenuItemClickListener {
 
-    private Toolbar mToolbar;
-    private FloatingActionButton mFloatingActionButton;
+    private var mToolbar: Toolbar? = null
+    private var mFloatingActionButton: FloatingActionButton? = null
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        onInflateRootLayout();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        onInflateRootLayout()
         // Only the width qualified copies of these layouts carry one.
         SystemBars.keepGuidelineBelowToolbar(findViewById(R.id.toolbar_delimiter_horizontal_guideline),
-                findViewById(R.id.primary_toolbar));
-        onSetupRootLayout();
-        onConfigureRootLayout(savedInstanceState);
-        onSetupFloatingActionButton(mFloatingActionButton);
-        onViewCreated(savedInstanceState);
-        setupToolbar();
+                findViewById(R.id.primary_toolbar))
+        onSetupRootLayout()
+        onConfigureRootLayout(savedInstanceState)
+        onSetupFloatingActionButton(mFloatingActionButton)
+        onViewCreated(savedInstanceState)
+        setupToolbar()
     }
 
-    protected void onInflateRootLayout() {
-        setContentView(R.layout.activity_single_panel);
+    protected open fun onInflateRootLayout() {
+        setContentView(R.layout.activity_single_panel)
     }
 
-    protected void onSetupRootLayout() {
-        mToolbar = findViewById(R.id.primary_toolbar);
-        mFloatingActionButton = findViewById(R.id.floating_action_button);
+    protected fun onSetupRootLayout() {
+        mToolbar = findViewById(R.id.primary_toolbar)
+        mFloatingActionButton = findViewById(R.id.floating_action_button)
     }
 
-    private void setupToolbar() {
-        int titleRes = getActivityTitleRes();
+    private fun setupToolbar() {
+        val titleRes = getActivityTitleRes()
         if (titleRes > 0) {
-            mToolbar.setTitle(getActivityTitleRes());
+            mToolbar!!.setTitle(getActivityTitleRes())
         }
-        int iconRes = getNavigationIcon();
+        val iconRes = getNavigationIcon()
         if (iconRes > 0) {
-            mToolbar.setNavigationIcon(getNavigationIcon());
-            mToolbar.setNavigationContentDescription(R.string.hint_navigate_up);
-            mToolbar.setNavigationOnClickListener(new View.OnClickListener() {
+            mToolbar!!.setNavigationIcon(getNavigationIcon())
+            mToolbar!!.setNavigationContentDescription(R.string.hint_navigate_up)
+            mToolbar!!.setNavigationOnClickListener(object : View.OnClickListener {
 
-                @Override
-                public void onClick(View view) {
-                    onBackPressed();
+                override fun onClick(view: View) {
+                    onBackPressed()
                 }
 
-            });
+            })
         }
-        int menuRes = onInflateMenu();
+        val menuRes = onInflateMenu()
         if (menuRes > 0) {
-            mToolbar.inflateMenu(menuRes);
-            mToolbar.setOnMenuItemClickListener(this);
-            onMenuCreated(mToolbar.getMenu());
+            mToolbar!!.inflateMenu(menuRes)
+            mToolbar!!.setOnMenuItemClickListener(this)
+            onMenuCreated(mToolbar!!.menu)
         }
-        onToolbarReady(mToolbar);
+        onToolbarReady(mToolbar)
     }
 
-    protected void onConfigureRootLayout(Bundle savedInstanceState) {
-        LayoutInflater inflater = getLayoutInflater();
-        ViewGroup parent = Utils.findViewGroupByIds(this,
+    protected open fun onConfigureRootLayout(savedInstanceState: Bundle?) {
+        val inflater = layoutInflater
+        val parent = Utils.findViewGroupByIds(this,
                 R.id.primary_panel_container_frame_layout,
                 R.id.primary_panel_container_card_view,
                 R.id.primary_panel_container_linear_layout,
                 R.id.primary_panel_container_coordinator_layout
-        );
-        onCreatePanelView(inflater, parent, savedInstanceState);
+        )
+        onCreatePanelView(inflater, parent, savedInstanceState)
     }
 
-    protected void onSetupFloatingActionButton(FloatingActionButton floatingActionButton) {
+    protected open fun onSetupFloatingActionButton(floatingActionButton: FloatingActionButton?) {
         if (floatingActionButton != null) {
             if (isFloatingActionButtonEnabled()) {
-                floatingActionButton.setOnClickListener(new View.OnClickListener() {
+                floatingActionButton.setOnClickListener(object : View.OnClickListener {
 
-                    @Override
-                    public void onClick(View view) {
-                        onFloatingActionButtonClick();
+                    override fun onClick(view: View) {
+                        onFloatingActionButtonClick()
                     }
 
-                });
+                })
             } else {
-                floatingActionButton.setVisibility(View.GONE);
+                floatingActionButton.visibility = View.GONE
             }
         }
     }
 
-    protected abstract void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState);
+    protected abstract fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?)
 
-    protected void onViewCreated(Bundle savedInstanceState) {
-
-    }
-
-    protected void onMenuCreated(Menu menu) {
+    protected open fun onViewCreated(savedInstanceState: Bundle?) {
 
     }
 
-    protected void onToolbarReady(Toolbar toolbar) {
+    protected open fun onMenuCreated(menu: Menu) {
+
+    }
+
+    protected open fun onToolbarReady(toolbar: Toolbar?) {
 
     }
 
     @StringRes
-    protected abstract int getActivityTitleRes();
+    protected abstract fun getActivityTitleRes(): Int
 
-    protected void setToolbarSubtitle(String subtitle) {
+    protected fun setToolbarSubtitle(subtitle: String?) {
         if (mToolbar != null) {
-            mToolbar.setSubtitle(subtitle);
+            mToolbar!!.subtitle = subtitle
         }
     }
 
     @DrawableRes
-    protected int getNavigationIcon() {
-        return R.drawable.ic_arrow_back_black_24dp;
+    protected fun getNavigationIcon(): Int {
+        return R.drawable.ic_arrow_back_black_24dp
     }
 
     @MenuRes
-    protected int onInflateMenu() {
-        return 0;
+    protected open fun onInflateMenu(): Int {
+        return 0
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        return false;
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        return false
     }
 
-    protected boolean isFloatingActionButtonEnabled() {
-        return true;
+    protected open fun isFloatingActionButtonEnabled(): Boolean {
+        return true
     }
 
-    protected void onFloatingActionButtonClick() {
+    protected open fun onFloatingActionButtonClick() {
         // override this method if you have to handle the floating action button click event
     }
 }
