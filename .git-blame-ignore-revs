@@ -456,3 +456,141 @@ b216ae9088306c8447582da03c105c1041b72a09
 6d7eb8824361660f7f1ac4d8c1e4b6eef759273a
 # Convert ThemedViewPagerIndicator to Kotlin
 68c795ec8e8548a99dae07f88a1e9acebd35b34f
+# Convert CategoryChildIndicatorTest to Kotlin
+a0711a8de838b586814400f26fab9fe905a3fc9b
+# Convert CalendarMonthRowTest to Kotlin
+8f2e324b89231d21eaa08f37d7c19e4f9be7277e
+# Convert CalendarStripDigitsTest to Kotlin
+5dd98854e202c95c50fc58bb9b0c1c627f447cd8
+# Convert PieChartPercentDigitsTest to Kotlin
+ec17fa47606d7dd9d5be92f4bb63131ffc29e8f6
+# Convert MaterialEditTextTest to Kotlin
+ae7f5e32dde81b8b206d82c032c7b69be79a42f5
+# Convert UtilsTest to Kotlin
+60ff9748489932a90960a585d0e0e8adcf27ded2
+# Convert AppBarLiftColorTest to Kotlin
+436f2e7ab40bd97f513bd49c1573a36d6e356a08
+# Convert DeepDarkThemeTest to Kotlin
+544bdb8c6b0824000d45884040b82e0c8923a512
+# Convert FollowSystemThemeTest to Kotlin
+7ed4841e9df5bca7aaaf606839539282bb615ed1
+# Convert ThemePreviewTest to Kotlin
+21a9bfcbd700347c2b1c431e24bf72fa7395bef1
+# Convert ThemedDialogDarkModeTest to Kotlin
+f73d0625bf29b746f1b2dbb54e4e095e7fe4fcf7
+# Convert ThemedDialogSecureFlagTest to Kotlin
+a579f452e39884ef39e4e4facde96c079a4d263b
+# Convert BarChartViewPagerAdapter to Kotlin
+12d4ac999fa6c70876ee482fe33f09765b4a0fbb
+# Convert BudgetViewPagerAdapter to Kotlin
+ce3eb34930c095d6d3fe50e7a918b2f57d2d8afd
+# Convert CategoryViewPagerAdapter to Kotlin
+c15ee944b24ccb5ca14a82eeb7d61b7a1df7f74a
+# Convert DebtViewPagerAdapter to Kotlin
+6bbc846cb01eedb1db52ac21ba5263fa54881f76
+# Convert EventViewPagerAdapter to Kotlin
+78ac9efd3476869ecd75609b3a66fd997763d744
+# Convert ModelViewPagerAdapter to Kotlin
+4cf5bfc6d39fa1bdba4ef782e895449203272d68
+# Convert OverviewChartViewPagerAdapter to Kotlin
+c8deb5833c966eec14e5af8e98a75d7e20fec03c
+# Convert PeriodViewPagerAdapter to Kotlin
+87198aa1ddcf63981e735e4d4012848c5dc0f0ec
+# Convert PieChartViewPagerAdapter to Kotlin
+cd1cc5499714f3c9db988f69c53f0db5ed3e4fec
+# Convert RecurrenceViewPagerAdapter to Kotlin
+1136167476d12437c8f6f9031cd082e1f121fc7f
+# Convert SavingViewPagerAdapter to Kotlin
+516edfbafd8b08c5250b21e20699112fb5e74837
+# Convert TransactionViewPagerAdapter to Kotlin
+5c2b3efb9be971ee2002d84a30757520abf5c34a
+# Convert BackupFileAdapter to Kotlin
+cfdb7e43a74e1c01964a93baecaa19f8242f780d
+# Convert BackupServiceAdapter to Kotlin
+032f94c96c1493b3188d4ed788b2128a6da29d6b
+# Convert BudgetTypeSelectorAdapter to Kotlin
+45bb93f1519ba19edf454040e3cbaa6973198ad4
+# Convert ChangeLogAdapter to Kotlin
+d9a8ccc2f16239b998b65be2865acbf0d6d6215a
+# Convert DataFormatSelectorAdapter to Kotlin
+998d47c27d99c7f4bf277f8a863a9404031e5d37
+# Convert IconAdapter to Kotlin
+3776a3e510fa104d58bded2f64a7f7fff993208d
+# Convert LicenseAdapter to Kotlin
+2c3812403de41c8e9dfa34db72b26488987502e5
+# Convert PeriodDetailFlowAdapter to Kotlin
+1270572cf3913523ee04d903c90d8d539d910403
+# Convert ReorderAccessibilityDelegate to Kotlin
+1d0450f121f2effdbe5380d3e9bb4d13524f1bf3
+# Convert SettingCategoryAdapter to Kotlin
+263125c89b00a7a5d05fde71594b2498e5e957ae
+# Convert AbstractCursorAdapter to Kotlin
+f2669b549726c74f8870913320903598697232ec
+# Convert CategoryRuleCursorAdapter to Kotlin
+7b75363e11754ed25ad0955682527dd4d0374ed6
+# Convert CategoryRuleSortCursorAdapter to Kotlin
+f4fac9e27b6f279a5d824619ee18b9dfe20df8e9
+# Convert CategorySortCursorAdapter to Kotlin
+638d4e0f105b25eca6e4d19b63bc85ce5d88ad30
+# Convert CurrencyCursorAdapter to Kotlin
+f7fd96e5d2fb4caa7010e06115f3ae70f912f801
+# Convert EventCursorAdapter to Kotlin
+1c46fbb74a564f0496cdcde9b4de8e42ee25ed81
+# Convert EventSelectorCursorAdapter to Kotlin
+1ad1113061b08423812c825fa1cff13419ec8b9e
+# Convert ParentCategorySelectorCursorAdapter to Kotlin
+8bddb200950c06e43aec811d79b5ba4081b70f35
+# Convert PeopleSelectorCursorAdapter to Kotlin
+461d8266816a4c73545e6d8da45a8d56edd7158d
+# Convert PersonCursorAdapter to Kotlin
+757fbc62ba6dbd1214fcb3cff057841c3853015b
+# Convert PlaceCursorAdapter to Kotlin
+5f144978768990ab2df3ca7319aac432b26a2699
+# Convert PlaceSelectorCursorAdapter to Kotlin
+327e9b17aecd21f7cbac0ec3ea91a955fb54a1d5
+# Convert WalletCursorAdapter to Kotlin
+4a7d9895997ea936db2a292d1d1efcae3ae4d1b5
+# Convert WalletSelectorCursorAdapter to Kotlin
+bef27492347963d4ee428f4db05d7fdb7408222f
+# Convert WalletSortCursorAdapter to Kotlin
+b1d84b9fce6a3ba9c34a8a2fb2ae8e4960508098
+# Convert BudgetCursorAdapter to Kotlin
+1dc0a7daad0ec3e5466f5812beecaf1f0e2d607b
+# Convert CategoryCursorAdapter to Kotlin
+a362c36987c9499225abfa3cc82745930361f7b6
+# Convert DebtCursorAdapter to Kotlin
+bc431da078a544ae82307e078791ae8820b3eb35
+# Convert RecurrentTransactionCursorAdapter to Kotlin
+5a3f3ec5849896b863570b22b196dabc86993059
+# Convert RecurrentTransferCursorAdapter to Kotlin
+5e27b21d6931465e36dba153ae1afadb9e290f35
+# Convert SavingCursorAdapter to Kotlin
+992d1b77771f8634de5e6fef747c1197df902255
+# Convert TransactionModelCursorAdapter to Kotlin
+c1ad7c71925d05f0ae9387e565d59b2a9a6c72fa
+# Convert TransferModelCursorAdapter to Kotlin
+d2a6f071dad504c965dd7e70af7ae40989d3dcb9
+# Convert OverviewItemAdapter to Kotlin
+db360e64b20c0b6f512450cf01f7c64dab2b23f2
+# Convert PeriodDetailSummaryAdapter to Kotlin
+a9982b653e77ad50bf8ee2c4d996d6a4db5bc5bc
+# Convert TransactionCursorAdapter to Kotlin
+6f70fcb4054d6d86cf335fca967d202b1d855877
+# Convert TransferCursorAdapter to Kotlin
+5c37535ff5d5561d9ad8e5ebb857f3d344045602
+# Convert ThemedActivity to Kotlin
+607ce312806ca59d9e6e84d8773e0720fcc9b3bf
+# Convert BaseActivity to Kotlin
+7ba8becfb9337a1197009c8137e4fa1696097848
+# Convert MultiPanelActivity to Kotlin
+38a09e9af068f000739489daefd5b925bfe35daf
+# Convert SinglePanelActivity to Kotlin
+40ed256f63222650431a0c75297fb985b2ecf7c4
+# Convert SinglePanelAppBarActivity to Kotlin
+2e71e249255ecaebb38ed47d9688d1a8708c1fc2
+# Convert SinglePanelScrollActivity to Kotlin
+86fc251649b7ea54e8567621d75f504f13f7e6fc
+# Convert SinglePanelSimpleListActivity to Kotlin
+33394eaf994f872e48d281e8a81f8f65b09d6739
+# Convert SinglePanelViewPagerActivity to Kotlin
+1a3b73e46a4d5c2e9ba65c7d7aee3003bbe2a16e
