@@ -17,46 +17,40 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.fragment.primary.EventListFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.fragment.primary.EventListFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class EventViewPagerAdapter extends FragmentPagerAdapter {
+class EventViewPagerAdapter : FragmentPagerAdapter {
 
-    private final Context mContext;
+    private val mContext: Context?
 
-    public EventViewPagerAdapter(FragmentManager fm, Context context) {
-        super(fm);
-        mContext = context;
+    constructor(fm: FragmentManager, context: Context?) : super(fm) {
+        mContext = context
     }
 
-    @Override
-    public Fragment getItem(int position) {
-        return EventListFragment.newInstance(position == 1);
+    override fun getItem(position: Int): Fragment {
+        return EventListFragment.newInstance(position == 1)
     }
 
-    @Override
-    public int getCount() {
-        return 2;
+    override fun getCount(): Int {
+        return 2
     }
 
-    @Override
-    public CharSequence getPageTitle(int position) {
-        switch (position) {
-            case 0:
-                return mContext.getString(R.string.menu_event_tab_running);
-            case 1:
-                return mContext.getString(R.string.menu_event_tab_completed);
+    override fun getPageTitle(position: Int): CharSequence? {
+        when (position) {
+            0 -> return mContext!!.getString(R.string.menu_event_tab_running)
+            1 -> return mContext!!.getString(R.string.menu_event_tab_completed)
         }
-        return null;
+        return null
     }
 }
