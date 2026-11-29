@@ -17,142 +17,127 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import android.view.LayoutInflater;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.view.ViewCompat
+import androidx.recyclerview.widget.RecyclerView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayList
 
-public class CategoryRuleSortCursorAdapter extends AbstractCursorAdapter<CategoryRuleSortCursorAdapter.RuleViewHolder> {
+class CategoryRuleSortCursorAdapter : AbstractCursorAdapter<CategoryRuleSortCursorAdapter.RuleViewHolder> {
 
-    private int mIndexRuleId;
-    private int mIndexPattern;
-    private int mIndexCategoryName;
+    private var mIndexRuleId = 0
+    private var mIndexPattern = 0
+    private var mIndexCategoryName = 0
 
-    private final CategoryRuleSortListener mListener;
-    private final List<Integer> mSortedIndices;
-    private final ReorderAccessibilityDelegate mReorderDelegate = new ReorderAccessibilityDelegate(this::moveItem);
+    private val mListener: CategoryRuleSortListener?
+    private val mSortedIndices: MutableList<Int>
+    private val mReorderDelegate = ReorderAccessibilityDelegate(this::moveItem)
 
-    public CategoryRuleSortCursorAdapter(CategoryRuleSortListener listener) {
-        super(null, Contract.CategoryRule.ID);
-        mListener = listener;
-        mSortedIndices = new ArrayList<>();
+    constructor(listener: CategoryRuleSortListener?) : super(null, Contract.CategoryRule.ID) {
+        mListener = listener
+        mSortedIndices = ArrayList()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexRuleId = cursor.getColumnIndex(Contract.CategoryRule.ID);
-        mIndexPattern = cursor.getColumnIndex(Contract.CategoryRule.PATTERN);
-        mIndexCategoryName = cursor.getColumnIndex(Contract.CategoryRule.CATEGORY_NAME);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexRuleId = cursor.getColumnIndex(Contract.CategoryRule.ID)
+        mIndexPattern = cursor.getColumnIndex(Contract.CategoryRule.PATTERN)
+        mIndexCategoryName = cursor.getColumnIndex(Contract.CategoryRule.CATEGORY_NAME)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull RuleViewHolder holder, int position) {
-        ViewCompat.setAccessibilityDelegate(holder.itemView, mReorderDelegate);
-        if (position >= 0 && position < mSortedIndices.size()) {
-            super.onBindViewHolder(holder, mSortedIndices.get(position));
+    override fun onBindViewHolder(holder: RuleViewHolder, position: Int) {
+        ViewCompat.setAccessibilityDelegate(holder.itemView, mReorderDelegate)
+        if (position >= 0 && position < mSortedIndices.size) {
+            super.onBindViewHolder(holder, mSortedIndices[position])
         }
     }
 
-    @Override
-    public void onBindViewHolder(RuleViewHolder holder, Cursor cursor) {
-        holder.mPatternTextView.setText(cursor.getString(mIndexPattern));
-        holder.mCategoryTextView.setText(cursor.getString(mIndexCategoryName));
+    override fun onBindViewHolder(holder: RuleViewHolder, cursor: Cursor) {
+        holder.mPatternTextView.text = cursor.getString(mIndexPattern)
+        holder.mCategoryTextView.text = cursor.getString(mIndexCategoryName)
     }
 
-    @NonNull
-    @Override
-    public RuleViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_category_rule_sort_item, parent, false);
-        itemView.setFocusable(true);
-        return new RuleViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RuleViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_category_rule_sort_item, parent, false)
+        itemView.isFocusable = true
+        return RuleViewHolder(itemView)
     }
 
-    @Override
-    public long getItemId(int position) {
-        if (position >= 0 && position < mSortedIndices.size()) {
-            return super.getItemId(mSortedIndices.get(position));
+    override fun getItemId(position: Int): Long {
+        if (position >= 0 && position < mSortedIndices.size) {
+            return super.getItemId(mSortedIndices[position])
         }
-        return 0L;
+        return 0L
     }
 
-    @Override
-    public Cursor swapCursor(Cursor newCursor) {
-        if (newCursor == getCursor()) {
-            return null;
+    override fun swapCursor(newCursor: Cursor?): Cursor? {
+        if (newCursor === getCursor()) {
+            return null
         }
-        Cursor oldCursor = super.swapCursor(newCursor);
-        mSortedIndices.clear();
+        val oldCursor = super.swapCursor(newCursor)
+        mSortedIndices.clear()
         if (newCursor != null) {
-            for (int i = 0; i < newCursor.getCount(); i++) {
-                mSortedIndices.add(i);
+            for (i in 0 until newCursor.count) {
+                mSortedIndices.add(i)
             }
         }
-        return oldCursor;
+        return oldCursor
     }
 
-    public boolean moveItem(int from, int to) {
-        if (Math.min(from, to) >= 0 && Math.max(from, to) < mSortedIndices.size()) {
-            mSortedIndices.add(to, mSortedIndices.remove(from));
-            notifyItemMoved(from, to);
-            return true;
+    fun moveItem(from: Int, to: Int): Boolean {
+        if (Math.min(from, to) >= 0 && Math.max(from, to) < mSortedIndices.size) {
+            mSortedIndices.add(to, mSortedIndices.removeAt(from))
+            notifyItemMoved(from, to)
+            return true
         }
-        return false;
+        return false
     }
 
-    public List<Long> getSortedCategoryRuleIds() {
-        List<Long> ruleIds = new ArrayList<>();
-        for (int i = 0; i < mSortedIndices.size(); i++) {
-            Cursor cursor = getSafeCursor(mSortedIndices.get(i));
+    fun getSortedCategoryRuleIds(): List<Long> {
+        val ruleIds: MutableList<Long> = ArrayList()
+        for (i in 0 until mSortedIndices.size) {
+            val cursor = getSafeCursor(mSortedIndices[i])
             if (cursor != null) {
-                ruleIds.add(cursor.getLong(mIndexRuleId));
+                ruleIds.add(cursor.getLong(mIndexRuleId))
             }
         }
-        return ruleIds;
+        return ruleIds
     }
 
-    /*package-local*/ class RuleViewHolder extends RecyclerView.ViewHolder implements View.OnTouchListener {
+    inner class RuleViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnTouchListener {
 
-        private TextView mPatternTextView;
-        private TextView mCategoryTextView;
-        private ImageView mActionImageView;
+        internal val mPatternTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mCategoryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        private val mActionImageView: ImageView = itemView.findViewById(R.id.action_image_view)
 
-        /*package-local*/ RuleViewHolder(View itemView) {
-            super(itemView);
-            mPatternTextView = itemView.findViewById(R.id.primary_text_view);
-            mCategoryTextView = itemView.findViewById(R.id.secondary_text_view);
-            mActionImageView = itemView.findViewById(R.id.action_image_view);
-            mActionImageView.setOnTouchListener(this);
+        init {
+            mActionImageView.setOnTouchListener(this)
         }
 
-        @Override
-        public boolean onTouch(View v, MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        override fun onTouch(v: View, event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                 if (mListener != null) {
-                    mListener.onCategoryRuleDragStarted(this);
+                    mListener.onCategoryRuleDragStarted(this)
                 }
             }
-            return false;
+            return false
         }
     }
 
-    public interface CategoryRuleSortListener {
+    interface CategoryRuleSortListener {
 
-        void onCategoryRuleDragStarted(RecyclerView.ViewHolder viewHolder);
+        fun onCategoryRuleDragStarted(viewHolder: RecyclerView.ViewHolder)
     }
 }
