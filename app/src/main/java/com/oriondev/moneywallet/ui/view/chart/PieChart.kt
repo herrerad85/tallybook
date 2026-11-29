@@ -151,7 +151,7 @@ open class PieChart : View {
      * The label drawn on a wedge, in the digits and the percent sign of the language the app
      * is in. Package visible so the test can read it.
      */
-    fun percentLabel(sweepAngle: Float): String {
+    internal fun percentLabel(sweepAngle: Float): String {
         return mPercentFormat!!.format(Math.round(sweepAngle * 100 / 360f) / 100.0)
     }
 

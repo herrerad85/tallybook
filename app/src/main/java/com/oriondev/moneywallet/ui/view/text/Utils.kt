@@ -30,7 +30,7 @@ import android.view.View
 /**
  * Created by andrea on 30/01/18.
  */
-object Utils {
+internal object Utils {
 
     internal fun getPixels(dp: Int, resources: Resources): Float {
         return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp.toFloat(), resources.displayMetrics)
