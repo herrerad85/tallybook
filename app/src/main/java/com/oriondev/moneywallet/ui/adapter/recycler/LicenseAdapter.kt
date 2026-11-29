@@ -17,77 +17,68 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.License;
-
-import java.util.List;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.License
 
 /**
  * Created by andrea on 31/03/18.
  */
-public class LicenseAdapter extends RecyclerView.Adapter<LicenseAdapter.ViewHolder> {
+class LicenseAdapter : RecyclerView.Adapter<LicenseAdapter.ViewHolder> {
 
-    private final Controller mController;
-    private List<License> mLicenses;
+    private val mController: Controller?
+    private var mLicenses: List<License>? = null
 
-    public LicenseAdapter(Controller controller) {
-        mController = controller;
+    constructor(controller: Controller?) {
+        mController = controller
     }
 
-    public void setLicenses(List<License> licenses) {
-        mLicenses = licenses;
-        notifyDataSetChanged();
+    fun setLicenses(licenses: List<License>?) {
+        mLicenses = licenses
+        notifyDataSetChanged()
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View view = inflater.inflate(R.layout.adapter_license_item, parent, false);
-        return new ViewHolder(view);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val view = inflater.inflate(R.layout.adapter_license_item, parent, false)
+        return ViewHolder(view)
     }
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        License license = mLicenses.get(position);
-        holder.mPrimaryTextView.setText(license.getName());
-        holder.mSecondaryTextView.setText(license.getTypeName());
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val license = mLicenses!![position]
+        holder.mPrimaryTextView.text = license.getName()
+        holder.mSecondaryTextView.text = license.getTypeName()
     }
 
-    @Override
-    public int getItemCount() {
-        return mLicenses!= null ? mLicenses.size() : 0;
+    override fun getItemCount(): Int {
+        return if (mLicenses != null) mLicenses!!.size else 0
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private TextView mPrimaryTextView;
-        private TextView mSecondaryTextView;
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
 
-        public ViewHolder(View itemView) {
-            super(itemView);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSecondaryTextView = itemView.findViewById(R.id.secondary_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mController != null) {
-                mController.onLicenseClick(mLicenses.get(getAdapterPosition()));
+                mController.onLicenseClick(mLicenses!![adapterPosition])
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onLicenseClick(License license);
+        fun onLicenseClick(license: License)
     }
 }
