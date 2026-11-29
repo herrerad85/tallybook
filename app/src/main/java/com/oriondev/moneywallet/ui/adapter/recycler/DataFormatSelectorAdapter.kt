@@ -1,89 +1,79 @@
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.DataFormat;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.DataFormat
 
 /**
  * Created by andrea on 20/12/18.
  */
-public class DataFormatSelectorAdapter extends RecyclerView.Adapter<DataFormatSelectorAdapter.ViewHolder> {
+class DataFormatSelectorAdapter : RecyclerView.Adapter<DataFormatSelectorAdapter.ViewHolder> {
 
-    private final DataFormat[] mDataFormats;
-    private final Controller mController;
+    private val mDataFormats: Array<DataFormat>?
+    private val mController: Controller?
 
-    public DataFormatSelectorAdapter(DataFormat[] dataFormats, Controller controller) {
-        mDataFormats = dataFormats;
-        mController = controller;
+    constructor(dataFormats: Array<DataFormat>?, controller: Controller?) {
+        mDataFormats = dataFormats
+        mController = controller
     }
 
-    @NonNull
-    @Override
-    public DataFormatSelectorAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_data_format_selector_item, parent, false);
-        return new DataFormatSelectorAdapter.ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataFormatSelectorAdapter.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_data_format_selector_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull DataFormatSelectorAdapter.ViewHolder holder, int position) {
-        DataFormat dataFormat = mDataFormats[position];
-        switch (dataFormat) {
-            case CSV:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_csv_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_data_format_csv);
-                break;
-            case XLS:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_xls_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_data_format_xls);
-                break;
-            case PDF:
-                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_pdf_24dp);
-                holder.mPrimaryTextView.setText(R.string.hint_data_format_pdf);
-                break;
+    override fun onBindViewHolder(holder: DataFormatSelectorAdapter.ViewHolder, position: Int) {
+        val dataFormat = mDataFormats!![position]
+        when (dataFormat) {
+            DataFormat.CSV -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_csv_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_data_format_csv)
+            }
+            DataFormat.XLS -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_xls_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_data_format_xls)
+            }
+            DataFormat.PDF -> {
+                holder.mAvatarImageView.setImageResource(R.drawable.ic_file_pdf_24dp)
+                holder.mPrimaryTextView.setText(R.string.hint_data_format_pdf)
+            }
         }
-        boolean selected = mController.isDataFormatSelected(dataFormat);
-        holder.mSelectorImageView.setVisibility(selected ? View.VISIBLE : View.GONE);
+        val selected = mController!!.isDataFormatSelected(dataFormat)
+        holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
     }
 
-    @Override
-    public int getItemCount() {
-        return mDataFormats != null ? mDataFormats.length : 0;
+    override fun getItemCount(): Int {
+        return if (mDataFormats != null) mDataFormats.size else 0
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    /*package-local*/ inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mPrimaryTextView;
-        private ImageView mSelectorImageView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mPrimaryTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mSelectorImageView: ImageView = itemView.findViewById(R.id.selector_image_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mPrimaryTextView = itemView.findViewById(R.id.primary_text_view);
-            mSelectorImageView = itemView.findViewById(R.id.selector_image_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
-            if (mController != null) {;
-                mController.onDataFormatSelected(mDataFormats[getAdapterPosition()]);
+        override fun onClick(v: View) {
+            if (mController != null) {
+                mController.onDataFormatSelected(mDataFormats!![adapterPosition])
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onDataFormatSelected(DataFormat dataFormat);
+        fun onDataFormatSelected(dataFormat: DataFormat)
 
-        boolean isDataFormatSelected(DataFormat dataFormat);
+        fun isDataFormatSelected(dataFormat: DataFormat): Boolean
     }
 }
