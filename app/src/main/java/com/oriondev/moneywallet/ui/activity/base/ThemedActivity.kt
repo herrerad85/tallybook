@@ -17,44 +17,40 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.annotation.SuppressLint;
-import android.app.ActivityManager;
-import android.app.UiModeManager;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.content.Context;
-import android.os.Build;
-import android.os.Bundle;
-import android.util.AttributeSet;
-import androidx.annotation.CallSuper;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.ViewGroupCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
-import android.view.View;
-import android.view.ViewGroup;
+import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.UiModeManager
+import android.graphics.BitmapFactory
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.util.AttributeSet
+import androidx.annotation.CallSuper
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.ViewGroupCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import android.view.View
+import android.view.ViewGroup
 
-import com.google.android.material.color.ColorResourcesOverride;
-import com.google.android.material.color.DynamicColors;
-import com.google.android.material.color.DynamicColorsOptions;
-import com.google.android.material.color.MaterialColorUtilitiesHelper;
-import com.google.android.material.color.utilities.Hct;
-import com.google.android.material.color.utilities.SchemeContent;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
-import com.oriondev.moneywallet.utils.SecureWindow;
-import com.oriondev.moneywallet.utils.Utils;
+import com.google.android.material.color.ColorResourcesOverride
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
+import com.google.android.material.color.MaterialColorUtilitiesHelper
+import com.google.android.material.color.utilities.Hct
+import com.google.android.material.color.utilities.SchemeContent
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.utils.SecureWindow
+import com.oriondev.moneywallet.utils.Utils
 
-import java.lang.reflect.Constructor;
-import java.util.HashMap;
-import java.util.Map;
+import java.lang.reflect.Constructor
+import java.util.HashMap
 
 /**
  * This activity is used as base activity for all the application activities.
@@ -66,19 +62,48 @@ import java.util.Map;
  * Whenever a property of the current theme changes, the observer will be notified.
  * Before the destruction the activity MUST un subscribe as observer to avoid memory leaks.
  */
-public abstract class ThemedActivity extends AppCompatActivity implements ThemeEngine.ThemeObserver {
+abstract class ThemedActivity : AppCompatActivity(), ThemeEngine.ThemeObserver {
 
-    private static final String THEMED_VIEW_PACKAGE = "com.oriondev.moneywallet.ui.view.theme.Themed";
+    companion object {
 
-    private static final Map<String, Constructor<?>> sThemedViewConstructors = new HashMap<>();
+        private const val THEMED_VIEW_PACKAGE = "com.oriondev.moneywallet.ui.view.theme.Themed"
 
-    private boolean mAppBarScrolledPastStatusBar;
+        private val sThemedViewConstructors: MutableMap<String, Constructor<*>> = HashMap()
 
-    private ThemeEngine.Mode mThemeMode;
+        /**
+         * Cached because this runs for every themed view of every inflation, and a list row can carry a
+         * dozen of them. LayoutInflater and AppCompat both keep the same kind of map for the same
+         * reason. Bounded by the number of distinct themed tags in the layouts, currently about forty,
+         * and it holds only names and constructors, so nothing with a lifecycle is retained.
+         */
+        private fun getThemedViewConstructor(name: String): Constructor<*> {
+            var constructor: Constructor<*>? = sThemedViewConstructors.get(name)
+            if (constructor == null) {
+                constructor = Class.forName(name).getConstructor(Context::class.java, AttributeSet::class.java)
+                sThemedViewConstructors.put(name, constructor)
+            }
+            return constructor
+        }
 
-    private int mSeedColorPrimary;
+        private fun isDescendant(ancestor: View, view: View): Boolean {
+            var parent: Any? = view.parent
+            while (parent is View) {
+                if (parent === ancestor) {
+                    return true
+                }
+                parent = parent.parent
+            }
+            return false
+        }
+    }
 
-    private boolean mSystemColors;
+    private var mAppBarScrolledPastStatusBar = false
+
+    private var mThemeMode: ThemeEngine.Mode? = null
+
+    private var mSeedColorPrimary = 0
+
+    private var mSystemColors = false
 
     /**
      * The XML theme for the mode, and the color roles seeded from the saved primary or taken from
@@ -86,27 +111,26 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * recreates the activity in onThemeChanged instead of repainting it. A previewed primary is not
      * saved, so it only repaints.
      */
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        mThemeMode = ThemeEngine.getTheme().getMode();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        mThemeMode = ThemeEngine.getTheme().mode
         if (mThemeMode == ThemeEngine.Mode.DARK) {
-            setTheme(R.style.MoneyWalletAppThemeDark);
+            setTheme(R.style.MoneyWalletAppThemeDark)
         } else if (mThemeMode == ThemeEngine.Mode.DEEP_DARK) {
-            setTheme(R.style.MoneyWalletAppThemeDeepDark);
+            setTheme(R.style.MoneyWalletAppThemeDeepDark)
         }
-        mSeedColorPrimary = ThemeEngine.getSavedColorPrimary();
-        mSystemColors = ThemeEngine.isSystemColorsEnabled();
+        mSeedColorPrimary = ThemeEngine.getSavedColorPrimary()
+        mSystemColors = ThemeEngine.isSystemColorsEnabled()
         if (mSystemColors) {
-            applySystemColors();
+            applySystemColors()
         } else {
-            applySeededColors();
+            applySeededColors()
         }
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState)
         // Both bars go transparent and the window stops reserving space for them, on every release
         // and not only where Android 15 enforces it, so one arrangement covers the whole range.
         // Each surface then asks for the insets it needs through SystemBars.
-        WindowCompat.enableEdgeToEdge(getWindow());
-        ThemeEngine.registerObserver(this);
+        WindowCompat.enableEdgeToEdge(window)
+        ThemeEngine.registerObserver(this)
     }
 
     /**
@@ -120,26 +144,26 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * once they are in.
      */
     @SuppressLint("RestrictedApi")
-    private void applySeededColors() {
+    private fun applySeededColors() {
         if (!DynamicColors.isDynamicColorAvailable()) {
-            return;
+            return
         }
-        float contrast = 0;
+        var contrast = 0f
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            UiModeManager uiModeManager = getSystemService(UiModeManager.class);
+            val uiModeManager = getSystemService(UiModeManager::class.java)
             if (uiModeManager != null) {
-                contrast = Math.max(0, uiModeManager.getContrast());
+                contrast = Math.max(0f, uiModeManager.contrast)
             }
         }
-        SchemeContent scheme = new SchemeContent(Hct.fromInt(mSeedColorPrimary),
-                mThemeMode != ThemeEngine.Mode.LIGHT, contrast);
-        ColorResourcesOverride override = ColorResourcesOverride.getInstance();
+        val scheme = SchemeContent(Hct.fromInt(mSeedColorPrimary),
+                mThemeMode != ThemeEngine.Mode.LIGHT, contrast.toDouble())
+        val override = ColorResourcesOverride.getInstance()
         if (override == null || !override.applyIfPossible(this,
-                MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme))) {
-            return;
+                        MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme))) {
+            return
         }
         if (mThemeMode == ThemeEngine.Mode.DEEP_DARK) {
-            getTheme().applyStyle(R.style.ThemeOverlay_MoneyWallet_DeepDark, true);
+            getTheme().applyStyle(R.style.ThemeOverlay_MoneyWallet_DeepDark, true)
         }
     }
 
@@ -147,14 +171,14 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * The wallpaper colors also set the surfaces, so deep dark puts its black surfaces back, but
      * only once the library has applied them.
      */
-    private void applySystemColors() {
-        DynamicColors.applyToActivityIfAvailable(this, new DynamicColorsOptions.Builder()
-                .setOnAppliedCallback(activity -> {
+    private fun applySystemColors() {
+        DynamicColors.applyToActivityIfAvailable(this, DynamicColorsOptions.Builder()
+                .setOnAppliedCallback { activity ->
                     if (mThemeMode == ThemeEngine.Mode.DEEP_DARK) {
-                        getTheme().applyStyle(R.style.ThemeOverlay_MoneyWallet_DeepDark, true);
+                        getTheme().applyStyle(R.style.ThemeOverlay_MoneyWallet_DeepDark, true)
                     }
-                })
-                .build());
+                }
+                .build())
     }
 
     /**
@@ -169,77 +193,56 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * onApplyTheme was running on nothing at all until the user changed a theme setting, which is
      * the one thing that walks the tree.
      */
-    @Override
-    public View onCreateView(View parent, String name, Context context, AttributeSet attrs) {
-        View themed = onCreateThemedView(name, context, attrs);
+    override fun onCreateView(parent: View?, name: String, context: Context, attrs: AttributeSet): View? {
+        val themed = onCreateThemedView(name, context, attrs)
         if (themed != null) {
-            return themed;
+            return themed
         }
-        return super.onCreateView(parent, name, context, attrs);
+        return super.onCreateView(parent, name, context, attrs)
     }
 
-    private View onCreateThemedView(String name, Context context, AttributeSet attrs) {
+    private fun onCreateThemedView(name: String, context: Context, attrs: AttributeSet): View? {
         if (!name.startsWith(THEMED_VIEW_PACKAGE)) {
-            return null;
+            return null
         }
-        View view;
+        val view: View
         try {
-            view = (View) getThemedViewConstructor(name).newInstance(context, attrs);
-        } catch (Exception e) {
+            view = getThemedViewConstructor(name).newInstance(context, attrs) as View
+        } catch (e: Exception) {
             // let the normal inflation path build it: it uses the same constructor and will report
             // a genuinely missing class or constructor far better than this can
-            e.printStackTrace();
-            return null;
+            e.printStackTrace()
+            return null
         }
         // deliberately outside the catch above. A view that was built correctly is worth keeping
         // even if theming it fails, and rebuilding it would run its constructor a second time
-        ThemeEngine.applyTheme(view, false);
-        return view;
+        ThemeEngine.applyTheme(view, false)
+        return view
     }
 
-    /**
-     * Cached because this runs for every themed view of every inflation, and a list row can carry a
-     * dozen of them. LayoutInflater and AppCompat both keep the same kind of map for the same
-     * reason. Bounded by the number of distinct themed tags in the layouts, currently about forty,
-     * and it holds only names and constructors, so nothing with a lifecycle is retained.
-     */
-    private static Constructor<?> getThemedViewConstructor(String name) throws Exception {
-        Constructor<?> constructor = sThemedViewConstructors.get(name);
-        if (constructor == null) {
-            constructor = Class.forName(name).getConstructor(Context.class, AttributeSet.class);
-            sThemedViewConstructors.put(name, constructor);
-        }
-        return constructor;
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        onThemeSetup(ThemeEngine.getTheme())
     }
 
-    @Override
-    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-        onThemeSetup(ThemeEngine.getTheme());
+    override fun onResume() {
+        super.onResume()
+        SecureWindow.update(window)
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        SecureWindow.update(getWindow());
+    override fun setContentView(layoutResID: Int) {
+        super.setContentView(layoutResID)
+        applyKeyboardInset()
     }
 
-    @Override
-    public void setContentView(int layoutResID) {
-        super.setContentView(layoutResID);
-        applyKeyboardInset();
+    override fun setContentView(view: View?) {
+        super.setContentView(view)
+        applyKeyboardInset()
     }
 
-    @Override
-    public void setContentView(View view) {
-        super.setContentView(view);
-        applyKeyboardInset();
-    }
-
-    @Override
-    public void setContentView(View view, ViewGroup.LayoutParams params) {
-        super.setContentView(view, params);
-        applyKeyboardInset();
+    override fun setContentView(view: View?, params: ViewGroup.LayoutParams?) {
+        super.setContentView(view, params)
+        applyKeyboardInset()
     }
 
     /**
@@ -254,46 +257,44 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * several windows where a drawer and a panel are siblings. It does nothing from Android 11 up,
      * where the platform already hands every child the same insets.
      */
-    private void applyKeyboardInset() {
-        final View content = findViewById(android.R.id.content);
+    private fun applyKeyboardInset() {
+        val content: View? = findViewById(android.R.id.content)
         if (content == null) {
-            return;
+            return
         }
-        ViewGroupCompat.installCompatInsetsDispatch(content);
-        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-            int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-            int bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            view.setPadding(0, 0, 0, Math.max(keyboard - bars, 0));
-            return insets;
-        });
-        content.requestApplyInsets();
+        ViewGroupCompat.installCompatInsetsDispatch(content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            view.setPadding(0, 0, 0, Math.max(keyboard - bars, 0))
+            insets
+        }
+        content.requestApplyInsets()
     }
 
-    @Override
-    protected void onDestroy() {
+    override fun onDestroy() {
         // Before the teardown, not after it: a fragment being torn down inside super.onDestroy
         // can change the theme, and this activity is in no state to be repainted.
-        ThemeEngine.unregisterObserver(this);
-        super.onDestroy();
+        ThemeEngine.unregisterObserver(this)
+        super.onDestroy()
     }
 
-    @Override
-    public void onThemeChanged(ITheme theme) {
-        if (theme.getMode() != mThemeMode) {
-            recreate();
-            return;
+    override fun onThemeChanged(theme: ITheme?) {
+        if (theme!!.mode != mThemeMode) {
+            recreate()
+            return
         }
         if (ThemeEngine.isSystemColorsEnabled() != mSystemColors) {
-            recreate();
-            return;
+            recreate()
+            return
         }
         if (DynamicColors.isDynamicColorAvailable() && !mSystemColors
                 && ThemeEngine.getSavedColorPrimary() != mSeedColorPrimary) {
-            recreate();
-            return;
+            recreate()
+            return
         }
-        ThemeEngine.applyTheme(getWindow().peekDecorView(), true);
-        onThemeSetup(theme);
+        ThemeEngine.applyTheme(window.peekDecorView(), true)
+        onThemeSetup(theme)
     }
 
     /**
@@ -302,15 +303,15 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * @param theme current theme to apply
      */
     @CallSuper
-    protected void onThemeSetup(ITheme theme) {
-        setupActivityBaseTheme(theme);
+    protected open fun onThemeSetup(theme: ITheme) {
+        setupActivityBaseTheme(theme)
     }
 
-    private void setupActivityBaseTheme(ITheme theme) {
-        onThemeSystemBarScrim(theme);
-        onThemeSystemBarIcons(theme);
-        onThemeTaskDescription(theme);
-        onThemeWindowBackground(theme);
+    private fun setupActivityBaseTheme(theme: ITheme) {
+        onThemeSystemBarScrim(theme)
+        onThemeSystemBarIcons(theme)
+        onThemeTaskDescription(theme)
+        onThemeWindowBackground(theme)
     }
 
     /**
@@ -318,9 +319,9 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * toolbar, which now runs under the bar instead of stopping below it. A screen where something
      * else ends up there says so by overriding this, and the icon color follows.
      */
-    protected int getColorBehindStatusBar(ITheme theme) {
-        return mAppBarScrolledPastStatusBar
-                ? theme.getColorWindowForeground() : theme.getColorPrimaryBackground();
+    protected open fun getColorBehindStatusBar(theme: ITheme): Int {
+        return if (mAppBarScrolledPastStatusBar)
+            theme.colorWindowForeground else theme.colorPrimaryBackground
     }
 
     /**
@@ -332,26 +333,26 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * Does nothing when the app bar is not inside the scroller, which is how the wide layouts are
      * built, there the app bar belongs to the window and never moves, so the answer never changes.
      */
-    public void followScrollForStatusBarIcons(View scroller, View appBar) {
+    fun followScrollForStatusBarIcons(scroller: View?, appBar: View?) {
         if (scroller == null || appBar == null || !isDescendant(scroller, appBar)) {
-            return;
+            return
         }
         scroller.setOnScrollChangeListener(
-                (view, x, y, oldX, oldY) -> updateStatusBarIconsForScroll(scroller, appBar));
+                { view, x, y, oldX, oldY -> updateStatusBarIconsForScroll(scroller, appBar) })
         // A rotation restores the scroll position without a scroll event, so the answer has to be
         // worked out again once the restored geometry exists.
         scroller.addOnLayoutChangeListener(
-                (v, l, t, r, b, ol, ot, or_, ob) -> updateStatusBarIconsForScroll(scroller, appBar));
+                { v, l, t, r, b, ol, ot, or_, ob -> updateStatusBarIconsForScroll(scroller, appBar) })
     }
 
-    private void updateStatusBarIconsForScroll(View scroller, View appBar) {
-        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(scroller);
-        int statusBar = insets == null ? 0
-                : insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-        boolean past = appBar.getBottom() - scroller.getScrollY() <= statusBar;
+    private fun updateStatusBarIconsForScroll(scroller: View, appBar: View) {
+        val insets = ViewCompat.getRootWindowInsets(scroller)
+        val statusBar = if (insets == null) 0
+                else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+        val past = appBar.bottom - scroller.scrollY <= statusBar
         if (past != mAppBarScrolledPastStatusBar) {
-            mAppBarScrolledPastStatusBar = past;
-            onThemeSystemBarIcons(ThemeEngine.getTheme());
+            mAppBarScrolledPastStatusBar = past
+            onThemeSystemBarIcons(ThemeEngine.getTheme())
         }
     }
 
@@ -360,28 +361,19 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * closed by being made invisible, so no scroll event says the toolbar is back at the top and
      * nothing else would put the icons right.
      */
-    public void resetStatusBarIconsToAppBar() {
+    fun resetStatusBarIconsToAppBar() {
         if (mAppBarScrolledPastStatusBar) {
-            mAppBarScrolledPastStatusBar = false;
-            onThemeSystemBarIcons(ThemeEngine.getTheme());
+            mAppBarScrolledPastStatusBar = false
+            onThemeSystemBarIcons(ThemeEngine.getTheme())
         }
-    }
-
-    private static boolean isDescendant(View ancestor, View view) {
-        for (Object parent = view.getParent(); parent instanceof View; parent = ((View) parent).getParent()) {
-            if (parent == ancestor) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
      * The color the app itself draws behind the navigation bar, which on a scrolling screen is the
      * content the list is drawn on.
      */
-    protected int getColorBehindNavigationBar(ITheme theme) {
-        return theme.getColorWindowForeground();
+    protected open fun getColorBehindNavigationBar(theme: ITheme): Int {
+        return theme.colorWindowForeground
     }
 
     /**
@@ -394,30 +386,30 @@ public abstract class ThemedActivity extends AppCompatActivity implements ThemeE
      * instead would paint a band over the bottom of every list, which is the letterbox this whole
      * change exists to remove.
      */
-    protected void onThemeSystemBarScrim(ITheme theme) {
+    protected fun onThemeSystemBarScrim(theme: ITheme) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            return;
+            return
         }
-        getWindow().setNavigationBarColor(
-                ContextCompat.getColor(this, R.color.system_bar_scrim_dark));
+        window.navigationBarColor =
+                ContextCompat.getColor(this, R.color.system_bar_scrim_dark)
     }
 
-    protected void onThemeSystemBarIcons(ITheme theme) {
-        WindowInsetsControllerCompat controller =
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightStatusBars(Utils.isColorLight(getColorBehindStatusBar(theme)));
-        controller.setAppearanceLightNavigationBars(
-                Utils.isColorLight(getColorBehindNavigationBar(theme)));
+    protected fun onThemeSystemBarIcons(theme: ITheme) {
+        val controller =
+                WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = Utils.isColorLight(getColorBehindStatusBar(theme))
+        controller.isAppearanceLightNavigationBars =
+                Utils.isColorLight(getColorBehindNavigationBar(theme))
     }
 
-    protected void onThemeTaskDescription(ITheme theme) {
-        String name = getString(R.string.app_name);
-        Bitmap icon = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
-        setTaskDescription(new ActivityManager.TaskDescription(name, icon, theme.getColorPrimaryBackground()));
+    protected fun onThemeTaskDescription(theme: ITheme) {
+        val name = getString(R.string.app_name)
+        val icon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+        setTaskDescription(ActivityManager.TaskDescription(name, icon, theme.colorPrimaryBackground))
     }
 
-    protected void onThemeWindowBackground(ITheme theme) {
-        View view = getWindow().getDecorView();
-        view.setBackgroundColor(theme.getColorWindowBackground());
+    protected fun onThemeWindowBackground(theme: ITheme) {
+        val view = window.decorView
+        view.setBackgroundColor(theme.colorWindowBackground)
     }
 }
