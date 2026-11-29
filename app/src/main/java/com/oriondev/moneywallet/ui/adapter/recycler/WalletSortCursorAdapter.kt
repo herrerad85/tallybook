@@ -17,147 +17,131 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.core.view.ViewCompat
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.IconLoader
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayList
 
 /**
  * Created by andrea on 12/02/18.
  */
-public class WalletSortCursorAdapter extends AbstractCursorAdapter<WalletSortCursorAdapter.WalletViewHolder> {
+class WalletSortCursorAdapter : AbstractCursorAdapter<WalletSortCursorAdapter.WalletViewHolder> {
 
-    private int mIndexWalletId;
-    private int mIndexWalletIcon;
-    private int mIndexWalletName;
+    private var mIndexWalletId = 0
+    private var mIndexWalletIcon = 0
+    private var mIndexWalletName = 0
 
-    private final WalletSortListener mListener;
-    private final List<Integer> mSortedIndices;
-    private final ReorderAccessibilityDelegate mReorderDelegate = new ReorderAccessibilityDelegate(this::moveItem);
+    private val mListener: WalletSortListener?
+    private val mSortedIndices: MutableList<Int>
+    private val mReorderDelegate = ReorderAccessibilityDelegate(this::moveItem)
 
-    public WalletSortCursorAdapter(WalletSortListener listener) {
-        super(null, Contract.Wallet.ID);
-        mListener = listener;
-        mSortedIndices = new ArrayList<>();
+    constructor(listener: WalletSortListener?) : super(null, Contract.Wallet.ID) {
+        mListener = listener
+        mSortedIndices = ArrayList()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexWalletId = cursor.getColumnIndex(Contract.Wallet.ID);
-        mIndexWalletIcon = cursor.getColumnIndex(Contract.Wallet.ICON);
-        mIndexWalletName = cursor.getColumnIndex(Contract.Wallet.NAME);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexWalletId = cursor.getColumnIndex(Contract.Wallet.ID)
+        mIndexWalletIcon = cursor.getColumnIndex(Contract.Wallet.ICON)
+        mIndexWalletName = cursor.getColumnIndex(Contract.Wallet.NAME)
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull WalletViewHolder holder, int position) {
-        ViewCompat.setAccessibilityDelegate(holder.itemView, mReorderDelegate);
-        if (position >= 0 && position < mSortedIndices.size()) {
-            super.onBindViewHolder(holder, mSortedIndices.get(position));
+    override fun onBindViewHolder(holder: WalletViewHolder, position: Int) {
+        ViewCompat.setAccessibilityDelegate(holder.itemView, mReorderDelegate)
+        if (position >= 0 && position < mSortedIndices.size) {
+            super.onBindViewHolder(holder, mSortedIndices[position])
         }
     }
 
-    @Override
-    public void onBindViewHolder(WalletViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexWalletIcon));
-        IconLoader.loadInto(icon, holder.mIconImageView);
-        holder.mNameTextView.setText(cursor.getString(mIndexWalletName));
+    override fun onBindViewHolder(holder: WalletViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexWalletIcon))
+        IconLoader.loadInto(icon, holder.mIconImageView)
+        holder.mNameTextView.text = cursor.getString(mIndexWalletName)
     }
 
-    @NonNull
-    @Override
-    public WalletViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_wallet_sort_item, parent, false);
-        itemView.setFocusable(true);
-        return new WalletViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WalletViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_wallet_sort_item, parent, false)
+        itemView.isFocusable = true
+        return WalletViewHolder(itemView)
     }
 
-    @Override
-    public long getItemId(int position) {
-        if (position >= 0 && position < mSortedIndices.size()) {
-            return super.getItemId(mSortedIndices.get(position));
+    override fun getItemId(position: Int): Long {
+        if (position >= 0 && position < mSortedIndices.size) {
+            return super.getItemId(mSortedIndices[position])
         }
-        return 0L;
+        return 0L
     }
 
-    @Override
-    public Cursor swapCursor(Cursor newCursor) {
-        if (newCursor == getCursor()) {
-            return null;
+    override fun swapCursor(newCursor: Cursor?): Cursor? {
+        if (newCursor === getCursor()) {
+            return null
         }
-        Cursor oldCursor = super.swapCursor(newCursor);
-        mSortedIndices.clear();
+        val oldCursor = super.swapCursor(newCursor)
+        mSortedIndices.clear()
         if (newCursor != null) {
-            for (int i = 0; i < newCursor.getCount(); i++) {
-                mSortedIndices.add(i);
+            for (i in 0 until newCursor.count) {
+                mSortedIndices.add(i)
             }
         }
-        return oldCursor;
+        return oldCursor
     }
 
-    public boolean moveItem(int from, int to) {
-        if (Math.min(from, to) >= 0 && Math.max(from, to) < mSortedIndices.size()) {
-            mSortedIndices.add(to, mSortedIndices.remove(from));
-            notifyItemMoved(from, to);
-            return true;
+    fun moveItem(from: Int, to: Int): Boolean {
+        if (Math.min(from, to) >= 0 && Math.max(from, to) < mSortedIndices.size) {
+            mSortedIndices.add(to, mSortedIndices.removeAt(from))
+            notifyItemMoved(from, to)
+            return true
         }
-        return false;
+        return false
     }
 
-    public List<Long> getSortedCategoryIds() {
-        List<Long> categoryIds = new ArrayList<>();
-        for (int i = 0; i < mSortedIndices.size(); i++) {
-            Cursor cursor = getSafeCursor(mSortedIndices.get(i));
+    fun getSortedCategoryIds(): List<Long> {
+        val categoryIds: MutableList<Long> = ArrayList()
+        for (i in 0 until mSortedIndices.size) {
+            val cursor = getSafeCursor(mSortedIndices[i])
             if (cursor != null) {
-                categoryIds.add(cursor.getLong(mIndexWalletId));
+                categoryIds.add(cursor.getLong(mIndexWalletId))
             }
         }
-        return categoryIds;
+        return categoryIds
     }
 
-    /*package-local*/ class WalletViewHolder extends RecyclerView.ViewHolder implements View.OnTouchListener {
+    inner class WalletViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnTouchListener {
 
-        private ImageView mIconImageView;
-        private TextView mNameTextView;
-        private ImageView mActionImageView;
+        internal val mIconImageView: ImageView = itemView.findViewById(R.id.icon_image_view)
+        internal val mNameTextView: TextView = itemView.findViewById(R.id.name_text_view)
+        private val mActionImageView: ImageView = itemView.findViewById(R.id.action_image_view)
 
-        /*package-local*/ WalletViewHolder(View itemView) {
-            super(itemView);
-            mIconImageView = itemView.findViewById(R.id.icon_image_view);
-            mNameTextView = itemView.findViewById(R.id.name_text_view);
-            mActionImageView = itemView.findViewById(R.id.action_image_view);
-            mActionImageView.setOnTouchListener(this);
+        init {
+            mActionImageView.setOnTouchListener(this)
         }
 
-        @Override
-        public boolean onTouch(View v, MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        override fun onTouch(v: View, event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                 if (mListener != null) {
-                    mListener.onWalletDragStarted(this);
+                    mListener.onWalletDragStarted(this)
                 }
             }
-            return false;
+            return false
         }
     }
 
-    public interface WalletSortListener {
+    interface WalletSortListener {
 
-        void onWalletDragStarted(RecyclerView.ViewHolder viewHolder);
+        fun onWalletDragStarted(viewHolder: RecyclerView.ViewHolder)
     }
 }
