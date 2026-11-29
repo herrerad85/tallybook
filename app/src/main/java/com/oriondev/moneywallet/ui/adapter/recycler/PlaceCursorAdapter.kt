@@ -17,95 +17,84 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andrea on 04/03/18.
  */
-public class PlaceCursorAdapter extends AbstractCursorAdapter<PlaceCursorAdapter.ViewHolder> {
+class PlaceCursorAdapter : AbstractCursorAdapter<PlaceCursorAdapter.ViewHolder> {
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    private int mIndexId;
-    private int mIndexName;
-    private int mIndexIcon;
-    private int mIndexAddress;
+    private var mIndexId = 0
+    private var mIndexName = 0
+    private var mIndexIcon = 0
+    private var mIndexAddress = 0
 
-    public PlaceCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.Place.ID);
-        mActionListener = actionListener;
+    constructor(actionListener: ActionListener?) : super(null, Contract.Place.ID) {
+        mActionListener = actionListener
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexId = cursor.getColumnIndex(Contract.Place.ID);
-        mIndexName = cursor.getColumnIndex(Contract.Place.NAME);
-        mIndexIcon = cursor.getColumnIndex(Contract.Place.ICON);
-        mIndexAddress = cursor.getColumnIndex(Contract.Place.ADDRESS);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexId = cursor.getColumnIndex(Contract.Place.ID)
+        mIndexName = cursor.getColumnIndex(Contract.Place.NAME)
+        mIndexIcon = cursor.getColumnIndex(Contract.Place.ICON)
+        mIndexAddress = cursor.getColumnIndex(Contract.Place.ADDRESS)
     }
 
-    @Override
-    public void onBindViewHolder(PlaceCursorAdapter.ViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mNameTextView.setText(cursor.getString(mIndexName));
-        String address = cursor.getString(mIndexAddress);
+    override fun onBindViewHolder(holder: PlaceCursorAdapter.ViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mNameTextView.text = cursor.getString(mIndexName)
+        val address = cursor.getString(mIndexAddress)
         if (TextUtils.isEmpty(address)) {
-            holder.mAddressTextView.setText(R.string.hint_address_unknown);
+            holder.mAddressTextView.setText(R.string.hint_address_unknown)
         } else {
-            holder.mAddressTextView.setText(address);
+            holder.mAddressTextView.text = address
         }
     }
 
-    @Override
-    public PlaceCursorAdapter.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        View itemView = inflater.inflate(R.layout.adapter_place_item, parent, false);
-        return new ViewHolder(itemView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlaceCursorAdapter.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val itemView = inflater.inflate(R.layout.adapter_place_item, parent, false)
+        return ViewHolder(itemView)
     }
 
-    /*package-local*/ class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class ViewHolder /*package-local*/ internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mNameTextView;
-        private TextView mAddressTextView;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mNameTextView: TextView = itemView.findViewById(R.id.name_text_view)
+        internal val mAddressTextView: TextView = itemView.findViewById(R.id.address_text_view)
 
-        /*package-local*/ ViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mNameTextView = itemView.findViewById(R.id.name_text_view);
-            mAddressTextView = itemView.findViewById(R.id.address_text_view);
-            itemView.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View v) {
+        override fun onClick(v: View) {
             if (mActionListener != null) {
-                Cursor cursor = getSafeCursor(getAdapterPosition());
+                val cursor = getSafeCursor(adapterPosition)
                 if (cursor != null) {
-                    mActionListener.onPlaceClick(cursor.getLong(mIndexId));
+                    mActionListener.onPlaceClick(cursor.getLong(mIndexId))
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onPlaceClick(long id);
+        fun onPlaceClick(id: Long)
     }
 }
