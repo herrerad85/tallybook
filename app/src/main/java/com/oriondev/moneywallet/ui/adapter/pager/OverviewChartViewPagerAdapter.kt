@@ -17,151 +17,144 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import androidx.annotation.NonNull;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import androidx.viewpager.widget.PagerAdapter
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.charts.RadarChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.components.YAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.RadarData;
-import com.github.mikephil.charting.formatter.ValueFormatter;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.OverviewData;
+import com.github.mikephil.charting.charts.BarChart
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.charts.RadarChart
+import com.github.mikephil.charting.formatter.ValueFormatter
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.OverviewData
 
-import java.util.Locale;
+import java.util.Locale
 
 /**
  * Created by andrea on 17/08/18.
  */
-public class OverviewChartViewPagerAdapter extends PagerAdapter {
+class OverviewChartViewPagerAdapter : PagerAdapter() {
 
-    private static final int CHART_COUNT = 3;
+    companion object {
 
-    private static final int POSITION_BAR_CHART = 0;
-    private static final int POSITION_LINE_CHART = 1;
-    private static final int POSITION_RADAR_CHART = 2;
+        private const val CHART_COUNT = 3
 
-    private static final ValueFormatter PERIOD_NUMBER_FORMATTER = new ValueFormatter() {
+        private const val POSITION_BAR_CHART = 0
+        private const val POSITION_LINE_CHART = 1
+        private const val POSITION_RADAR_CHART = 2
 
-        @Override
-        public String getFormattedValue(float value) {
-            return String.format(Locale.getDefault(), "%d", (int) value + 1);
+        private val PERIOD_NUMBER_FORMATTER: ValueFormatter = object : ValueFormatter() {
+
+            override fun getFormattedValue(value: Float): String {
+                return String.format(Locale.getDefault(), "%d", value.toInt() + 1)
+            }
+
         }
+    }
 
-    };
+    private var mOverviewData: OverviewData? = null
 
-    private OverviewData mOverviewData;
-
-    @NonNull
-    public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        LayoutInflater inflater = LayoutInflater.from(container.getContext());
-        View view = null;
-        switch (position) {
-            case POSITION_BAR_CHART:
-                view = inflater.inflate(R.layout.adapter_bar_chart_item, container, false);
-                BarChart barChart = view.findViewById(R.id.bar_chart_view);
-                barChart.getDescription().setEnabled(false);
-                barChart.setDrawBarShadow(false);
-                barChart.setDrawGridBackground(false);
-                barChart.setDrawMarkers(true);
-                if (mOverviewData != null) {
-                    BarData barData = mOverviewData.getBarData();
-                    barChart.setData(barData);
+    override fun instantiateItem(container: ViewGroup, position: Int): Any {
+        val inflater = LayoutInflater.from(container.context)
+        var view: View? = null
+        val overviewData = mOverviewData
+        when (position) {
+            POSITION_BAR_CHART -> {
+                view = inflater.inflate(R.layout.adapter_bar_chart_item, container, false)
+                val barChart = view.findViewById<BarChart>(R.id.bar_chart_view)
+                barChart.description.isEnabled = false
+                barChart.setDrawBarShadow(false)
+                barChart.setDrawGridBackground(false)
+                barChart.setDrawMarkers(true)
+                if (overviewData != null) {
+                    val barData = overviewData.getBarData()
+                    barChart.data = barData
                     if (barData != null) {
-                        barData.setHighlightEnabled(false);
-                        XAxis xAxis = barChart.getXAxis();
-                        xAxis.setGranularity(1f);
-                        if (barData.getDataSetCount() > 1) {
-                            xAxis.setCenterAxisLabels(true);
-                            xAxis.setAxisMinimum(0f);
-                            xAxis.setAxisMaximum(mOverviewData.getPeriodCount());
+                        barData.isHighlightEnabled = false
+                        val xAxis = barChart.xAxis
+                        xAxis.granularity = 1f
+                        if (barData.dataSetCount > 1) {
+                            xAxis.setCenterAxisLabels(true)
+                            xAxis.axisMinimum = 0f
+                            xAxis.axisMaximum = overviewData.getPeriodCount().toFloat()
                         } else {
-                            xAxis.setAxisMinimum(-0.5f);
-                            xAxis.setAxisMaximum(mOverviewData.getPeriodCount() - 0.5f);
+                            xAxis.axisMinimum = -0.5f
+                            xAxis.axisMaximum = overviewData.getPeriodCount() - 0.5f
                         }
-                        xAxis.setValueFormatter(PERIOD_NUMBER_FORMATTER);
-                        YAxis leftAxis = barChart.getAxisLeft();
-                        leftAxis.setSpaceTop(35f);
-                        barChart.getAxisRight().setEnabled(false);
-                        barData.setValueTextColor(xAxis.getTextColor());
+                        xAxis.valueFormatter = PERIOD_NUMBER_FORMATTER
+                        val leftAxis = barChart.axisLeft
+                        leftAxis.spaceTop = 35f
+                        barChart.axisRight.isEnabled = false
+                        barData.setValueTextColor(xAxis.textColor)
                     }
                 }
-                break;
-            case POSITION_LINE_CHART:
-                view = inflater.inflate(R.layout.adapter_line_chart_item, container, false);
-                LineChart lineChart = view.findViewById(R.id.line_chart_view);
-                lineChart.getDescription().setEnabled(false);
+            }
+            POSITION_LINE_CHART -> {
+                view = inflater.inflate(R.layout.adapter_line_chart_item, container, false)
+                val lineChart = view.findViewById<LineChart>(R.id.line_chart_view)
+                lineChart.description.isEnabled = false
 
-                if (mOverviewData != null) {
-                    LineData lineData = mOverviewData.getLineData();
-                    lineChart.setData(lineData);
+                if (overviewData != null) {
+                    val lineData = overviewData.getLineData()
+                    lineChart.data = lineData
                     if (lineData != null) {
-                        lineData.setHighlightEnabled(false);
-                        XAxis xAxis = lineChart.getXAxis();
-                        xAxis.setGranularity(1f);
-                        xAxis.setAxisMinimum(-0.5f);
-                        xAxis.setAxisMaximum(mOverviewData.getPeriodCount() - 0.5f);
-                        xAxis.setValueFormatter(PERIOD_NUMBER_FORMATTER);
-                        YAxis leftAxis = lineChart.getAxisLeft();
-                        leftAxis.setSpaceTop(35f);
-                        lineChart.getAxisRight().setEnabled(false);
-                        lineData.setValueTextColor(xAxis.getTextColor());
+                        lineData.isHighlightEnabled = false
+                        val xAxis = lineChart.xAxis
+                        xAxis.granularity = 1f
+                        xAxis.axisMinimum = -0.5f
+                        xAxis.axisMaximum = overviewData.getPeriodCount() - 0.5f
+                        xAxis.valueFormatter = PERIOD_NUMBER_FORMATTER
+                        val leftAxis = lineChart.axisLeft
+                        leftAxis.spaceTop = 35f
+                        lineChart.axisRight.isEnabled = false
+                        lineData.setValueTextColor(xAxis.textColor)
                     }
                 }
-                break;
-            case POSITION_RADAR_CHART:
-                view = inflater.inflate(R.layout.adapter_radar_chart_item, container, false);
-                RadarChart radarChart = view.findViewById(R.id.radar_chart_view);
-                radarChart.getDescription().setEnabled(false);
-                radarChart.setRotationEnabled(false);
-                if (mOverviewData != null) {
-                    RadarData radarData = mOverviewData.getRadarData();
-                    radarChart.setData(radarData);
+            }
+            POSITION_RADAR_CHART -> {
+                view = inflater.inflate(R.layout.adapter_radar_chart_item, container, false)
+                val radarChart = view.findViewById<RadarChart>(R.id.radar_chart_view)
+                radarChart.description.isEnabled = false
+                radarChart.isRotationEnabled = false
+                if (overviewData != null) {
+                    val radarData = overviewData.getRadarData()
+                    radarChart.data = radarData
                     if (radarData != null) {
-                        XAxis xAxis = radarChart.getXAxis();
-                        xAxis.setValueFormatter(PERIOD_NUMBER_FORMATTER);
-                        radarData.setValueTextColor(xAxis.getTextColor());
+                        val xAxis = radarChart.xAxis
+                        xAxis.valueFormatter = PERIOD_NUMBER_FORMATTER
+                        radarData.setValueTextColor(xAxis.textColor)
                     }
                 }
-                break;
+            }
         }
         if (view == null) {
-            throw new IllegalStateException("OverviewChartViewPagerAdapter has not correctly initialized the view at position: " + position);
+            throw IllegalStateException("OverviewChartViewPagerAdapter has not correctly initialized the view at position: " + position)
         }
-        container.addView(view);
-        return view;
+        container.addView(view)
+        return view
     }
 
-    public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        container.removeView((View) object);
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        container.removeView(`object` as View)
     }
 
-    @Override
-    public int getCount() {
-        return CHART_COUNT;
+    override fun getCount(): Int {
+        return CHART_COUNT
     }
 
-    @Override
-    public boolean isViewFromObject(@NonNull View view, @NonNull Object object) {
-        return view == object;
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view === `object`
     }
 
-    @Override
-    public int getItemPosition(@NonNull Object object) {
-        return POSITION_NONE;
+    override fun getItemPosition(`object`: Any): Int {
+        return POSITION_NONE
     }
 
-    public void setData(OverviewData data) {
-        mOverviewData = data;
-        notifyDataSetChanged();
+    fun setData(data: OverviewData?) {
+        mOverviewData = data
+        notifyDataSetChanged()
     }
 }
