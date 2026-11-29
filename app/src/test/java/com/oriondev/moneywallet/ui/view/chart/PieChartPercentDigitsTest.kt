@@ -17,24 +17,24 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.view.chart;
+package com.oriondev.moneywallet.ui.view.chart
 
-import android.content.Context;
+import android.content.Context
 
-import androidx.appcompat.view.ContextThemeWrapper;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-import java.util.Locale;
+import java.util.Locale
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 /**
  * The percentage the period report pie chart writes on each of its wedges, in the digits and
@@ -43,18 +43,21 @@ import static org.junit.Assert.assertTrue;
  * 85% under amounts written in Persian digits. A half percent rounds up the way Math.round
  * did. A wedge of a period whose total is zero, which makes the sweep angle NaN, reads 0%.
  */
-@RunWith(RobolectricTestRunner.class)
-public class PieChartPercentDigitsTest {
+@RunWith(RobolectricTestRunner::class)
+class PieChartPercentDigitsTest {
 
-    private static final int PERSIAN_ZERO = 0x06F0;
-    private static final int PERSIAN_NINE = 0x06F9;
+    companion object {
 
-    private static final float EIGHTY_FIVE_PERCENT_SWEEP = 306f;
-    private static final float SEVENTEEN_AND_A_HALF_PERCENT_SWEEP = 63f;
+        private const val PERSIAN_ZERO = 0x06F0
+        private const val PERSIAN_NINE = 0x06F9
 
-    private Context themed() {
-        return new ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
-                R.style.MoneyWalletAppTheme);
+        private const val EIGHTY_FIVE_PERCENT_SWEEP = 306f
+        private const val SEVENTEEN_AND_A_HALF_PERCENT_SWEEP = 63f
+    }
+
+    private fun themed(): Context {
+        return ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
+                R.style.MoneyWalletAppTheme)
     }
 
     /**
@@ -62,60 +65,60 @@ public class PieChartPercentDigitsTest {
      * fail on their own and say why, but a label read in the wrong language tells nothing about
      * the formatter this file is here to check.
      */
-    private void requirePersianLocale() {
+    private fun requirePersianLocale() {
         assertEquals("the qualifier did not reach the default locale, so nothing below is a check",
-                "fa", Locale.getDefault().getLanguage());
+                "fa", Locale.getDefault().language)
     }
 
-    private String wedgeLabel(float sweepAngle) {
-        return new PieChart(themed()).percentLabel(sweepAngle);
+    private fun wedgeLabel(sweepAngle: Float): String {
+        return PieChart(themed()).percentLabel(sweepAngle)
     }
 
-    private static boolean carries(String text, int from, int to) {
-        for (int at = 0; at < text.length(); at++) {
-            char character = text.charAt(at);
-            if (character >= from && character <= to) {
-                return true;
+    private fun carries(text: String, from: Int, to: Int): Boolean {
+        for (at in 0 until text.length) {
+            val character = text[at]
+            if (character.code >= from && character.code <= to) {
+                return true
             }
         }
-        return false;
+        return false
     }
 
     @Test
     @Config(qualifiers = "fa-rIR")
-    public void theWedgePercentageIsWrittenInPersianDigits() {
-        requirePersianLocale();
-        String label = wedgeLabel(EIGHTY_FIVE_PERCENT_SWEEP);
+    fun theWedgePercentageIsWrittenInPersianDigits() {
+        requirePersianLocale()
+        val label = wedgeLabel(EIGHTY_FIVE_PERCENT_SWEEP)
         assertTrue("the pie wedge percentage is empty, so it carries no digits to check",
-                label.length() > 0);
+                label.length > 0)
         assertTrue("the pie wedge percentage drew " + label
                         + ", which carries no digit from the Persian set",
-                carries(label, PERSIAN_ZERO, PERSIAN_NINE));
+                carries(label, PERSIAN_ZERO, PERSIAN_NINE))
         assertTrue("the pie wedge percentage drew " + label
-                        + ", which carries a Latin digit", !carries(label, '0', '9'));
+                        + ", which carries a Latin digit", !carries(label, '0'.code, '9'.code))
         assertTrue("the pie wedge percentage drew " + label
-                        + ", which carries the ASCII percent sign", label.indexOf('%') < 0);
+                        + ", which carries the ASCII percent sign", label.indexOf('%') < 0)
     }
 
     @Test
     @Config(qualifiers = "en-rUS")
-    public void theWedgePercentageStaysLatinInEnglish() {
+    fun theWedgePercentageStaysLatinInEnglish() {
         assertEquals("the pie wedge percentage is not the Latin one in English",
-                "85%", wedgeLabel(EIGHTY_FIVE_PERCENT_SWEEP));
+                "85%", wedgeLabel(EIGHTY_FIVE_PERCENT_SWEEP))
     }
 
     @Test
     @Config(qualifiers = "en-rUS")
-    public void aHalfPercentRoundsUpAsBefore() {
+    fun aHalfPercentRoundsUpAsBefore() {
         assertEquals("a 17.5 percent wedge no longer rounds up to 18%",
-                "18%", wedgeLabel(SEVENTEEN_AND_A_HALF_PERCENT_SWEEP));
+                "18%", wedgeLabel(SEVENTEEN_AND_A_HALF_PERCENT_SWEEP))
     }
 
     @Test
     @Config(qualifiers = "en-rUS")
-    public void aZeroTotalWritesZeroPercent() {
+    fun aZeroTotalWritesZeroPercent() {
         assertEquals("a wedge of a period whose total is zero no longer reads 0%",
-                "0%", wedgeLabel(Float.NaN));
+                "0%", wedgeLabel(Float.NaN))
     }
 
 }
