@@ -17193,23 +17193,23 @@
     <issue
         id="ClickableViewAccessibility"
         message="Custom view ``ImageView`` has `setOnTouchListener` called on it but does not override `performClick`"
-        errorLine1="            mActionImageView.setOnTouchListener(this);"
+        errorLine1="            mActionImageView.setOnTouchListener(this)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategorySortCursorAdapter.java"
-            line="139"
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategorySortCursorAdapter.kt"
+            line="130"
             column="13"/>
     </issue>
 
     <issue
         id="ClickableViewAccessibility"
         message="`CategoryViewHolder#onTouch` should call `View#performClick` when a click is detected"
-        errorLine1="        public boolean onTouch(View v, MotionEvent event) {"
-        errorLine2="                       ~~~~~~~">
+        errorLine1="        override fun onTouch(v: View, event: MotionEvent): Boolean {"
+        errorLine2="                     ~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategorySortCursorAdapter.java"
-            line="143"
-            column="24"/>
+            file="src/main/java/com/oriondev/moneywallet/ui/adapter/recycler/CategorySortCursorAdapter.kt"
+            line="133"
+            column="22"/>
     </issue>
 
     <issue
