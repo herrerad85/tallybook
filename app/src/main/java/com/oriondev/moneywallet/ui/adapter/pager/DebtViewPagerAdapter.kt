@@ -17,54 +17,45 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.ui.fragment.primary.DebtListFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.ui.fragment.primary.DebtListFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class DebtViewPagerAdapter extends FragmentPagerAdapter {
+class DebtViewPagerAdapter : FragmentPagerAdapter {
 
-    private final Context mContext;
+    private val mContext: Context?
 
-    public DebtViewPagerAdapter(FragmentManager fm, Context context) {
-        super(fm);
-        mContext = context;
+    constructor(fm: FragmentManager, context: Context?) : super(fm) {
+        mContext = context
     }
 
-    @Override
-    public Fragment getItem(int position) {
-        switch (position) {
-            case 0:
-                return DebtListFragment.newInstance(Contract.DebtType.DEBT);
-            case 1:
-                return DebtListFragment.newInstance(Contract.DebtType.CREDIT);
-            default:
-                throw new IllegalArgumentException("Invalid adapter position: " + position);
+    override fun getItem(position: Int): Fragment {
+        when (position) {
+            0 -> return DebtListFragment.newInstance(Contract.DebtType.DEBT)
+            1 -> return DebtListFragment.newInstance(Contract.DebtType.CREDIT)
+            else -> throw IllegalArgumentException("Invalid adapter position: " + position)
         }
     }
 
-    @Override
-    public int getCount() {
-        return 2;
+    override fun getCount(): Int {
+        return 2
     }
 
-    @Override
-    public CharSequence getPageTitle(int position) {
-        switch (position) {
-            case 0:
-                return mContext.getString(R.string.menu_debt_tab_debt);
-            case 1:
-                return mContext.getString(R.string.menu_debt_tab_credit);
+    override fun getPageTitle(position: Int): CharSequence? {
+        when (position) {
+            0 -> return mContext!!.getString(R.string.menu_debt_tab_debt)
+            1 -> return mContext!!.getString(R.string.menu_debt_tab_credit)
         }
-        return null;
+        return null
     }
 }
