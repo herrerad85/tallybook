@@ -17,319 +17,285 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.content.Context;
-import android.database.Cursor;
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.database.Cursor
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor;
-import com.oriondev.moneywallet.ui.view.CardButton;
-import com.oriondev.moneywallet.ui.view.MaterialProgressBar;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
-
-import java.util.Date;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor
+import com.oriondev.moneywallet.ui.view.CardButton
+import com.oriondev.moneywallet.ui.view.MaterialProgressBar
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
 /**
  * Created by andrea on 05/03/18.
  */
-public class DebtCursorAdapter extends AbstractCursorAdapter {
+class DebtCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
 
-    private int mIndexType;
-    private int mIndexHeaderType;
-    private int mIndexHeaderMoney;
-    private int mIndexId;
-    private int mIndexDebtType;
-    private int mIndexIcon;
-    private int mIndexDescription;
-    private int mIndexMoney;
-    private int mIndexProgress;
-    private int mIndexInterest;
-    private int mIndexCurrency;
-    private int mIndexExpirationDate;
-    private int mIndexArchived;
-    private int mIndexPlaceId;
-    private int mIndexPlaceName;
+    private var mIndexType = 0
+    private var mIndexHeaderType = 0
+    private var mIndexHeaderMoney = 0
+    private var mIndexId = 0
+    private var mIndexDebtType = 0
+    private var mIndexIcon = 0
+    private var mIndexDescription = 0
+    private var mIndexMoney = 0
+    private var mIndexProgress = 0
+    private var mIndexInterest = 0
+    private var mIndexCurrency = 0
+    private var mIndexExpirationDate = 0
+    private var mIndexArchived = 0
+    private var mIndexPlaceId = 0
+    private var mIndexPlaceName = 0
 
-    private MoneyFormatter mMoneyFormatter;
+    private var mMoneyFormatter: MoneyFormatter
 
-    private final ActionListener mActionListener;
+    private val mActionListener: ActionListener?
 
-    public DebtCursorAdapter(ActionListener actionListener) {
-        super(null, Contract.Debt.ID);
-        mActionListener = actionListener;
-        mMoneyFormatter = MoneyFormatter.getInstance();
+    constructor(actionListener: ActionListener?) : super(null, Contract.Debt.ID) {
+        mActionListener = actionListener
+        mMoneyFormatter = MoneyFormatter.getInstance()
     }
 
-    @Override
-    protected void onLoadColumnIndices(@NonNull Cursor cursor) {
-        mIndexType = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_ITEM_TYPE);
-        mIndexHeaderType = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_HEADER_TYPE);
-        mIndexHeaderMoney = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_HEADER_MONEY);
-        mIndexId = cursor.getColumnIndex(Contract.Debt.ID);
-        mIndexDebtType = cursor.getColumnIndex(Contract.Debt.TYPE);
-        mIndexIcon = cursor.getColumnIndex(Contract.Debt.ICON);
-        mIndexDescription = cursor.getColumnIndex(Contract.Debt.DESCRIPTION);
-        mIndexMoney = cursor.getColumnIndex(Contract.Debt.MONEY);
-        mIndexProgress = cursor.getColumnIndex(Contract.Debt.PROGRESS);
-        mIndexInterest = cursor.getColumnIndex(Contract.Debt.INTEREST);
-        mIndexCurrency = cursor.getColumnIndex(Contract.Debt.WALLET_CURRENCY);
-        mIndexExpirationDate = cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE);
-        mIndexArchived = cursor.getColumnIndex(Contract.Debt.ARCHIVED);
-        mIndexPlaceId = cursor.getColumnIndex(Contract.Debt.PLACE_ID);
-        mIndexPlaceName = cursor.getColumnIndex(Contract.Debt.PLACE_NAME);
+    override fun onLoadColumnIndices(cursor: Cursor) {
+        mIndexType = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_ITEM_TYPE)
+        mIndexHeaderType = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_HEADER_TYPE)
+        mIndexHeaderMoney = cursor.getColumnIndex(DebtHeaderCursor.COLUMN_HEADER_MONEY)
+        mIndexId = cursor.getColumnIndex(Contract.Debt.ID)
+        mIndexDebtType = cursor.getColumnIndex(Contract.Debt.TYPE)
+        mIndexIcon = cursor.getColumnIndex(Contract.Debt.ICON)
+        mIndexDescription = cursor.getColumnIndex(Contract.Debt.DESCRIPTION)
+        mIndexMoney = cursor.getColumnIndex(Contract.Debt.MONEY)
+        mIndexProgress = cursor.getColumnIndex(Contract.Debt.PROGRESS)
+        mIndexInterest = cursor.getColumnIndex(Contract.Debt.INTEREST)
+        mIndexCurrency = cursor.getColumnIndex(Contract.Debt.WALLET_CURRENCY)
+        mIndexExpirationDate = cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE)
+        mIndexArchived = cursor.getColumnIndex(Contract.Debt.ARCHIVED)
+        mIndexPlaceId = cursor.getColumnIndex(Contract.Debt.PLACE_ID)
+        mIndexPlaceName = cursor.getColumnIndex(Contract.Debt.PLACE_NAME)
     }
 
-    @Override
-    public void onBindViewHolder(RecyclerView.ViewHolder holder, Cursor cursor) {
-        if (holder instanceof HeaderViewHolder) {
-            onBindHeaderViewHolder((HeaderViewHolder) holder, cursor);
-        } else if (holder instanceof DebtViewHolder) {
-            onBindItemViewHolder((DebtViewHolder) holder, cursor);
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, cursor: Cursor) {
+        if (holder is HeaderViewHolder) {
+            onBindHeaderViewHolder(holder, cursor)
+        } else if (holder is DebtViewHolder) {
+            onBindItemViewHolder(holder, cursor)
         }
     }
 
-    private void onBindHeaderViewHolder(HeaderViewHolder holder, Cursor cursor) {
-        switch (cursor.getInt(mIndexHeaderType)) {
-            case DebtHeaderCursor.HEADER_CURRENT:
-                Contract.DebtType debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType));
-                Money money = Money.parse(cursor.getString(mIndexHeaderMoney));
+    private fun onBindHeaderViewHolder(holder: HeaderViewHolder, cursor: Cursor) {
+        when (cursor.getInt(mIndexHeaderType)) {
+            DebtHeaderCursor.HEADER_CURRENT -> {
+                val debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType))
+                val money = Money.parse(cursor.getString(mIndexHeaderMoney))
                 if (debtType != null) {
-                    switch (debtType) {
-                        case DEBT:
-                            holder.mLeftTextView.setText(R.string.header_debts_to_pay);
-                            mMoneyFormatter.applyTintedExpense(holder.mRightTextView, money);
-                            break;
-                        case CREDIT:
-                            holder.mLeftTextView.setText(R.string.header_debts_to_receive);
-                            mMoneyFormatter.applyTintedIncome(holder.mRightTextView, money);
-                            break;
+                    when (debtType) {
+                        Contract.DebtType.DEBT -> {
+                            holder.mLeftTextView.setText(R.string.header_debts_to_pay)
+                            mMoneyFormatter.applyTintedExpense(holder.mRightTextView, money)
+                        }
+                        Contract.DebtType.CREDIT -> {
+                            holder.mLeftTextView.setText(R.string.header_debts_to_receive)
+                            mMoneyFormatter.applyTintedIncome(holder.mRightTextView, money)
+                        }
                     }
                 }
-                break;
-            case DebtHeaderCursor.HEADER_ARCHIVED:
+            }
+            DebtHeaderCursor.HEADER_ARCHIVED -> {
                 // the group holds debts archived by hand, which may still have money outstanding,
                 // and debts simply paid off in full. Neither Archived nor Completed is true of
                 // both, so it is named for what they share: no longer needing attention.
-                holder.mLeftTextView.setText(R.string.header_debts_finished);
-                holder.mRightTextView.setText(null);
-                break;
+                holder.mLeftTextView.setText(R.string.header_debts_finished)
+                holder.mRightTextView.text = null
+            }
         }
     }
 
-    private void onBindItemViewHolder(DebtViewHolder holder, Cursor cursor) {
-        Icon icon = IconLoader.parse(cursor.getString(mIndexIcon));
-        IconLoader.loadInto(icon, holder.mAvatarImageView);
-        holder.mDescriptionTextView.setText(cursor.getString(mIndexDescription));
-        CurrencyUnit currency = CurrencyManager.getCurrency(cursor.getString(mIndexCurrency));
-        long target = cursor.getLong(mIndexMoney);
-        long progress = Math.abs(cursor.getLong(mIndexProgress));
-        Contract.DebtType debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType));
+    private fun onBindItemViewHolder(holder: DebtViewHolder, cursor: Cursor) {
+        val icon = IconLoader.parse(cursor.getString(mIndexIcon))
+        IconLoader.loadInto(icon, holder.mAvatarImageView)
+        holder.mDescriptionTextView.text = cursor.getString(mIndexDescription)
+        val currency = CurrencyManager.getCurrency(cursor.getString(mIndexCurrency))
+        val target = cursor.getLong(mIndexMoney)
+        val progress = Math.abs(cursor.getLong(mIndexProgress))
+        val debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType))
         // the same test that decides between the figure left to settle and completed below, so
         // settling in full is offered exactly when the card shows an amount to settle
-        int inFullVisibility = progress < target ? View.VISIBLE : View.GONE;
+        val inFullVisibility = if (progress < target) View.VISIBLE else View.GONE
         if (debtType != null) {
-            switch (debtType) {
-                case DEBT:
-                    mMoneyFormatter.applyTintedExpense(holder.mMoneyTextView, currency, target);
-                    holder.mPayButton.setVisibility(View.VISIBLE);
-                    holder.mReceiveButton.setVisibility(View.GONE);
-                    holder.mPayInFullButton.setVisibility(inFullVisibility);
-                    holder.mReceiveInFullButton.setVisibility(View.GONE);
-                    break;
-                case CREDIT:
-                    mMoneyFormatter.applyTintedIncome(holder.mMoneyTextView, currency, target);
-                    holder.mPayButton.setVisibility(View.GONE);
-                    holder.mReceiveButton.setVisibility(View.VISIBLE);
-                    holder.mPayInFullButton.setVisibility(View.GONE);
-                    holder.mReceiveInFullButton.setVisibility(inFullVisibility);
-                    break;
+            when (debtType) {
+                Contract.DebtType.DEBT -> {
+                    mMoneyFormatter.applyTintedExpense(holder.mMoneyTextView, currency, target)
+                    holder.mPayButton.visibility = View.VISIBLE
+                    holder.mReceiveButton.visibility = View.GONE
+                    holder.mPayInFullButton.visibility = inFullVisibility
+                    holder.mReceiveInFullButton.visibility = View.GONE
+                }
+                Contract.DebtType.CREDIT -> {
+                    mMoneyFormatter.applyTintedIncome(holder.mMoneyTextView, currency, target)
+                    holder.mPayButton.visibility = View.GONE
+                    holder.mReceiveButton.visibility = View.VISIBLE
+                    holder.mPayInFullButton.visibility = View.GONE
+                    holder.mReceiveInFullButton.visibility = inFullVisibility
+                }
             }
         }
-        holder.mProgressBar.setMaxValue(target);
-        holder.mProgressBar.setProgressValue(progress);
-        boolean credit = debtType == Contract.DebtType.CREDIT;
-        holder.mProgressTextView.setVisibility(target == 0L ? View.GONE : View.VISIBLE);
+        holder.mProgressBar.setMaxValue(target)
+        holder.mProgressBar.setProgressValue(progress)
+        val credit = debtType == Contract.DebtType.CREDIT
+        holder.mProgressTextView.visibility = if (target == 0L) View.GONE else View.VISIBLE
         if (progress < target) {
-            Context context = holder.mProgressTextView.getContext();
-            long remaining = Math.abs(target - progress);
-            String differenceText = mMoneyFormatter.getNotTintedString(currency, remaining);
-            int format = credit
-                    ? R.string.relative_string_money_to_collect_credit
-                    : R.string.relative_string_money_to_settle_debt;
-            holder.mProgressTextView.setText(context.getString(format, differenceText));
+            val context = holder.mProgressTextView.context
+            val remaining = Math.abs(target - progress)
+            val differenceText = mMoneyFormatter.getNotTintedString(currency, remaining)
+            val format = if (credit)
+                    R.string.relative_string_money_to_collect_credit
+                    else R.string.relative_string_money_to_settle_debt
+            holder.mProgressTextView.text = context.getString(format, differenceText)
         } else {
-            holder.mProgressTextView.setText(credit
-                    ? R.string.relative_string_credit_completed
-                    : R.string.relative_string_debt_completed);
+            holder.mProgressTextView.setText(if (credit)
+                    R.string.relative_string_credit_completed
+                    else R.string.relative_string_debt_completed)
         }
-        long interest = Math.abs(cursor.getLong(mIndexInterest));
+        val interest = Math.abs(cursor.getLong(mIndexInterest))
         if (interest == 0L || debtType == null) {
-            holder.mInterestTextView.setVisibility(View.GONE);
+            holder.mInterestTextView.visibility = View.GONE
         } else {
-            holder.mInterestTextView.setVisibility(View.VISIBLE);
-            Context context = holder.mInterestTextView.getContext();
-            String interestText = mMoneyFormatter.getNotTintedString(currency, interest);
-            int format = debtType == Contract.DebtType.CREDIT
-                    ? R.string.relative_string_credit_interest_received
-                    : R.string.relative_string_debt_interest_paid;
-            holder.mInterestTextView.setText(context.getString(format, interestText));
+            holder.mInterestTextView.visibility = View.VISIBLE
+            val context = holder.mInterestTextView.context
+            val interestText = mMoneyFormatter.getNotTintedString(currency, interest)
+            val format = if (debtType == Contract.DebtType.CREDIT)
+                    R.string.relative_string_credit_interest_received
+                    else R.string.relative_string_debt_interest_paid
+            holder.mInterestTextView.text = context.getString(format, interestText)
         }
         if (cursor.isNull(mIndexExpirationDate)) {
-            holder.mRemainingDaysTextView.setVisibility(View.GONE);
+            holder.mRemainingDaysTextView.visibility = View.GONE
         } else {
-            holder.mRemainingDaysTextView.setVisibility(View.VISIBLE);
-            Context context = holder.mRemainingDaysTextView.getContext();
-            Date date = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexExpirationDate));
-            String formatted = DateFormatter.getFormattedDate(date);
-            if (date.getTime() <= System.currentTimeMillis()) {
-                holder.mRemainingDaysTextView.setText(context.getString(R.string.relative_string_ended_on, formatted));
+            holder.mRemainingDaysTextView.visibility = View.VISIBLE
+            val context = holder.mRemainingDaysTextView.context
+            val date = DateUtils.getDateFromSQLDateString(cursor.getString(mIndexExpirationDate))
+            val formatted = DateFormatter.getFormattedDate(date)
+            if (date.time <= System.currentTimeMillis()) {
+                holder.mRemainingDaysTextView.text = context.getString(R.string.relative_string_ended_on, formatted)
             } else {
-                holder.mRemainingDaysTextView.setText(context.getString(R.string.relative_string_will_expire_on, formatted));
+                holder.mRemainingDaysTextView.text = context.getString(R.string.relative_string_will_expire_on, formatted)
             }
         }
         if (cursor.isNull(mIndexPlaceId)) {
-            holder.mPlaceTextView.setVisibility(View.GONE);
+            holder.mPlaceTextView.visibility = View.GONE
         } else {
-            holder.mPlaceTextView.setVisibility(View.VISIBLE);
-            holder.mPlaceTextView.setText(cursor.getString(mIndexPlaceName));
+            holder.mPlaceTextView.visibility = View.VISIBLE
+            holder.mPlaceTextView.text = cursor.getString(mIndexPlaceName)
         }
         if (cursor.getInt(mIndexArchived) == 1) {
-            holder.mButtonLayoutFix.setVisibility(View.VISIBLE);
-            holder.mButtonLayout.setVisibility(View.GONE);
+            holder.mButtonLayoutFix.visibility = View.VISIBLE
+            holder.mButtonLayout.visibility = View.GONE
         } else {
-            holder.mButtonLayoutFix.setVisibility(View.GONE);
-            holder.mButtonLayout.setVisibility(View.VISIBLE);
+            holder.mButtonLayoutFix.visibility = View.GONE
+            holder.mButtonLayout.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
         if (viewType == DebtHeaderCursor.TYPE_HEADER) {
-            View itemView = inflater.inflate(R.layout.adapter_header_item, parent, false);
-            return new HeaderViewHolder(itemView);
-        } else if (viewType == DebtHeaderCursor.TYPE_ITEM){
-            View itemView = inflater.inflate(R.layout.adapter_debt_item, parent, false);
-            return new DebtViewHolder(itemView);
+            val itemView = inflater.inflate(R.layout.adapter_header_item, parent, false)
+            return HeaderViewHolder(itemView)
+        } else if (viewType == DebtHeaderCursor.TYPE_ITEM) {
+            val itemView = inflater.inflate(R.layout.adapter_debt_item, parent, false)
+            return DebtViewHolder(itemView)
         } else {
-            throw new IllegalArgumentException("Invalid view type: " + viewType);
+            throw IllegalArgumentException("Invalid view type: " + viewType)
         }
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        return getSafeCursor(position).getInt(mIndexType);
+    override fun getItemViewType(position: Int): Int {
+        return getSafeCursor(position)!!.getInt(mIndexType)
     }
 
-    /*package-local*/ class HeaderViewHolder extends RecyclerView.ViewHolder {
+    inner class HeaderViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
-        private TextView mLeftTextView;
-        private TextView mRightTextView;
-
-        /*package-local*/ HeaderViewHolder(View itemView) {
-            super(itemView);
-            mLeftTextView = itemView.findViewById(R.id.left_text_view);
-            mRightTextView = itemView.findViewById(R.id.right_text_view);
-        }
+        internal val mLeftTextView: TextView = itemView.findViewById(R.id.left_text_view)
+        internal val mRightTextView: TextView = itemView.findViewById(R.id.right_text_view)
     }
 
-    /*package-local*/ class DebtViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    inner class DebtViewHolder internal constructor(itemView: View) : RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
-        private ImageView mAvatarImageView;
-        private TextView mDescriptionTextView;
-        private TextView mMoneyTextView;
-        private MaterialProgressBar mProgressBar;
-        private TextView mProgressTextView;
-        private TextView mInterestTextView;
-        private TextView mRemainingDaysTextView;
-        private TextView mPlaceTextView;
-        private View mButtonLayoutFix;
-        private ViewGroup mButtonLayout;
-        private CardButton mAddInterestButton;
-        private CardButton mPayButton;
-        private CardButton mReceiveButton;
-        private CardButton mPayInFullButton;
-        private CardButton mReceiveInFullButton;
+        internal val mAvatarImageView: ImageView = itemView.findViewById(R.id.avatar_image_view)
+        internal val mDescriptionTextView: TextView = itemView.findViewById(R.id.primary_text_view)
+        internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
+        internal val mProgressBar: MaterialProgressBar = itemView.findViewById(R.id.progress_bar)
+        internal val mProgressTextView: TextView = itemView.findViewById(R.id.money_progress_text_view)
+        internal val mInterestTextView: TextView = itemView.findViewById(R.id.interest_text_view)
+        internal val mRemainingDaysTextView: TextView = itemView.findViewById(R.id.remaining_days_text_view)
+        internal val mPlaceTextView: TextView = itemView.findViewById(R.id.place_text_view)
+        internal val mButtonLayoutFix: View = itemView.findViewById(R.id.button_bar_empty_fix)
+        internal val mButtonLayout: ViewGroup = itemView.findViewById(R.id.button_bar_layout)
+        private val mAddInterestButton: CardButton = itemView.findViewById(R.id.add_interest_button)
+        internal val mPayButton: CardButton = itemView.findViewById(R.id.pay_button)
+        internal val mReceiveButton: CardButton = itemView.findViewById(R.id.receive_button)
+        internal val mPayInFullButton: CardButton = itemView.findViewById(R.id.pay_in_full_button)
+        internal val mReceiveInFullButton: CardButton = itemView.findViewById(R.id.receive_in_full_button)
 
-        /*package-local*/ DebtViewHolder(View itemView) {
-            super(itemView);
-            mAvatarImageView = itemView.findViewById(R.id.avatar_image_view);
-            mDescriptionTextView = itemView.findViewById(R.id.primary_text_view);
-            mMoneyTextView = itemView.findViewById(R.id.money_text_view);
-            mProgressBar = itemView.findViewById(R.id.progress_bar);
-            mProgressTextView = itemView.findViewById(R.id.money_progress_text_view);
-            mInterestTextView = itemView.findViewById(R.id.interest_text_view);
-            mRemainingDaysTextView = itemView.findViewById(R.id.remaining_days_text_view);
-            mPlaceTextView = itemView.findViewById(R.id.place_text_view);
-            mButtonLayoutFix = itemView.findViewById(R.id.button_bar_empty_fix);
-            mButtonLayout = itemView.findViewById(R.id.button_bar_layout);
-            mAddInterestButton = itemView.findViewById(R.id.add_interest_button);
-            mPayButton = itemView.findViewById(R.id.pay_button);
-            mReceiveButton = itemView.findViewById(R.id.receive_button);
-            mPayInFullButton = itemView.findViewById(R.id.pay_in_full_button);
-            mReceiveInFullButton = itemView.findViewById(R.id.receive_in_full_button);
-            itemView.setOnClickListener(this);
-            mAddInterestButton.setOnClickListener(this);
-            mPayButton.setOnClickListener(this);
-            mReceiveButton.setOnClickListener(this);
-            mPayInFullButton.setOnClickListener(this);
-            mReceiveInFullButton.setOnClickListener(this);
+        init {
+            itemView.setOnClickListener(this)
+            mAddInterestButton.setOnClickListener(this)
+            mPayButton.setOnClickListener(this)
+            mReceiveButton.setOnClickListener(this)
+            mPayInFullButton.setOnClickListener(this)
+            mReceiveInFullButton.setOnClickListener(this)
         }
 
-        @Override
-        public void onClick(View view) {
+        override fun onClick(view: View) {
             if (mActionListener != null) {
-                int position = getAdapterPosition();
-                Cursor cursor = getSafeCursor(position);
+                val position = adapterPosition
+                val cursor = getSafeCursor(position)
                 if (cursor != null) {
-                    long id = cursor.getLong(mIndexId);
-                    if (view == mAddInterestButton) {
-                        Contract.DebtType debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType));
-                        mActionListener.onAddInterestClick(id, debtType);
-                    } else if (view == mPayButton) {
-                        mActionListener.onPayClick(id);
-                    } else if (view == mReceiveButton) {
-                        mActionListener.onReceiveClick(id);
-                    } else if (view == mPayInFullButton) {
-                        mActionListener.onPayInFullClick(id);
-                    } else if (view == mReceiveInFullButton) {
-                        mActionListener.onReceiveInFullClick(id);
+                    val id = cursor.getLong(mIndexId)
+                    if (view === mAddInterestButton) {
+                        val debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType))
+                        mActionListener.onAddInterestClick(id, debtType)
+                    } else if (view === mPayButton) {
+                        mActionListener.onPayClick(id)
+                    } else if (view === mReceiveButton) {
+                        mActionListener.onReceiveClick(id)
+                    } else if (view === mPayInFullButton) {
+                        mActionListener.onPayInFullClick(id)
+                    } else if (view === mReceiveInFullButton) {
+                        mActionListener.onReceiveInFullClick(id)
                     } else {
-                        mActionListener.onDebtClick(id);
+                        mActionListener.onDebtClick(id)
                     }
                 }
             }
         }
     }
 
-    public interface ActionListener {
+    interface ActionListener {
 
-        void onDebtClick(long id);
+        fun onDebtClick(id: Long)
 
-        void onPayClick(long id);
+        fun onPayClick(id: Long)
 
-        void onReceiveClick(long id);
+        fun onReceiveClick(id: Long)
 
-        void onPayInFullClick(long id);
+        fun onPayInFullClick(id: Long)
 
-        void onReceiveInFullClick(long id);
+        fun onReceiveInFullClick(id: Long)
 
-        void onAddInterestClick(long id, Contract.DebtType debtType);
+        fun onAddInterestClick(id: Long, debtType: Contract.DebtType?)
     }
 }
