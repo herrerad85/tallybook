@@ -17,26 +17,26 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.app.Activity;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.TextView;
+import android.app.Activity
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.TextView
 
-import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 /**
  * The month header's summary boxes have to stay inside the room their Flow was given.
@@ -47,33 +47,36 @@ import static org.junit.Assert.assertTrue;
  * Native graphics is what makes these assertions mean anything, since the legacy shadow gives
  * every character one unit of width whatever its glyph.
  */
-@RunWith(RobolectricTestRunner.class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-xhdpi")
-public class HeaderSummaryWidthTest {
+class HeaderSummaryWidthTest {
 
-    private static final String THREE_CURRENCIES =
-            "$ 1,234,567.89 - € 987,654.32 - £ 121,212.00";
+    companion object {
+
+        private const val THREE_CURRENCIES =
+                "\$ 1,234,567.89 - € 987,654.32 - £ 121,212.00"
+    }
 
     @Test
-    public void aSummaryBoxTooWideForTheRowStaysInsideTheFlowAndSaysItWasCut() {
-        onHeaderRow(row -> {
-            ((TextView) row.findViewById(R.id.income_text_view)).setText(THREE_CURRENCIES);
-            ((TextView) row.findViewById(R.id.expense_text_view)).setText("$ 1.00");
-            row.findViewById(R.id.transfer_summary_layout).setVisibility(View.GONE);
-        }, row -> {
-            View incomeBox = row.findViewById(R.id.income_summary_layout);
-            View toggle = row.findViewById(R.id.period_toggle_image_view);
-            TextView amount = row.findViewById(R.id.income_text_view);
+    fun aSummaryBoxTooWideForTheRowStaysInsideTheFlowAndSaysItWasCut() {
+        onHeaderRow({ row ->
+            row.findViewById<TextView>(R.id.income_text_view).text = THREE_CURRENCIES
+            row.findViewById<TextView>(R.id.expense_text_view).text = "\$ 1.00"
+            row.findViewById<View>(R.id.transfer_summary_layout).visibility = View.GONE
+        }, { row ->
+            val incomeBox = row.findViewById<View>(R.id.income_summary_layout)
+            val toggle = row.findViewById<View>(R.id.period_toggle_image_view)
+            val amount = row.findViewById<TextView>(R.id.income_text_view)
 
             // checked against the fold arrow for the reason the three box case below gives
-            int endsAt = ((View) incomeBox.getParent()).getLeft() + incomeBox.getRight();
+            val endsAt = (incomeBox.parent as View).left + incomeBox.right
             assertTrue("the box ends at " + endsAt + " and the fold arrow starts at "
-                            + toggle.getLeft() + ", so the arrow is painted over it",
-                    endsAt <= toggle.getLeft());
+                            + toggle.left + ", so the arrow is painted over it",
+                    endsAt <= toggle.left)
             assertTrue("the box overflowed with nothing saying so",
-                    amount.getLayout().getEllipsisCount(0) > 0);
-        });
+                    amount.layout.getEllipsisCount(0) > 0)
+        })
     }
 
     /**
@@ -86,23 +89,23 @@ public class HeaderSummaryWidthTest {
      */
     @Test
     @Config(qualifiers = "w360dp-xhdpi", fontScale = 1.5f)
-    public void theWordIsNeverCutBecauseTheWeightSitsOnTheFigure() {
-        onHeaderRow(row -> {
-            ((TextView) row.findViewById(R.id.income_text_view)).setText(THREE_CURRENCIES);
-            ((TextView) row.findViewById(R.id.expense_text_view)).setText(THREE_CURRENCIES);
-            ((TextView) row.findViewById(R.id.transfer_text_view)).setText(THREE_CURRENCIES);
-        }, row -> {
-            int[] labels = new int[] {R.id.income_label_text_view, R.id.expense_label_text_view,
-                    R.id.transfer_label_text_view};
-            for (int id : labels) {
-                TextView label = row.findViewById(id);
-                int cut = label.getLayout().getEllipsisCount(0);
-                assertTrue(row.getResources().getResourceEntryName(id) + " is "
-                                + label.getWidth() + "px wide with " + cut + " characters cut,"
+    fun theWordIsNeverCutBecauseTheWeightSitsOnTheFigure() {
+        onHeaderRow({ row ->
+            row.findViewById<TextView>(R.id.income_text_view).text = THREE_CURRENCIES
+            row.findViewById<TextView>(R.id.expense_text_view).text = THREE_CURRENCIES
+            row.findViewById<TextView>(R.id.transfer_text_view).text = THREE_CURRENCIES
+        }, { row ->
+            val labels = intArrayOf(R.id.income_label_text_view, R.id.expense_label_text_view,
+                    R.id.transfer_label_text_view)
+            for (id in labels) {
+                val label = row.findViewById<TextView>(id)
+                val cut = label.layout.getEllipsisCount(0)
+                assertTrue(row.resources.getResourceEntryName(id) + " is "
+                                + label.width + "px wide with " + cut + " characters cut,"
                                 + " so the word is not whole",
-                        label.getWidth() > 0 && cut == 0);
+                        label.width > 0 && cut == 0)
             }
-        });
+        })
     }
 
     /**
@@ -114,63 +117,63 @@ public class HeaderSummaryWidthTest {
      * line of its own, and not one of them may reach the fold arrow.
      */
     @Test
-    public void everyBoxEndsBeforeTheFoldArrowWhenTheTransfersOneIsShownToo() {
-        onHeaderRow(row -> {
-            ((TextView) row.findViewById(R.id.income_text_view)).setText(THREE_CURRENCIES);
-            ((TextView) row.findViewById(R.id.expense_text_view)).setText(THREE_CURRENCIES);
-            ((TextView) row.findViewById(R.id.transfer_text_view)).setText(THREE_CURRENCIES);
-        }, row -> {
+    fun everyBoxEndsBeforeTheFoldArrowWhenTheTransfersOneIsShownToo() {
+        onHeaderRow({ row ->
+            row.findViewById<TextView>(R.id.income_text_view).text = THREE_CURRENCIES
+            row.findViewById<TextView>(R.id.expense_text_view).text = THREE_CURRENCIES
+            row.findViewById<TextView>(R.id.transfer_text_view).text = THREE_CURRENCIES
+        }, { row ->
             // checked against the fold arrow and not against the Flow, because an unbounded
             // Flow grows with the box that overflowed it, so a box checked against the Flow can
             // never come out wider than it. The arrow is drawn after the boxes and paints over
             // them
-            View toggle = row.findViewById(R.id.period_toggle_image_view);
-            int[] boxes = new int[] {R.id.income_summary_layout, R.id.expense_summary_layout,
-                    R.id.transfer_summary_layout};
-            for (int id : boxes) {
-                View box = row.findViewById(id);
-                int endsAt = ((View) box.getParent()).getLeft() + box.getRight();
-                assertTrue(row.getResources().getResourceEntryName(id) + " ends at " + endsAt
-                                + " and the fold arrow starts at " + toggle.getLeft()
+            val toggle = row.findViewById<View>(R.id.period_toggle_image_view)
+            val boxes = intArrayOf(R.id.income_summary_layout, R.id.expense_summary_layout,
+                    R.id.transfer_summary_layout)
+            for (id in boxes) {
+                val box = row.findViewById<View>(id)
+                val endsAt = (box.parent as View).left + box.right
+                assertTrue(row.resources.getResourceEntryName(id) + " ends at " + endsAt
+                                + " and the fold arrow starts at " + toggle.left
                                 + ", so the arrow is painted over it",
-                        endsAt <= toggle.getLeft());
+                        endsAt <= toggle.left)
             }
-        });
+        })
     }
 
     @Test
-    public void theAmountAndTheContainerEndBeforeTheEdgeOfTheRowWhenTheFoldArrowAndTheReportIconAreGone() {
-        onHeaderRow(row -> {
-            row.findViewById(R.id.report_image_view).setVisibility(View.GONE);
-            row.findViewById(R.id.period_toggle_image_view).setVisibility(View.GONE);
-        }, row -> {
-            View container = (View) row.findViewById(R.id.income_summary_layout).getParent();
-            assertEquals(688, row.findViewById(R.id.right_text_view).getRight());
-            assertEquals(688, container.getRight());
-        });
+    fun theAmountAndTheContainerEndBeforeTheEdgeOfTheRowWhenTheFoldArrowAndTheReportIconAreGone() {
+        onHeaderRow({ row ->
+            row.findViewById<View>(R.id.report_image_view).visibility = View.GONE
+            row.findViewById<View>(R.id.period_toggle_image_view).visibility = View.GONE
+        }, { row ->
+            val container = row.findViewById<View>(R.id.income_summary_layout).parent as View
+            assertEquals(688, row.findViewById<View>(R.id.right_text_view).right)
+            assertEquals(688, container.right)
+        })
     }
 
-    private static void onHeaderRow(Check fill, Check check) {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                View row = inflate(activity);
-                fill.run(row);
-                int widthPx = activity.getResources().getDisplayMetrics().widthPixels;
+    private fun onHeaderRow(fill: Check, check: Check) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val row = inflate(activity)
+                fill.run(row)
+                val widthPx = activity.resources.displayMetrics.widthPixels
                 row.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                row.layout(0, 0, row.getMeasuredWidth(), row.getMeasuredHeight());
-                check.run(row);
-            });
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                row.layout(0, 0, row.measuredWidth, row.measuredHeight)
+                check.run(row)
+            }
         }
     }
 
-    private static View inflate(Activity activity) {
+    private fun inflate(activity: Activity): View {
         return LayoutInflater.from(activity)
-                .inflate(R.layout.adapter_transaction_header_item, null);
+                .inflate(R.layout.adapter_transaction_header_item, null)
     }
 
-    private interface Check {
+    private fun interface Check {
 
-        void run(View row);
+        fun run(row: View)
     }
 }
