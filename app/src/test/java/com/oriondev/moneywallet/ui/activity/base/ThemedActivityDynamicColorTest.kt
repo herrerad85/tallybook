@@ -17,58 +17,60 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import android.app.UiModeManager;
-import android.graphics.Color;
-import android.util.TypedValue;
+import android.app.UiModeManager
+import android.graphics.Color
+import android.util.TypedValue
 
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.RuntimeEnvironment;
-import org.robolectric.android.controller.ActivityController;
-import org.robolectric.annotation.Config;
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayList
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
 
 /**
  * Below Android 12 is sdk 24 because the suite already loads it. Each further sdk keeps another
  * copy of the framework in the one test JVM, and sdk 30 here was enough to run the whole suite out
  * of memory. The system contrast test is sdk 36 for the same reason.
  */
-@RunWith(RobolectricTestRunner.class)
-public class ThemedActivityDynamicColorTest {
+@RunWith(RobolectricTestRunner::class)
+class ThemedActivityDynamicColorTest {
 
-    private static final int STATIC_COLOR_PRIMARY = 0xFF24389C;
-    private static final int GREEN = 0xFF2E7D32;
+    companion object {
 
-    private final List<ActivityController<?>> mControllers = new ArrayList<>();
+        private const val STATIC_COLOR_PRIMARY = 0xFF24389C.toInt()
+        private const val GREEN = 0xFF2E7D32.toInt()
+    }
 
-    private int mOriginalPrimary;
-    private ThemeEngine.Mode mOriginalMode;
-    private boolean mOriginalSystemColors;
+    private val mControllers: MutableList<ActivityController<*>> = ArrayList()
+
+    private var mOriginalPrimary = 0
+    private lateinit var mOriginalMode: ThemeEngine.Mode
+    private var mOriginalSystemColors = false
 
     @Before
-    public void saveTheTheme() {
-        ThemeEngine.clearPreview();
-        mOriginalPrimary = ThemeEngine.getSavedColorPrimary();
-        mOriginalMode = ThemeEngine.getTheme().getMode();
-        mOriginalSystemColors = ThemeEngine.isSystemColorsEnabled();
-        ThemeEngine.setUseSystemColors(false);
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        ThemeEngine.setColorPrimary(GREEN);
+    fun saveTheTheme() {
+        ThemeEngine.clearPreview()
+        mOriginalPrimary = ThemeEngine.getSavedColorPrimary()
+        mOriginalMode = ThemeEngine.getTheme().mode
+        mOriginalSystemColors = ThemeEngine.isSystemColorsEnabled()
+        ThemeEngine.setUseSystemColors(false)
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        ThemeEngine.setColorPrimary(GREEN)
     }
 
     /**
@@ -77,172 +79,171 @@ public class ThemedActivityDynamicColorTest {
      * back for the same reason.
      */
     @After
-    public void restoreTheTheme() {
-        for (ActivityController<?> controller : mControllers) {
-            if (!controller.get().isDestroyed()) {
-                controller.destroy();
+    fun restoreTheTheme() {
+        for (controller in mControllers) {
+            if (!controller.get().isDestroyed) {
+                controller.destroy()
             }
         }
-        ThemeEngine.clearPreview();
-        ThemeEngine.setColorPrimary(mOriginalPrimary);
-        ThemeEngine.setMode(mOriginalMode);
-        ThemeEngine.setUseSystemColors(mOriginalSystemColors);
+        ThemeEngine.clearPreview()
+        ThemeEngine.setColorPrimary(mOriginalPrimary)
+        ThemeEngine.setMode(mOriginalMode)
+        ThemeEngine.setUseSystemColors(mOriginalSystemColors)
     }
 
     @Test
-    @Config(sdk = 33)
-    public void theRolesFollowTheSavedPrimaryFromAndroid12() {
-        int primary = resolve(launch(), androidx.appcompat.R.attr.colorPrimary);
-        assertNotEquals("the static role stayed", STATIC_COLOR_PRIMARY, primary);
-        float[] hsv = new float[3];
-        Color.colorToHSV(primary, hsv);
+    @Config(sdk = [33])
+    fun theRolesFollowTheSavedPrimaryFromAndroid12() {
+        val primary = resolve(launch(), androidx.appcompat.R.attr.colorPrimary)
+        assertNotEquals("the static role stayed", STATIC_COLOR_PRIMARY, primary)
+        val hsv = FloatArray(3)
+        Color.colorToHSV(primary, hsv)
         assertTrue("primary " + Integer.toHexString(primary) + " is not a green",
-                hsv[0] >= 90 && hsv[0] <= 160);
+                hsv[0] >= 90 && hsv[0] <= 160)
     }
 
     @Test
-    @Config(sdk = 24)
-    public void theStaticRolesStayBeforeAndroid12() {
+    @Config(sdk = [24])
+    fun theStaticRolesStayBeforeAndroid12() {
         assertEquals(STATIC_COLOR_PRIMARY,
-                resolve(launch(), androidx.appcompat.R.attr.colorPrimary));
+                resolve(launch(), androidx.appcompat.R.attr.colorPrimary))
     }
 
     @Test
-    @Config(sdk = 33)
-    public void deepDarkStaysBlackOverTheSeededRoles() {
-        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK);
-        RecreateCountingActivity activity = launch();
-        assertEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground));
-        assertEquals(Color.BLACK, resolve(activity, com.google.android.material.R.attr.colorSurface));
+    @Config(sdk = [33])
+    fun deepDarkStaysBlackOverTheSeededRoles() {
+        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK)
+        val activity = launch()
+        assertEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground))
+        assertEquals(Color.BLACK, resolve(activity, com.google.android.material.R.attr.colorSurface))
         assertEquals(Color.BLACK,
-                resolve(activity, com.google.android.material.R.attr.colorSurfaceDim));
+                resolve(activity, com.google.android.material.R.attr.colorSurfaceDim))
     }
 
     @Test
-    @Config(sdk = 33)
-    public void aSavedPrimaryRebuildsTheActivityAndAPreviewDoesNot() {
-        RecreateCountingActivity activity = launch();
-        ThemeEngine.previewColorPrimary(GREEN ^ 0x00FFFFFF);
-        assertEquals("a preview rebuilt the activity", 0, activity.mRecreates);
-        ThemeEngine.clearPreview();
+    @Config(sdk = [33])
+    fun aSavedPrimaryRebuildsTheActivityAndAPreviewDoesNot() {
+        val activity = launch()
+        ThemeEngine.previewColorPrimary(GREEN xor 0x00FFFFFF)
+        assertEquals("a preview rebuilt the activity", 0, activity.mRecreates)
+        ThemeEngine.clearPreview()
 
-        ThemeEngine.setColorPrimary(GREEN ^ 0x00FFFFFF);
-        assertEquals(1, activity.mRecreates);
+        ThemeEngine.setColorPrimary(GREEN xor 0x00FFFFFF)
+        assertEquals(1, activity.mRecreates)
     }
 
     @Test
-    @Config(sdk = 24)
-    public void aSavedPrimaryOnlyRepaintsBeforeAndroid12() {
-        RecreateCountingActivity activity = launch();
-        ThemeEngine.setColorPrimary(GREEN ^ 0x00FFFFFF);
-        assertEquals(0, activity.mRecreates);
+    @Config(sdk = [24])
+    fun aSavedPrimaryOnlyRepaintsBeforeAndroid12() {
+        val activity = launch()
+        ThemeEngine.setColorPrimary(GREEN xor 0x00FFFFFF)
+        assertEquals(0, activity.mRecreates)
     }
 
     @Test
-    @Config(sdk = 33)
-    public void turningTheSystemColorsOnRebuildsTheActivityAndTheSameValueDoesNot() {
-        RecreateCountingActivity activity = launch();
-        ThemeEngine.setUseSystemColors(true);
-        assertEquals(1, activity.mRecreates);
-        ThemeEngine.setUseSystemColors(true);
-        assertEquals("setting the value it already had rebuilt the activity", 1, activity.mRecreates);
+    @Config(sdk = [33])
+    fun turningTheSystemColorsOnRebuildsTheActivityAndTheSameValueDoesNot() {
+        val activity = launch()
+        ThemeEngine.setUseSystemColors(true)
+        assertEquals(1, activity.mRecreates)
+        ThemeEngine.setUseSystemColors(true)
+        assertEquals("setting the value it already had rebuilt the activity", 1, activity.mRecreates)
     }
 
     @Test
-    @Config(sdk = 33)
-    public void turningTheSystemColorsOffRebuildsTheActivityAndTheSameValueDoesNot() {
-        ThemeEngine.setUseSystemColors(true);
-        RecreateCountingActivity activity = launch();
-        ThemeEngine.setUseSystemColors(false);
-        assertEquals(1, activity.mRecreates);
-        ThemeEngine.setUseSystemColors(false);
-        assertEquals("setting the value it already had rebuilt the activity", 1, activity.mRecreates);
+    @Config(sdk = [33])
+    fun turningTheSystemColorsOffRebuildsTheActivityAndTheSameValueDoesNot() {
+        ThemeEngine.setUseSystemColors(true)
+        val activity = launch()
+        ThemeEngine.setUseSystemColors(false)
+        assertEquals(1, activity.mRecreates)
+        ThemeEngine.setUseSystemColors(false)
+        assertEquals("setting the value it already had rebuilt the activity", 1, activity.mRecreates)
     }
 
     @Test
-    @Config(sdk = 33)
-    public void aSavedPrimaryDoesNotRebuildTheActivityWhileTheSystemColorsAreOn() {
-        ThemeEngine.setUseSystemColors(true);
-        RecreateCountingActivity activity = launch();
-        ThemeEngine.setColorPrimary(GREEN ^ 0x00FFFFFF);
-        assertEquals(0, activity.mRecreates);
+    @Config(sdk = [33])
+    fun aSavedPrimaryDoesNotRebuildTheActivityWhileTheSystemColorsAreOn() {
+        ThemeEngine.setUseSystemColors(true)
+        val activity = launch()
+        ThemeEngine.setColorPrimary(GREEN xor 0x00FFFFFF)
+        assertEquals(0, activity.mRecreates)
     }
 
     @Test
-    @Config(sdk = {33, 34})
-    public void theSystemColorsReplaceTheStaticRoles() {
-        ThemeEngine.setUseSystemColors(true);
-        RecreateCountingActivity activity = launch();
-        int primary = resolve(activity, androidx.appcompat.R.attr.colorPrimary);
-        assertNotEquals("the static role stayed", STATIC_COLOR_PRIMARY, primary);
+    @Config(sdk = [33, 34])
+    fun theSystemColorsReplaceTheStaticRoles() {
+        ThemeEngine.setUseSystemColors(true)
+        val activity = launch()
+        val primary = resolve(activity, androidx.appcompat.R.attr.colorPrimary)
+        assertNotEquals("the static role stayed", STATIC_COLOR_PRIMARY, primary)
         assertEquals("the toolbar and the components disagree", primary,
-                ThemeEngine.getTheme().getColorPrimary());
+                ThemeEngine.getTheme().colorPrimary)
         assertEquals(resolve(activity, com.google.android.material.R.attr.colorSecondary),
-                ThemeEngine.getTheme().getColorAccent());
+                ThemeEngine.getTheme().colorAccent)
     }
 
     @Test
-    @Config(sdk = {33, 34})
-    public void darkTakesTheDarkSystemRolesWithoutTheBlackSurfaces() {
-        ThemeEngine.setUseSystemColors(true);
-        ThemeEngine.setMode(ThemeEngine.Mode.DARK);
-        RecreateCountingActivity activity = launch();
+    @Config(sdk = [33, 34])
+    fun darkTakesTheDarkSystemRolesWithoutTheBlackSurfaces() {
+        ThemeEngine.setUseSystemColors(true)
+        ThemeEngine.setMode(ThemeEngine.Mode.DARK)
+        val activity = launch()
         assertEquals(resolve(activity, com.google.android.material.R.attr.colorSecondary),
-                ThemeEngine.getTheme().getColorAccent());
-        assertNotEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground));
+                ThemeEngine.getTheme().colorAccent)
+        assertNotEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground))
     }
 
     @Test
-    @Config(sdk = {33, 34})
-    public void deepDarkStaysBlackOverTheSystemColors() {
-        ThemeEngine.setUseSystemColors(true);
-        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK);
-        RecreateCountingActivity activity = launch();
+    @Config(sdk = [33, 34])
+    fun deepDarkStaysBlackOverTheSystemColors() {
+        ThemeEngine.setUseSystemColors(true)
+        ThemeEngine.setMode(ThemeEngine.Mode.DEEP_DARK)
+        val activity = launch()
         assertEquals(resolve(activity, com.google.android.material.R.attr.colorSecondary),
-                ThemeEngine.getTheme().getColorAccent());
-        assertEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground));
-        assertEquals(Color.BLACK, resolve(activity, com.google.android.material.R.attr.colorSurface));
+                ThemeEngine.getTheme().colorAccent)
+        assertEquals(Color.BLACK, resolve(activity, android.R.attr.colorBackground))
+        assertEquals(Color.BLACK, resolve(activity, com.google.android.material.R.attr.colorSurface))
         assertEquals(Color.BLACK,
-                resolve(activity, com.google.android.material.R.attr.colorSurfaceDim));
-        assertNotEquals("the static role stayed", 0xFFBAC3FF,
-                resolve(activity, androidx.appcompat.R.attr.colorPrimary));
+                resolve(activity, com.google.android.material.R.attr.colorSurfaceDim))
+        assertNotEquals("the static role stayed", 0xFFBAC3FF.toInt(),
+                resolve(activity, androidx.appcompat.R.attr.colorPrimary))
     }
 
     @Test
-    @Config(sdk = 36)
-    public void aContrastBelowTheStandardLevelSeedsTheStandardRoles() {
-        int standard = onSurfaceVariantAtContrast(0);
-        assertEquals(standard, onSurfaceVariantAtContrast(-1));
+    @Config(sdk = [36])
+    fun aContrastBelowTheStandardLevelSeedsTheStandardRoles() {
+        val standard = onSurfaceVariantAtContrast(0f)
+        assertEquals(standard, onSurfaceVariantAtContrast(-1f))
         assertNotEquals("the contrast never reached the seeding", standard,
-                onSurfaceVariantAtContrast(1));
+                onSurfaceVariantAtContrast(1f))
     }
 
-    private int onSurfaceVariantAtContrast(float contrast) {
-        shadowOf(RuntimeEnvironment.getApplication().getSystemService(UiModeManager.class))
-                .setContrast(contrast);
-        return resolve(launch(), com.google.android.material.R.attr.colorOnSurfaceVariant);
+    private fun onSurfaceVariantAtContrast(contrast: Float): Int {
+        shadowOf(RuntimeEnvironment.getApplication().getSystemService(UiModeManager::class.java))
+                .setContrast(contrast)
+        return resolve(launch(), com.google.android.material.R.attr.colorOnSurfaceVariant)
     }
 
-    private RecreateCountingActivity launch() {
-        ActivityController<RecreateCountingActivity> controller =
-                Robolectric.buildActivity(RecreateCountingActivity.class);
-        mControllers.add(controller);
-        return controller.setup().get();
+    private fun launch(): RecreateCountingActivity {
+        val controller: ActivityController<RecreateCountingActivity> =
+                Robolectric.buildActivity(RecreateCountingActivity::class.java)
+        mControllers.add(controller)
+        return controller.setup().get()
     }
 
-    private static int resolve(RecreateCountingActivity activity, int attr) {
-        TypedValue value = new TypedValue();
-        assertTrue(activity.getTheme().resolveAttribute(attr, value, true));
-        return value.data;
+    private fun resolve(activity: RecreateCountingActivity, attr: Int): Int {
+        val value = TypedValue()
+        assertTrue(activity.theme.resolveAttribute(attr, value, true))
+        return value.data
     }
 
-    public static class RecreateCountingActivity extends ThemedActivity {
+    class RecreateCountingActivity : ThemedActivity() {
 
-        private int mRecreates;
+        internal var mRecreates = 0
 
-        @Override
-        public void recreate() {
-            mRecreates++;
+        override fun recreate() {
+            mRecreates++
         }
     }
 }
