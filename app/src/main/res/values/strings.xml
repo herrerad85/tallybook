@@ -770,6 +770,7 @@
     <string name="about_hint_rate_app">"Rate this app"</string>
     <string name="about_hint_open_source_libraries">"Open source libraries"</string>
     <string name="about_hint_report_bug">"Report a bug"</string>
+    <string name="message_report_bug">"Issues on GitHub are public, and this goes in the new issue:"</string>
     <string name="about_hint_author">"Author"</string>
     <string name="about_hint_developer">"Developer"</string>
     <string name="about_hint_fork">"Fork on GitHub"</string>
