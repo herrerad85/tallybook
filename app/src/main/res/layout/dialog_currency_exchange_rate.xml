@@ -42,6 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="12dp"
+        android:contentDescription="@string/menu_refresh_currency_rate"
         android:src="@drawable/ic_refresh_black_24dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:layout_constraintStart_toEndOf="@+id/exchange_rate_edit_text"

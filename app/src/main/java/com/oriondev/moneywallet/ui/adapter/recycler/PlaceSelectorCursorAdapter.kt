@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.ui.adapter.recycler
 
 import android.database.Cursor
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -72,6 +73,7 @@ class PlaceSelectorCursorAdapter : AbstractCursorAdapter<PlaceSelectorCursorAdap
         }
         val selected = mController!!.isPlaceSelected(cursor.getLong(mIndexId))
         holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
+        ViewCompat.setAccessibilityDelegate(holder.itemView, SelectableRowAccessibilityDelegate(selected))
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

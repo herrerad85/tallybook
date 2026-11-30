@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.ui.adapter.recycler
 
 import android.database.Cursor
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -72,8 +73,10 @@ class WalletSelectorCursorAdapter : AbstractCursorAdapter<WalletSelectorCursorAd
         mMoneyFormatter.applyNotTinted(holder.mMoneyView, currency, money)
         if (mController != null) {
             val id = cursor.getLong(mIndexId)
-            val visibility = if (mController.isWalletSelected(id)) View.VISIBLE else View.INVISIBLE
+            val selected = mController.isWalletSelected(id)
+            val visibility = if (selected) View.VISIBLE else View.INVISIBLE
             holder.mSelectorImageView.visibility = visibility
+            ViewCompat.setAccessibilityDelegate(holder.itemView, SelectableRowAccessibilityDelegate(selected))
         }
     }
 

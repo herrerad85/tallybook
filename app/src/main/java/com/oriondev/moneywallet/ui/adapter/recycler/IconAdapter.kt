@@ -77,6 +77,7 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
             holder.mHeaderTextView.text = getHeaderTextAt(position)
         } else if (holder is ItemViewHolder) {
             IconLoader.loadInto(getIconAt(position), holder.mIconImageView)
+            holder.itemView.contentDescription = getSpokenName(getIconAt(position))
         }
     }
 
@@ -124,12 +125,16 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     private fun matches(icon: Icon): Boolean {
+        val name = getSpokenName(icon)
+        return name != null && name.lowercase(Locale.ROOT).contains(mNameQuery)
+    }
+
+    private fun getSpokenName(icon: Icon?): String? {
         if (icon is VectorIcon) {
-            // ic_icon_dart_board_2 is searched as "dart board 2"
             val name = icon.getResourceName()
-            return name!!.replace("ic_icon_", "").replace('_', ' ').lowercase(Locale.ROOT).contains(mNameQuery)
+            return name!!.replace("ic_icon_", "").replace('_', ' ')
         }
-        return false
+        return null
     }
 
     fun isHeader(position: Int): Boolean {

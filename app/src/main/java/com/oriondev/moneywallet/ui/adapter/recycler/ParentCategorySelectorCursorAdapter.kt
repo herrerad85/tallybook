@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.ui.adapter.recycler
 
 import android.database.Cursor
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -61,6 +62,7 @@ class ParentCategorySelectorCursorAdapter : AbstractCursorAdapter<ParentCategory
         holder.mPrimaryTextView.text = cursor.getString(mIndexName)
         val selected = mController!!.isCategorySelected(cursor.getLong(mIndexId))
         holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
+        ViewCompat.setAccessibilityDelegate(holder.itemView, SelectableRowAccessibilityDelegate(selected))
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.ui.adapter.recycler
 
 import android.database.Cursor
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -67,6 +68,7 @@ class EventSelectorCursorAdapter : AbstractCursorAdapter<EventSelectorCursorAdap
         DateFormatter.applyDateFromToday(holder.mSecondaryTextView, endDate, R.string.relative_string_will_end_on)
         val selected = mController!!.isEventSelected(cursor.getLong(mIndexId))
         holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
+        ViewCompat.setAccessibilityDelegate(holder.itemView, SelectableRowAccessibilityDelegate(selected))
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

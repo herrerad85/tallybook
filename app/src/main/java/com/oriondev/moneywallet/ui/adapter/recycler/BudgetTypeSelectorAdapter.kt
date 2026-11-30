@@ -19,6 +19,7 @@
 
 package com.oriondev.moneywallet.ui.adapter.recycler
 
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
@@ -73,6 +74,7 @@ class BudgetTypeSelectorAdapter : RecyclerView.Adapter<BudgetTypeSelectorAdapter
         }
         val selected = mController!!.isBudgetTypeSelected(budgetType)
         holder.mSelectorImageView.visibility = if (selected) View.VISIBLE else View.GONE
+        ViewCompat.setAccessibilityDelegate(holder.itemView, SelectableRowAccessibilityDelegate(selected))
     }
 
     override fun getItemCount(): Int {
