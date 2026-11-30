@@ -17,44 +17,43 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import android.view.View;
-import android.widget.FrameLayout;
+import android.content.Context
+import android.view.View
+import android.widget.FrameLayout
 
-import androidx.appcompat.view.ContextThemeWrapper;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.test.core.app.ApplicationProvider
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.charts.RadarChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.LineDataSet;
-import com.github.mikephil.charting.data.RadarData;
-import com.github.mikephil.charting.data.RadarDataSet;
-import com.github.mikephil.charting.data.RadarEntry;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.OverviewData;
-import com.oriondev.moneywallet.model.PeriodMoney;
+import com.github.mikephil.charting.charts.BarChart
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.charts.RadarChart
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.data.RadarData
+import com.github.mikephil.charting.data.RadarDataSet
+import com.github.mikephil.charting.data.RadarEntry
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.OverviewData
+import com.oriondev.moneywallet.model.PeriodMoney
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.ArrayList
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 /**
  * The period numbers the overview bar and line pages write along their x axis. Both pages used to
@@ -62,124 +61,124 @@ import static org.junit.Assert.assertTrue;
  * periods drew a zero and a six, while the radar page wrote the raw index and read one behind the
  * other two.
  */
-@RunWith(RobolectricTestRunner.class)
-public class OverviewAxisLabelRangeTest {
+@RunWith(RobolectricTestRunner::class)
+class OverviewAxisLabelRangeTest {
 
-    private Context themed() {
-        return new ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
-                R.style.MoneyWalletAppTheme);
+    private fun themed(): Context {
+        return ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
+                R.style.MoneyWalletAppTheme)
     }
 
-    private static BarData barData(int count) {
-        List<BarEntry> entries = new ArrayList<>();
-        for (int at = 0; at < count; at++) {
-            entries.add(new BarEntry(at, 1f));
+    private fun barData(count: Int): BarData {
+        val entries: MutableList<BarEntry> = ArrayList()
+        for (at in 0 until count) {
+            entries.add(BarEntry(at.toFloat(), 1f))
         }
-        return new BarData(new BarDataSet(entries, "bar"));
+        return BarData(BarDataSet(entries, "bar"))
     }
 
-    private static LineData lineData(int count) {
-        List<Entry> entries = new ArrayList<>();
-        for (int at = 0; at < count; at++) {
-            entries.add(new Entry(at, 1f));
+    private fun lineData(count: Int): LineData {
+        val entries: MutableList<Entry> = ArrayList()
+        for (at in 0 until count) {
+            entries.add(Entry(at.toFloat(), 1f))
         }
-        return new LineData(new LineDataSet(entries, "line"));
+        return LineData(LineDataSet(entries, "line"))
     }
 
-    private static RadarData radarData(int count) {
-        List<RadarEntry> entries = new ArrayList<>();
-        for (int at = 0; at < count; at++) {
-            entries.add(new RadarEntry(1f));
+    private fun radarData(count: Int): RadarData {
+        val entries: MutableList<RadarEntry> = ArrayList()
+        for (at in 0 until count) {
+            entries.add(RadarEntry(1f))
         }
-        return new RadarData(new RadarDataSet(entries, "radar"));
+        return RadarData(RadarDataSet(entries, "radar"))
     }
 
-    private static List<PeriodMoney> periods(int count) {
-        List<PeriodMoney> periods = new ArrayList<>();
-        for (int at = 0; at < count; at++) {
-            periods.add(new PeriodMoney(new Date(), new Date()));
+    private fun periods(count: Int): MutableList<PeriodMoney> {
+        val periods: MutableList<PeriodMoney> = ArrayList()
+        for (at in 0 until count) {
+            periods.add(PeriodMoney(Date(), Date()))
         }
-        return periods;
+        return periods
     }
 
-    private View overviewPage(int position, int count) {
-        OverviewChartViewPagerAdapter adapter = new OverviewChartViewPagerAdapter();
-        adapter.setData(new OverviewData(barData(count), lineData(count), radarData(count),
-                periods(count)));
-        return (View) adapter.instantiateItem(new FrameLayout(themed()), position);
+    private fun overviewPage(position: Int, count: Int): View {
+        val adapter = OverviewChartViewPagerAdapter()
+        adapter.setData(OverviewData(barData(count), lineData(count), radarData(count),
+                periods(count)))
+        return adapter.instantiateItem(FrameLayout(themed()), position) as View
     }
 
-    private static List<String> drawnLabels(XAxis axis) {
-        List<String> labels = new ArrayList<>();
-        for (int at = 0; at < axis.mEntryCount; at++) {
-            labels.add(axis.getValueFormatter().getFormattedValue(axis.mEntries[at]));
+    private fun drawnLabels(axis: XAxis): List<String> {
+        val labels: MutableList<String> = ArrayList()
+        for (at in 0 until axis.mEntryCount) {
+            labels.add(axis.valueFormatter.getFormattedValue(axis.mEntries[at]))
         }
-        return labels;
+        return labels
     }
 
-    private static void assertLabelsWithin(String where, List<String> labels, int count) {
-        assertFalse(where + " drew no labels at all, so there is nothing to check", labels.isEmpty());
-        for (String label : labels) {
+    private fun assertLabelsWithin(where: String, labels: List<String>, count: Int) {
+        assertFalse(where + " drew no labels at all, so there is nothing to check", labels.isEmpty())
+        for (label in labels) {
             assertTrue(where + " drew " + labels + ", and " + label + " is not a period number"
                             + " within 1 and " + count,
-                    label.matches("\\d+") && Integer.parseInt(label) >= 1
-                            && Integer.parseInt(label) <= count);
+                    label.matches("\\d+".toRegex()) && Integer.parseInt(label) >= 1
+                            && Integer.parseInt(label) <= count)
         }
     }
 
-    private static void assertHalfPeriodMargins(String where, XAxis axis, int count) {
+    private fun assertHalfPeriodMargins(where: String, axis: XAxis, count: Int) {
         assertEquals(where + " starts its axis somewhere other than half a period before the first",
-                -0.5f, axis.getAxisMinimum(), 0f);
+                -0.5f, axis.axisMinimum, 0f)
         assertEquals(where + " ends its axis somewhere other than half a period after the last",
-                count - 0.5f, axis.getAxisMaximum(), 0f);
+                count - 0.5f, axis.axisMaximum, 0f)
     }
 
-    private void assertBarLabelsWithin(int count) {
-        BarChart chart = overviewPage(0, count).findViewById(R.id.bar_chart_view);
-        assertNotNull("the page carries no bar chart, so there are no axis labels to read", chart);
+    private fun assertBarLabelsWithin(count: Int) {
+        val chart = overviewPage(0, count).findViewById<BarChart>(R.id.bar_chart_view)
+        assertNotNull("the page carries no bar chart, so there are no axis labels to read", chart)
         // the adapter moves the axis bounds after the chart took its data, so the chart has to be
         // told again before it holds the label positions those bounds produce
-        chart.notifyDataSetChanged();
-        String where = "the overview bar chart over " + count + " periods";
-        assertLabelsWithin(where, drawnLabels(chart.getXAxis()), count);
-        assertHalfPeriodMargins(where, chart.getXAxis(), count);
+        chart.notifyDataSetChanged()
+        val where = "the overview bar chart over " + count + " periods"
+        assertLabelsWithin(where, drawnLabels(chart.xAxis), count)
+        assertHalfPeriodMargins(where, chart.xAxis, count)
     }
 
-    private void assertLineLabelsWithin(int count) {
-        LineChart chart = overviewPage(1, count).findViewById(R.id.line_chart_view);
-        assertNotNull("the page carries no line chart, so there are no axis labels to read", chart);
-        chart.notifyDataSetChanged();
-        String where = "the overview line chart over " + count + " periods";
-        assertLabelsWithin(where, drawnLabels(chart.getXAxis()), count);
-        assertHalfPeriodMargins(where, chart.getXAxis(), count);
-    }
-
-    @Test
-    public void theBarAxisStaysWithinTwelvePeriods() {
-        assertBarLabelsWithin(12);
+    private fun assertLineLabelsWithin(count: Int) {
+        val chart = overviewPage(1, count).findViewById<LineChart>(R.id.line_chart_view)
+        assertNotNull("the page carries no line chart, so there are no axis labels to read", chart)
+        chart.notifyDataSetChanged()
+        val where = "the overview line chart over " + count + " periods"
+        assertLabelsWithin(where, drawnLabels(chart.xAxis), count)
+        assertHalfPeriodMargins(where, chart.xAxis, count)
     }
 
     @Test
-    public void theBarAxisStaysWithinFivePeriods() {
-        assertBarLabelsWithin(5);
+    fun theBarAxisStaysWithinTwelvePeriods() {
+        assertBarLabelsWithin(12)
     }
 
     @Test
-    public void theLineAxisStaysWithinTwelvePeriods() {
-        assertLineLabelsWithin(12);
+    fun theBarAxisStaysWithinFivePeriods() {
+        assertBarLabelsWithin(5)
     }
 
     @Test
-    public void theLineAxisStaysWithinFivePeriods() {
-        assertLineLabelsWithin(5);
+    fun theLineAxisStaysWithinTwelvePeriods() {
+        assertLineLabelsWithin(12)
     }
 
     @Test
-    public void theRadarAxisCountsFromTheFirstPeriod() {
-        RadarChart chart = overviewPage(2, 12).findViewById(R.id.radar_chart_view);
-        assertNotNull("the page carries no radar chart, so there is no axis label to read", chart);
+    fun theLineAxisStaysWithinFivePeriods() {
+        assertLineLabelsWithin(5)
+    }
+
+    @Test
+    fun theRadarAxisCountsFromTheFirstPeriod() {
+        val chart = overviewPage(2, 12).findViewById<RadarChart>(R.id.radar_chart_view)
+        assertNotNull("the page carries no radar chart, so there is no axis label to read", chart)
         assertEquals("the radar chart names the first period by its index and not by its number",
-                "1", chart.getXAxis().getValueFormatter().getFormattedValue(0f));
+                "1", chart.xAxis.valueFormatter.getFormattedValue(0f))
     }
 
 }
