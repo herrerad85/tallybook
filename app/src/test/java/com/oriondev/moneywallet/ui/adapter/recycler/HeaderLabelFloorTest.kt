@@ -17,25 +17,25 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.TextView;
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
 
-import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertTrue
 
 /**
  * Both header rows put a label against an amount that has no width of its own to give up. A Total
@@ -46,34 +46,37 @@ import static org.junit.Assert.assertTrue;
  * Native graphics is what makes these assertions mean anything, since the legacy shadow gives
  * every character one unit of width whatever its glyph.
  */
-@RunWith(RobolectricTestRunner.class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-public class HeaderLabelFloorTest {
+class HeaderLabelFloorTest {
 
-    private static final String THREE_CURRENCIES =
-            "$ 1,234,567.89 - € 987,654.32 - £ 121,212.00";
+    companion object {
 
-    private static final int FLOOR_DP = 80;
+        private const val THREE_CURRENCIES =
+                "\$ 1,234,567.89 - € 987,654.32 - £ 121,212.00"
+
+        private const val FLOOR_DP = 80
+    }
 
     @Test
     @Config(qualifiers = "w360dp-xhdpi")
-    public void theTransactionsListHeaderStillSaysWhichPeriodItCovers() {
-        onRow(R.layout.adapter_transaction_header_item, row -> {
-            ((TextView) row.findViewById(R.id.left_text_view)).setText("September 1 - 30");
-            ((TextView) row.findViewById(R.id.right_text_view)).setText(THREE_CURRENCIES);
-            row.findViewById(R.id.transfer_summary_layout).setVisibility(View.GONE);
-        }, row -> {
-            TextView date = row.findViewById(R.id.left_text_view);
-            assertTrue("the date range is " + date.getWidth() + "px wide, and a header that "
+    fun theTransactionsListHeaderStillSaysWhichPeriodItCovers() {
+        onRow(R.layout.adapter_transaction_header_item, { row ->
+            row.findViewById<TextView>(R.id.left_text_view).text = "September 1 - 30"
+            row.findViewById<TextView>(R.id.right_text_view).text = THREE_CURRENCIES
+            row.findViewById<View>(R.id.transfer_summary_layout).visibility = View.GONE
+        }, { row ->
+            val date = row.findViewById<TextView>(R.id.left_text_view)
+            assertTrue("the date range is " + date.width + "px wide, and a header that "
                             + "cannot say which period it covers is a header of nothing",
-                    date.getWidth() >= floorPx(row));
-            sitsBesideTheAmount(row, date, "date range");
-            View summary = (View) row.findViewById(R.id.income_summary_layout).getParent();
-            TextView amount = row.findViewById(R.id.right_text_view);
-            assertTrue("the amount ends " + amount.getBottom() + "px down and the summary starts "
-                            + summary.getTop() + "px down, so the two are drawn over each other",
-                    amount.getBottom() <= summary.getTop());
-        });
+                    date.width >= floorPx(row))
+            sitsBesideTheAmount(row, date, "date range")
+            val summary = row.findViewById<View>(R.id.income_summary_layout).parent as View
+            val amount = row.findViewById<TextView>(R.id.right_text_view)
+            assertTrue("the amount ends " + amount.bottom + "px down and the summary starts "
+                            + summary.top + "px down, so the two are drawn over each other",
+                    amount.bottom <= summary.top)
+        })
     }
 
     /**
@@ -83,18 +86,18 @@ public class HeaderLabelFloorTest {
      */
     @Test
     @Config(qualifiers = "w320dp-420dpi", fontScale = 2.0f)
-    public void neitherSideOfTheSharedHeaderIsDrawnOutsideIt() {
-        onRow(R.layout.adapter_header_item, row -> {
-            ((TextView) row.findViewById(R.id.left_text_view)).setText("Net incomes");
-            ((TextView) row.findViewById(R.id.right_text_view)).setText(THREE_CURRENCIES);
-        }, row -> {
-            TextView label = row.findViewById(R.id.left_text_view);
-            assertTrue("the label is " + label.getWidth() + "px wide, so the amount beside it "
-                            + "took the whole row", label.getWidth() >= floorPx(row));
-            sitsBesideTheAmount(row, label, "label");
-            fitsInsideTheRow(row, label, "label");
-            fitsInsideTheRow(row, row.findViewById(R.id.right_text_view), "amount");
-        });
+    fun neitherSideOfTheSharedHeaderIsDrawnOutsideIt() {
+        onRow(R.layout.adapter_header_item, { row ->
+            row.findViewById<TextView>(R.id.left_text_view).text = "Net incomes"
+            row.findViewById<TextView>(R.id.right_text_view).text = THREE_CURRENCIES
+        }, { row ->
+            val label = row.findViewById<TextView>(R.id.left_text_view)
+            assertTrue("the label is " + label.width + "px wide, so the amount beside it "
+                            + "took the whole row", label.width >= floorPx(row))
+            sitsBesideTheAmount(row, label, "label")
+            fitsInsideTheRow(row, label, "label")
+            fitsInsideTheRow(row, row.findViewById(R.id.right_text_view), "amount")
+        })
     }
 
     /**
@@ -103,48 +106,47 @@ public class HeaderLabelFloorTest {
      * given its floor somewhere off the left edge, underneath the number. Both rows passed on
      * width while a device showed one clipped character.
      */
-    private static void sitsBesideTheAmount(View row, TextView label, String name) {
-        TextView amount = row.findViewById(R.id.right_text_view);
-        assertTrue("the " + name + " starts at " + label.getLeft() + "px, which is off the start "
-                + "of the row", label.getLeft() >= 0);
-        assertTrue("the " + name + " ends at " + label.getRight() + "px and the amount starts at "
-                        + amount.getLeft() + "px, so the two are drawn over each other",
-                label.getRight() <= amount.getLeft());
+    private fun sitsBesideTheAmount(row: View, label: TextView, name: String) {
+        val amount = row.findViewById<TextView>(R.id.right_text_view)
+        assertTrue("the " + name + " starts at " + label.left + "px, which is off the start "
+                + "of the row", label.left >= 0)
+        assertTrue("the " + name + " ends at " + label.right + "px and the amount starts at "
+                        + amount.left + "px, so the two are drawn over each other",
+                label.right <= amount.left)
     }
 
-    private static void fitsInsideTheRow(View row, TextView view, String name) {
-        int room = view.getHeight() - view.getPaddingTop() - view.getPaddingBottom();
-        assertTrue("the " + name + " needs " + view.getLayout().getHeight() + "px and has "
-                        + room + "px in a row of " + row.getHeight() + "px, so the rest of it is "
+    private fun fitsInsideTheRow(row: View, view: TextView, name: String) {
+        val room = view.height - view.paddingTop - view.paddingBottom
+        assertTrue("the " + name + " needs " + view.layout.height + "px and has "
+                        + room + "px in a row of " + row.height + "px, so the rest of it is "
                         + "drawn outside the row with nothing saying it was cut",
-                view.getLayout().getHeight() <= room);
+                view.layout.height <= room)
     }
 
-    private static int floorPx(View row) {
-        return (int) (FLOOR_DP * row.getResources().getDisplayMetrics().density);
+    private fun floorPx(row: View): Int {
+        return (FLOOR_DP * row.resources.displayMetrics.density).toInt()
     }
 
-    private static void onRow(int layout, Check fill, Check check) {
-        try (ActivityScenario<BackupListActivity> scenario =
-                     ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
+    private fun onRow(layout: Int, fill: Check, check: Check) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
                 // into a parent, because a row inflated against none loses the layout_height its
                 // own root declares
-                FrameLayout parent = new FrameLayout(activity);
-                View row = LayoutInflater.from(activity).inflate(layout, parent, false);
-                parent.addView(row);
-                fill.run(row);
-                int widthPx = activity.getResources().getDisplayMetrics().widthPixels;
+                val parent = FrameLayout(activity)
+                val row = LayoutInflater.from(activity).inflate(layout, parent, false)
+                parent.addView(row)
+                fill.run(row)
+                val widthPx = activity.resources.displayMetrics.widthPixels
                 parent.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                parent.layout(0, 0, parent.getMeasuredWidth(), parent.getMeasuredHeight());
-                check.run(row);
-            });
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                parent.layout(0, 0, parent.measuredWidth, parent.measuredHeight)
+                check.run(row)
+            }
         }
     }
 
-    private interface Check {
+    private fun interface Check {
 
-        void run(View row);
+        fun run(row: View)
     }
 }
