@@ -17,77 +17,74 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity.base;
+package com.oriondev.moneywallet.ui.activity.base
 
-import androidx.fragment.app.Fragment;
+import androidx.fragment.app.Fragment
 
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 
-import org.junit.After;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert.assertEquals
 
 /**
  * A color chooser ends its preview as it is torn down, and an activity being destroyed tears its
  * fragments down, so the theme can change inside the destruction of a screen that is in no state to
  * be repainted.
  */
-@RunWith(RobolectricTestRunner.class)
-public class ThemedActivityTeardownTest {
+@RunWith(RobolectricTestRunner::class)
+class ThemedActivityTeardownTest {
 
     @After
-    public void clearThePreview() {
-        ThemeEngine.clearPreview();
+    fun clearThePreview() {
+        ThemeEngine.clearPreview()
     }
 
     @Test
-    public void anActivityIsNotRepaintedByItsOwnFragmentsBeingTornDown() {
-        ActivityController<CountingActivity> controller =
-                Robolectric.buildActivity(CountingActivity.class).setup();
-        CountingActivity activity = controller.get();
-        activity.getSupportFragmentManager()
-                .beginTransaction().add(new PreviewEndingFragment(), "ending").commitNow();
-        ThemeEngine.previewColorPrimary(ThemeEngine.getTheme().getColorPrimary() ^ 0x00FFFFFF);
+    fun anActivityIsNotRepaintedByItsOwnFragmentsBeingTornDown() {
+        val controller: ActivityController<CountingActivity> =
+                Robolectric.buildActivity(CountingActivity::class.java).setup()
+        val activity = controller.get()
+        activity.supportFragmentManager
+                .beginTransaction().add(PreviewEndingFragment(), "ending").commitNow()
+        ThemeEngine.previewColorPrimary(ThemeEngine.getTheme().colorPrimary xor 0x00FFFFFF)
 
-        controller.pause().stop().destroy();
+        controller.pause().stop().destroy()
 
-        assertEquals("a dying activity was repainted", 0, activity.mRepaintsWhileDying);
+        assertEquals("a dying activity was repainted", 0, activity.mRepaintsWhileDying)
     }
 
     /** Stands in for the color chooser, which ends its preview from the same point. */
-    public static class PreviewEndingFragment extends Fragment {
+    class PreviewEndingFragment : Fragment() {
 
-        @Override
-        public void onDestroy() {
-            super.onDestroy();
-            ThemeEngine.clearPreview();
+        override fun onDestroy() {
+            super.onDestroy()
+            ThemeEngine.clearPreview()
         }
     }
 
-    public static class CountingActivity extends ThemedActivity {
+    class CountingActivity : ThemedActivity() {
 
-        private boolean mDying;
-        private int mRepaintsWhileDying;
+        private var mDying = false
+        internal var mRepaintsWhileDying = 0
 
-        @Override
-        protected void onDestroy() {
-            mDying = true;
-            super.onDestroy();
+        override fun onDestroy() {
+            mDying = true
+            super.onDestroy()
         }
 
-        @Override
-        public void onThemeChanged(ITheme theme) {
+        override fun onThemeChanged(theme: ITheme?) {
             if (mDying) {
-                mRepaintsWhileDying++;
-                return;
+                mRepaintsWhileDying++
+                return
             }
-            super.onThemeChanged(theme);
+            super.onThemeChanged(theme)
         }
     }
 }
