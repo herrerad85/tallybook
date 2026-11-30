@@ -135,6 +135,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
 
     private val mActionListener: ActionListener?
     private val mHeaderOpensReport: Boolean
+    private val mHeaderFolds: Boolean
 
     private var mIndexType = 0
     private var mIndexHeaderStartDate = 0
@@ -170,7 +171,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
 
     /**
      * Keys of the periods whose transactions are hidden, as of the last rebuild. Read from the
-     * preference every time instead of kept, because the two lists that draw headers with this
+     * preference every time instead of kept, because the two lists that fold periods with this
      * adapter, the transactions list and a filtered transactions list, share one stored set and
      * are alive at once, since the filtered list opens over the main one. An adapter that
      * trusted its own copy would write the others' hiding away.
@@ -181,14 +182,17 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
 
     constructor(actionListener: ActionListener?) : this(actionListener, false)
 
+    constructor(actionListener: ActionListener?, headerOpensReport: Boolean) : this(actionListener, headerOpensReport, true)
+
     /**
      * Three of the four screens using this adapter answer a header click with an empty method, so
      * the report icon and the click both wait to be asked for. A screen that shows the icon has to
      * open something from onHeaderClick, and one that does not must not show it.
      */
-    constructor(actionListener: ActionListener?, headerOpensReport: Boolean) : super(null, Contract.Transaction.ID) {
+    constructor(actionListener: ActionListener?, headerOpensReport: Boolean, headerFolds: Boolean) : super(null, Contract.Transaction.ID) {
         mActionListener = actionListener
         mHeaderOpensReport = headerOpensReport
+        mHeaderFolds = headerFolds
         mMoneyFormatter = MoneyFormatter.getInstance()
         // the header figures are the only ones here that can hold more than one currency
         mMoneyFormatter.setDivider("\n")
@@ -333,7 +337,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
         for (position in 0 until cursor.count) {
             if (headerCursor.isHeaderAt(position)) {
                 // a currency header has no period, so it never folds
-                if (mIndexHeaderCurrency == -1) {
+                if (mHeaderFolds && mIndexHeaderCurrency == -1) {
                     cursor.moveToPosition(position)
                     headerIsCollapsed = mCollapsedPeriods.contains(periodKey(
                             cursor.getInt(mIndexHeaderGroupType),
@@ -383,10 +387,10 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
      */
     private fun cursorPosition(position: Int): Int {
         if (mIndexType == -1) {
-            // The calendar and the search results, unless an amount sort mixes currencies, hand this
-            // adapter a plain cursor with no header rows, so nothing folds and positions map straight
-            // through. The search rebuilds its cursor per keystroke, so a boxed copy of every row
-            // there would be paid per character.
+            // The search results, unless an amount sort mixes currencies, hand this adapter a plain
+            // cursor with no header rows, so nothing folds and positions map straight through. The
+            // search rebuilds its cursor per keystroke, so a boxed copy of every row there would be
+            // paid per character.
             return position
         }
         return if (position >= 0 && position < mVisibleRows.size) mVisibleRows[position] else -1
@@ -599,6 +603,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
             })
             itemView.findViewById<View>(R.id.report_image_view)
                     .visibility = if (mHeaderOpensReport) View.VISIBLE else View.GONE
+            mPeriodToggle.visibility = if (mHeaderFolds) View.VISIBLE else View.GONE
             val background = ColorDrawable(headerColor())
             if (mHeaderOpensReport) {
                 val ripple = itemView.background

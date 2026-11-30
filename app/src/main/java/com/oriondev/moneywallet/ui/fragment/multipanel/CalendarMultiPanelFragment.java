@@ -38,6 +38,7 @@ import android.view.ViewGroup;
 
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.model.Category;
+import com.oriondev.moneywallet.model.Group;
 import com.oriondev.moneywallet.model.Wallet;
 import com.oriondev.moneywallet.picker.CategoryPicker;
 import com.oriondev.moneywallet.picker.WalletPicker;
@@ -45,6 +46,7 @@ import com.oriondev.moneywallet.storage.database.Contract;
 import com.oriondev.moneywallet.storage.database.DataContentProvider;
 import com.oriondev.moneywallet.storage.preference.CurrentWalletController;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
+import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor;
 import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
 import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter;
 import com.oriondev.moneywallet.ui.fragment.base.MultiPanelAppBarItemFragment;
@@ -123,7 +125,7 @@ public class CalendarMultiPanelFragment extends MultiPanelAppBarItemFragment imp
         mAdvancedRecyclerView = view.findViewById(R.id.advanced_recycler_view);
         mTimelineView.setFirstDate(1900, Calendar.JANUARY, 1);
         mTimelineView.setLastDate(2100, Calendar.DECEMBER, 31);
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(this);
+        TransactionCursorAdapter adapter = new TransactionCursorAdapter(this, false, false);
         mSelectionMode = new TransactionSelectionMode(this, this, adapter);
         TransactionSwipeCallback.attach(mAdvancedRecyclerView.getRecyclerView(), adapter, mSelectionMode);
         mAbstractCursorAdapter = adapter;
@@ -270,7 +272,7 @@ public class CalendarMultiPanelFragment extends MultiPanelAppBarItemFragment imp
             String selection = walletSelection()
                     + " AND DATE(" + Contract.Transaction.DATE + ") == DATE('" + DateUtils.getSQLDateString(date) + "')";
             String sortOrder = Contract.Transaction.DATE + " DESC";
-            return new CursorLoader(activity, uri, null, selection, null, sortOrder);
+            return new WrappedCursorLoader(activity, uri, null, selection, null, sortOrder);
         }
         return null;
     }
@@ -433,5 +435,18 @@ public class CalendarMultiPanelFragment extends MultiPanelAppBarItemFragment imp
      */
     private void loadMarkedDays() {
         LoaderManager.getInstance(this).restartLoader(MARKED_DAYS_LOADER_ID, null, mMarkedDaysCallbacks);
+    }
+
+    private static class WrappedCursorLoader extends CursorLoader {
+
+        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
+                                   @Nullable String[] selectionArgs, @Nullable String sortOrder) {
+            super(context, uri, projection, selection, selectionArgs, sortOrder);
+        }
+
+        @Override
+        public Cursor loadInBackground() {
+            return new TransactionHeaderCursor(super.loadInBackground(), Group.DAILY, null, null);
+        }
     }
 }

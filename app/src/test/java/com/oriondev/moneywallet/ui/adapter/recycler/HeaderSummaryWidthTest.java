@@ -35,6 +35,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -134,6 +135,18 @@ public class HeaderSummaryWidthTest {
                                 + ", so the arrow is painted over it",
                         endsAt <= toggle.getLeft());
             }
+        });
+    }
+
+    @Test
+    public void theAmountAndTheContainerEndBeforeTheEdgeOfTheRowWhenTheFoldArrowAndTheReportIconAreGone() {
+        onHeaderRow(row -> {
+            row.findViewById(R.id.report_image_view).setVisibility(View.GONE);
+            row.findViewById(R.id.period_toggle_image_view).setVisibility(View.GONE);
+        }, row -> {
+            View container = (View) row.findViewById(R.id.income_summary_layout).getParent();
+            assertEquals(688, row.findViewById(R.id.right_text_view).getRight());
+            assertEquals(688, container.getRight());
         });
     }
 

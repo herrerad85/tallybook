@@ -56,7 +56,7 @@ import static org.junit.Assert.assertTrue;
  * A header the user has folded keeps its transactions off the list, and every position the list
  * asks about has to be answered against the rows that are left, not against the cursor. The
  * store is one set for the whole application, so a fold written by either of the two lists that
- * draw headers with this adapter is the same fold, and a list only sees it once it reads the
+ * fold periods with this adapter is the same fold, and a list only sees it once it reads the
  * store again.
  *
  * Group.DAILY is used throughout. A daily header starts at midnight of the day its rows fall on,
@@ -333,10 +333,28 @@ public class CollapsedPeriodsTest {
                 leftTextView.getText().toString().contains("14"));
     }
 
+    @Test
+    public void anAdapterThatDoesNotFoldShowsEveryTransactionUnderAStoredHeader() {
+        TransactionCursorAdapter adapter = new TransactionCursorAdapter(new RecordsNothing(), false, false);
+        fold(adapter, FIRST_DAY, SECOND_DAY);
+        adapter.changeCursor(cursor());
+        assertTypes(adapter, HEADER, ITEM, ITEM, ITEM, HEADER, ITEM, ITEM);
+    }
+
+    @Test
+    public void theArrowIsGoneOnAnAdapterThatDoesNotFold() {
+        RecyclerView foldingList = listWith(adapter());
+        TransactionCursorAdapter notFolding = new TransactionCursorAdapter(new RecordsNothing(), false, false);
+        notFolding.changeCursor(cursor());
+        RecyclerView notFoldingList = listWith(notFolding);
+        assertEquals(View.VISIBLE, toggle(foldingList.getChildViewHolder(childAt(foldingList, 0))).getVisibility());
+        assertEquals(View.GONE, toggle(notFoldingList.getChildViewHolder(childAt(notFoldingList, 0))).getVisibility());
+    }
+
     /**
-     * The calendar and the search results build their cursor with a plain CursorLoader, so it
-     * carries no item type column and no header rows. An adapter that showed nothing for such a
-     * cursor would leave both screens blank, and none of the other cases here can see that.
+     * The search results build their cursor with a plain CursorLoader, so it carries no item type
+     * column and no header rows. An adapter that showed nothing for such a cursor would leave
+     * that screen blank, and none of the other cases here can see that.
      */
     @Test
     public void aCursorWithoutHeadersShowsEveryRowAsAnItem() {

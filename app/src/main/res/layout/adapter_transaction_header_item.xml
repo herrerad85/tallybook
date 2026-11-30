@@ -73,6 +73,8 @@
         app:layout_constraintTop_toTopOf="@+id/left_text_view"
         app:layout_constraintStart_toEndOf="@+id/left_text_view"
         app:layout_constraintEnd_toStartOf="@+id/period_toggle_image_view"
+        app:layout_goneMarginEnd="@dimen/material_component_lists_header_end_margin"
+        app:layout_goneMarginRight="@dimen/material_component_lists_header_end_margin"
         app:theme_textColor="textColorPrimary"
         tools:text="$ 600.00" />
 
@@ -118,7 +120,9 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintVertical_bias="0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/period_toggle_image_view">
+        app:layout_constraintEnd_toStartOf="@+id/period_toggle_image_view"
+        app:layout_goneMarginEnd="@dimen/material_component_lists_header_end_margin"
+        app:layout_goneMarginRight="@dimen/material_component_lists_header_end_margin">
 
     <LinearLayout
         android:id="@+id/income_summary_layout"
