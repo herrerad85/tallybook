@@ -17,44 +17,43 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.pager;
+package com.oriondev.moneywallet.ui.adapter.pager
 
-import android.content.Context;
-import android.view.View;
-import android.widget.FrameLayout;
+import android.content.Context
+import android.view.View
+import android.widget.FrameLayout
 
-import androidx.appcompat.view.ContextThemeWrapper;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.view.ContextThemeWrapper
+import androidx.test.core.app.ApplicationProvider
 
-import com.github.mikephil.charting.charts.BarChart;
-import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
-import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.LineDataSet;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.model.OverviewData;
-import com.oriondev.moneywallet.model.PeriodDetailSummaryData;
-import com.oriondev.moneywallet.model.PeriodMoney;
+import com.github.mikephil.charting.charts.BarChart
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.model.OverviewData
+import com.oriondev.moneywallet.model.PeriodDetailSummaryData
+import com.oriondev.moneywallet.model.PeriodMoney
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
+import java.util.ArrayList
+import java.util.Collections
+import java.util.Date
+import java.util.Locale
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 /**
  * The period numbers the two overview charts and the period detail summary chart write along
@@ -62,17 +61,20 @@ import static org.junit.Assert.assertTrue;
  * numbers without a locale, so a Persian screen read 1 2 3 under amounts written in Persian
  * digits.
  */
-@RunWith(RobolectricTestRunner.class)
-public class ChartAxisDigitsTest {
+@RunWith(RobolectricTestRunner::class)
+class ChartAxisDigitsTest {
 
-    private static final int PERSIAN_ZERO = 0x06F0;
-    private static final int PERSIAN_NINE = 0x06F9;
+    companion object {
 
-    private static final String PERSIAN_ONE = "۱";
+        private const val PERSIAN_ZERO = 0x06F0
+        private const val PERSIAN_NINE = 0x06F9
 
-    private Context themed() {
-        return new ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
-                R.style.MoneyWalletAppTheme);
+        private const val PERSIAN_ONE = "۱"
+    }
+
+    private fun themed(): Context {
+        return ContextThemeWrapper(ApplicationProvider.getApplicationContext(),
+                R.style.MoneyWalletAppTheme)
     }
 
     /**
@@ -80,99 +82,99 @@ public class ChartAxisDigitsTest {
      * fail on their own and say why, but a label read in the wrong language tells nothing about
      * the formatter this file is here to check.
      */
-    private void requirePersianLocale() {
+    private fun requirePersianLocale() {
         assertEquals("the qualifier did not reach the default locale, so nothing below is a check",
-                "fa", Locale.getDefault().getLanguage());
+                "fa", Locale.getDefault().language)
     }
 
-    private static void assertPersianDigits(String where, String text) {
-        assertTrue(where + " is empty, so it carries no digits to check", text.length() > 0);
-        for (int at = 0; at < text.length(); at++) {
-            char character = text.charAt(at);
+    private fun assertPersianDigits(where: String, text: String) {
+        assertTrue(where + " is empty, so it carries no digits to check", text.length > 0)
+        for (at in 0 until text.length) {
+            val character = text[at]
             assertTrue(where + " drew " + text + ", which carries the character " + character
                             + " from outside the Persian set",
-                    character >= PERSIAN_ZERO && character <= PERSIAN_NINE);
+                    character.code >= PERSIAN_ZERO && character.code <= PERSIAN_NINE)
         }
         assertEquals(where + " drew " + text + ", and the formatter was asked for the first "
-                + "period, which is the Persian one", PERSIAN_ONE, text);
+                + "period, which is the Persian one", PERSIAN_ONE, text)
     }
 
-    private static List<PeriodMoney> onePeriod() {
-        return Collections.singletonList(new PeriodMoney(new Date(), new Date()));
+    private fun onePeriod(): MutableList<PeriodMoney> {
+        return Collections.singletonList(PeriodMoney(Date(), Date()))
     }
 
-    private static BarDataSet oneBar(String label) {
-        return new BarDataSet(new ArrayList<>(Collections.singletonList(new BarEntry(0f, 1f))),
-                label);
+    private fun oneBar(label: String): BarDataSet {
+        return BarDataSet(ArrayList(Collections.singletonList(BarEntry(0f, 1f))),
+                label)
     }
 
     /**
      * Two data sets, because the summary adapter groups its bars and MPAndroidChart refuses to
      * group below two of them.
      */
-    private static BarData groupedBarData() {
-        return new BarData(oneBar("first"), oneBar("second"));
+    private fun groupedBarData(): BarData {
+        return BarData(oneBar("first"), oneBar("second"))
     }
 
-    private static LineData oneLineData() {
-        return new LineData(new LineDataSet(
-                new ArrayList<>(Collections.singletonList(new Entry(0f, 1f))), "line"));
+    private fun oneLineData(): LineData {
+        return LineData(LineDataSet(
+                ArrayList(Collections.singletonList(Entry(0f, 1f))), "line"))
     }
 
-    private View overviewPage(int position) {
-        OverviewChartViewPagerAdapter adapter = new OverviewChartViewPagerAdapter();
-        adapter.setData(new OverviewData(new BarData(oneBar("bar")), oneLineData(), null,
-                onePeriod()));
-        return (View) adapter.instantiateItem(new FrameLayout(themed()), position);
+    private fun overviewPage(position: Int): View {
+        val adapter = OverviewChartViewPagerAdapter()
+        adapter.setData(OverviewData(BarData(oneBar("bar")), oneLineData(), null,
+                onePeriod()))
+        return adapter.instantiateItem(FrameLayout(themed()), position) as View
     }
 
-    private View summaryPage() {
-        BarChartViewPagerAdapter adapter = new BarChartViewPagerAdapter();
-        adapter.setData(new PeriodDetailSummaryData(new Money(),
+    private fun summaryPage(): View {
+        val adapter = BarChartViewPagerAdapter()
+        adapter.setData(PeriodDetailSummaryData(Money(),
                 Collections.singletonList(groupedBarData()),
-                Collections.singletonList(new CurrencyUnit("USD", "US Dollar", "$", 2)),
-                onePeriod()));
-        return (View) adapter.instantiateItem(new FrameLayout(themed()), 0);
+                Collections.singletonList(CurrencyUnit("USD", "US Dollar", "\$", 2)),
+                onePeriod()))
+        return adapter.instantiateItem(FrameLayout(themed()), 0) as View
     }
 
-    private static String barAxisLabel(View page) {
-        BarChart chart = page.findViewById(R.id.bar_chart_view);
-        assertNotNull("the page carries no bar chart, so there is no axis label to read", chart);
-        return chart.getXAxis().getValueFormatter().getFormattedValue(0f);
+    private fun barAxisLabel(page: View): String {
+        val chart = page.findViewById<BarChart>(R.id.bar_chart_view)
+        assertNotNull("the page carries no bar chart, so there is no axis label to read", chart)
+        return chart.xAxis.valueFormatter.getFormattedValue(0f)
     }
 
-    private static String lineAxisLabel(View page) {
-        LineChart chart = page.findViewById(R.id.line_chart_view);
-        assertNotNull("the page carries no line chart, so there is no axis label to read", chart);
-        return chart.getXAxis().getValueFormatter().getFormattedValue(0f);
-    }
-
-    @Test
-    @Config(qualifiers = "fa-rIR")
-    public void theOverviewBarAxisIsWrittenInPersianDigits() {
-        requirePersianLocale();
-        assertPersianDigits("the overview bar chart period number", barAxisLabel(overviewPage(0)));
+    private fun lineAxisLabel(page: View): String {
+        val chart = page.findViewById<LineChart>(R.id.line_chart_view)
+        assertNotNull("the page carries no line chart, so there is no axis label to read", chart)
+        return chart.xAxis.valueFormatter.getFormattedValue(0f)
     }
 
     @Test
     @Config(qualifiers = "fa-rIR")
-    public void theOverviewLineAxisIsWrittenInPersianDigits() {
-        requirePersianLocale();
-        assertPersianDigits("the overview line chart period number", lineAxisLabel(overviewPage(1)));
+    fun theOverviewBarAxisIsWrittenInPersianDigits() {
+        requirePersianLocale()
+        assertPersianDigits("the overview bar chart period number", barAxisLabel(overviewPage(0)))
     }
 
     @Test
     @Config(qualifiers = "fa-rIR")
-    public void theSummaryBarAxisIsWrittenInPersianDigits() {
-        requirePersianLocale();
-        assertPersianDigits("the summary chart period number", barAxisLabel(summaryPage()));
+    fun theOverviewLineAxisIsWrittenInPersianDigits() {
+        requirePersianLocale()
+        assertPersianDigits("the overview line chart period number", lineAxisLabel(overviewPage(1)))
+    }
+
+    @Test
+    @Config(qualifiers = "fa-rIR")
+    fun theSummaryBarAxisIsWrittenInPersianDigits() {
+        requirePersianLocale()
+        assertPersianDigits("the summary chart period number", barAxisLabel(summaryPage()))
     }
 
     @Test
     @Config(qualifiers = "en-rUS")
-    public void theOverviewBarAxisStaysLatinInEnglish() {
+    fun theOverviewBarAxisStaysLatinInEnglish() {
         assertEquals("the overview bar chart period number is not the Latin one in English",
-                "1", barAxisLabel(overviewPage(0)));
+                "1", barAxisLabel(overviewPage(0)))
     }
 
 }
