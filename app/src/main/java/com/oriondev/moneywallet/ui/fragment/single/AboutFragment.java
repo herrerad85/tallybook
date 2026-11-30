@@ -21,6 +21,7 @@ package com.oriondev.moneywallet.ui.fragment.single;
 
 import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -49,6 +50,8 @@ import com.oriondev.moneywallet.ui.fragment.dialog.ChangeLogDialog;
 import com.oriondev.moneywallet.ui.fragment.dialog.LicenseDialog;
 import com.oriondev.moneywallet.ui.view.theme.ITheme;
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.utils.BugReport;
 import com.oriondev.moneywallet.utils.SystemBars;
 
 import org.json.JSONArray;
@@ -177,9 +180,23 @@ public class AboutFragment extends MaterialAboutFragment {
                             public void onClick() {
                                 try {
                                     JSONObject repositoryObj = aboutObj.getJSONObject("repository");
-                                    Uri uri = Uri.parse(repositoryObj.getString("issue_url"));
-                                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                                } catch (ActivityNotFoundException | JSONException ignore) {}
+                                    Uri uri = BugReport.newIssueUri(repositoryObj.getString("issue_url"));
+                                    ThemedDialog.buildMaterialDialog(context)
+                                            .setTitle(R.string.about_hint_report_bug)
+                                            .setMessage(getString(R.string.message_report_bug) + "\n\n" + uri.getQueryParameter("body"))
+                                            .setPositiveButton(R.string.action_open, new DialogInterface.OnClickListener() {
+
+                                                @Override
+                                                public void onClick(DialogInterface dialog, int which) {
+                                                    try {
+                                                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                                                    } catch (ActivityNotFoundException ignore) {}
+                                                }
+
+                                            })
+                                            .setNegativeButton(android.R.string.cancel, null)
+                                            .show();
+                                } catch (JSONException ignore) {}
                             }
 
                         })
