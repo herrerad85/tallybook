@@ -142,14 +142,14 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     @VisibleForTesting
-    fun getHeaderTextAt(position: Int): String? {
+    internal fun getHeaderTextAt(position: Int): String? {
         val itemWrapper = mItems[position]
         val group = mIconGroups[itemWrapper.mGroupIndex]
         return group.getGroupName()
     }
 
     @VisibleForTesting
-    fun getIconAt(position: Int): Icon? {
+    internal fun getIconAt(position: Int): Icon? {
         val itemWrapper = mItems[position]
         val group = mIconGroups[itemWrapper.mGroupIndex]
         return group.getGroupIcons()[itemWrapper.mItemIndex]
