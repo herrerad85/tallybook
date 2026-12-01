@@ -17,157 +17,150 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.View;
-import android.widget.TextView;
+import android.app.Activity
+import android.app.Dialog
+import android.content.DialogInterface
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.View
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Place;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditPlaceActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.PlaceSelectorCursorAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Place
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditPlaceActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.PlaceSelectorCursorAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andre on 20/03/2018.
  */
-public class PlacePickerDialog extends DialogFragment implements PlaceSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
+class PlacePickerDialog : DialogFragment(), PlaceSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final String SS_SELECTED_PLACE = "PlacePickerDialog::SavedState::SelectedPlace";
+    companion object {
 
-    private static final int DEFAULT_LOADER_ID = 1;
+        private const val SS_SELECTED_PLACE = "PlacePickerDialog::SavedState::SelectedPlace"
 
-    public static PlacePickerDialog newInstance() {
-        return new PlacePickerDialog();
+        private const val DEFAULT_LOADER_ID = 1
+
+        @JvmStatic
+        fun newInstance(): PlacePickerDialog {
+            return PlacePickerDialog()
+        }
     }
 
-    private Place mPlace;
+    private var mPlace: Place? = null
 
-    private Callback mCallback;
+    private var mCallback: Callback? = null
 
-    private RecyclerView mRecyclerView;
-    private TextView mMessageTextView;
+    private var mRecyclerView: RecyclerView? = null
+    private var mMessageTextView: TextView? = null
 
-    private PlaceSelectorCursorAdapter mCursorAdapter;
+    private var mCursorAdapter: PlaceSelectorCursorAdapter? = null
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
         if (savedInstanceState != null) {
-            mPlace = savedInstanceState.getParcelable(SS_SELECTED_PLACE);
+            mPlace = savedInstanceState.getParcelable(SS_SELECTED_PLACE)
         }
-        View view = getLayoutInflater().inflate(R.layout.dialog_advanced_list, null);
-        AlertDialog dialog = ThemedDialog.buildMaterialDialog(activity)
+        val view = layoutInflater.inflate(R.layout.dialog_advanced_list, null)
+        val dialog = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_place_picker_title)
-                .setPositiveButton(R.string.action_new, new DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.action_new, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startActivity(new Intent(getActivity(), NewEditPlaceActivity.class));
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        startActivity(Intent(getActivity(), NewEditPlaceActivity::class.java))
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .setView(view)
-                .create();
-        mCursorAdapter = new PlaceSelectorCursorAdapter(this);
-        mRecyclerView = view.findViewById(R.id.recycler_view);
-        mMessageTextView = view.findViewById(R.id.message_text_view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        mRecyclerView.setAdapter(mCursorAdapter);
-        mMessageTextView.setText(R.string.message_no_place_found);
-        mRecyclerView.setVisibility(View.GONE);
-        mMessageTextView.setVisibility(View.GONE);
-        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this);
-        return dialog;
+                .create()
+        mCursorAdapter = PlaceSelectorCursorAdapter(this)
+        mRecyclerView = view.findViewById(R.id.recycler_view)
+        mMessageTextView = view.findViewById(R.id.message_text_view)
+        mRecyclerView!!.layoutManager = LinearLayoutManager(activity)
+        mRecyclerView!!.adapter = mCursorAdapter
+        mMessageTextView!!.setText(R.string.message_no_place_found)
+        mRecyclerView!!.visibility = View.GONE
+        mMessageTextView!!.visibility = View.GONE
+        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this)
+        return dialog
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putParcelable(SS_SELECTED_PLACE, mPlace);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(SS_SELECTED_PLACE, mPlace)
     }
 
-    public void setCallback(Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: Callback?) {
+        mCallback = callback
     }
 
-    public void showPicker(FragmentManager fragmentManager, String tag, Place place) {
-        mPlace = place;
-        show(fragmentManager, tag);
+    fun showPicker(fragmentManager: FragmentManager, tag: String?, place: Place?) {
+        mPlace = place
+        show(fragmentManager, tag)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_PLACES;
-            String[] projection = new String[]{
+            val uri: Uri = DataContentProvider.CONTENT_PLACES
+            val projection = arrayOf(
                     Contract.Place.ID,
                     Contract.Place.NAME,
                     Contract.Place.ICON,
                     Contract.Place.ADDRESS,
                     Contract.Place.LATITUDE,
                     Contract.Place.LONGITUDE
-            };
-            String sortOrder = Contract.Place.NAME + " COLLATE LOCALIZED";
-            return new CursorLoader(activity, uri, projection, null, null, sortOrder);
+            )
+            val sortOrder = Contract.Place.NAME + " COLLATE LOCALIZED"
+            return CursorLoader(activity, uri, projection, null, null, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-        mCursorAdapter.swapCursor(data);
-        if (data != null && data.getCount() > 0) {
-            mRecyclerView.setVisibility(View.VISIBLE);
-            mMessageTextView.setVisibility(View.GONE);
+    override fun onLoadFinished(loader: Loader<Cursor>, data: Cursor?) {
+        mCursorAdapter!!.swapCursor(data)
+        if (data != null && data.count > 0) {
+            mRecyclerView!!.visibility = View.VISIBLE
+            mMessageTextView!!.visibility = View.GONE
         } else {
-            mRecyclerView.setVisibility(View.GONE);
-            mMessageTextView.setVisibility(View.VISIBLE);
+            mRecyclerView!!.visibility = View.GONE
+            mMessageTextView!!.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
-        mCursorAdapter.swapCursor(null);
+    override fun onLoaderReset(loader: Loader<Cursor>) {
+        mCursorAdapter!!.swapCursor(null)
     }
 
-    @Override
-    public void onPlaceSelected(Place place) {
-        mCallback.onPlaceSelected(place);
-        dismiss();
+    override fun onPlaceSelected(place: Place) {
+        mCallback!!.onPlaceSelected(place)
+        dismiss()
     }
 
-    @Override
-    public boolean isPlaceSelected(long id) {
-        return mPlace != null && mPlace.getId() == id;
+    override fun isPlaceSelected(id: Long): Boolean {
+        return mPlace != null && mPlace!!.getId() == id
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onPlaceSelected(Place place);
+        fun onPlaceSelected(place: Place?)
     }
 }
