@@ -127,6 +127,7 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
 
     @Override
     protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        mMoneyFormatter.setHideAmountsEnabled(false);
         View view = inflater.inflate(R.layout.layout_header_new_edit_money_item, parent, true);
         mCurrencyTextView = view.findViewById(R.id.currency_text_view);
         mMoneyTextView = view.findViewById(R.id.money_text_view);
@@ -947,7 +948,7 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
         mAverageLimit = (progress + AVERAGE_PERIODS / 2) / AVERAGE_PERIODS;
         if (mAverageLimit > 0L) {
             mAverageLimitTextView.setText(getString(R.string.hint_budget_average_limit,
-                    mMoneyFormatter.getNotTintedString(wallets[0].getCurrency(), mAverageLimit,
+                    MoneyFormatter.getInstance().getNotTintedString(wallets[0].getCurrency(), mAverageLimit,
                             MoneyFormatter.CurrencyMode.ALWAYS_SHOWN)));
             mAverageLimitTextView.setVisibility(View.VISIBLE);
         }

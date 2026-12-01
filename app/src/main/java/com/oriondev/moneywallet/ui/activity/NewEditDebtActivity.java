@@ -111,6 +111,7 @@ public class NewEditDebtActivity extends NewEditItemActivity implements IconPick
 
     @Override
     protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        mMoneyFormatter.setHideAmountsEnabled(false);
         View view = inflater.inflate(R.layout.layout_header_new_edit_icon_money_item, parent, true);
         mAvatarImageView = view.findViewById(R.id.avatar_image_view);
         mCurrencyTextView = view.findViewById(R.id.currency_text_view);

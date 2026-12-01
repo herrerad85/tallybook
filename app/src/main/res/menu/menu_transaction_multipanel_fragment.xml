@@ -34,4 +34,17 @@
         android:title="@string/menu_action_open_calendar"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/action_hide_amounts"
+        android:icon="@drawable/ic_visibility_black_24dp"
+        android:title="@string/action_hide_amounts"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_show_amounts"
+        android:icon="@drawable/ic_visibility_off_black_24dp"
+        android:title="@string/action_show_amounts"
+        app:showAsAction="ifRoom"
+        android:visible="false" />
+
 </menu>

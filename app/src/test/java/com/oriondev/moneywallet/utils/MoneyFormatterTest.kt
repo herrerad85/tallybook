@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 
 import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 
 import org.junit.Assert.assertEquals
@@ -124,5 +125,69 @@ class MoneyFormatterTest {
         assertEquals("50.00", textView.text.toString())
         formatter.applyNeutral(textView, euro, 5000L, MoneyFormatter.TintMode.INCOME)
         assertEquals("50.00", textView.text.toString())
+    }
+
+    @Test
+    fun aHiddenNegativeAmountKeepsItsCurrencyAndItsMinusSign() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val text = MoneyFormatter.getInstance().getNotTintedString(CurrencyManager.getCurrency("EUR"), -1250L)
+        assertEquals("€ -••••", text)
+    }
+
+    @Test
+    fun aHiddenPositiveAmountKeepsThePlusSign() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val formatter = MoneyFormatter.getInstance()
+        formatter.setCurrencyEnabled(false)
+        formatter.setShowSymbolEnabled(true)
+        assertEquals("+••••", formatter.getNotTintedString(CurrencyManager.getCurrency("EUR"), 300L))
+    }
+
+    @Test
+    fun aHiddenZeroShowsOnlyTheDots() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val formatter = MoneyFormatter.getInstance()
+        formatter.setCurrencyEnabled(false)
+        assertEquals("••••", formatter.getNotTintedString(CurrencyManager.getCurrency("EUR"), 0L))
+    }
+
+    @Test
+    fun eachCurrencyOfAHiddenAmountIsHiddenAndTheDividerStays() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val text = MoneyFormatter.getInstance().getNotTintedString(money("EUR" to 1050L, "USD" to -2000L))
+        assertEquals(setOf("€ ••••", "$ -••••"), parts(text, DIVIDER))
+    }
+
+    @Test
+    fun aHiddenAmountKeepsTheExpenseColorWhenNegativeAndTheIncomeColorWhenPositive() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val euro = CurrencyManager.getCurrency("EUR")
+        val formatter = MoneyFormatter.getInstance()
+        val expense = formatter.getTintedString(euro, -1250L)
+        val income = formatter.getTintedString(euro, 1250L)
+        assertEquals("€ ••••", expense.toString())
+        assertEquals("€ ••••", income.toString())
+        val expenseColor = ThemeEngine.getTheme().getVisibleColor(PreferenceManager.getCurrentExpenseColor(),
+                PreferenceManager.getDefaultColorExpense())
+        val incomeColor = ThemeEngine.getTheme().getVisibleColor(PreferenceManager.getCurrentIncomeColor(),
+                PreferenceManager.getDefaultColorIncome())
+        assertEquals(listOf(expenseColor), expense.getSpans(0, expense.length, ForegroundColorSpan::class.java).map { it.foregroundColor })
+        assertEquals(listOf(incomeColor), income.getSpans(0, income.length, ForegroundColorSpan::class.java).map { it.foregroundColor })
+    }
+
+    @Test
+    fun aFormatterToldToShowAmountsWritesTheDigitsWhileTheyAreHidden() {
+        PreferenceManager.setHideAmountsEnabled(true)
+        val formatter = MoneyFormatter.getInstance()
+        formatter.setHideAmountsEnabled(false)
+        assertEquals("€ -12.50", formatter.getNotTintedString(CurrencyManager.getCurrency("EUR"), -1250L))
+    }
+
+    @Test
+    fun amountsAreShownInDigitsUntilTheyAreHidden() {
+        assertFalse(PreferenceManager.isHideAmountsEnabled())
+        val formatter = MoneyFormatter.getInstance()
+        assertEquals("€ -12.50", formatter.getNotTintedString(CurrencyManager.getCurrency("EUR"), -1250L))
+        assertEquals("€ 12.50", formatter.getTintedString(CurrencyManager.getCurrency("EUR"), -1250L).toString())
     }
 }

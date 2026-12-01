@@ -84,6 +84,7 @@ import java.util.List;
         mSplitRemainingEditText = splitRemainingEditText;
         mSplitEditText = splitEditText;
         mCategoryEditText = categoryEditText;
+        mMoneyFormatter.setHideAmountsEnabled(false);
         mSplitRemainingEditText.setTextViewMode(true);
         mSplitRemainingEditText.setClickable(false);
         mSplitEditText.setTextViewMode(true);

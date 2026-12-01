@@ -308,6 +308,8 @@
     <string name="menu_action_unarchive_item">"Unarchive"</string>
     <string name="menu_action_search_item">"Search"</string>
     <string name="menu_action_open_calendar">"Calendar"</string>
+    <string name="action_hide_amounts">"Hide amounts"</string>
+    <string name="action_show_amounts">"Show amounts"</string>
     <string name="menu_action_open_map">"Map"</string>
     <string name="menu_action_sort_items">"Sort"</string>
     <string name="menu_action_show_finished_only">"Show finished only"</string>

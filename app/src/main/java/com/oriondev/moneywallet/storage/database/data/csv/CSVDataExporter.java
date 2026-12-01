@@ -52,6 +52,7 @@ public class CSVDataExporter extends AbstractDataExporter {
         mMoneyFormatter.setCurrencyEnabled(false);
         mMoneyFormatter.setRoundDecimalsEnabled(false);
         mMoneyFormatter.setGroupDigitEnabled(false);
+        mMoneyFormatter.setHideAmountsEnabled(false);
     }
 
     @Override

@@ -62,6 +62,7 @@ public class PreferenceManager {
     private static final String GROUP_DIGITS = "group_digits";
     private static final String ROUND_DECIMALS = "round_decimals";
     private static final String SHOW_PLUS_MINUS_SYMBOL = "show_plus_minus_symbol";
+    private static final String HIDE_AMOUNTS = "hide_amounts";
     private static final String DEBT_FINISHED_ONLY = "debt_finished_only";
     private static final String BUDGET_SORT_END_DATE = "budget_sort_end_date";
     private static final String BUDGET_PREVIOUS_PERIODS = "budget_previous_periods";
@@ -263,6 +264,11 @@ public class PreferenceManager {
         WalletWidgetObserver.requestUpdate();
     }
 
+    public static void setHideAmountsEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(HIDE_AMOUNTS, enabled).apply();
+        WalletWidgetObserver.requestUpdate();
+    }
+
     public static void setAutoOpenCalculatorEnabled(boolean enabled) {
         mPreferences.edit().putBoolean(AUTO_OPEN_CALCULATOR, enabled).apply();
     }
@@ -386,6 +392,10 @@ public class PreferenceManager {
 
     public static boolean isShowPlusMinusSymbolEnabled() {
         return mPreferences.getBoolean(SHOW_PLUS_MINUS_SYMBOL, false);
+    }
+
+    public static boolean isHideAmountsEnabled() {
+        return mPreferences.getBoolean(HIDE_AMOUNTS, false);
     }
 
     public static boolean isAutoOpenCalculatorEnabled() {

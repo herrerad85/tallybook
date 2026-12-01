@@ -43,6 +43,7 @@ class MoneyFormatter {
     private var mGroupDigitEnabled: Boolean
     private var mRoundDecimalsEnabled: Boolean
     private var mShowSymbolEnabled: Boolean
+    private var mHideAmountsEnabled: Boolean
     private var mDivider: String = DIVIDER_TEXT
     private var mFormatter: NumberFormat
 
@@ -74,6 +75,7 @@ class MoneyFormatter {
         private const val DEFAULT_DIVIDER_POW = 2
 
         private const val EMPTY_TEXT = " --- "
+        private const val HIDDEN_TEXT = "••••"
         private const val DIVIDER_TEXT = " · "
 
         @JvmStatic
@@ -98,6 +100,7 @@ class MoneyFormatter {
         mGroupDigitEnabled = PreferenceManager.isGroupDigitEnabled()
         mRoundDecimalsEnabled = PreferenceManager.isRoundDecimalsEnabled()
         mShowSymbolEnabled = PreferenceManager.isShowPlusMinusSymbolEnabled()
+        mHideAmountsEnabled = PreferenceManager.isHideAmountsEnabled()
         mFormatter = DecimalFormat.getInstance()
         mFormatter.minimumIntegerDigits = DEFAULT_MIN_INTEGER_DIGITS
     }
@@ -126,6 +129,10 @@ class MoneyFormatter {
 
     fun setShowSymbolEnabled(enabled: Boolean) {
         mShowSymbolEnabled = enabled
+    }
+
+    fun setHideAmountsEnabled(enabled: Boolean) {
+        mHideAmountsEnabled = enabled
     }
 
     /**
@@ -218,7 +225,11 @@ class MoneyFormatter {
         } else if (mShowSymbolEnabled) {
             builder.append("+")
         }
-        builder.append(mFormatter.format(Math.abs(money).toDouble() / divider))
+        if (mHideAmountsEnabled) {
+            builder.append(HIDDEN_TEXT)
+        } else {
+            builder.append(mFormatter.format(Math.abs(money).toDouble() / divider))
+        }
         return builder.toString()
     }
 

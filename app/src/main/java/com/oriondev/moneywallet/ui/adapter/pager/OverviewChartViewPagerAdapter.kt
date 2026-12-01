@@ -30,6 +30,7 @@ import com.github.mikephil.charting.charts.RadarChart
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.OverviewData
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
 
 import java.util.Locale
 
@@ -89,6 +90,10 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
                         leftAxis.spaceTop = 35f
                         barChart.axisRight.isEnabled = false
                         barData.setValueTextColor(xAxis.textColor)
+                        if (PreferenceManager.isHideAmountsEnabled()) {
+                            leftAxis.setDrawLabels(false)
+                            barData.setDrawValues(false)
+                        }
                     }
                 }
             }
@@ -111,6 +116,10 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
                         leftAxis.spaceTop = 35f
                         lineChart.axisRight.isEnabled = false
                         lineData.setValueTextColor(xAxis.textColor)
+                        if (PreferenceManager.isHideAmountsEnabled()) {
+                            leftAxis.setDrawLabels(false)
+                            lineData.setDrawValues(false)
+                        }
                     }
                 }
             }
@@ -126,6 +135,10 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
                         val xAxis = radarChart.xAxis
                         xAxis.valueFormatter = PERIOD_NUMBER_FORMATTER
                         radarData.setValueTextColor(xAxis.textColor)
+                        if (PreferenceManager.isHideAmountsEnabled()) {
+                            radarChart.yAxis.setDrawLabels(false)
+                            radarData.setDrawValues(false)
+                        }
                     }
                 }
             }

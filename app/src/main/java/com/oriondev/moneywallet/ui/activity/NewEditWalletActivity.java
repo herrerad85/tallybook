@@ -90,6 +90,7 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
 
     @Override
     protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        mMoneyFormatter.setHideAmountsEnabled(false);
         View view = inflater.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true);
         mIconView = view.findViewById(R.id.icon_image_view);
         mNameEditText = view.findViewById(R.id.name_edit_text);
