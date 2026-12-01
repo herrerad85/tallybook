@@ -17,171 +17,164 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.View;
-import android.widget.TextView;
+import android.app.Activity
+import android.app.Dialog
+import android.content.DialogInterface
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.View
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Event;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditEventActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.EventSelectorCursorAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.DateUtils;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Event
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditEventActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.EventSelectorCursorAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.DateUtils
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andre on 19/03/2018.
  */
-public class EventPickerDialog extends DialogFragment implements EventSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
+class EventPickerDialog : DialogFragment(), EventSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final String SS_SELECTED_EVENT = "EventPickerDialog::SavedState::SelectedEvent";
-    private static final String SS_FILTER_DATE = "EventPickerDialog::SavedState::FilterDate";
+    companion object {
 
-    private static final int DEFAULT_LOADER_ID = 1;
+        private const val SS_SELECTED_EVENT = "EventPickerDialog::SavedState::SelectedEvent"
+        private const val SS_FILTER_DATE = "EventPickerDialog::SavedState::FilterDate"
 
-    public static EventPickerDialog newInstance() {
-        return new EventPickerDialog();
+        private const val DEFAULT_LOADER_ID = 1
+
+        @JvmStatic
+        fun newInstance(): EventPickerDialog {
+            return EventPickerDialog()
+        }
     }
 
-    private Event mEvent;
-    private Date mFilterDate;
+    private var mEvent: Event? = null
+    private var mFilterDate: Date? = null
 
-    private Callback mCallback;
+    private var mCallback: Callback? = null
 
-    private RecyclerView mRecyclerView;
-    private TextView mMessageTextView;
+    private var mRecyclerView: RecyclerView? = null
+    private var mMessageTextView: TextView? = null
 
-    private EventSelectorCursorAdapter mCursorAdapter;
+    private var mCursorAdapter: EventSelectorCursorAdapter? = null
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
         if (savedInstanceState != null) {
-            mEvent = savedInstanceState.getParcelable(SS_SELECTED_EVENT);
-            mFilterDate = (Date) savedInstanceState.getSerializable(SS_FILTER_DATE);
+            mEvent = savedInstanceState.getParcelable(SS_SELECTED_EVENT)
+            mFilterDate = savedInstanceState.getSerializable(SS_FILTER_DATE) as Date?
         }
-        View view = getLayoutInflater().inflate(R.layout.dialog_advanced_list, null);
-        AlertDialog dialog = ThemedDialog.buildMaterialDialog(activity)
+        val view = layoutInflater.inflate(R.layout.dialog_advanced_list, null)
+        val dialog = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_event_picker_title)
-                .setPositiveButton(R.string.action_new, new DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.action_new, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startActivity(new Intent(getActivity(), NewEditEventActivity.class));
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        startActivity(Intent(getActivity(), NewEditEventActivity::class.java))
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .setView(view)
-                .create();
-        mCursorAdapter = new EventSelectorCursorAdapter(this);
-        mRecyclerView = view.findViewById(R.id.recycler_view);
-        mMessageTextView = view.findViewById(R.id.message_text_view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        mRecyclerView.setAdapter(mCursorAdapter);
-        mMessageTextView.setText(R.string.message_no_event_found);
-        mRecyclerView.setVisibility(View.GONE);
-        mMessageTextView.setVisibility(View.GONE);
-        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this);
-        return dialog;
+                .create()
+        mCursorAdapter = EventSelectorCursorAdapter(this)
+        mRecyclerView = view.findViewById(R.id.recycler_view)
+        mMessageTextView = view.findViewById(R.id.message_text_view)
+        mRecyclerView!!.layoutManager = LinearLayoutManager(activity)
+        mRecyclerView!!.adapter = mCursorAdapter
+        mMessageTextView!!.setText(R.string.message_no_event_found)
+        mRecyclerView!!.visibility = View.GONE
+        mMessageTextView!!.visibility = View.GONE
+        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this)
+        return dialog
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putParcelable(SS_SELECTED_EVENT, mEvent);
-        outState.putSerializable(SS_FILTER_DATE, mFilterDate);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(SS_SELECTED_EVENT, mEvent)
+        outState.putSerializable(SS_FILTER_DATE, mFilterDate)
     }
 
-    public void setCallback(Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: Callback?) {
+        mCallback = callback
     }
 
-    public void showPicker(FragmentManager fragmentManager, String tag, Event event, Date filterDate) {
-        mEvent = event;
-        mFilterDate = filterDate;
-        show(fragmentManager, tag);
+    fun showPicker(fragmentManager: FragmentManager, tag: String?, event: Event?, filterDate: Date?) {
+        mEvent = event
+        mFilterDate = filterDate
+        show(fragmentManager, tag)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_EVENTS;
-            String[] projection = new String[]{
+            val uri: Uri = DataContentProvider.CONTENT_EVENTS
+            val projection = arrayOf(
                     Contract.Event.ID,
                     Contract.Event.NAME,
                     Contract.Event.ICON,
                     Contract.Event.START_DATE,
                     Contract.Event.END_DATE
-            };
-            String where = null;
-            String[] whereArgs = null;
+            )
+            var where: String? = null
+            var whereArgs: Array<String>? = null
             if (mFilterDate != null) {
                 where = "DATE(?) BETWEEN DATE(" + Contract.Event.START_DATE + ") AND (" +
-                        Contract.Event.END_DATE + ")";
-                whereArgs = new String[] {DateUtils.getSQLDateString(mFilterDate)};
+                        Contract.Event.END_DATE + ")"
+                whereArgs = arrayOf(DateUtils.getSQLDateString(mFilterDate))
             }
-            String sortOrder = Contract.Event.NAME + " COLLATE LOCALIZED";
-            return new CursorLoader(activity, uri, projection, where, whereArgs, sortOrder);
+            val sortOrder = Contract.Event.NAME + " COLLATE LOCALIZED"
+            return CursorLoader(activity, uri, projection, where, whereArgs, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
-        mCursorAdapter.swapCursor(data);
-        if (data != null && data.getCount() > 0) {
-            mRecyclerView.setVisibility(View.VISIBLE);
-            mMessageTextView.setVisibility(View.GONE);
+    override fun onLoadFinished(loader: Loader<Cursor>, data: Cursor?) {
+        mCursorAdapter!!.swapCursor(data)
+        if (data != null && data.count > 0) {
+            mRecyclerView!!.visibility = View.VISIBLE
+            mMessageTextView!!.visibility = View.GONE
         } else {
-            mRecyclerView.setVisibility(View.GONE);
-            mMessageTextView.setVisibility(View.VISIBLE);
+            mRecyclerView!!.visibility = View.GONE
+            mMessageTextView!!.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
-        mCursorAdapter.swapCursor(null);
+    override fun onLoaderReset(loader: Loader<Cursor>) {
+        mCursorAdapter!!.swapCursor(null)
     }
 
-    @Override
-    public void onEventClick(Event event) {
-        mCallback.onEventSelected(event);
-        dismiss();
+    override fun onEventClick(event: Event) {
+        mCallback!!.onEventSelected(event)
+        dismiss()
     }
 
-    @Override
-    public boolean isEventSelected(long id) {
-        return mEvent != null && mEvent.getId() == id;
+    override fun isEventSelected(id: Long): Boolean {
+        return mEvent != null && mEvent!!.getId() == id
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onEventSelected(Event event);
+        fun onEventSelected(event: Event?)
     }
 }
