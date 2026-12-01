@@ -17,15 +17,15 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import com.oriondev.moneywallet.model.Money;
+import com.oriondev.moneywallet.model.Money
 
-import org.junit.Test;
+import org.junit.Test
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 /**
  * A stretch that only spent counts no income at all, and an amount holding no currency renders as
@@ -36,10 +36,13 @@ import static org.junit.Assert.assertTrue;
  * the difference was counted in, and a figure that has rows of its own is handed back untouched,
  * so a header counting two currencies never grows a zero for the one a figure has no rows in.
  */
-public class HeaderZeroFigureTest {
+class HeaderZeroFigureTest {
 
-    private static final String USD = "USD";
-    private static final String EUR = "EUR";
+    companion object {
+
+        private const val USD = "USD"
+        private const val EUR = "EUR"
+    }
 
     /**
      * The contents are what this asserts on, not the identity. Handing the caller its own object
@@ -47,12 +50,12 @@ public class HeaderZeroFigureTest {
      * copy that left the contents alone would fail one while being perfectly correct.
      */
     @Test
-    public void aFigureWithRowsOfItsOwnIsHandedBackUnchanged() {
-        Money income = new Money(USD, 4500);
-        Money counted = new Money(USD, 4500);
-        Money result = TransactionCursorAdapter.orZero(income, counted);
-        assertEquals(income.getCurrencyMoneys(), result.getCurrencyMoneys());
-        assertEquals(4500, result.getMoney(USD));
+    fun aFigureWithRowsOfItsOwnIsHandedBackUnchanged() {
+        val income = Money(USD, 4500L)
+        val counted = Money(USD, 4500L)
+        val result = TransactionCursorAdapter.orZero(income, counted)
+        assertEquals(income.currencyMoneys, result.currencyMoneys)
+        assertEquals(4500L, result.getMoney(USD))
     }
 
     /**
@@ -61,24 +64,24 @@ public class HeaderZeroFigureTest {
      * and would pass on a figure carrying some other currency entirely.
      */
     @Test
-    public void anEmptyFigureBecomesAZeroInTheCurrencyThatWasCounted() {
-        Money counted = new Money(USD, -4500);
-        Money zero = TransactionCursorAdapter.orZero(new Money(), counted);
-        assertEquals(1, zero.getNumberOfCurrencies());
-        assertTrue(zero.getCurrencies().contains(USD));
-        assertEquals(0, zero.getMoney(USD));
+    fun anEmptyFigureBecomesAZeroInTheCurrencyThatWasCounted() {
+        val counted = Money(USD, -4500L)
+        val zero = TransactionCursorAdapter.orZero(Money(), counted)
+        assertEquals(1, zero.numberOfCurrencies)
+        assertTrue(zero.currencies.contains(USD))
+        assertEquals(0L, zero.getMoney(USD))
     }
 
     @Test
-    public void anEmptyFigureTakesEveryCurrencyTheDifferenceWasCountedIn() {
-        Money counted = new Money(USD, -4500);
-        counted.addMoney(EUR, -700);
-        Money zero = TransactionCursorAdapter.orZero(new Money(), counted);
-        assertEquals(2, zero.getNumberOfCurrencies());
-        assertTrue(zero.getCurrencies().contains(USD));
-        assertTrue(zero.getCurrencies().contains(EUR));
-        assertEquals(0, zero.getMoney(USD));
-        assertEquals(0, zero.getMoney(EUR));
+    fun anEmptyFigureTakesEveryCurrencyTheDifferenceWasCountedIn() {
+        val counted = Money(USD, -4500L)
+        counted.addMoney(EUR, -700L)
+        val zero = TransactionCursorAdapter.orZero(Money(), counted)
+        assertEquals(2, zero.numberOfCurrencies)
+        assertTrue(zero.currencies.contains(USD))
+        assertTrue(zero.currencies.contains(EUR))
+        assertEquals(0L, zero.getMoney(USD))
+        assertEquals(0L, zero.getMoney(EUR))
     }
 
     /**
@@ -86,19 +89,19 @@ public class HeaderZeroFigureTest {
      * currencies keeps only that one, so the line stays as short as the rows make it.
      */
     @Test
-    public void aFigureHoldingOneOfTwoCurrenciesDoesNotGainTheOther() {
-        Money income = new Money(EUR, 70000);
-        Money counted = new Money(USD, -4500);
-        counted.addMoney(EUR, 70000);
-        Money result = TransactionCursorAdapter.orZero(income, counted);
-        assertEquals(1, result.getNumberOfCurrencies());
-        assertTrue(result.getCurrencies().contains(EUR));
+    fun aFigureHoldingOneOfTwoCurrenciesDoesNotGainTheOther() {
+        val income = Money(EUR, 70000L)
+        val counted = Money(USD, -4500L)
+        counted.addMoney(EUR, 70000L)
+        val result = TransactionCursorAdapter.orZero(income, counted)
+        assertEquals(1, result.numberOfCurrencies)
+        assertTrue(result.currencies.contains(EUR))
     }
 
     @Test
-    public void nothingCountedAtAllStaysUnknown() {
-        Money zero = TransactionCursorAdapter.orZero(new Money(), new Money());
-        assertEquals(0, zero.getNumberOfCurrencies());
+    fun nothingCountedAtAllStaysUnknown() {
+        val zero = TransactionCursorAdapter.orZero(Money(), Money())
+        assertEquals(0, zero.numberOfCurrencies)
     }
 
     /**
@@ -108,16 +111,16 @@ public class HeaderZeroFigureTest {
      * a transfer land and cancel, is the first.
      */
     @Test
-    public void aFigureWhoseRowsCancelledCameToNothing() {
-        Money transfer = new Money(USD, 40000);
-        transfer.addMoney(USD, -40000);
-        assertEquals(1, transfer.getNumberOfCurrencies());
-        assertTrue(TransactionCursorAdapter.isZero(transfer));
+    fun aFigureWhoseRowsCancelledCameToNothing() {
+        val transfer = Money(USD, 40000L)
+        transfer.addMoney(USD, -40000L)
+        assertEquals(1, transfer.numberOfCurrencies)
+        assertTrue(TransactionCursorAdapter.isZero(transfer))
     }
 
     @Test
-    public void aFigureWithNoRowsAtAllCameToNothing() {
-        assertTrue(TransactionCursorAdapter.isZero(new Money()));
+    fun aFigureWithNoRowsAtAllCameToNothing() {
+        assertTrue(TransactionCursorAdapter.isZero(Money()))
     }
 
     /**
@@ -127,12 +130,12 @@ public class HeaderZeroFigureTest {
      * pairings are asserted, since whichever comes first one of them puts the zero in front.
      */
     @Test
-    public void aFigureHoldingOneCurrencyOutOfTwoDidNot() {
-        Money transfer = new Money(USD, 0);
-        transfer.addMoney(EUR, -9200);
-        assertFalse(TransactionCursorAdapter.isZero(transfer));
-        Money flipped = new Money(EUR, 0);
-        flipped.addMoney(USD, -9200);
-        assertFalse(TransactionCursorAdapter.isZero(flipped));
+    fun aFigureHoldingOneCurrencyOutOfTwoDidNot() {
+        val transfer = Money(USD, 0L)
+        transfer.addMoney(EUR, -9200L)
+        assertFalse(TransactionCursorAdapter.isZero(transfer))
+        val flipped = Money(EUR, 0L)
+        flipped.addMoney(USD, -9200L)
+        assertFalse(TransactionCursorAdapter.isZero(flipped))
     }
 }
