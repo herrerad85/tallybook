@@ -17,190 +17,182 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.os.Parcelable;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.collection.LongSparseArray;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.View;
-import android.widget.TextView;
+import android.app.Activity
+import android.app.Dialog
+import android.content.DialogInterface
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import android.os.Parcelable
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.collection.LongSparseArray
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.View
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Person;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditPersonActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.PeopleSelectorCursorAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Person
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditPersonActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.PeopleSelectorCursorAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andre on 20/03/2018.
  */
-public class PeoplePickerDialog extends DialogFragment implements PeopleSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
+class PeoplePickerDialog : DialogFragment(), PeopleSelectorCursorAdapter.Controller, LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final String SS_SELECTED_PEOPLE = "PeoplePickerDialog::SavedState::SelectedPeople";
+    companion object {
 
-    private static final int DEFAULT_LOADER_ID = 1;
+        private const val SS_SELECTED_PEOPLE = "PeoplePickerDialog::SavedState::SelectedPeople"
 
-    public static PeoplePickerDialog newInstance() {
-        return new PeoplePickerDialog();
+        private const val DEFAULT_LOADER_ID = 1
+
+        @JvmStatic
+        fun newInstance(): PeoplePickerDialog {
+            return PeoplePickerDialog()
+        }
     }
 
-    private Callback mCallback;
+    private var mCallback: Callback? = null
 
-    private LongSparseArray<Person> mSelectedPeople;
+    private var mSelectedPeople: LongSparseArray<Person>? = null
 
-    private RecyclerView mRecyclerView;
-    private TextView mMessageTextView;
+    private var mRecyclerView: RecyclerView? = null
+    private var mMessageTextView: TextView? = null
 
-    private PeopleSelectorCursorAdapter mCursorAdapter;
+    private var mCursorAdapter: PeopleSelectorCursorAdapter? = null
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
         if (savedInstanceState != null) {
-            mSelectedPeople = new LongSparseArray<>();
-            Parcelable[] parcelables = savedInstanceState.getParcelableArray(SS_SELECTED_PEOPLE);
+            mSelectedPeople = LongSparseArray()
+            val parcelables: Array<Parcelable?>? = savedInstanceState.getParcelableArray(SS_SELECTED_PEOPLE)
             if (parcelables != null) {
-                for (Parcelable parcelable : parcelables) {
-                    Person person = (Person) parcelable;
-                    mSelectedPeople.append(person.getId(), person);
+                for (parcelable in parcelables) {
+                    val person = parcelable as Person?
+                    mSelectedPeople!!.append(person!!.getId(), person)
                 }
             }
         }
-        View view = getLayoutInflater().inflate(R.layout.dialog_advanced_list, null);
-        AlertDialog dialog = ThemedDialog.buildMaterialDialog(activity)
+        val view = layoutInflater.inflate(R.layout.dialog_advanced_list, null)
+        val dialog = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_people_picker_title)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
                         if (mCallback != null) {
-                            Person[] people = new Person[mSelectedPeople.size()];
-                            for (int i = 0; i < mSelectedPeople.size(); i++) {
-                                people[i] = mSelectedPeople.valueAt(i);
+                            val people = arrayOfNulls<Person>(mSelectedPeople!!.size())
+                            for (i in 0 until mSelectedPeople!!.size()) {
+                                people[i] = mSelectedPeople!!.valueAt(i)
                             }
-                            mCallback.onPeopleSelected(people);
+                            mCallback!!.onPeopleSelected(people)
                         }
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(R.string.action_new, new DialogInterface.OnClickListener() {
+                .setNeutralButton(R.string.action_new, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startActivity(new Intent(getActivity(), NewEditPersonActivity.class));
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        startActivity(Intent(getActivity(), NewEditPersonActivity::class.java))
                     }
 
                 })
                 .setView(view)
-                .create();
-        mCursorAdapter = new PeopleSelectorCursorAdapter(this);
-        mRecyclerView = view.findViewById(R.id.recycler_view);
-        mMessageTextView = view.findViewById(R.id.message_text_view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        mRecyclerView.setAdapter(mCursorAdapter);
-        mMessageTextView.setText(R.string.message_no_person_found);
-        mRecyclerView.setVisibility(View.GONE);
-        mMessageTextView.setVisibility(View.GONE);
-        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this);
-        return dialog;
+                .create()
+        mCursorAdapter = PeopleSelectorCursorAdapter(this)
+        mRecyclerView = view.findViewById(R.id.recycler_view)
+        mMessageTextView = view.findViewById(R.id.message_text_view)
+        mRecyclerView!!.layoutManager = LinearLayoutManager(activity)
+        mRecyclerView!!.adapter = mCursorAdapter
+        mMessageTextView!!.setText(R.string.message_no_person_found)
+        mRecyclerView!!.visibility = View.GONE
+        mMessageTextView!!.visibility = View.GONE
+        LoaderManager.getInstance(this).restartLoader(DEFAULT_LOADER_ID, null, this)
+        return dialog
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        Person[] people = new Person[mSelectedPeople.size()];
-        for (int i = 0; i < mSelectedPeople.size(); i++) {
-            people[i] = mSelectedPeople.valueAt(i);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val people = arrayOfNulls<Person>(mSelectedPeople!!.size())
+        for (i in 0 until mSelectedPeople!!.size()) {
+            people[i] = mSelectedPeople!!.valueAt(i)
         }
-        outState.putParcelableArray(SS_SELECTED_PEOPLE, people);
+        outState.putParcelableArray(SS_SELECTED_PEOPLE, people)
     }
 
-    public void setCallback(Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: Callback?) {
+        mCallback = callback
     }
 
-    public void showPicker(FragmentManager fragmentManager, String tag, Person[] people) {
-        mSelectedPeople = new LongSparseArray<>();
-        if (people != null && people.length > 0) {
-            for (Person person : people) {
-                mSelectedPeople.append(person.getId(), person);
+    fun showPicker(fragmentManager: FragmentManager, tag: String?, people: Array<Person?>?) {
+        mSelectedPeople = LongSparseArray()
+        if (people != null && people.size > 0) {
+            for (person in people) {
+                mSelectedPeople!!.append(person!!.getId(), person)
             }
         }
-        show(fragmentManager, tag);
+        show(fragmentManager, tag)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_PEOPLE;
-            String[] projection = new String[] {
+            val uri: Uri = DataContentProvider.CONTENT_PEOPLE
+            val projection = arrayOf(
                     Contract.Person.ID,
                     Contract.Person.NAME,
                     Contract.Person.ICON
-            };
-            String sortOrder = Contract.Person.NAME + " COLLATE LOCALIZED";
-            return new CursorLoader(activity, uri, projection, null, null, sortOrder);
+            )
+            val sortOrder = Contract.Person.NAME + " COLLATE LOCALIZED"
+            return CursorLoader(activity, uri, projection, null, null, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor cursor) {
-        mCursorAdapter.swapCursor(cursor);
-        if (cursor != null && cursor.getCount() > 0) {
-            mRecyclerView.setVisibility(View.VISIBLE);
-            mMessageTextView.setVisibility(View.GONE);
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
+        mCursorAdapter!!.swapCursor(cursor)
+        if (cursor != null && cursor.count > 0) {
+            mRecyclerView!!.visibility = View.VISIBLE
+            mMessageTextView!!.visibility = View.GONE
         } else {
-            mRecyclerView.setVisibility(View.GONE);
-            mMessageTextView.setVisibility(View.VISIBLE);
+            mRecyclerView!!.visibility = View.GONE
+            mMessageTextView!!.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
-        mCursorAdapter.swapCursor(null);
+    override fun onLoaderReset(loader: Loader<Cursor>) {
+        mCursorAdapter!!.swapCursor(null)
     }
 
-    @Override
-    public void onPersonSelected(Person person) {
-        if (mSelectedPeople.indexOfKey(person.getId()) >= 0) {
-            mSelectedPeople.remove(person.getId());
+    override fun onPersonSelected(person: Person) {
+        if (mSelectedPeople!!.indexOfKey(person.getId()) >= 0) {
+            mSelectedPeople!!.remove(person.getId())
         } else {
-            mSelectedPeople.append(person.getId(), person);
+            mSelectedPeople!!.append(person.getId(), person)
         }
-        mCursorAdapter.notifyDataSetChanged();
+        mCursorAdapter!!.notifyDataSetChanged()
     }
 
-    @Override
-    public boolean isPersonSelected(long id) {
-        return mSelectedPeople.indexOfKey(id) >= 0;
+    override fun isPersonSelected(id: Long): Boolean {
+        return mSelectedPeople!!.indexOfKey(id) >= 0
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onPeopleSelected(Person[] people);
+        fun onPeopleSelected(people: Array<Person?>?)
     }
 }
