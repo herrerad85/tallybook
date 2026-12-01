@@ -84,6 +84,7 @@ public class CurrencyConverterActivity extends SinglePanelActivity implements Vi
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, intentFilter);
         mMoneyFormatter = MoneyFormatter.getInstance();
         mMoneyFormatter.setShowSymbolEnabled(false);
+        mMoneyFormatter.setHideAmountsEnabled(false);
     }
 
     @MenuRes

@@ -39,6 +39,7 @@ public class XLSDataExporter extends AbstractDataExporter {
         mOutputFile = new File(folder, getDefaultFileName(".xls"));
         mWorkbook = Workbook.createWorkbook(mOutputFile);
         mMoneyFormatter = MoneyFormatter.getInstance();
+        mMoneyFormatter.setHideAmountsEnabled(false);
     }
 
     @Override

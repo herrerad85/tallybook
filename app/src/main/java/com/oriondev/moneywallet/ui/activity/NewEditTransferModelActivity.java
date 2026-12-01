@@ -101,6 +101,7 @@ public class NewEditTransferModelActivity extends NewEditItemActivity implements
 
     @Override
     protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        mMoneyFormatter.setHideAmountsEnabled(false);
         View view = inflater.inflate(R.layout.layout_header_new_edit_money_multiple_currencies_item, parent, true);
         mCurrencyTextView = view.findViewById(R.id.currency_text_view);
         mMoneyTextView = view.findViewById(R.id.money_text_view);

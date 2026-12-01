@@ -84,6 +84,7 @@ public class CustomDigitSetupDialog extends DialogFragment {
         SwitchCompat symbolEnabledSwitch = view.findViewById(R.id.show_always_plus_minus_switch);
         // setup formatter and load default or saved settings
         mFormatter = MoneyFormatter.getInstance();
+        mFormatter.setHideAmountsEnabled(false);
         if (savedInstanceState != null) {
             mFormatter.setCurrencyEnabled(savedInstanceState.getBoolean(SS_CURRENCY_ENABLED));
             mFormatter.setGroupDigitEnabled(savedInstanceState.getBoolean(SS_GROUPING_ENABLED));

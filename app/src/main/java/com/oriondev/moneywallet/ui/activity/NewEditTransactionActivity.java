@@ -196,6 +196,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
 
     @Override
     protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        mMoneyFormatter.setHideAmountsEnabled(false);
         View view = inflater.inflate(R.layout.layout_header_new_edit_money_item, parent, true);
         mCurrencyTextView = view.findViewById(R.id.currency_text_view);
         mMoneyTextView = view.findViewById(R.id.money_text_view);
@@ -1404,7 +1405,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         // balance. A ceiling of 0.00 read beside that balance is still a surprise; it is at
         // least true, and it names the number the save is being held to.
         String message = getString(R.string.error_saving_withdraw_over_balance,
-                mMoneyFormatter.getNotTintedString(currency, limit));
+                MoneyFormatter.getInstance().getNotTintedString(currency, limit));
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.title_error)
                 .setMessage(message)

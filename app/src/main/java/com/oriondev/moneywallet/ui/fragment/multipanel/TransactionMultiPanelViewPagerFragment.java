@@ -26,6 +26,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import androidx.annotation.MenuRes;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.FragmentManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.viewpager.widget.PagerAdapter;
@@ -34,6 +35,7 @@ import android.view.MenuItem;
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.broadcast.LocalAction;
 import com.oriondev.moneywallet.broadcast.Message;
+import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.ui.activity.CalendarActivity;
 import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
 import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity;
@@ -77,12 +79,29 @@ public class TransactionMultiPanelViewPagerFragment extends MultiPanelViewPagerM
     }
 
     @Override
+    protected void setupPrimaryToolbar(Toolbar toolbar) {
+        super.setupPrimaryToolbar(toolbar);
+        boolean hidden = PreferenceManager.isHideAmountsEnabled();
+        MenuItem hideItem = toolbar.getMenu().findItem(R.id.action_hide_amounts);
+        if (hideItem != null) {
+            hideItem.setVisible(!hidden);
+        }
+        MenuItem showItem = toolbar.getMenu().findItem(R.id.action_show_amounts);
+        if (showItem != null) {
+            showItem.setVisible(hidden);
+        }
+    }
+
+    @Override
     public boolean onMenuItemClick(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_search_item) {
             startActivity(new Intent(getActivity(), SearchActivity.class));
         } else if (itemId == R.id.action_open_calendar) {
             startActivity(new Intent(getActivity(), CalendarActivity.class));
+        } else if (itemId == R.id.action_hide_amounts || itemId == R.id.action_show_amounts) {
+            PreferenceManager.setHideAmountsEnabled(!PreferenceManager.isHideAmountsEnabled());
+            requireActivity().recreate();
         }
         return false;
     }

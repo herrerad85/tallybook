@@ -44,6 +44,7 @@ public class PDFDataExporter extends AbstractDataExporter {
         super(context, folder);
         mOutputFile = new File(folder, getDefaultFileName(".pdf"));
         mMoneyFormatter = MoneyFormatter.getInstance();
+        mMoneyFormatter.setHideAmountsEnabled(false);
         mDocument = new Document(PageSize.A4);
         try {
             PdfWriter.getInstance(mDocument, new FileOutputStream(mOutputFile));

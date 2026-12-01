@@ -29,6 +29,7 @@ import com.github.mikephil.charting.formatter.ValueFormatter
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.CurrencyUnit
 import com.oriondev.moneywallet.model.PeriodDetailSummaryData
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.utils.MoneyFormatter
 
 import java.util.Locale
@@ -78,6 +79,10 @@ class BarChartViewPagerAdapter : PagerAdapter {
             barData.isHighlightEnabled = false
             barData.setValueTextColor(xAxis.textColor)
             barData.setValueFormatter(IMoneyFormatter(currencyUnit))
+            if (PreferenceManager.isHideAmountsEnabled()) {
+                leftAxis.setDrawLabels(false)
+                barData.setDrawValues(false)
+            }
             barChart.groupBars(0f, 0.08f, 0.06f)
         } else {
             barChart.data = null
