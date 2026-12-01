@@ -1,86 +1,84 @@
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
+import android.app.Activity
+import android.app.Dialog
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.DataFormat;
-import com.oriondev.moneywallet.ui.adapter.recycler.DataFormatSelectorAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.DataFormat
+import com.oriondev.moneywallet.ui.adapter.recycler.DataFormatSelectorAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andrea on 20/12/18.
  */
 
-public class DataFormatPickerDialog extends DialogFragment implements DataFormatSelectorAdapter.Controller {
+class DataFormatPickerDialog : DialogFragment(), DataFormatSelectorAdapter.Controller {
 
-    private static final String SS_DATA_FORMATS = "DataFormatPickerDialog::SavedState::DataFormats";
-    private static final String SS_CURRENT_INDEX = "DataFormatPickerDialog::SavedState::CurrentIndex";
+    companion object {
 
-    public static DataFormatPickerDialog newInstance() {
-        return new DataFormatPickerDialog();
+        private const val SS_DATA_FORMATS = "DataFormatPickerDialog::SavedState::DataFormats"
+        private const val SS_CURRENT_INDEX = "DataFormatPickerDialog::SavedState::CurrentIndex"
+
+        @JvmStatic
+        fun newInstance(): DataFormatPickerDialog {
+            return DataFormatPickerDialog()
+        }
     }
 
-    private DataFormatPickerDialog.Callback mCallback;
-    private DataFormat[] mDataFormats;
-    private int mIndex = -1;
+    private var mCallback: DataFormatPickerDialog.Callback? = null
+    private var mDataFormats: Array<DataFormat?>? = null
+    private var mIndex: Int = -1
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
         if (savedInstanceState != null) {
-            mDataFormats = (DataFormat[]) savedInstanceState.getSerializable(SS_DATA_FORMATS);
-            mIndex = savedInstanceState.getInt(SS_CURRENT_INDEX, -1);
+            mDataFormats = savedInstanceState.getSerializable(SS_DATA_FORMATS) as Array<DataFormat?>?
+            mIndex = savedInstanceState.getInt(SS_CURRENT_INDEX, -1)
         }
-        RecyclerView recyclerView = (RecyclerView) getLayoutInflater().inflate(R.layout.dialog_recycler_view, null);
-        recyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        recyclerView.setAdapter(new DataFormatSelectorAdapter(mDataFormats, this));
+        val recyclerView = layoutInflater.inflate(R.layout.dialog_recycler_view, null) as RecyclerView
+        recyclerView.layoutManager = LinearLayoutManager(activity)
+        recyclerView.adapter = DataFormatSelectorAdapter(mDataFormats as Array<DataFormat>?, this)
         return ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_data_format_picker_title)
                 .setView(recyclerView)
-                .show();
+                .show()
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putSerializable(SS_DATA_FORMATS, mDataFormats);
-        outState.putInt(SS_CURRENT_INDEX, mIndex);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(SS_DATA_FORMATS, mDataFormats)
+        outState.putInt(SS_CURRENT_INDEX, mIndex)
     }
 
-    public void setCallback(DataFormatPickerDialog.Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: DataFormatPickerDialog.Callback?) {
+        mCallback = callback
     }
 
-    public void showPicker(FragmentManager fragmentManager, String tag, DataFormat[] dataFormats, int index) {
-        mDataFormats = dataFormats;
-        mIndex = index;
-        show(fragmentManager, tag);
+    fun showPicker(fragmentManager: FragmentManager, tag: String?, dataFormats: Array<DataFormat?>?, index: Int) {
+        mDataFormats = dataFormats
+        mIndex = index
+        show(fragmentManager, tag)
     }
 
-    @Override
-    public void onDataFormatSelected(DataFormat dataFormat) {
-        mCallback.onDataFormatSelected(dataFormat);
-        dismiss();
+    override fun onDataFormatSelected(dataFormat: DataFormat) {
+        mCallback!!.onDataFormatSelected(dataFormat)
+        dismiss()
     }
 
-    @Override
-    public boolean isDataFormatSelected(DataFormat dataFormat) {
-        return mDataFormats != null && mIndex >= 0 && mIndex < mDataFormats.length && mDataFormats[mIndex] == dataFormat;
+    override fun isDataFormatSelected(dataFormat: DataFormat): Boolean {
+        return mDataFormats != null && mIndex >= 0 && mIndex < mDataFormats!!.size && mDataFormats!![mIndex] == dataFormat
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onDataFormatSelected(DataFormat dataFormat);
+        fun onDataFormatSelected(dataFormat: DataFormat?)
     }
 }
