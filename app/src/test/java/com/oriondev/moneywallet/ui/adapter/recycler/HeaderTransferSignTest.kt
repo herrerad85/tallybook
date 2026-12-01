@@ -17,29 +17,28 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.MatrixCursor;
-import android.view.ContextThemeWrapper;
-import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.TextView;
+import android.database.MatrixCursor
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
 
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Group;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Group
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-import java.util.Date;
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert.assertEquals
 
 /**
  * The Transfers figure has to say which way the money went. The plus and minus setting is off by
@@ -50,31 +49,34 @@ import static org.junit.Assert.assertEquals;
  * A period that moved nothing has to say nothing, so the case where the figure comes to zero is
  * here too.
  */
-@RunWith(RobolectricTestRunner.class)
-public class HeaderTransferSignTest {
+@RunWith(RobolectricTestRunner::class)
+class HeaderTransferSignTest {
 
-    private static final String[] COLUMNS = new String[] {
-            Contract.Transaction.ID,
-            Contract.Transaction.DATE,
-            Contract.Transaction.DIRECTION,
-            Contract.Transaction.MONEY,
-            Contract.Transaction.WALLET_CURRENCY,
-            Contract.Transaction.CONFIRMED,
-            Contract.Transaction.COUNT_IN_TOTAL,
-            Contract.Transaction.CATEGORY_NAME,
-            Contract.Transaction.CATEGORY_ICON,
-            Contract.Transaction.CATEGORY_TAG,
-            Contract.Transaction.DESCRIPTION
-    };
+    companion object {
 
-    @Test
-    public void aTransferOutOfTheWalletIsShownWithItsMinus() {
-        assertEquals("€ -250.00", transferFigureFor(Contract.Direction.EXPENSE));
+        private val COLUMNS = arrayOf(
+                Contract.Transaction.ID,
+                Contract.Transaction.DATE,
+                Contract.Transaction.DIRECTION,
+                Contract.Transaction.MONEY,
+                Contract.Transaction.WALLET_CURRENCY,
+                Contract.Transaction.CONFIRMED,
+                Contract.Transaction.COUNT_IN_TOTAL,
+                Contract.Transaction.CATEGORY_NAME,
+                Contract.Transaction.CATEGORY_ICON,
+                Contract.Transaction.CATEGORY_TAG,
+                Contract.Transaction.DESCRIPTION
+        )
     }
 
     @Test
-    public void aTransferIntoTheWalletIsShownWithoutOne() {
-        assertEquals("€ 250.00", transferFigureFor(Contract.Direction.INCOME));
+    fun aTransferOutOfTheWalletIsShownWithItsMinus() {
+        assertEquals("€ -250.00", transferFigureFor(Contract.Direction.EXPENSE))
+    }
+
+    @Test
+    fun aTransferIntoTheWalletIsShownWithoutOne() {
+        assertEquals("€ 250.00", transferFigureFor(Contract.Direction.INCOME))
     }
 
     /**
@@ -84,27 +86,27 @@ public class HeaderTransferSignTest {
      * row is one line and a Transfers line reading nothing is worse than none.
      */
     @Test
-    public void aPeriodWhoseTransfersCancelledGrowsNoLine() {
-        View header = bindHeader(
+    fun aPeriodWhoseTransfersCancelledGrowsNoLine() {
+        val header = bindHeader(
                 transferRow(1L, Contract.Direction.EXPENSE),
                 transferRow(2L, Contract.Direction.INCOME),
-                ordinaryRow(3L));
+                ordinaryRow(3L))
 
         assertEquals(View.GONE,
-                header.findViewById(R.id.transfer_summary_layout).getVisibility());
+                header.findViewById<View>(R.id.transfer_summary_layout).visibility)
     }
 
-    private String transferFigureFor(int direction) {
-        TextView amount = bindHeader(transferRow(1L, direction), ordinaryRow(2L))
-                .findViewById(R.id.transfer_text_view);
-        return amount.getText().toString();
+    private fun transferFigureFor(direction: Int): String {
+        val amount = bindHeader(transferRow(1L, direction), ordinaryRow(2L))
+                .findViewById<TextView>(R.id.transfer_text_view)
+        return amount.text.toString()
     }
 
-    private Object[] transferRow(long id, int direction) {
-        return new Object[] {
+    private fun transferRow(id: Long, direction: Int): Array<Any?> {
+        return arrayOf(
                 id, "2019-03-15 10:00:00", direction, 25000L, "EUR",
                 1, 1, "Transfer", null, Contract.CategoryTag.TRANSFER, "Description"
-        };
+        )
     }
 
     /**
@@ -112,45 +114,42 @@ public class HeaderTransferSignTest {
      * transfer into the Transfers figure as well, so a period holding transfers alone makes the
      * two figures the same number and no assertion can tell which column reached the view.
      */
-    private Object[] ordinaryRow(long id) {
-        return new Object[] {
+    private fun ordinaryRow(id: Long): Array<Any?> {
+        return arrayOf(
                 id, "2019-03-15 10:00:00", Contract.Direction.INCOME, 10000L, "EUR",
                 1, 1, "Salary", null, null, "Description"
-        };
+        )
     }
 
-    private View bindHeader(Object[]... rows) {
-        MatrixCursor bare = new MatrixCursor(COLUMNS);
-        for (Object[] row : rows) {
-            bare.addRow(row);
+    private fun bindHeader(vararg rows: Array<Any?>): View {
+        val bare = MatrixCursor(COLUMNS)
+        for (row in rows) {
+            bare.addRow(row)
         }
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(new RecordsNothing(), false);
-        adapter.changeCursor(new TransactionHeaderCursor(bare, Group.DAILY, null, null));
+        val adapter = TransactionCursorAdapter(RecordsNothing(), false)
+        adapter.changeCursor(TransactionHeaderCursor(bare, Group.DAILY, null, null))
         // the application context carries the platform theme, not the one the manifest gives the
         // activities, and the row's ripple is an AppCompat attribute that only that one resolves
-        FrameLayout parent = new FrameLayout(new ContextThemeWrapper(
-                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme));
-        RecyclerView.ViewHolder header = adapter.onCreateViewHolder(
-                parent, TransactionHeaderCursor.TYPE_HEADER);
-        adapter.onBindViewHolder(header, 0);
-        return header.itemView;
+        val parent = FrameLayout(ContextThemeWrapper(
+                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme))
+        val header = adapter.onCreateViewHolder(
+                parent, TransactionHeaderCursor.TYPE_HEADER)
+        adapter.onBindViewHolder(header, 0)
+        return header.itemView
     }
 
     /** The adapter needs a listener, and none of these cases clicks anything. */
-    private static class RecordsNothing implements TransactionCursorAdapter.ActionListener {
+    private class RecordsNothing : TransactionCursorAdapter.ActionListener {
 
-        @Override
-        public void onHeaderClick(Date startDate, Date endDate) {
+        override fun onHeaderClick(startDate: Date, endDate: Date) {
             // never called here
         }
 
-        @Override
-        public void onTransactionClick(long id) {
+        override fun onTransactionClick(id: Long) {
             // never called here
         }
 
-        @Override
-        public void onSelectionChanged(int count) {
+        override fun onSelectionChanged(count: Int) {
             // never called here
         }
     }
