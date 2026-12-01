@@ -17,83 +17,81 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
+import android.app.Activity
+import android.app.Dialog
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.ui.adapter.recycler.BudgetTypeSelectorAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.ui.adapter.recycler.BudgetTypeSelectorAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andre on 24/03/2018.
  */
-public class BudgetTypePickerDialog extends DialogFragment implements BudgetTypeSelectorAdapter.Controller {
+class BudgetTypePickerDialog : DialogFragment(), BudgetTypeSelectorAdapter.Controller {
 
-    private static final String SS_SELECTED_BUDGET_TYPE = "BudgetTypePickerDialog::SavedState::CurrentBudgetType";
+    companion object {
 
-    public static BudgetTypePickerDialog newInstance() {
-        return new BudgetTypePickerDialog();
+        private const val SS_SELECTED_BUDGET_TYPE = "BudgetTypePickerDialog::SavedState::CurrentBudgetType"
+
+        @JvmStatic
+        fun newInstance(): BudgetTypePickerDialog {
+            return BudgetTypePickerDialog()
+        }
     }
 
-    private Callback mCallback;
-    private Contract.BudgetType mBudgetType;
+    private var mCallback: Callback? = null
+    private var mBudgetType: Contract.BudgetType? = null
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
         if (savedInstanceState != null) {
-            mBudgetType = (Contract.BudgetType) savedInstanceState.getSerializable(SS_SELECTED_BUDGET_TYPE);
+            mBudgetType = savedInstanceState.getSerializable(SS_SELECTED_BUDGET_TYPE) as Contract.BudgetType?
         }
-        RecyclerView recyclerView = (RecyclerView) getLayoutInflater().inflate(R.layout.dialog_recycler_view, null);
-        recyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        recyclerView.setAdapter(new BudgetTypeSelectorAdapter(this));
+        val recyclerView = layoutInflater.inflate(R.layout.dialog_recycler_view, null) as RecyclerView
+        recyclerView.layoutManager = LinearLayoutManager(activity)
+        recyclerView.adapter = BudgetTypeSelectorAdapter(this)
         return ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_budget_type_picker_title)
                 .setView(recyclerView)
-                .show();
+                .show()
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putSerializable(SS_SELECTED_BUDGET_TYPE, mBudgetType);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(SS_SELECTED_BUDGET_TYPE, mBudgetType)
     }
 
-    public void setCallback(Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: Callback?) {
+        mCallback = callback
     }
 
-    public void showPicker(FragmentManager fragmentManager, String tag, Contract.BudgetType budgetType) {
-        mBudgetType = budgetType;
-        show(fragmentManager, tag);
+    fun showPicker(fragmentManager: FragmentManager, tag: String?, budgetType: Contract.BudgetType?) {
+        mBudgetType = budgetType
+        show(fragmentManager, tag)
     }
 
-    @Override
-    public void onBudgetTypeSelected(Contract.BudgetType budgetType) {
-        mCallback.onBudgetTypeSelected(budgetType);
-        dismiss();
+    override fun onBudgetTypeSelected(budgetType: Contract.BudgetType) {
+        mCallback!!.onBudgetTypeSelected(budgetType)
+        dismiss()
     }
 
-    @Override
-    public boolean isBudgetTypeSelected(Contract.BudgetType budgetType) {
-        return mBudgetType == budgetType;
+    override fun isBudgetTypeSelected(budgetType: Contract.BudgetType): Boolean {
+        return mBudgetType == budgetType
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onBudgetTypeSelected(Contract.BudgetType budgetType);
+        fun onBudgetTypeSelected(budgetType: Contract.BudgetType?)
     }
 }
