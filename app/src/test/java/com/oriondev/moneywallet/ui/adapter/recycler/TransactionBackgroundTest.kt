@@ -1,86 +1,83 @@
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.LayerDrawable;
-import android.graphics.drawable.RippleDrawable;
-import android.graphics.drawable.StateListDrawable;
-import android.view.ContextThemeWrapper;
-import android.widget.FrameLayout;
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
+import android.view.ContextThemeWrapper
+import android.widget.FrameLayout
 
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-import java.util.Date;
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 
-@RunWith(RobolectricTestRunner.class)
-public class TransactionBackgroundTest {
+@RunWith(RobolectricTestRunner::class)
+class TransactionBackgroundTest {
 
-    private static RecyclerView.ViewHolder transactionHolder() {
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(new RecordsNothing(), true);
-        FrameLayout parent = new FrameLayout(new ContextThemeWrapper(
-                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme));
-        return adapter.onCreateViewHolder(parent, TransactionHeaderCursor.TYPE_ITEM);
+    private fun transactionHolder(): RecyclerView.ViewHolder {
+        val adapter = TransactionCursorAdapter(RecordsNothing(), true)
+        val parent = FrameLayout(ContextThemeWrapper(
+                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme))
+        return adapter.onCreateViewHolder(parent, TransactionHeaderCursor.TYPE_ITEM)
     }
 
     @Test
-    public void theBackgroundOfARowLaysTheSelectionUnderTheRipple() {
-        Drawable background = transactionHolder().itemView.getBackground();
-        assertSame(LayerDrawable.class, background.getClass());
-        LayerDrawable layers = (LayerDrawable) background;
-        assertEquals(2, layers.getNumberOfLayers());
-        assertTrue(layers.getDrawable(0) instanceof StateListDrawable);
-        assertTrue(layers.getDrawable(1) instanceof RippleDrawable);
+    fun theBackgroundOfARowLaysTheSelectionUnderTheRipple() {
+        val background = transactionHolder().itemView.background
+        assertSame(LayerDrawable::class.java, background.javaClass)
+        val layers = background as LayerDrawable
+        assertEquals(2, layers.numberOfLayers)
+        assertTrue(layers.getDrawable(0) is StateListDrawable)
+        assertTrue(layers.getDrawable(1) is RippleDrawable)
     }
 
     @Test
-    public void theRippleOfARowRedrawsThroughTheLayers() {
-        RecyclerView.ViewHolder holder = transactionHolder();
-        LayerDrawable layers = (LayerDrawable) holder.itemView.getBackground();
-        Drawable ripple = layers.getDrawable(1);
-        assertNotNull(ripple.getCallback());
-        assertSame(layers, ripple.getCallback());
-        assertSame(holder.itemView, layers.getCallback());
+    fun theRippleOfARowRedrawsThroughTheLayers() {
+        val holder = transactionHolder()
+        val layers = holder.itemView.background as LayerDrawable
+        val ripple = layers.getDrawable(1)
+        assertNotNull(ripple.callback)
+        assertSame(layers, ripple.callback)
+        assertSame(holder.itemView, layers.callback)
     }
 
     @Test
-    public void anActivatedRowShowsTheRippleColorUnderTheRipple() {
-        RecyclerView.ViewHolder holder = transactionHolder();
-        Drawable selected = ((LayerDrawable) holder.itemView.getBackground()).getDrawable(0);
-        holder.itemView.setActivated(true);
-        Drawable current = selected.getCurrent();
-        assertTrue(current instanceof ColorDrawable);
-        assertEquals(ThemeEngine.getTheme().getColorRipple(), ((ColorDrawable) current).getColor());
-        holder.itemView.setActivated(false);
-        assertNull(selected.getCurrent());
+    fun anActivatedRowShowsTheRippleColorUnderTheRipple() {
+        val holder = transactionHolder()
+        val selected = (holder.itemView.background as LayerDrawable).getDrawable(0)
+        holder.itemView.isActivated = true
+        val current = selected.current
+        assertTrue(current is ColorDrawable)
+        assertEquals(ThemeEngine.getTheme().colorRipple, (current as ColorDrawable).color)
+        holder.itemView.isActivated = false
+        assertNull(selected.current)
     }
 
-    private static class RecordsNothing implements TransactionCursorAdapter.ActionListener {
+    private class RecordsNothing : TransactionCursorAdapter.ActionListener {
 
-        @Override
-        public void onHeaderClick(Date startDate, Date endDate) {
+        override fun onHeaderClick(startDate: Date, endDate: Date) {
         }
 
-        @Override
-        public void onTransactionClick(long id) {
+        override fun onTransactionClick(id: Long) {
         }
 
-        @Override
-        public void onSelectionChanged(int count) {
+        override fun onSelectionChanged(count: Int) {
         }
     }
 }
