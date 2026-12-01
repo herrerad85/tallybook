@@ -17,129 +17,129 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.Cursor;
-import android.database.MatrixCursor;
-import android.view.ContextThemeWrapper;
-import android.view.View;
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.view.ContextThemeWrapper
+import android.view.View
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-import java.util.Arrays;
-import java.util.Date;
+import java.util.Arrays
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 
-@RunWith(RobolectricTestRunner.class)
-public class UnconfirmedMarkerTest {
+@RunWith(RobolectricTestRunner::class)
+class UnconfirmedMarkerTest {
 
-    private static final String[] COLUMNS = new String[] {
-            Contract.Transaction.ID,
-            Contract.Transaction.TYPE,
-            Contract.Transaction.DATE,
-            Contract.Transaction.DIRECTION,
-            Contract.Transaction.MONEY,
-            Contract.Transaction.WALLET_CURRENCY,
-            Contract.Transaction.CATEGORY_NAME,
-            Contract.Transaction.CATEGORY_ICON,
-            Contract.Transaction.DESCRIPTION,
-            Contract.Transaction.CONFIRMED
-    };
+    companion object {
 
-    private static Object[] row(long id, int confirmed) {
-        return new Object[] {
+        private val COLUMNS = arrayOf(
+                Contract.Transaction.ID,
+                Contract.Transaction.TYPE,
+                Contract.Transaction.DATE,
+                Contract.Transaction.DIRECTION,
+                Contract.Transaction.MONEY,
+                Contract.Transaction.WALLET_CURRENCY,
+                Contract.Transaction.CATEGORY_NAME,
+                Contract.Transaction.CATEGORY_ICON,
+                Contract.Transaction.DESCRIPTION,
+                Contract.Transaction.CONFIRMED
+        )
+    }
+
+    private fun row(id: Long, confirmed: Int): Array<Any?> {
+        return arrayOf(
                 id, Contract.TransactionType.STANDARD, "2019-03-15 10:00:00", Contract.Direction.EXPENSE,
                 1000L, "EUR", "Category", null, "Description", confirmed
-        };
+        )
     }
 
-    private static RecyclerView listWith(Cursor cursor) {
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(new TransactionCursorAdapter.ActionListener() {
+    private fun listWith(cursor: Cursor): RecyclerView {
+        val adapter = TransactionCursorAdapter(object : TransactionCursorAdapter.ActionListener {
 
-            @Override
-            public void onHeaderClick(Date startDate, Date endDate) {
+            override fun onHeaderClick(startDate: Date, endDate: Date) {
             }
 
-            @Override
-            public void onTransactionClick(long id) {
+            override fun onTransactionClick(id: Long) {
             }
 
-            @Override
-            public void onSelectionChanged(int count) {
+            override fun onSelectionChanged(count: Int) {
             }
-        });
-        adapter.changeCursor(cursor);
-        RecyclerView recyclerView = new RecyclerView(new ContextThemeWrapper(
-                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme));
-        recyclerView.setLayoutManager(new LinearLayoutManager(recyclerView.getContext()));
-        recyclerView.setAdapter(adapter);
+        })
+        adapter.changeCursor(cursor)
+        val recyclerView = RecyclerView(ContextThemeWrapper(
+                ApplicationProvider.getApplicationContext(), R.style.MoneyWalletAppTheme))
+        recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+        recyclerView.adapter = adapter
         recyclerView.measure(
                 View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
-        recyclerView.layout(0, 0, 1080, 2400);
-        return recyclerView;
+                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY))
+        recyclerView.layout(0, 0, 1080, 2400)
+        return recyclerView
     }
 
-    private static View markerAt(RecyclerView recyclerView, int position) {
-        View view = recyclerView.getLayoutManager().findViewByPosition(position);
-        assertNotNull("nothing was laid out at position " + position, view);
-        return view.findViewById(R.id.unconfirmed_image_view);
-    }
-
-    @Test
-    public void theMarkerShowsOnlyOnAnUnconfirmedRow() {
-        MatrixCursor cursor = new MatrixCursor(COLUMNS);
-        cursor.addRow(row(1L, 1));
-        cursor.addRow(row(2L, 0));
-        RecyclerView list = listWith(cursor);
-        View confirmed = markerAt(list, 0);
-        assertEquals(View.GONE, confirmed.getVisibility());
-        assertNull(confirmed.getContentDescription());
-        View unconfirmed = markerAt(list, 1);
-        assertEquals(View.VISIBLE, unconfirmed.getVisibility());
-        assertEquals(list.getContext().getString(R.string.search_value_unconfirmed),
-                unconfirmed.getContentDescription());
+    private fun markerAt(recyclerView: RecyclerView, position: Int): View {
+        val view = recyclerView.layoutManager!!.findViewByPosition(position)
+        assertNotNull("nothing was laid out at position " + position, view)
+        return view!!.findViewById(R.id.unconfirmed_image_view)
     }
 
     @Test
-    public void aRecycledRowHidesTheMarkerWhenItsNextRowIsConfirmed() {
-        MatrixCursor unconfirmedCursor = new MatrixCursor(COLUMNS);
-        unconfirmedCursor.addRow(row(1L, 0));
-        RecyclerView list = listWith(unconfirmedCursor);
-        View before = markerAt(list, 0);
-        assertEquals(View.VISIBLE, before.getVisibility());
-        MatrixCursor confirmedCursor = new MatrixCursor(COLUMNS);
-        confirmedCursor.addRow(row(2L, 1));
-        ((TransactionCursorAdapter) list.getAdapter()).changeCursor(confirmedCursor);
+    fun theMarkerShowsOnlyOnAnUnconfirmedRow() {
+        val cursor = MatrixCursor(COLUMNS)
+        cursor.addRow(row(1L, 1))
+        cursor.addRow(row(2L, 0))
+        val list = listWith(cursor)
+        val confirmed = markerAt(list, 0)
+        assertEquals(View.GONE, confirmed.visibility)
+        assertNull(confirmed.contentDescription)
+        val unconfirmed = markerAt(list, 1)
+        assertEquals(View.VISIBLE, unconfirmed.visibility)
+        assertEquals(list.context.getString(R.string.search_value_unconfirmed),
+                unconfirmed.contentDescription)
+    }
+
+    @Test
+    fun aRecycledRowHidesTheMarkerWhenItsNextRowIsConfirmed() {
+        val unconfirmedCursor = MatrixCursor(COLUMNS)
+        unconfirmedCursor.addRow(row(1L, 0))
+        val list = listWith(unconfirmedCursor)
+        val before = markerAt(list, 0)
+        assertEquals(View.VISIBLE, before.visibility)
+        val confirmedCursor = MatrixCursor(COLUMNS)
+        confirmedCursor.addRow(row(2L, 1))
+        (list.adapter as TransactionCursorAdapter).changeCursor(confirmedCursor)
         list.measure(
                 View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
-        list.layout(0, 0, 1080, 2400);
-        View after = markerAt(list, 0);
-        assertSame("the row was not reused, so this did not test a rebind", before, after);
-        assertEquals(View.GONE, after.getVisibility());
-        assertNull(after.getContentDescription());
+                View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY))
+        list.layout(0, 0, 1080, 2400)
+        val after = markerAt(list, 0)
+        assertSame("the row was not reused, so this did not test a rebind", before, after)
+        assertEquals(View.GONE, after.visibility)
+        assertNull(after.contentDescription)
     }
 
     @Test
-    public void aCursorWithoutTheConfirmedColumnShowsNoMarker() {
-        MatrixCursor cursor = new MatrixCursor(Arrays.copyOf(COLUMNS, COLUMNS.length - 1));
-        cursor.addRow(Arrays.copyOf(row(1L, 0), COLUMNS.length - 1));
-        View marker = markerAt(listWith(cursor), 0);
-        assertEquals(View.GONE, marker.getVisibility());
-        assertNull(marker.getContentDescription());
+    fun aCursorWithoutTheConfirmedColumnShowsNoMarker() {
+        val cursor = MatrixCursor(Arrays.copyOf(COLUMNS, COLUMNS.size - 1))
+        cursor.addRow(Arrays.copyOf(row(1L, 0), COLUMNS.size - 1))
+        val marker = markerAt(listWith(cursor), 0)
+        assertEquals(View.GONE, marker.visibility)
+        assertNull(marker.contentDescription)
     }
 }
