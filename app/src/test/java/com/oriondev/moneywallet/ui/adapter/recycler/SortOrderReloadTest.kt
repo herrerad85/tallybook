@@ -17,72 +17,72 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.adapter.recycler;
+package com.oriondev.moneywallet.ui.adapter.recycler
 
-import android.database.MatrixCursor;
+import android.database.MatrixCursor
 
-import com.oriondev.moneywallet.storage.database.Contract;
+import com.oriondev.moneywallet.storage.database.Contract
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-import java.util.Arrays;
+import java.util.Arrays
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert.assertEquals
 
 /**
  * Coming back to a sort screen hands the adapter the cursor it already holds, and the order the
  * user has not saved yet has to survive that.
  */
-@RunWith(RobolectricTestRunner.class)
-public class SortOrderReloadTest {
+@RunWith(RobolectricTestRunner::class)
+class SortOrderReloadTest {
 
     @Test
-    public void walletOrderSurvivesTheSameCursorAgain() {
-        WalletSortCursorAdapter adapter = new WalletSortCursorAdapter(null);
-        MatrixCursor cursor = rows(Contract.Wallet.ID, Contract.Wallet.ICON, Contract.Wallet.NAME);
-        adapter.changeCursor(cursor);
-        adapter.moveItem(0, 1);
-        adapter.changeCursor(cursor);
-        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryIds());
-        adapter.changeCursor(rows(Contract.Wallet.ID, Contract.Wallet.ICON, Contract.Wallet.NAME));
-        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryIds());
+    fun walletOrderSurvivesTheSameCursorAgain() {
+        val adapter = WalletSortCursorAdapter(null)
+        val cursor = rows(Contract.Wallet.ID, Contract.Wallet.ICON, Contract.Wallet.NAME)
+        adapter.changeCursor(cursor)
+        adapter.moveItem(0, 1)
+        adapter.changeCursor(cursor)
+        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryIds())
+        adapter.changeCursor(rows(Contract.Wallet.ID, Contract.Wallet.ICON, Contract.Wallet.NAME))
+        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryIds())
     }
 
     @Test
-    public void categoryOrderSurvivesTheSameCursorAgain() {
-        CategorySortCursorAdapter adapter = new CategorySortCursorAdapter(null);
-        MatrixCursor cursor = rows(Contract.Category.ID, Contract.Category.ICON,
-                Contract.Category.NAME);
-        adapter.changeCursor(cursor);
-        adapter.moveItem(0, 1);
-        adapter.changeCursor(cursor);
-        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryIds());
+    fun categoryOrderSurvivesTheSameCursorAgain() {
+        val adapter = CategorySortCursorAdapter(null)
+        val cursor = rows(Contract.Category.ID, Contract.Category.ICON,
+                Contract.Category.NAME)
+        adapter.changeCursor(cursor)
+        adapter.moveItem(0, 1)
+        adapter.changeCursor(cursor)
+        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryIds())
         adapter.changeCursor(rows(Contract.Category.ID, Contract.Category.ICON,
-                Contract.Category.NAME));
-        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryIds());
+                Contract.Category.NAME))
+        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryIds())
     }
 
     @Test
-    public void ruleOrderSurvivesTheSameCursorAgain() {
-        CategoryRuleSortCursorAdapter adapter = new CategoryRuleSortCursorAdapter(null);
-        MatrixCursor cursor = rows(Contract.CategoryRule.ID, Contract.CategoryRule.PATTERN,
-                Contract.CategoryRule.CATEGORY_NAME);
-        adapter.changeCursor(cursor);
-        adapter.moveItem(0, 1);
-        adapter.changeCursor(cursor);
-        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryRuleIds());
+    fun ruleOrderSurvivesTheSameCursorAgain() {
+        val adapter = CategoryRuleSortCursorAdapter(null)
+        val cursor = rows(Contract.CategoryRule.ID, Contract.CategoryRule.PATTERN,
+                Contract.CategoryRule.CATEGORY_NAME)
+        adapter.changeCursor(cursor)
+        adapter.moveItem(0, 1)
+        adapter.changeCursor(cursor)
+        assertEquals(Arrays.asList(2L, 1L, 3L), adapter.getSortedCategoryRuleIds())
         adapter.changeCursor(rows(Contract.CategoryRule.ID, Contract.CategoryRule.PATTERN,
-                Contract.CategoryRule.CATEGORY_NAME));
-        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryRuleIds());
+                Contract.CategoryRule.CATEGORY_NAME))
+        assertEquals(Arrays.asList(1L, 2L, 3L), adapter.getSortedCategoryRuleIds())
     }
 
-    private static MatrixCursor rows(String id, String second, String third) {
-        MatrixCursor cursor = new MatrixCursor(new String[] {id, second, third});
-        cursor.addRow(new Object[] {1L, null, "a"});
-        cursor.addRow(new Object[] {2L, null, "b"});
-        cursor.addRow(new Object[] {3L, null, "c"});
-        return cursor;
+    private fun rows(id: String, second: String, third: String): MatrixCursor {
+        val cursor = MatrixCursor(arrayOf(id, second, third))
+        cursor.addRow(arrayOf<Any?>(1L, null, "a"))
+        cursor.addRow(arrayOf<Any?>(2L, null, "b"))
+        cursor.addRow(arrayOf<Any?>(3L, null, "c"))
+        return cursor
     }
 }
