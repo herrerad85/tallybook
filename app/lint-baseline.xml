@@ -6689,8 +6689,8 @@
         errorLine1="                        cursor.getLong(cursor.getColumnIndex(Contract.Category.ID)),"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.java"
-            line="292"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.kt"
+            line="271"
             column="40"/>
     </issue>
 
@@ -6700,8 +6700,8 @@
         errorLine1="                        cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)),"
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.java"
-            line="293"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.kt"
+            line="272"
             column="42"/>
     </issue>
 
@@ -6711,8 +6711,8 @@
         errorLine1="                        IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON))),"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.java"
-            line="294"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.kt"
+            line="273"
             column="59"/>
     </issue>
 
@@ -6722,8 +6722,8 @@
         errorLine1="                        Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)))"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.java"
-            line="295"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/dialog/OverviewSettingDialog.kt"
+            line="274"
             column="71"/>
     </issue>
 
