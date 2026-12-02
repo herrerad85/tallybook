@@ -296,6 +296,8 @@
     <string name="action_move_to_bottom">"Move to bottom"</string>
 
     <string name="menu_action_attach_file">"Attach file"</string>
+    <string name="menu_action_take_photo">"Take photo"</string>
+    <string name="menu_action_choose_file">"Choose file"</string>
     <string name="menu_action_save_changes">"Save changes"</string>
     <string name="menu_refresh_currency_rate">"Refresh currency rate"</string>
     <string name="menu_advanced_settings">"Advanced settings"</string>

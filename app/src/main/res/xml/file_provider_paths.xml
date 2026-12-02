@@ -22,4 +22,5 @@
     <external-files-path name="Attachments" path="attachments/"/>
     <external-path name="external_files" path="."/>
     <cache-path name="exports" path="export/"/>
+    <cache-path name="camera" path="camera/"/>
 </paths>

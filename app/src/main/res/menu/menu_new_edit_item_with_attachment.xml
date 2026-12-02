@@ -23,10 +23,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_attach_file"
+        android:id="@+id/action_attach"
         android:icon="@drawable/ic_attach_file_black_24dp"
         android:title="@string/menu_action_attach_file"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="ifRoom">
+
+        <menu>
+
+            <item
+                android:id="@+id/action_take_photo"
+                android:title="@string/menu_action_take_photo" />
+
+            <item
+                android:id="@+id/action_attach_file"
+                android:title="@string/menu_action_choose_file" />
+
+        </menu>
+
+    </item>
 
     <item
         android:id="@+id/action_save_changes"

@@ -33,6 +33,7 @@ import androidx.annotation.MenuRes;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +41,7 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.camera.CameraCapture;
 import com.oriondev.moneywallet.model.Attachment;
 import com.oriondev.moneywallet.model.Category;
 import com.oriondev.moneywallet.model.CurrencyUnit;
@@ -1193,10 +1195,19 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     }
 
     @Override
+    protected void onMenuCreated(@NonNull Menu menu) {
+        super.onMenuCreated(menu);
+        menu.findItem(R.id.action_take_photo).setVisible(CameraCapture.isCameraAvailable(this));
+    }
+
+    @Override
     public boolean onMenuItemClick(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.action_attach_file) {
             mAttachmentPicker.showPicker();
+            return false;
+        } else if (itemId == R.id.action_take_photo) {
+            mAttachmentPicker.takePhoto();
             return false;
         } else {
             return super.onMenuItemClick(item);

@@ -21,6 +21,7 @@ package com.oriondev.moneywallet.picker
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ContentResolver
@@ -32,18 +33,22 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Log
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.webkit.MimeTypeMap
 
 import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.camera.CameraCapture
 import com.oriondev.moneywallet.model.Attachment
 import com.oriondev.moneywallet.service.AttachmentHandlerIntentService
 
 import java.io.File
+import java.io.IOException
 import java.util.ArrayDeque
 import java.util.ArrayList
+import java.util.Date
 import java.util.Locale
 import java.util.Queue
 
@@ -54,16 +59,21 @@ class AttachmentPicker : Fragment() {
 
     companion object {
 
+        private const val TAG = "AttachmentPicker"
+
         private const val SS_EDIT_MODE = "AttachmentPicker::SavedState::EditMode"
         private const val SS_OLD_ATTACHMENT_LIST = "AttachmentPicker::SavedState::OldAttachmentList"
         private const val SS_NEW_ATTACHMENT_LIST = "AttachmentPicker::SavedState::NewAttachmentList"
         private const val SS_DELETED_ATTACHMENT_LIST = "AttachmentPicker::SavedState::DeletedAttachmentList"
+        private const val SS_PHOTO_PATH = "AttachmentPicker::SavedState::PhotoPath"
+        private const val SS_PHOTO_FILES = "AttachmentPicker::SavedState::PhotoFiles"
 
         private const val ARG_EDIT_MODE = "AttachmentPicker::Arguments::EditMode"
         private const val ARG_OLD_ATTACHMENT_LIST = "AttachmentPicker::Arguments::OldAttachmentList"
 
         private const val ALL_FILES = "*/*"
         private const val REQUEST_CODE_FILE_PICKER = 36347
+        private const val REQUEST_CODE_CAMERA = 36348
 
         @JvmStatic
         fun createPicker(fragmentManager: FragmentManager, tag: String?, attachments: ArrayList<Attachment>?): AttachmentPicker {
@@ -93,6 +103,9 @@ class AttachmentPicker : Fragment() {
 
     private var mQueuedUris: Queue<Uri> = ArrayDeque()
 
+    private var mPhotoPath: String? = null
+    private var mPhotoFiles: Bundle = Bundle()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {
@@ -100,6 +113,8 @@ class AttachmentPicker : Fragment() {
             mOldAttachments = savedInstanceState.getParcelableArrayList(SS_OLD_ATTACHMENT_LIST)
             mNewAttachments = savedInstanceState.getParcelableArrayList(SS_NEW_ATTACHMENT_LIST)
             mDeletedAttachments = savedInstanceState.getParcelableArrayList(SS_DELETED_ATTACHMENT_LIST)
+            mPhotoPath = savedInstanceState.getString(SS_PHOTO_PATH)
+            mPhotoFiles = savedInstanceState.getBundle(SS_PHOTO_FILES) ?: Bundle()
         } else {
             val arguments: Bundle? = arguments
             if (arguments != null) {
@@ -174,6 +189,27 @@ class AttachmentPicker : Fragment() {
         startActivityForResult(intent, REQUEST_CODE_FILE_PICKER)
     }
 
+    fun takePhoto() {
+        val activity: Activity? = activity
+        if (activity != null) {
+            val date = Date()
+            CameraCapture.deleteOldPhotos(activity, date)
+            val file: File
+            try {
+                file = CameraCapture.createPhotoFile(activity, date)
+            } catch (e: IOException) {
+                Log.w(TAG, "Could not create a file for the photo", e)
+                return
+            }
+            try {
+                startActivityForResult(CameraCapture.createCaptureIntent(CameraCapture.getPhotoUri(activity, file)), REQUEST_CODE_CAMERA)
+                mPhotoPath = file.path
+            } catch (e: ActivityNotFoundException) {
+                file.delete()
+            }
+        }
+    }
+
     fun cleanUp(rollback: Boolean) {
         if (rollback) {
             for (attachment in mNewAttachments!!) {
@@ -194,6 +230,10 @@ class AttachmentPicker : Fragment() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_CODE_CAMERA) {
+            onPhotoTaken(resultCode)
+            return
+        }
         if (requestCode == REQUEST_CODE_FILE_PICKER) {
             if (resultCode == Activity.RESULT_OK) {
                 val clipData: ClipData? = data!!.clipData
@@ -214,6 +254,25 @@ class AttachmentPicker : Fragment() {
             }
         } else {
             super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    private fun onPhotoTaken(resultCode: Int) {
+        val path: String? = mPhotoPath
+        val activity: Activity? = activity
+        mPhotoPath = null
+        if (path != null && activity != null) {
+            val file = File(path)
+            if (resultCode == Activity.RESULT_OK && file.length() > 0L) {
+                val attachments: ArrayList<Attachment> = mNewAttachments!!
+                val count = attachments.size
+                onFileSelected(CameraCapture.getPhotoUri(activity, file))
+                if (attachments.size > count) {
+                    mPhotoFiles.putString(attachments.last().getFile(), path)
+                    return
+                }
+            }
+            file.delete()
         }
     }
 
@@ -309,6 +368,8 @@ class AttachmentPicker : Fragment() {
         outState.putParcelableArrayList(SS_OLD_ATTACHMENT_LIST, mOldAttachments)
         outState.putParcelableArrayList(SS_NEW_ATTACHMENT_LIST, mNewAttachments)
         outState.putParcelableArrayList(SS_DELETED_ATTACHMENT_LIST, mDeletedAttachments)
+        outState.putString(SS_PHOTO_PATH, mPhotoPath)
+        outState.putBundle(SS_PHOTO_FILES, mPhotoFiles)
     }
 
     override fun onDetach() {
@@ -343,10 +404,21 @@ class AttachmentPicker : Fragment() {
                             updateAttachmentStatus(attachment, Attachment.Status.PENDING, error)
                         }
                     }
+                    if (action == LocalAction.ACTION_ATTACHMENT_OP_FINISHED || action == LocalAction.ACTION_ATTACHMENT_OP_FAILED) {
+                        deletePhotoFile(attachment?.getFile())
+                    }
                 }
             }
         }
 
+    }
+
+    private fun deletePhotoFile(fileId: String?) {
+        val path: String? = mPhotoFiles.getString(fileId)
+        if (path != null) {
+            mPhotoFiles.remove(fileId)
+            File(path).delete()
+        }
     }
 
     private fun updateAttachmentStatus(attachment: Attachment?, status: Attachment.Status?, error: String?) {
