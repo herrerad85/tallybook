@@ -17,86 +17,82 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.app.Dialog
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import androidx.recyclerview.widget.RecyclerView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.ChangeLogLoader;
-import com.oriondev.moneywallet.model.ChangeLog;
-import com.oriondev.moneywallet.ui.adapter.recycler.ChangeLogAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-
-import java.util.List;
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.ChangeLogLoader
+import com.oriondev.moneywallet.model.ChangeLog
+import com.oriondev.moneywallet.ui.adapter.recycler.ChangeLogAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andrea on 06/04/18.
  */
-public class ChangeLogDialog extends DialogFragment implements LoaderManager.LoaderCallbacks<List<ChangeLog>> {
+class ChangeLogDialog : DialogFragment(), LoaderManager.LoaderCallbacks<MutableList<ChangeLog>> {
 
-    private static final int LOADER_ID = 3647;
+    companion object {
 
-    public static void showSafely(FragmentManager fragmentManager, String tag) {
-        ChangeLogDialog dialog = (ChangeLogDialog) fragmentManager.findFragmentByTag(tag);
-        if (dialog == null) {
-            dialog = new ChangeLogDialog();
-            dialog.show(fragmentManager, tag);
-        } else {
-            fragmentManager.beginTransaction().show(dialog).commit();
+        private const val LOADER_ID = 3647
+
+        @JvmStatic
+        fun showSafely(fragmentManager: FragmentManager, tag: String?) {
+            var dialog = fragmentManager.findFragmentByTag(tag) as ChangeLogDialog?
+            if (dialog == null) {
+                dialog = ChangeLogDialog()
+                dialog.show(fragmentManager, tag)
+            } else {
+                fragmentManager.beginTransaction().show(dialog).commit()
+            }
         }
     }
 
-    private ChangeLogAdapter mAdapter;
+    private var mAdapter: ChangeLogAdapter? = null
 
-    @NonNull
-    @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
-        mAdapter = new ChangeLogAdapter();
-        RecyclerView recyclerView = (RecyclerView) getLayoutInflater().inflate(R.layout.dialog_recycler_view, null);
-        recyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        recyclerView.setAdapter(mAdapter);
-        MaterialAlertDialogBuilder builder = ThemedDialog.buildMaterialDialog(activity)
+        mAdapter = ChangeLogAdapter()
+        val recyclerView = layoutInflater.inflate(R.layout.dialog_recycler_view, null) as RecyclerView
+        recyclerView.layoutManager = LinearLayoutManager(activity)
+        recyclerView.adapter = mAdapter
+        val builder: MaterialAlertDialogBuilder = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.dialog_change_log_title)
                 .setPositiveButton(android.R.string.ok, null)
-                .setView(recyclerView);
-        LoaderManager.getInstance(this).restartLoader(LOADER_ID, null, this);
-        return builder.create();
+                .setView(recyclerView)
+        LoaderManager.getInstance(this).restartLoader(LOADER_ID, null, this)
+        return builder.create()
     }
 
-    @Override
-    public Loader<List<ChangeLog>> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<MutableList<ChangeLog>> {
+        val activity: Activity? = activity
         if (activity != null) {
-            return new ChangeLogLoader(activity);
+            return ChangeLogLoader(activity)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<List<ChangeLog>> loader, List<ChangeLog> data) {
+    override fun onLoadFinished(loader: Loader<MutableList<ChangeLog>>, data: MutableList<ChangeLog>?) {
         if (mAdapter != null) {
-            mAdapter.setChangeLogs(data);
+            mAdapter!!.setChangeLogs(data)
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<List<ChangeLog>> loader) {
+    override fun onLoaderReset(loader: Loader<MutableList<ChangeLog>>) {
         if (mAdapter != null) {
-            mAdapter.setChangeLogs(null);
+            mAdapter!!.setChangeLogs(null)
         }
     }
 
