@@ -17,105 +17,100 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.app.Dialog
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import androidx.recyclerview.widget.RecyclerView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.LicenseLoader;
-import com.oriondev.moneywallet.model.License;
-import com.oriondev.moneywallet.ui.adapter.recycler.LicenseAdapter;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-
-import java.util.List;
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.LicenseLoader
+import com.oriondev.moneywallet.model.License
+import com.oriondev.moneywallet.ui.adapter.recycler.LicenseAdapter
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andrea on 06/04/18.
  */
-public class LicenseDialog extends DialogFragment implements LoaderManager.LoaderCallbacks<List<License>>,LicenseAdapter.Controller {
+class LicenseDialog : DialogFragment(), LoaderManager.LoaderCallbacks<MutableList<License>>, LicenseAdapter.Controller {
 
-    private static final int LOADER_ID = 3698;
+    companion object {
 
-    public static void showSafely(FragmentManager fragmentManager, String tag, Callback callback) {
-        LicenseDialog dialog = (LicenseDialog) fragmentManager.findFragmentByTag(tag);
-        if (dialog == null) {
-            dialog = new LicenseDialog();
-            dialog.setCallback(callback);
-            dialog.show(fragmentManager, tag);
-        } else {
-            dialog.setCallback(callback);
-            fragmentManager.beginTransaction().show(dialog).commit();
+        private const val LOADER_ID = 3698
+
+        @JvmStatic
+        fun showSafely(fragmentManager: FragmentManager, tag: String?, callback: Callback?) {
+            var dialog = fragmentManager.findFragmentByTag(tag) as LicenseDialog?
+            if (dialog == null) {
+                dialog = LicenseDialog()
+                dialog.setCallback(callback)
+                dialog.show(fragmentManager, tag)
+            } else {
+                dialog.setCallback(callback)
+                fragmentManager.beginTransaction().show(dialog).commit()
+            }
         }
     }
 
-    private Callback mCallback;
-    private LicenseAdapter mAdapter;
+    private var mCallback: Callback? = null
+    private var mAdapter: LicenseAdapter? = null
 
-    @NonNull
-    @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
         if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
+            return super.onCreateDialog(savedInstanceState)
         }
-        mAdapter = new LicenseAdapter(this);
-        RecyclerView recyclerView = (RecyclerView) getLayoutInflater().inflate(R.layout.dialog_recycler_view, null);
-        recyclerView.setLayoutManager(new LinearLayoutManager(activity));
-        recyclerView.setAdapter(mAdapter);
-        MaterialAlertDialogBuilder builder = ThemedDialog.buildMaterialDialog(activity)
+        mAdapter = LicenseAdapter(this)
+        val recyclerView = layoutInflater.inflate(R.layout.dialog_recycler_view, null) as RecyclerView
+        recyclerView.layoutManager = LinearLayoutManager(activity)
+        recyclerView.adapter = mAdapter
+        val builder: MaterialAlertDialogBuilder = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.title_licenses)
                 .setView(recyclerView)
-                .setPositiveButton(android.R.string.ok, null);
-        LoaderManager.getInstance(this).restartLoader(LOADER_ID, null, this);
-        return builder.create();
+                .setPositiveButton(android.R.string.ok, null)
+        LoaderManager.getInstance(this).restartLoader(LOADER_ID, null, this)
+        return builder.create()
     }
 
-    public void setCallback(Callback callback) {
-        mCallback = callback;
+    fun setCallback(callback: Callback?) {
+        mCallback = callback
     }
 
-    @Override
-    public Loader<List<License>> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<MutableList<License>> {
+        val activity: Activity? = activity
         if (activity != null) {
-            return new LicenseLoader(activity);
+            return LicenseLoader(activity)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<List<License>> loader, List<License> data) {
+    override fun onLoadFinished(loader: Loader<MutableList<License>>, data: MutableList<License>?) {
         if (mAdapter != null) {
-            mAdapter.setLicenses(data);
+            mAdapter!!.setLicenses(data)
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<List<License>> loader) {
+    override fun onLoaderReset(loader: Loader<MutableList<License>>) {
         if (mAdapter != null) {
-            mAdapter.setLicenses(null);
+            mAdapter!!.setLicenses(null)
         }
     }
 
-    @Override
-    public void onLicenseClick(License license) {
+    override fun onLicenseClick(license: License) {
         if (mCallback != null) {
-            mCallback.onLicenseClick(license);
+            mCallback!!.onLicenseClick(license)
         }
     }
 
-    public interface Callback {
+    interface Callback {
 
-        void onLicenseClick(License license);
+        fun onLicenseClick(license: License)
     }
 }
