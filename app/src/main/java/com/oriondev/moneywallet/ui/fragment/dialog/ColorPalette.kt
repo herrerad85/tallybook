@@ -17,17 +17,17 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.graphics.Color;
+import android.graphics.Color
 
 /**
  * The palette arrays are from material-dialogs 0.9.6.0, under the MIT license.
  */
-class ColorPalette {
+internal object ColorPalette {
 
-    static final int[] PRIMARY_COLORS =
-        new int[] {
+    val PRIMARY_COLORS: IntArray =
+        intArrayOf(
           Color.parseColor("#F44336"),
           Color.parseColor("#E91E63"),
           Color.parseColor("#9C27B0"),
@@ -47,11 +47,11 @@ class ColorPalette {
           Color.parseColor("#795548"),
           Color.parseColor("#9E9E9E"),
           Color.parseColor("#607D8B")
-        };
+        )
 
-    static final int[][] PRIMARY_COLORS_SUB =
-        new int[][] {
-          new int[] {
+    val PRIMARY_COLORS_SUB: Array<IntArray> =
+        arrayOf(
+          intArrayOf(
             Color.parseColor("#FFEBEE"),
             Color.parseColor("#FFCDD2"),
             Color.parseColor("#EF9A9A"),
@@ -62,8 +62,8 @@ class ColorPalette {
             Color.parseColor("#D32F2F"),
             Color.parseColor("#C62828"),
             Color.parseColor("#B71C1C")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FCE4EC"),
             Color.parseColor("#F8BBD0"),
             Color.parseColor("#F48FB1"),
@@ -74,8 +74,8 @@ class ColorPalette {
             Color.parseColor("#C2185B"),
             Color.parseColor("#AD1457"),
             Color.parseColor("#880E4F")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#F3E5F5"),
             Color.parseColor("#E1BEE7"),
             Color.parseColor("#CE93D8"),
@@ -86,8 +86,8 @@ class ColorPalette {
             Color.parseColor("#7B1FA2"),
             Color.parseColor("#6A1B9A"),
             Color.parseColor("#4A148C")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#EDE7F6"),
             Color.parseColor("#D1C4E9"),
             Color.parseColor("#B39DDB"),
@@ -98,8 +98,8 @@ class ColorPalette {
             Color.parseColor("#512DA8"),
             Color.parseColor("#4527A0"),
             Color.parseColor("#311B92")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E8EAF6"),
             Color.parseColor("#C5CAE9"),
             Color.parseColor("#9FA8DA"),
@@ -110,8 +110,8 @@ class ColorPalette {
             Color.parseColor("#303F9F"),
             Color.parseColor("#283593"),
             Color.parseColor("#1A237E")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E3F2FD"),
             Color.parseColor("#BBDEFB"),
             Color.parseColor("#90CAF9"),
@@ -122,8 +122,8 @@ class ColorPalette {
             Color.parseColor("#1976D2"),
             Color.parseColor("#1565C0"),
             Color.parseColor("#0D47A1")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E1F5FE"),
             Color.parseColor("#B3E5FC"),
             Color.parseColor("#81D4FA"),
@@ -134,8 +134,8 @@ class ColorPalette {
             Color.parseColor("#0288D1"),
             Color.parseColor("#0277BD"),
             Color.parseColor("#01579B")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E0F7FA"),
             Color.parseColor("#B2EBF2"),
             Color.parseColor("#80DEEA"),
@@ -146,8 +146,8 @@ class ColorPalette {
             Color.parseColor("#0097A7"),
             Color.parseColor("#00838F"),
             Color.parseColor("#006064")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E0F2F1"),
             Color.parseColor("#B2DFDB"),
             Color.parseColor("#80CBC4"),
@@ -158,8 +158,8 @@ class ColorPalette {
             Color.parseColor("#00796B"),
             Color.parseColor("#00695C"),
             Color.parseColor("#004D40")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#E8F5E9"),
             Color.parseColor("#C8E6C9"),
             Color.parseColor("#A5D6A7"),
@@ -170,8 +170,8 @@ class ColorPalette {
             Color.parseColor("#388E3C"),
             Color.parseColor("#2E7D32"),
             Color.parseColor("#1B5E20")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#F1F8E9"),
             Color.parseColor("#DCEDC8"),
             Color.parseColor("#C5E1A5"),
@@ -182,8 +182,8 @@ class ColorPalette {
             Color.parseColor("#689F38"),
             Color.parseColor("#558B2F"),
             Color.parseColor("#33691E")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#F9FBE7"),
             Color.parseColor("#F0F4C3"),
             Color.parseColor("#E6EE9C"),
@@ -194,8 +194,8 @@ class ColorPalette {
             Color.parseColor("#AFB42B"),
             Color.parseColor("#9E9D24"),
             Color.parseColor("#827717")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFFDE7"),
             Color.parseColor("#FFF9C4"),
             Color.parseColor("#FFF59D"),
@@ -206,8 +206,8 @@ class ColorPalette {
             Color.parseColor("#FBC02D"),
             Color.parseColor("#F9A825"),
             Color.parseColor("#F57F17")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFF8E1"),
             Color.parseColor("#FFECB3"),
             Color.parseColor("#FFE082"),
@@ -218,8 +218,8 @@ class ColorPalette {
             Color.parseColor("#FFA000"),
             Color.parseColor("#FF8F00"),
             Color.parseColor("#FF6F00")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFF3E0"),
             Color.parseColor("#FFE0B2"),
             Color.parseColor("#FFCC80"),
@@ -230,8 +230,8 @@ class ColorPalette {
             Color.parseColor("#F57C00"),
             Color.parseColor("#EF6C00"),
             Color.parseColor("#E65100")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FBE9E7"),
             Color.parseColor("#FFCCBC"),
             Color.parseColor("#FFAB91"),
@@ -242,8 +242,8 @@ class ColorPalette {
             Color.parseColor("#E64A19"),
             Color.parseColor("#D84315"),
             Color.parseColor("#BF360C")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#EFEBE9"),
             Color.parseColor("#D7CCC8"),
             Color.parseColor("#BCAAA4"),
@@ -254,8 +254,8 @@ class ColorPalette {
             Color.parseColor("#5D4037"),
             Color.parseColor("#4E342E"),
             Color.parseColor("#3E2723")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FAFAFA"),
             Color.parseColor("#F5F5F5"),
             Color.parseColor("#EEEEEE"),
@@ -266,8 +266,8 @@ class ColorPalette {
             Color.parseColor("#616161"),
             Color.parseColor("#424242"),
             Color.parseColor("#212121")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#ECEFF1"),
             Color.parseColor("#CFD8DC"),
             Color.parseColor("#B0BEC5"),
@@ -278,11 +278,11 @@ class ColorPalette {
             Color.parseColor("#455A64"),
             Color.parseColor("#37474F"),
             Color.parseColor("#263238")
-          }
-        };
+          )
+        )
 
-    static final int[] ACCENT_COLORS =
-        new int[] {
+    val ACCENT_COLORS: IntArray =
+        intArrayOf(
           Color.parseColor("#FF1744"),
           Color.parseColor("#F50057"),
           Color.parseColor("#D500F9"),
@@ -299,105 +299,105 @@ class ColorPalette {
           Color.parseColor("#FFC400"),
           Color.parseColor("#FF9100"),
           Color.parseColor("#FF3D00")
-        };
+        )
 
-    static final int[][] ACCENT_COLORS_SUB =
-        new int[][] {
-          new int[] {
+    val ACCENT_COLORS_SUB: Array<IntArray> =
+        arrayOf(
+          intArrayOf(
             Color.parseColor("#FF8A80"),
             Color.parseColor("#FF5252"),
             Color.parseColor("#FF1744"),
             Color.parseColor("#D50000")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FF80AB"),
             Color.parseColor("#FF4081"),
             Color.parseColor("#F50057"),
             Color.parseColor("#C51162")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#EA80FC"),
             Color.parseColor("#E040FB"),
             Color.parseColor("#D500F9"),
             Color.parseColor("#AA00FF")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#B388FF"),
             Color.parseColor("#7C4DFF"),
             Color.parseColor("#651FFF"),
             Color.parseColor("#6200EA")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#8C9EFF"),
             Color.parseColor("#536DFE"),
             Color.parseColor("#3D5AFE"),
             Color.parseColor("#304FFE")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#82B1FF"),
             Color.parseColor("#448AFF"),
             Color.parseColor("#2979FF"),
             Color.parseColor("#2962FF")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#80D8FF"),
             Color.parseColor("#40C4FF"),
             Color.parseColor("#00B0FF"),
             Color.parseColor("#0091EA")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#84FFFF"),
             Color.parseColor("#18FFFF"),
             Color.parseColor("#00E5FF"),
             Color.parseColor("#00B8D4")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#A7FFEB"),
             Color.parseColor("#64FFDA"),
             Color.parseColor("#1DE9B6"),
             Color.parseColor("#00BFA5")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#B9F6CA"),
             Color.parseColor("#69F0AE"),
             Color.parseColor("#00E676"),
             Color.parseColor("#00C853")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#CCFF90"),
             Color.parseColor("#B2FF59"),
             Color.parseColor("#76FF03"),
             Color.parseColor("#64DD17")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#F4FF81"),
             Color.parseColor("#EEFF41"),
             Color.parseColor("#C6FF00"),
             Color.parseColor("#AEEA00")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFFF8D"),
             Color.parseColor("#FFFF00"),
             Color.parseColor("#FFEA00"),
             Color.parseColor("#FFD600")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFE57F"),
             Color.parseColor("#FFD740"),
             Color.parseColor("#FFC400"),
             Color.parseColor("#FFAB00")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FFD180"),
             Color.parseColor("#FFAB40"),
             Color.parseColor("#FF9100"),
             Color.parseColor("#FF6D00")
-          },
-          new int[] {
+          ),
+          intArrayOf(
             Color.parseColor("#FF9E80"),
             Color.parseColor("#FF6E40"),
             Color.parseColor("#FF3D00"),
             Color.parseColor("#DD2C00")
-          }
-        };
+          )
+        )
 }
