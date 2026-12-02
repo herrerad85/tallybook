@@ -20,6 +20,22 @@
 
 <changelog>
 
+    <version versionName="1.20.0" versionDate="Dec 2, 2026">
+        <change>[b]New![/b] An eye on the Transactions toolbar hides the amounts across the app and the home screen widget, showing •••• in place of the digits. Tap it again to show them.</change>
+        <change>[b]New![/b] The paperclip in the transaction and transfer editors offers Take photo, which saves a picture from the camera app as an attachment.</change>
+        <change>[b]New![/b] The calendar shows the selected day's total, income and expenses above its list.</change>
+        <change>[b]New![/b] The Running budgets tab can sort by end date, and the bars for the last three periods can be turned off.</change>
+        <change>[b]New![/b] Report a bug in About opens a new GitHub issue filled in with the app version, the Android version and the device, after showing exactly what it will include.</change>
+        <change>[b]New![/b] A redrawn launcher icon with thinner strokes, plus a monochrome version for themed icons on Android 13 and later.</change>
+        <change>Screen readers now say which rows are ticked in the pickers, and the icons in the icon picker and the exchange rate refresh button have labels.</change>
+        <change>The transfer editors show ISO codes when both currencies use the same symbol, so USD to CAD reads "USD -> CAD".</change>
+        <change>Notes and long names on the person, wallet and category details wrap onto more lines instead of being cut off.</change>
+        <change>The drawer, the calculator, the converter and the empty list message stay clear of the navigation bar.</change>
+        <change>Pie chart percentages no longer run into their icons.</change>
+        <change>In deep dark, the app's card in recent apps is black like its header.</change>
+        <change>Spanish (Spain) uses the main Spanish text and is no longer listed as its own language.</change>
+    </version>
+
     <version versionName="1.19.0" versionDate="Nov 25, 2026">
         <change>[b]New![/b] Swiping a transaction to the right deletes it and offers Undo, on the main list, a filtered list, Search and Calendar.</change>
         <change>[b]New![/b] Deleting a category that transactions, budgets, recurring items, models or rules still use offers to move them to another category of the same type, then deletes it. Undo puts the category back.</change>
