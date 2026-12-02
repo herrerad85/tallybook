@@ -17,144 +17,139 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.DialogInterface;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
-import androidx.appcompat.widget.SwitchCompat;
-import android.view.View;
-import android.widget.CompoundButton;
-import android.widget.TextView;
+import android.app.Activity
+import android.app.Dialog
+import android.content.DialogInterface
+import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.DialogFragment
+import androidx.appcompat.widget.SwitchCompat
+import android.view.View
+import android.widget.CompoundButton
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
 /**
  * Created by andrea on 29/07/18.
  */
-public class CustomDigitSetupDialog extends DialogFragment {
+class CustomDigitSetupDialog : DialogFragment() {
 
-    private static final String SS_CURRENCY_ENABLED = "CustomDigitSetupDialog::SavedState::CurrencyEnabled";
-    private static final String SS_GROUPING_ENABLED = "CustomDigitSetupDialog::SavedState::GroupingEnabled";
-    private static final String SS_ROUNDING_ENABLED = "CustomDigitSetupDialog::SavedState::RoundingEnabled";
-    private static final String SS_SYMBOL_ENABLED = "CustomDigitSetupDialog::SavedState::SymbolEnabled";
+    companion object {
 
-    private static final long DEFAULT_MONEY = 1258972L;
+        private const val SS_CURRENCY_ENABLED = "CustomDigitSetupDialog::SavedState::CurrencyEnabled"
+        private const val SS_GROUPING_ENABLED = "CustomDigitSetupDialog::SavedState::GroupingEnabled"
+        private const val SS_ROUNDING_ENABLED = "CustomDigitSetupDialog::SavedState::RoundingEnabled"
+        private const val SS_SYMBOL_ENABLED = "CustomDigitSetupDialog::SavedState::SymbolEnabled"
 
-    private TextView mDisplayTextView;
+        private const val DEFAULT_MONEY = 1258972L
 
-    private MoneyFormatter mFormatter;
-
-    public static CustomDigitSetupDialog newInstance() {
-        return new CustomDigitSetupDialog();
+        @JvmStatic
+        fun newInstance(): CustomDigitSetupDialog {
+            return CustomDigitSetupDialog()
+        }
     }
 
-    @Override
-    @NonNull
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Activity activity = getActivity();
-        if (activity == null) {
-            return super.onCreateDialog(savedInstanceState);
-        }
-        View view = getLayoutInflater().inflate(R.layout.layout_dialog_custom_digit_setup, null);
-        AlertDialog dialog = ThemedDialog.buildMaterialDialog(activity)
-                .setView(view)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+    private var mDisplayTextView: TextView? = null
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        onSaveChanges();
+    private var mFormatter: MoneyFormatter? = null
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val activity: Activity? = activity
+        if (activity == null) {
+            return super.onCreateDialog(savedInstanceState)
+        }
+        val view: View = layoutInflater.inflate(R.layout.layout_dialog_custom_digit_setup, null)
+        val dialog: AlertDialog = ThemedDialog.buildMaterialDialog(activity)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
+
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        onSaveChanges()
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        mDisplayTextView = view.findViewById(R.id.display_text_view);
-        SwitchCompat currencyEnabledSwitch = view.findViewById(R.id.show_currency_switch);
-        SwitchCompat groupingEnabledSwitch = view.findViewById(R.id.group_digits_switch);
-        SwitchCompat roundingEnabledSwitch = view.findViewById(R.id.round_decimals_switch);
-        SwitchCompat symbolEnabledSwitch = view.findViewById(R.id.show_always_plus_minus_switch);
+                .create()
+        mDisplayTextView = view.findViewById(R.id.display_text_view)
+        val currencyEnabledSwitch: SwitchCompat? = view.findViewById(R.id.show_currency_switch)
+        val groupingEnabledSwitch: SwitchCompat? = view.findViewById(R.id.group_digits_switch)
+        val roundingEnabledSwitch: SwitchCompat? = view.findViewById(R.id.round_decimals_switch)
+        val symbolEnabledSwitch: SwitchCompat? = view.findViewById(R.id.show_always_plus_minus_switch)
         // setup formatter and load default or saved settings
-        mFormatter = MoneyFormatter.getInstance();
-        mFormatter.setHideAmountsEnabled(false);
+        mFormatter = MoneyFormatter.getInstance()
+        mFormatter!!.setHideAmountsEnabled(false)
         if (savedInstanceState != null) {
-            mFormatter.setCurrencyEnabled(savedInstanceState.getBoolean(SS_CURRENCY_ENABLED));
-            mFormatter.setGroupDigitEnabled(savedInstanceState.getBoolean(SS_GROUPING_ENABLED));
-            mFormatter.setRoundDecimalsEnabled(savedInstanceState.getBoolean(SS_ROUNDING_ENABLED));
-            mFormatter.setShowSymbolEnabled(savedInstanceState.getBoolean(SS_SYMBOL_ENABLED));
+            mFormatter!!.setCurrencyEnabled(savedInstanceState.getBoolean(SS_CURRENCY_ENABLED))
+            mFormatter!!.setGroupDigitEnabled(savedInstanceState.getBoolean(SS_GROUPING_ENABLED))
+            mFormatter!!.setRoundDecimalsEnabled(savedInstanceState.getBoolean(SS_ROUNDING_ENABLED))
+            mFormatter!!.setShowSymbolEnabled(savedInstanceState.getBoolean(SS_SYMBOL_ENABLED))
         }
-        currencyEnabledSwitch.setChecked(mFormatter.isCurrencyEnabled());
-        groupingEnabledSwitch.setChecked(mFormatter.isGroupDigitEnabled());
-        roundingEnabledSwitch.setChecked(mFormatter.isRoundDecimalsEnabled());
-        symbolEnabledSwitch.setChecked(mFormatter.isShowSymbolEnabled());
+        currencyEnabledSwitch!!.isChecked = mFormatter!!.isCurrencyEnabled()
+        groupingEnabledSwitch!!.isChecked = mFormatter!!.isGroupDigitEnabled()
+        roundingEnabledSwitch!!.isChecked = mFormatter!!.isRoundDecimalsEnabled()
+        symbolEnabledSwitch!!.isChecked = mFormatter!!.isShowSymbolEnabled()
         // attach listeners
-        currencyEnabledSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        currencyEnabledSwitch.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mFormatter.setCurrencyEnabled(isChecked);
-                refreshDisplay();
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mFormatter!!.setCurrencyEnabled(isChecked)
+                refreshDisplay()
             }
 
-        });
-        groupingEnabledSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        })
+        groupingEnabledSwitch.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mFormatter.setGroupDigitEnabled(isChecked);
-                refreshDisplay();
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mFormatter!!.setGroupDigitEnabled(isChecked)
+                refreshDisplay()
             }
 
-        });
-        roundingEnabledSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        })
+        roundingEnabledSwitch.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mFormatter.setRoundDecimalsEnabled(isChecked);
-                refreshDisplay();
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mFormatter!!.setRoundDecimalsEnabled(isChecked)
+                refreshDisplay()
             }
 
-        });
-        symbolEnabledSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        })
+        symbolEnabledSwitch.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mFormatter.setShowSymbolEnabled(isChecked);
-                refreshDisplay();
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mFormatter!!.setShowSymbolEnabled(isChecked)
+                refreshDisplay()
             }
 
-        });
+        })
         // refresh the current display
-        refreshDisplay();
-        return dialog;
+        refreshDisplay()
+        return dialog
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean(SS_CURRENCY_ENABLED, mFormatter.isCurrencyEnabled());
-        outState.putBoolean(SS_GROUPING_ENABLED, mFormatter.isGroupDigitEnabled());
-        outState.putBoolean(SS_ROUNDING_ENABLED, mFormatter.isRoundDecimalsEnabled());
-        outState.putBoolean(SS_SYMBOL_ENABLED, mFormatter.isShowSymbolEnabled());
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SS_CURRENCY_ENABLED, mFormatter!!.isCurrencyEnabled())
+        outState.putBoolean(SS_GROUPING_ENABLED, mFormatter!!.isGroupDigitEnabled())
+        outState.putBoolean(SS_ROUNDING_ENABLED, mFormatter!!.isRoundDecimalsEnabled())
+        outState.putBoolean(SS_SYMBOL_ENABLED, mFormatter!!.isShowSymbolEnabled())
     }
 
-    private void refreshDisplay() {
+    private fun refreshDisplay() {
         // read live, since the currency follows the app language and that can change
-        mFormatter.applyNotTinted(mDisplayTextView, CurrencyManager.getDefaultCurrency(), DEFAULT_MONEY);
+        mFormatter!!.applyNotTinted(mDisplayTextView, CurrencyManager.getDefaultCurrency(), DEFAULT_MONEY)
     }
 
-    private void onSaveChanges() {
-        PreferenceManager.setCurrencyEnabled(mFormatter.isCurrencyEnabled());
-        PreferenceManager.setGroupDigitsEnabled(mFormatter.isGroupDigitEnabled());
-        PreferenceManager.setRoundDecimalsEnabled(mFormatter.isRoundDecimalsEnabled());
-        PreferenceManager.setShowPlusMinusSymbolEnabled(mFormatter.isShowSymbolEnabled());
+    private fun onSaveChanges() {
+        PreferenceManager.setCurrencyEnabled(mFormatter!!.isCurrencyEnabled())
+        PreferenceManager.setGroupDigitsEnabled(mFormatter!!.isGroupDigitEnabled())
+        PreferenceManager.setRoundDecimalsEnabled(mFormatter!!.isRoundDecimalsEnabled())
+        PreferenceManager.setShowPlusMinusSymbolEnabled(mFormatter!!.isShowSymbolEnabled())
     }
 }
