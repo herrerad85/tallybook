@@ -373,7 +373,7 @@ class TransactionSelectionUndoTest {
         val selectionMode = TransactionSelectionMode(host, host, adapter)
         forwarder.selectionMode = selectionMode
         adapter.setSelectedIds(ids)
-        selectionMode.onMenuItemClick(host.primaryToolbar.menu.findItem(R.id.action_delete_selected_items))
+        selectionMode.onMenuItemClick(host.primaryToolbar!!.menu.findItem(R.id.action_delete_selected_items))
         DeletedItemScreen.idleMainLooper()
     }
 

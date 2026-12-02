@@ -38,6 +38,10 @@ class AppBarHost : MultiPanelAppBarFragment() {
     }
 
     override fun getTitleRes(): Int = R.string.app_name
+
+    public override fun showSecondaryPanel() {
+        super.showSecondaryPanel()
+    }
 }
 
 object DeletedItemScreen {
