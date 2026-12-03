@@ -17,44 +17,40 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 
 /**
  * Created by andrea on 03/04/18.
  */
-public abstract class MultiPanelAppBarItemFragment extends MultiPanelAppBarFragment {
+abstract class MultiPanelAppBarItemFragment : MultiPanelAppBarFragment() {
 
-    private SecondaryPanelFragment mSecondaryFragment;
+    private var mSecondaryFragment: SecondaryPanelFragment? = null
 
-    @Override
-    protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
-        FragmentManager fragmentManager = getChildFragmentManager();
-        String fragmentTag = getSecondaryFragmentTag();
-        mSecondaryFragment = (SecondaryPanelFragment) fragmentManager.findFragmentByTag(fragmentTag);
+    override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val fragmentManager = childFragmentManager
+        val fragmentTag = getSecondaryFragmentTag()
+        mSecondaryFragment = fragmentManager.findFragmentByTag(fragmentTag) as SecondaryPanelFragment?
         if (mSecondaryFragment != null) {
-            fragmentManager.beginTransaction().show(mSecondaryFragment).commitNow();
+            fragmentManager.beginTransaction().show(mSecondaryFragment!!).commitNow()
         } else {
-            mSecondaryFragment = onCreateSecondaryPanel();
+            mSecondaryFragment = onCreateSecondaryPanel()
             fragmentManager.beginTransaction()
-                    .replace(secondaryPanel.getId(), mSecondaryFragment, fragmentTag)
-                    .commitNow();
+                    .replace(secondaryPanel.id, mSecondaryFragment!!, fragmentTag)
+                    .commitNow()
         }
     }
 
-    protected abstract SecondaryPanelFragment onCreateSecondaryPanel();
+    protected abstract fun onCreateSecondaryPanel(): SecondaryPanelFragment
 
-    protected abstract String getSecondaryFragmentTag();
+    protected abstract fun getSecondaryFragmentTag(): String
 
-    public void showItemId(long id) {
+    fun showItemId(id: Long) {
         if (mSecondaryFragment != null) {
-            mSecondaryFragment.showItemId(id);
+            mSecondaryFragment!!.showItemId(id)
         }
     }
 }
