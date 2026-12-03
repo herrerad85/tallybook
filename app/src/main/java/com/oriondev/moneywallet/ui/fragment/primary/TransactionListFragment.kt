@@ -17,82 +17,86 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import android.view.View;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import android.view.View
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.Group;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.picker.CategoryPicker;
-import com.oriondev.moneywallet.picker.WalletPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor;
-import com.oriondev.moneywallet.ui.activity.PeriodDetailActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.model.Group
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.picker.CategoryPicker
+import com.oriondev.moneywallet.picker.WalletPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
+import com.oriondev.moneywallet.ui.activity.PeriodDetailActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class TransactionListFragment extends CursorListFragment implements TransactionCursorAdapter.ActionListener, WalletPicker.SingleWalletController, CategoryPicker.Controller {
+class TransactionListFragment : CursorListFragment(), TransactionCursorAdapter.ActionListener, WalletPicker.SingleWalletController, CategoryPicker.Controller {
 
-    private TransactionCursorAdapter mAdapter;
-    private TransactionSelectionMode mSelectionMode;
-    private AdvancedRecyclerView mAdvancedRecyclerView;
+    companion object {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_transaction_found);
-        mAdvancedRecyclerView = recyclerView;
+        private fun walletSelection(currentWallet: Long): String {
+            if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
+                return Contract.Transaction.WALLET_COUNT_IN_TOTAL + " = 1"
+            }
+            return Contract.Transaction.WALLET_ID + " = " + currentWallet
+        }
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
+    private var mAdapter: TransactionCursorAdapter? = null
+    private var mSelectionMode: TransactionSelectionMode? = null
+    private var mAdvancedRecyclerView: AdvancedRecyclerView? = null
+
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_transaction_found)
+        mAdvancedRecyclerView = recyclerView
+    }
+
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
         // the only one of the four that opens the report from a header click
-        mAdapter = new TransactionCursorAdapter(this, true);
+        mAdapter = TransactionCursorAdapter(this, true)
         // a page of the transactions pager, whose toolbar belongs to the pager fragment
-        mSelectionMode = new TransactionSelectionMode(this, (MultiPanelFragment) getParentFragment(), mAdapter);
-        TransactionSwipeCallback.attach(mAdvancedRecyclerView.getRecyclerView(), mAdapter, mSelectionMode);
-        return mAdapter;
+        mSelectionMode = TransactionSelectionMode(this, parentFragment as MultiPanelFragment?, mAdapter!!)
+        TransactionSwipeCallback.attach(mAdvancedRecyclerView!!.getRecyclerView()!!, mAdapter!!, mSelectionMode!!)
+        return mAdapter!!
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mSelectionMode.onRestoreInstanceState(savedInstanceState);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mSelectionMode!!.onRestoreInstanceState(savedInstanceState)
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
         if (mSelectionMode != null) {
-            mSelectionMode.onSaveInstanceState(outState);
+            mSelectionMode!!.onSaveInstanceState(outState)
         }
     }
 
@@ -103,102 +107,84 @@ public class TransactionListFragment extends CursorListFragment implements Trans
      * changed, which would make its next arrow tap do nothing. The rows themselves need no
      * reloading, since the loader is watching the transactions already.
      */
-    @Override
-    public void onResume() {
-        super.onResume();
-        mAdapter.reloadCollapsedPeriods();
+    override fun onResume() {
+        super.onResume()
+        mAdapter!!.reloadCollapsedPeriods()
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_TRANSACTIONS;
-            long currentWallet = PreferenceManager.getCurrentWallet();
-            String selection = walletSelection(currentWallet)
-                    + " AND (DATETIME(" + Contract.Transaction.DATE + ") <= DATETIME('now', 'localtime')"
-                    + " OR DATETIME(" + Contract.Transaction.DATE + ", '+0 days') = " + Contract.Transaction.DATE + ")";
-            String sortOrder = Contract.Transaction.DATE + " DESC";
-            Group groupType = PreferenceManager.getCurrentGroupType();
-            return new WrappedCursorLoader(activity, uri, null, selection, null,
-                    sortOrder, groupType, null, null);
+            val uri: Uri = DataContentProvider.CONTENT_TRANSACTIONS
+            val currentWallet = PreferenceManager.getCurrentWallet()
+            val selection = walletSelection(currentWallet) +
+                    " AND (DATETIME(" + Contract.Transaction.DATE + ") <= DATETIME('now', 'localtime')" +
+                    " OR DATETIME(" + Contract.Transaction.DATE + ", '+0 days') = " + Contract.Transaction.DATE + ")"
+            val sortOrder = Contract.Transaction.DATE + " DESC"
+            val groupType: Group = PreferenceManager.getCurrentGroupType()
+            return WrappedCursorLoader(activity, uri, null, selection, null,
+                    sortOrder, groupType, null, null)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    private static String walletSelection(long currentWallet) {
-        if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-            return Contract.Transaction.WALLET_COUNT_IN_TOTAL + " = 1";
-        }
-        return Contract.Transaction.WALLET_ID + " = " + currentWallet;
+    override fun onHeaderClick(startDate: Date, endDate: Date) {
+        val intent = Intent(activity, PeriodDetailActivity::class.java)
+        intent.putExtra(PeriodDetailActivity.START_DATE, startDate)
+        intent.putExtra(PeriodDetailActivity.END_DATE, endDate)
+        startActivity(intent)
     }
 
-    @Override
-    public void onHeaderClick(Date startDate, Date endDate) {
-        Intent intent = new Intent(getActivity(), PeriodDetailActivity.class);
-        intent.putExtra(PeriodDetailActivity.START_DATE, startDate);
-        intent.putExtra(PeriodDetailActivity.END_DATE, endDate);
-        startActivity(intent);
-    }
-
-    @Override
-    public void onTransactionClick(long id) {
-        Activity activity = getActivity();
+    override fun onTransactionClick(id: Long) {
+        val activity: Activity? = activity
         if (activity != null) {
-            Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-            intent.putExtra(Message.ITEM_ID, id);
-            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_TRANSACTION);
-            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+            val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+            intent.putExtra(Message.ITEM_ID, id)
+            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_TRANSACTION)
+            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
         }
     }
 
-    @Override
-    public void onSelectionChanged(int count) {
-        mSelectionMode.onSelectionChanged(count);
+    override fun onSelectionChanged(count: Int) {
+        mSelectionMode!!.onSelectionChanged(count)
     }
 
-    @Override
-    public void onWalletChanged(String tag, Wallet wallet) {
-        mSelectionMode.onWalletPicked(wallet);
+    override fun onWalletChanged(tag: String?, wallet: Wallet?) {
+        mSelectionMode!!.onWalletPicked(wallet)
     }
 
-    @Override
-    public void onCategoryChanged(String tag, Category category) {
-        mSelectionMode.onCategoryPicked(category);
+    override fun onCategoryChanged(tag: String?, category: Category?) {
+        mSelectionMode!!.onCategoryPicked(category)
     }
 
-    @Override
-    public void onCurrentWalletChanged(long walletId) {
-        mAdapter.clearSelection();
-        super.onCurrentWalletChanged(walletId);
+    override fun onCurrentWalletChanged(walletId: Long) {
+        mAdapter!!.clearSelection()
+        super.onCurrentWalletChanged(walletId)
     }
 
-    @Override
-    protected boolean shouldRefreshOnCurrentWalletChange() {
+    override fun shouldRefreshOnCurrentWalletChange(): Boolean {
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true;
+        return true
     }
 
-    private static class WrappedCursorLoader extends CursorLoader {
+    private class WrappedCursorLoader : CursorLoader {
 
-        private final Group mGroup;
-        private final Date mStartDate;
-        private final Date mEndDate;
+        private val mGroup: Group
+        private val mStartDate: Date?
+        private val mEndDate: Date?
 
-        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
-                                   @Nullable String[] selectionArgs, @Nullable String sortOrder, Group group, Date startDate, Date endDate) {
-            super(context, uri, projection, selection, selectionArgs, sortOrder);
-            mGroup = group;
-            mStartDate = startDate;
-            mEndDate = endDate;
+        internal constructor(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
+                             selectionArgs: Array<String>?, sortOrder: String?, group: Group, startDate: Date?, endDate: Date?) : super(context, uri, projection, selection, selectionArgs, sortOrder) {
+            mGroup = group
+            mStartDate = startDate
+            mEndDate = endDate
         }
 
-        @Override
-        public Cursor loadInBackground() {
-            Cursor cursor = super.loadInBackground();
-            return new TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate);
+        override fun loadInBackground(): Cursor? {
+            val cursor = super.loadInBackground()
+            return TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate)
         }
     }
 }
