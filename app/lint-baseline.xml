@@ -12156,7 +12156,7 @@
         errorLine1="        String date = cursor.getString(cursor.getColumnIndex(Contract.Transaction.DATE));"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransactionListFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransactionListFragment.kt"
             line="168"
             column="40"/>
     </issue>
