@@ -17,72 +17,71 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor;
-import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.DebtCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor
+import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.DebtCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 05/03/18.
  */
 
-public class DebtListFragment extends CursorListFragment implements DebtCursorAdapter.ActionListener {
+class DebtListFragment : CursorListFragment(), DebtCursorAdapter.ActionListener {
 
-    private static final String ARG_DEBT_TYPE = "DebtListFragment::Arguments::DebtType";
+    companion object {
 
-    public static DebtListFragment newInstance(Contract.DebtType debtType) {
-        Bundle arguments = new Bundle();
-        arguments.putSerializable(ARG_DEBT_TYPE, debtType);
-        DebtListFragment fragment = new DebtListFragment();
-        fragment.setArguments(arguments);
-        return fragment;
+        private const val ARG_DEBT_TYPE = "DebtListFragment::Arguments::DebtType"
+
+        @JvmStatic
+        fun newInstance(debtType: Contract.DebtType): DebtListFragment {
+            val arguments = Bundle()
+            arguments.putSerializable(ARG_DEBT_TYPE, debtType)
+            val fragment = DebtListFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_debt_found);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_debt_found)
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new DebtCursorAdapter(this);
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return DebtCursorAdapter(this)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
-        Bundle arguments = getArguments();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
+        val arguments: Bundle? = arguments
         if (activity != null && arguments != null) {
-            Contract.DebtType debtType = (Contract.DebtType) arguments.getSerializable(ARG_DEBT_TYPE);
+            val debtType = arguments.getSerializable(ARG_DEBT_TYPE) as Contract.DebtType?
             if (debtType == null) {
-                return null;
+                throw IllegalStateException("Debt type is null")
             }
-            Uri uri = DataContentProvider.CONTENT_DEBTS;
-            String[] projection = new String[] {
+            val uri: Uri = DataContentProvider.CONTENT_DEBTS
+            val projection = arrayOf(
                     Contract.Debt.ID,
                     Contract.Debt.TYPE,
                     Contract.Debt.ICON,
@@ -97,116 +96,107 @@ public class DebtListFragment extends CursorListFragment implements DebtCursorAd
                     Contract.Debt.PLACE_ID,
                     Contract.Debt.PLACE_NAME,
                     DebtHeaderCursor.SQL_IS_SETTLED + " AS " + DebtHeaderCursor.COLUMN_IS_SETTLED
-            };
-            String selection;
-            String[] selectionArgs;
-            long currentWallet = PreferenceManager.getCurrentWallet();
+            )
+            var selection: String
+            val selectionArgs: Array<String>?
+            val currentWallet = PreferenceManager.getCurrentWallet()
             if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                selection = Contract.Debt.WALLET_COUNT_IN_TOTAL + " = 1";
-                selectionArgs = null;
+                selection = Contract.Debt.WALLET_COUNT_IN_TOTAL + " = 1"
+                selectionArgs = null
             } else {
-                selection = Contract.Debt.WALLET_ID + " = ?";
-                selectionArgs = new String[] {String.valueOf(currentWallet)};
+                selection = Contract.Debt.WALLET_ID + " = ?"
+                selectionArgs = arrayOf(currentWallet.toString())
             }
-            selection += " AND " + Contract.Debt.TYPE + " = " + String.valueOf(debtType.getValue());
+            selection += " AND " + Contract.Debt.TYPE + " = " + debtType.value.toString()
             // read once and used for both, so an empty list cannot claim there are no debts at all
             // while the query that emptied it was only asking for the finished ones
-            boolean finishedOnly = PreferenceManager.isDebtFinishedOnlyEnabled();
+            val finishedOnly = PreferenceManager.isDebtFinishedOnlyEnabled()
             if (finishedOnly) {
                 // the same expression the sort and the grouping use, so the filter cannot decide a
                 // debt is finished while the header above it says otherwise
-                selection += " AND " + DebtHeaderCursor.SQL_IS_SETTLED + " = 1";
+                selection += " AND " + DebtHeaderCursor.SQL_IS_SETTLED + " = 1"
             }
-            setEmptyText(finishedOnly ? R.string.message_no_finished_debt_found : R.string.message_no_debt_found);
+            setEmptyText(if (finishedOnly) R.string.message_no_finished_debt_found else R.string.message_no_debt_found)
             // a debt that has been paid off in full is finished whether or not anyone remembered to
             // archive it, so it belongs below the ones that still need attention. The grouping
             // reads the same value back out of the projection, so the two cannot drift apart.
-            String sortOrder = DebtHeaderCursor.COLUMN_IS_SETTLED + " ASC, " + Contract.Debt.DATE + " DESC";
-            return new WrappedCursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder, debtType);
+            val sortOrder = DebtHeaderCursor.COLUMN_IS_SETTLED + " ASC, " + Contract.Debt.DATE + " DESC"
+            return WrappedCursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder, debtType)
         }
-        return null;
+        throw IllegalStateException("Activity or arguments is null")
     }
 
-    private static class WrappedCursorLoader extends CursorLoader {
+    private class WrappedCursorLoader : CursorLoader {
 
-        private final Contract.DebtType mDebtType;
+        private val mDebtType: Contract.DebtType
 
-        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
-                                    @Nullable String[] selectionArgs, @Nullable String sortOrder, Contract.DebtType debtType) {
-            super(context, uri, projection, selection, selectionArgs, sortOrder);
-            mDebtType = debtType;
+        internal constructor(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
+                             selectionArgs: Array<String>?, sortOrder: String?, debtType: Contract.DebtType) : super(context, uri, projection, selection, selectionArgs, sortOrder) {
+            mDebtType = debtType
         }
 
-        @Override
-        public Cursor loadInBackground() {
-            Cursor cursor = super.loadInBackground();
-            return new DebtHeaderCursor(cursor, mDebtType);
+        override fun loadInBackground(): Cursor? {
+            val cursor = super.loadInBackground()
+            return DebtHeaderCursor(cursor, mDebtType)
         }
     }
 
-    @Override
-    public void onDebtClick(long id) {
-        Activity activity = getActivity();
+    override fun onDebtClick(id: Long) {
+        val activity: Activity? = activity
         if (activity != null) {
-            Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-            intent.putExtra(Message.ITEM_ID, id);
-            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_DEBT);
-            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+            val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+            intent.putExtra(Message.ITEM_ID, id)
+            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_DEBT)
+            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
         }
     }
 
-    @Override
-    public void onPayClick(long id) {
-        Intent intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_PAY);
-        startActivity(intent);
+    override fun onPayClick(id: Long) {
+        val intent = Intent(activity, NewEditTransactionActivity::class.java)
+        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_PAY)
+        startActivity(intent)
     }
 
-    @Override
-    public void onReceiveClick(long id) {
-        Intent intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_RECEIVE);
-        startActivity(intent);
+    override fun onReceiveClick(id: Long) {
+        val intent = Intent(activity, NewEditTransactionActivity::class.java)
+        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_RECEIVE)
+        startActivity(intent)
     }
 
-    @Override
-    public void onPayInFullClick(long id) {
-        Intent intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_PAY_IN_FULL);
-        startActivity(intent);
+    override fun onPayInFullClick(id: Long) {
+        val intent = Intent(activity, NewEditTransactionActivity::class.java)
+        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_PAY_IN_FULL)
+        startActivity(intent)
     }
 
-    @Override
-    public void onReceiveInFullClick(long id) {
-        Intent intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_RECEIVE_IN_FULL);
-        startActivity(intent);
+    override fun onReceiveInFullClick(id: Long) {
+        val intent = Intent(activity, NewEditTransactionActivity::class.java)
+        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, NewEditTransactionActivity.DEBT_RECEIVE_IN_FULL)
+        startActivity(intent)
     }
 
-    @Override
-    public void onAddInterestClick(long id, Contract.DebtType debtType) {
-        Intent intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id);
-        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, debtType == Contract.DebtType.CREDIT
-                ? NewEditTransactionActivity.DEBT_ADD_INTEREST_RECEIVED
-                : NewEditTransactionActivity.DEBT_ADD_INTEREST_PAID);
-        startActivity(intent);
+    override fun onAddInterestClick(id: Long, debtType: Contract.DebtType?) {
+        val intent = Intent(activity, NewEditTransactionActivity::class.java)
+        intent.putExtra(NewEditTransactionActivity.TYPE, NewEditTransactionActivity.TYPE_DEBT)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ID, id)
+        intent.putExtra(NewEditTransactionActivity.DEBT_ACTION, if (debtType == Contract.DebtType.CREDIT)
+                NewEditTransactionActivity.DEBT_ADD_INTEREST_RECEIVED
+                else NewEditTransactionActivity.DEBT_ADD_INTEREST_PAID)
+        startActivity(intent)
     }
 
-    @Override
-    protected boolean shouldRefreshOnCurrentWalletChange() {
+    override fun shouldRefreshOnCurrentWalletChange(): Boolean {
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true;
+        return true
     }
 }
