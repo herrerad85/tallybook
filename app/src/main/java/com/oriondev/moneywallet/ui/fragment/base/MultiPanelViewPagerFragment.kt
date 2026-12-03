@@ -17,47 +17,42 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.tabs.TabLayout;
-import androidx.fragment.app.FragmentManager;
-import androidx.viewpager.widget.PagerAdapter;
-import androidx.viewpager.widget.ViewPager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import com.google.android.material.tabs.TabLayout
+import androidx.fragment.app.FragmentManager
+import androidx.viewpager.widget.PagerAdapter
+import androidx.viewpager.widget.ViewPager
+import android.view.LayoutInflater
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
 /**
  * Created by andrea on 09/02/18.
  */
 
-public abstract class MultiPanelViewPagerFragment extends MultiPanelAppBarFragment implements ViewPager.OnPageChangeListener {
+abstract class MultiPanelViewPagerFragment : MultiPanelAppBarFragment(), ViewPager.OnPageChangeListener {
 
-    private TabLayout mTabLayout;
-    private ViewPager mViewPager;
+    private var mTabLayout: TabLayout? = null
+    private var mViewPager: ViewPager? = null
 
-    @Override
-    protected void onCreatePrimaryAppBar(LayoutInflater inflater, @NonNull ViewGroup primaryAppBar, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.view_multi_panel_view_pager_app_bar, primaryAppBar, true);
-        mTabLayout = view.findViewById(R.id.tab_layout);
+    override fun onCreatePrimaryAppBar(inflater: LayoutInflater, primaryAppBar: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.view_multi_panel_view_pager_app_bar, primaryAppBar, true)
+        mTabLayout = view.findViewById(R.id.tab_layout)
     }
 
-    @Override
-    protected void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.view_multi_panel_view_pager_body, primaryPanel, true);
-        mViewPager = view.findViewById(R.id.view_pager);
+    override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.view_multi_panel_view_pager_body, primaryPanel, true)
+        mViewPager = view.findViewById(R.id.view_pager)
         // setup the view pager and the tab layout
-        mViewPager.setOffscreenPageLimit(3);
-        mViewPager.setAdapter(onCreatePagerAdapter(getChildFragmentManager()));
-        mViewPager.addOnPageChangeListener(this);
-        mTabLayout.setupWithViewPager(mViewPager);
+        mViewPager!!.offscreenPageLimit = 3
+        mViewPager!!.adapter = onCreatePagerAdapter(childFragmentManager)
+        mViewPager!!.addOnPageChangeListener(this)
+        mTabLayout!!.setupWithViewPager(mViewPager)
         if (savedInstanceState == null) {
-            mViewPager.setCurrentItem(getDefaultViewPagerPosition(), false);
+            mViewPager!!.setCurrentItem(getDefaultViewPagerPosition(), false)
         }
     }
 
@@ -67,40 +62,34 @@ public abstract class MultiPanelViewPagerFragment extends MultiPanelAppBarFragme
      * death, but not across leaving the screen and coming back: the navigation drawer replaces
      * fragments without a back stack, so returning builds a new one and lands here again.
      */
-    protected int getDefaultViewPagerPosition() {
-        return 0;
+    protected open fun getDefaultViewPagerPosition(): Int {
+        return 0
     }
 
-    @Override
-    protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
-
-    }
-
-    @NonNull
-    protected abstract PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager);
-
-    protected int getViewPagerPosition() {
-        return mViewPager.getCurrentItem();
-    }
-
-    @Override
-    public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+    override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
 
     }
 
-    @Override
-    public void onPageSelected(int position) {
+    protected abstract fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter
+
+    protected fun getViewPagerPosition(): Int {
+        return mViewPager!!.currentItem
+    }
+
+    override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
 
     }
 
-    @Override
-    public void onPageScrollStateChanged(int state) {
+    override fun onPageSelected(position: Int) {
 
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        mViewPager.removeOnPageChangeListener(this);
+    override fun onPageScrollStateChanged(state: Int) {
+
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mViewPager!!.removeOnPageChangeListener(this)
     }
 }
