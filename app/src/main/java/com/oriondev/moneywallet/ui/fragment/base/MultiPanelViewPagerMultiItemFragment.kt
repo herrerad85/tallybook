@@ -17,68 +17,66 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 
 /**
  * Created by andrea on 03/04/18.
  */
-public abstract class MultiPanelViewPagerMultiItemFragment extends MultiPanelViewPagerFragment {
+abstract class MultiPanelViewPagerMultiItemFragment : MultiPanelViewPagerFragment() {
 
-    private static final String SS_INDEX = "MultiPanelViewPagerMultiItemFragment::SavedState::CurrentIndex";
+    companion object {
 
-    private int mContainerId;
+        private const val SS_INDEX = "MultiPanelViewPagerMultiItemFragment::SavedState::CurrentIndex"
+    }
 
-    private int mIndex;
+    private var mContainerId: Int = 0
 
-    private SecondaryPanelFragment mSecondaryFragment;
+    private var mIndex: Int = 0
 
-    @Override
-    protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
-        mContainerId = secondaryPanel.getId();
+    private var mSecondaryFragment: SecondaryPanelFragment? = null
+
+    override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        mContainerId = secondaryPanel.id
         if (savedInstanceState != null) {
-            replaceSecondaryFragment(savedInstanceState.getInt(SS_INDEX, 0));
+            replaceSecondaryFragment(savedInstanceState.getInt(SS_INDEX, 0))
         } else {
-            replaceSecondaryFragment(0);
+            replaceSecondaryFragment(0)
         }
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(SS_INDEX, mIndex);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(SS_INDEX, mIndex)
     }
 
-    protected abstract SecondaryPanelFragment onCreateSecondaryPanel(int index);
+    protected abstract fun onCreateSecondaryPanel(index: Int): SecondaryPanelFragment
 
-    protected abstract String getSecondaryFragmentTag(int index);
+    protected abstract fun getSecondaryFragmentTag(index: Int): String
 
-    public void showItemId(int index, long id) {
+    fun showItemId(index: Int, id: Long) {
         if (index != mIndex) {
-            replaceSecondaryFragment(index);
+            replaceSecondaryFragment(index)
         }
-        mSecondaryFragment.showItemId(id);
-        showSecondaryPanel();
+        mSecondaryFragment!!.showItemId(id)
+        showSecondaryPanel()
     }
 
-    private void replaceSecondaryFragment(int index) {
-        String tag = getSecondaryFragmentTag(index);
-        FragmentManager fragmentManager = getChildFragmentManager();
-        mSecondaryFragment = (SecondaryPanelFragment) fragmentManager.findFragmentByTag(tag);
+    private fun replaceSecondaryFragment(index: Int) {
+        val tag = getSecondaryFragmentTag(index)
+        val fragmentManager = childFragmentManager
+        mSecondaryFragment = fragmentManager.findFragmentByTag(tag) as SecondaryPanelFragment?
         if (mSecondaryFragment != null) {
-            fragmentManager.beginTransaction().show(mSecondaryFragment).commitNow();
+            fragmentManager.beginTransaction().show(mSecondaryFragment!!).commitNow()
         } else {
-            mSecondaryFragment = onCreateSecondaryPanel(index);
+            mSecondaryFragment = onCreateSecondaryPanel(index)
             fragmentManager.beginTransaction()
-                    .replace(mContainerId, mSecondaryFragment, tag)
-                    .commitNow();
+                    .replace(mContainerId, mSecondaryFragment!!, tag)
+                    .commitNow()
         }
-        mIndex = index;
+        mIndex = index
     }
 }
