@@ -17,77 +17,75 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.util.Log;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.model.RecurrenceSetting;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.storage.wrapper.BudgetPeriodCursor;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.BudgetCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-import com.oriondev.moneywallet.utils.DateUtils;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.model.RecurrenceSetting
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.storage.wrapper.BudgetPeriodCursor
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.BudgetCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
+import com.oriondev.moneywallet.utils.DateUtils
 
-import java.util.Date;
-import java.util.List;
+import java.util.Date
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class BudgetListFragment extends CursorListFragment implements BudgetCursorAdapter.ActionListener {
+class BudgetListFragment : CursorListFragment(), BudgetCursorAdapter.ActionListener {
 
-    private static final String ARG_BUDGET_EXPIRED = "BudgetListFragment::Arguments::BudgetExpired";
+    companion object {
 
-    private static final int PREVIOUS_PERIODS = 3;
+        private const val ARG_BUDGET_EXPIRED = "BudgetListFragment::Arguments::BudgetExpired"
 
-    public static BudgetListFragment newInstance(boolean expired) {
-        Bundle arguments = new Bundle();
-        arguments.putBoolean(ARG_BUDGET_EXPIRED, expired);
-        BudgetListFragment fragment = new BudgetListFragment();
-        fragment.setArguments(arguments);
-        return fragment;
+        private const val PREVIOUS_PERIODS = 3
+
+        @JvmStatic
+        fun newInstance(expired: Boolean): BudgetListFragment {
+            val arguments = Bundle()
+            arguments.putBoolean(ARG_BUDGET_EXPIRED, expired)
+            val fragment = BudgetListFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_budget_found);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_budget_found)
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new BudgetCursorAdapter(this);
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return BudgetCursorAdapter(this)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
-        Bundle arguments = getArguments();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
+        val arguments: Bundle? = arguments
         if (activity != null && arguments != null) {
             // unpack the argument bundle
-            boolean expired = arguments.getBoolean(ARG_BUDGET_EXPIRED, true);
+            val expired = arguments.getBoolean(ARG_BUDGET_EXPIRED, true)
             // query the content provider
-            Uri uri = DataContentProvider.CONTENT_BUDGETS;
-            String[] projection = new String[] {
+            val uri: Uri = DataContentProvider.CONTENT_BUDGETS
+            val projection = arrayOf(
                     Contract.Budget.ID,
                     Contract.Budget.TYPE,
                     Contract.Budget.SHOWN_MONEY,
@@ -102,160 +100,161 @@ public class BudgetListFragment extends CursorListFragment implements BudgetCurs
                     Contract.Budget.RULE_START,
                     Contract.Budget.CATEGORY_IDS,
                     Contract.Budget.WALLET_IDS
-            };
-            String selection;
-            String[] selectionArgs;
-            long currentWallet = PreferenceManager.getCurrentWallet();
+            )
+            var selection: String
+            val selectionArgs: Array<String>?
+            val currentWallet = PreferenceManager.getCurrentWallet()
             if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                selection = Contract.Budget.HAS_WALLET_IN_TOTAL + " = 1 AND ";
-                selectionArgs = null;
+                selection = Contract.Budget.HAS_WALLET_IN_TOTAL + " = 1 AND "
+                selectionArgs = null
             } else {
-                selection = Contract.Budget.WALLET_IDS + " LIKE '%<'||?||'>%' AND ";
-                selectionArgs = new String[] {String.valueOf(currentWallet)};
+                selection = Contract.Budget.WALLET_IDS + " LIKE '%<'||?||'>%' AND "
+                selectionArgs = arrayOf(currentWallet.toString())
             }
-            String sortOrder = Contract.Budget.END_DATE;
+            var sortOrder = Contract.Budget.END_DATE
             if (expired) {
-                selection += Contract.Budget.END_DATE + " < DATE('now', 'localtime')";
-                sortOrder += " DESC";
+                selection += Contract.Budget.END_DATE + " < DATE('now', 'localtime')"
+                sortOrder += " DESC"
             } else {
-                selection += Contract.Budget.END_DATE + " >= DATE('now', 'localtime')";
+                selection += Contract.Budget.END_DATE + " >= DATE('now', 'localtime')"
                 if (PreferenceManager.isBudgetSortEndDateEnabled()) {
-                    sortOrder += " ASC, " + Contract.Budget.ID + " ASC";
+                    sortOrder += " ASC, " + Contract.Budget.ID + " ASC"
                 } else {
-                    String progress = "ABS(COALESCE(" + Contract.Budget.PROGRESS + ", 0))";
-                    sortOrder = "CASE WHEN (" + Contract.Budget.TYPE + " = " + Contract.BudgetType.EXPENSES.getValue() +
-                            " OR (" + Contract.Budget.TYPE + " = " + Contract.BudgetType.CATEGORY.getValue() + " AND " +
-                            Contract.Budget.CATEGORY_TYPE + " = " + Contract.CategoryType.EXPENSE.getValue() + ")) AND " +
+                    val progress = "ABS(COALESCE(" + Contract.Budget.PROGRESS + ", 0))"
+                    sortOrder = "CASE WHEN (" + Contract.Budget.TYPE + " = " + Contract.BudgetType.EXPENSES.value +
+                            " OR (" + Contract.Budget.TYPE + " = " + Contract.BudgetType.CATEGORY.value + " AND " +
+                            Contract.Budget.CATEGORY_TYPE + " = " + Contract.CategoryType.EXPENSE.value + ")) AND " +
                             progress + " > " + Contract.Budget.SHOWN_MONEY + " THEN 0 ELSE 1 END ASC, CASE WHEN " +
                             Contract.Budget.SHOWN_MONEY + " > 0 THEN CAST(" + progress + " AS REAL) / " +
                             Contract.Budget.SHOWN_MONEY + " END DESC, " + sortOrder + " ASC, " +
-                            Contract.Budget.ID + " ASC";
+                            Contract.Budget.ID + " ASC"
                 }
                 if (PreferenceManager.isBudgetPreviousPeriodsEnabled()) {
-                    return new WrappedCursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder);
+                    return WrappedCursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder)
                 }
             }
-            return new CursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder);
+            return CursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity or arguments is null")
     }
 
-    private static class WrappedCursorLoader extends CursorLoader {
+    private class WrappedCursorLoader : CursorLoader {
 
-        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
-                                    @Nullable String[] selectionArgs, @Nullable String sortOrder) {
-            super(context, uri, projection, selection, selectionArgs, sortOrder);
+        companion object {
+
+            private fun getPreviousPeriods(cursor: Cursor, indexStartDate: Int, indexRule: Int, indexRuleStart: Int,
+                                           today: Date): List<Array<Date>>? {
+                val rule: String? = cursor.getString(indexRule)
+                if (rule == null) {
+                    return null
+                }
+                val startDate: Date
+                val ruleStart: Date
+                try {
+                    startDate = DateUtils.getDateFromSQLDateString(cursor.getString(indexStartDate))
+                    val ruleStartString: String? = cursor.getString(indexRuleStart)
+                    ruleStart = if (ruleStartString != null) DateUtils.getDateFromSQLDateString(ruleStartString) else startDate
+                } catch (e: RuntimeException) {
+                    Log.w("BudgetListFragment", "Budget rule start does not parse", e)
+                    return null
+                }
+                val date = if (DateUtils.getCalendarDaysBetween(today, startDate) > 0) today else startDate
+                val periods: List<Array<Date>>
+                try {
+                    periods = RecurrenceSetting.periodsBefore(rule, ruleStart, date, PREVIOUS_PERIODS)
+                } catch (e: RuntimeException) {
+                    Log.w("BudgetListFragment", "Budget rule does not give its previous periods", e)
+                    return null
+                }
+                if (periods.size < PREVIOUS_PERIODS) {
+                    return null
+                }
+                return periods
+            }
         }
 
-        @Override
-        public Cursor loadInBackground() {
-            Cursor cursor = super.loadInBackground();
+        internal constructor(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
+                             selectionArgs: Array<String>?, sortOrder: String?) : super(context, uri, projection, selection, selectionArgs, sortOrder)
+
+        override fun loadInBackground(): Cursor? {
+            val cursor = super.loadInBackground()
             if (cursor == null) {
-                return null;
+                return null
             }
-            int indexType = cursor.getColumnIndex(Contract.Budget.TYPE);
-            int indexStartDate = cursor.getColumnIndex(Contract.Budget.START_DATE);
-            int indexRule = cursor.getColumnIndex(Contract.Budget.RULE);
-            int indexRuleStart = cursor.getColumnIndex(Contract.Budget.RULE_START);
-            int indexCategoryIds = cursor.getColumnIndex(Contract.Budget.CATEGORY_IDS);
-            int indexWalletIds = cursor.getColumnIndex(Contract.Budget.WALLET_IDS);
-            Date[][] periodStartDates = new Date[cursor.getCount()][];
-            long[][] periodProgress = new long[cursor.getCount()][];
-            Date today = new Date();
-            for (int position = 0; cursor.moveToPosition(position); position++) {
-                List<Date[]> periods = getPreviousPeriods(cursor, indexStartDate, indexRule, indexRuleStart, today);
+            val indexType = cursor.getColumnIndex(Contract.Budget.TYPE)
+            val indexStartDate = cursor.getColumnIndex(Contract.Budget.START_DATE)
+            val indexRule = cursor.getColumnIndex(Contract.Budget.RULE)
+            val indexRuleStart = cursor.getColumnIndex(Contract.Budget.RULE_START)
+            val indexCategoryIds = cursor.getColumnIndex(Contract.Budget.CATEGORY_IDS)
+            val indexWalletIds = cursor.getColumnIndex(Contract.Budget.WALLET_IDS)
+            val periodStartDates = arrayOfNulls<Array<Date?>>(cursor.count)
+            val periodProgress = arrayOfNulls<LongArray>(cursor.count)
+            val today = Date()
+            var position = -1
+            while (cursor.moveToPosition(++position)) {
+                val periods = getPreviousPeriods(cursor, indexStartDate, indexRule, indexRuleStart, today)
                 if (periods == null) {
-                    continue;
+                    continue
                 }
-                long[] progress = getPeriodProgress(cursor, periods, indexType, indexCategoryIds, indexWalletIds);
+                val progress = getPeriodProgress(cursor, periods, indexType, indexCategoryIds, indexWalletIds)
                 if (progress == null) {
-                    continue;
+                    continue
                 }
-                Date[] starts = new Date[periods.size()];
-                for (int i = 0; i < periods.size(); i++) {
-                    starts[i] = periods.get(i)[0];
+                val starts = arrayOfNulls<Date>(periods.size)
+                for (i in 0 until periods.size) {
+                    starts[i] = periods[i][0]
                 }
-                periodStartDates[position] = starts;
-                periodProgress[position] = progress;
+                periodStartDates[position] = starts
+                periodProgress[position] = progress
             }
-            cursor.moveToPosition(-1);
-            return new BudgetPeriodCursor(cursor, periodStartDates, periodProgress);
+            cursor.moveToPosition(-1)
+            return BudgetPeriodCursor(cursor, periodStartDates, periodProgress)
         }
 
-        private static List<Date[]> getPreviousPeriods(Cursor cursor, int indexStartDate, int indexRule, int indexRuleStart,
-                                                       Date today) {
-            String rule = cursor.getString(indexRule);
-            if (rule == null) {
-                return null;
+        private fun getPeriodProgress(cursor: Cursor, periods: List<Array<Date>>, indexType: Int, indexCategoryIds: Int,
+                                      indexWalletIds: Int): LongArray? {
+            val selectionArgs = arrayOfNulls<String>(3 + 2 * periods.size)
+            selectionArgs[0] = cursor.getInt(indexType).toString()
+            selectionArgs[1] = cursor.getString(indexCategoryIds)
+            selectionArgs[2] = cursor.getString(indexWalletIds)
+            for (i in 0 until periods.size) {
+                selectionArgs[3 + 2 * i] = DateUtils.getSQLDateString(periods[i][0])
+                selectionArgs[4 + 2 * i] = DateUtils.getSQLDateString(periods[i][1])
             }
-            Date startDate;
-            Date ruleStart;
-            try {
-                startDate = DateUtils.getDateFromSQLDateString(cursor.getString(indexStartDate));
-                String ruleStartString = cursor.getString(indexRuleStart);
-                ruleStart = ruleStartString != null ? DateUtils.getDateFromSQLDateString(ruleStartString) : startDate;
-            } catch (RuntimeException e) {
-                Log.w("BudgetListFragment", "Budget rule start does not parse", e);
-                return null;
-            }
-            Date date = DateUtils.getCalendarDaysBetween(today, startDate) > 0 ? today : startDate;
-            List<Date[]> periods;
-            try {
-                periods = RecurrenceSetting.periodsBefore(rule, ruleStart, date, PREVIOUS_PERIODS);
-            } catch (RuntimeException e) {
-                Log.w("BudgetListFragment", "Budget rule does not give its previous periods", e);
-                return null;
-            }
-            if (periods.size() < PREVIOUS_PERIODS) {
-                return null;
-            }
-            return periods;
-        }
-
-        private long[] getPeriodProgress(Cursor cursor, List<Date[]> periods, int indexType, int indexCategoryIds,
-                                         int indexWalletIds) {
-            String[] selectionArgs = new String[3 + 2 * periods.size()];
-            selectionArgs[0] = String.valueOf(cursor.getInt(indexType));
-            selectionArgs[1] = cursor.getString(indexCategoryIds);
-            selectionArgs[2] = cursor.getString(indexWalletIds);
-            for (int i = 0; i < periods.size(); i++) {
-                selectionArgs[3 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[0]);
-                selectionArgs[4 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[1]);
-            }
-            long[] progress = new long[periods.size()];
-            boolean counted = false;
-            Cursor periodCursor = getContext().getContentResolver().query(DataContentProvider.CONTENT_BUDGET_PERIOD_PROGRESS,
-                    null, null, selectionArgs, null);
+            val progress = LongArray(periods.size)
+            var counted = false
+            val periodCursor: Cursor? = context.contentResolver.query(DataContentProvider.CONTENT_BUDGET_PERIOD_PROGRESS,
+                    null, null, selectionArgs, null)
             if (periodCursor != null) {
                 try {
-                    for (int i = 0; i < progress.length && periodCursor.moveToNext(); i++) {
-                        progress[i] = periodCursor.getLong(periodCursor.getColumnIndexOrThrow(Contract.Budget.PROGRESS));
-                        counted |= progress[i] > 0L;
+                    var i = 0
+                    while (i < progress.size && periodCursor.moveToNext()) {
+                        progress[i] = periodCursor.getLong(periodCursor.getColumnIndexOrThrow(Contract.Budget.PROGRESS))
+                        counted = counted or (progress[i] > 0L)
+                        i++
                     }
                 } finally {
-                    periodCursor.close();
+                    periodCursor.close()
                 }
             }
-            return counted ? progress : null;
+            return if (counted) progress else null
         }
     }
 
-    @Override
-    public void onBudgetClick(long id) {
-        Activity activity = getActivity();
+    override fun onBudgetClick(id: Long) {
+        val activity: Activity? = activity
         if (activity != null) {
-            Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-            intent.putExtra(Message.ITEM_ID, id);
-            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_BUDGET);
-            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+            val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+            intent.putExtra(Message.ITEM_ID, id)
+            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_BUDGET)
+            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
         }
     }
 
-    @Override
-    protected boolean shouldRefreshOnCurrentWalletChange() {
+    override fun shouldRefreshOnCurrentWalletChange(): Boolean {
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true;
+        return true
     }
 }
