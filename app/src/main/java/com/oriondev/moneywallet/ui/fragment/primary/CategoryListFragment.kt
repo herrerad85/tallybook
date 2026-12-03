@@ -17,69 +17,70 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.CategoryCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.CategoryCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 11/02/18.
  */
-public class CategoryListFragment extends CursorListFragment implements CategoryCursorAdapter.CategoryActionListener {
+class CategoryListFragment : CursorListFragment(), CategoryCursorAdapter.CategoryActionListener {
 
-    private static final String ARG_CATEGORY_TYPE = "CategoryListFragment::Arguments::CategoryType";
-    private static final String ARG_SHOW_CHILDREN = "CategoryListFragment::Arguments::ShowChildren";
+    companion object {
 
-    private Controller mController;
-    private CategoryCursorAdapter mAdapter;
+        private const val ARG_CATEGORY_TYPE = "CategoryListFragment::Arguments::CategoryType"
+        private const val ARG_SHOW_CHILDREN = "CategoryListFragment::Arguments::ShowChildren"
 
-    public static CategoryListFragment newInstance(Contract.CategoryType type, boolean showChildren) {
-        Bundle arguments = new Bundle();
-        arguments.putSerializable(ARG_CATEGORY_TYPE, type);
-        arguments.putBoolean(ARG_SHOW_CHILDREN, showChildren);
-        CategoryListFragment fragment = new CategoryListFragment();
-        fragment.setArguments(arguments);
-        return fragment;
+        @JvmStatic
+        fun newInstance(type: Contract.CategoryType, showChildren: Boolean): CategoryListFragment {
+            val arguments = Bundle()
+            arguments.putSerializable(ARG_CATEGORY_TYPE, type)
+            arguments.putBoolean(ARG_SHOW_CHILDREN, showChildren)
+            val fragment = CategoryListFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_category_found);
+    private var mController: Controller? = null
+    private var mAdapter: CategoryCursorAdapter? = null
+
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_category_found)
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        mAdapter = new CategoryCursorAdapter(this);
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        mAdapter = CategoryCursorAdapter(this)
         // After a rotation the activity has its query back before this view is built, so the
         // adapter is asked for it here instead of waiting to be told.
-        mAdapter.setQuery(mController != null ? mController.getCategoryQuery() : "");
-        return mAdapter;
+        mAdapter!!.setQuery(if (mController != null) mController!!.getCategoryQuery() else "")
+        return mAdapter!!
     }
 
-    public void setQuery(String query) {
+    fun setQuery(query: String) {
         if (mAdapter != null) {
-            mAdapter.setQuery(query);
-            showListState();
+            mAdapter!!.setQuery(query)
+            showListState()
         }
     }
 
@@ -90,78 +91,72 @@ public class CategoryListFragment extends CursorListFragment implements Category
      * a state the other has already changed, which would make its next arrow tap do nothing. The
      * rows themselves need no reloading, since the loader is watching the categories already.
      */
-    @Override
-    public void onResume() {
-        super.onResume();
-        mAdapter.reloadCollapsedCategories();
+    override fun onResume() {
+        super.onResume()
+        mAdapter!!.reloadCollapsedCategories()
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
-        Bundle arguments = getArguments();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
+        val arguments: Bundle? = arguments
         if (activity != null && arguments != null) {
             // unpack the argument bundle
-            Contract.CategoryType type = (Contract.CategoryType) arguments.getSerializable(ARG_CATEGORY_TYPE);
+            val type = arguments.getSerializable(ARG_CATEGORY_TYPE) as Contract.CategoryType?
             if (type == null) {
-                throw new IllegalArgumentException("Unknown category type for this fragment");
+                throw IllegalArgumentException("Unknown category type for this fragment")
             }
-            boolean showChildren = arguments.getBoolean(ARG_SHOW_CHILDREN, true);
+            val showChildren = arguments.getBoolean(ARG_SHOW_CHILDREN, true)
             // query the content provider
-            Uri uri = DataContentProvider.CONTENT_CATEGORIES;
-            String[] projection = new String[] {
+            val uri: Uri = DataContentProvider.CONTENT_CATEGORIES
+            val projection = arrayOf(
                     Contract.Category.ID,
                     Contract.Category.ICON,
                     Contract.Category.NAME,
                     Contract.Category.PARENT
-            };
-            String selection = Contract.Category.TYPE + " = ?";
+            )
+            var selection = Contract.Category.TYPE + " = ?"
             if (!showChildren) {
-                selection += " AND " + Contract.Category.PARENT + " IS NULL";
+                selection += " AND " + Contract.Category.PARENT + " IS NULL"
             }
-            String[] selectionArgs = new String[] {String.valueOf(type.getValue())};
-            String sortOrder = Contract.Category.GROUP_INDEX + " ASC, " + Contract.Category.GROUP_NAME +
+            val selectionArgs = arrayOf(type.value.toString())
+            val sortOrder = Contract.Category.GROUP_INDEX + " ASC, " + Contract.Category.GROUP_NAME +
                     " COLLATE LOCALIZED ASC, " + Contract.Category.GROUP_ID + " ASC, " + Contract.Category.PARENT +
-                    " IS NULL DESC, " + Contract.Category.NAME + " COLLATE LOCALIZED ASC";
-            return new CursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder);
+                    " IS NULL DESC, " + Contract.Category.NAME + " COLLATE LOCALIZED ASC"
+            return CursorLoader(activity, uri, projection, selection, selectionArgs, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity or arguments is null")
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        if (context instanceof Controller) {
-            mController = (Controller) context;
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (context is Controller) {
+            mController = context
         }
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        mController = null;
+    override fun onDetach() {
+        super.onDetach()
+        mController = null
     }
 
-    @Override
-    public void onCategoryClick(long id) {
+    override fun onCategoryClick(id: Long) {
         if (mController != null) {
-            mController.onCategoryClick(id);
+            mController!!.onCategoryClick(id)
         } else {
-            Activity activity = getActivity();
+            val activity: Activity? = activity
             if (activity != null) {
-                Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-                intent.putExtra(Message.ITEM_ID, id);
-                intent.putExtra(Message.ITEM_TYPE, Message.TYPE_CATEGORY);
-                LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+                val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+                intent.putExtra(Message.ITEM_ID, id)
+                intent.putExtra(Message.ITEM_TYPE, Message.TYPE_CATEGORY)
+                LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
             }
         }
     }
 
-    public interface Controller {
+    interface Controller {
 
-        void onCategoryClick(long id);
+        fun onCategoryClick(id: Long)
 
-        String getCategoryQuery();
+        fun getCategoryQuery(): String
     }
 }
