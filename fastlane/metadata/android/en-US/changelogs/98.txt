@@ -1,0 +1,15 @@
+New:
+* Hide all amounts with one tap
+* Take a photo of a receipt
+* Day total in the calendar
+* Sort budgets by end date
+* Bug reports fill in your device
+* Redrawn launcher icon
+
+Fixes:
+* Screen reader labels in pickers
+* ISO codes in transfer editors
+* Notes and names wrap on details
+* Clear of the navigation bar
+* Pie chart labels clear their icons
+* Black recent apps card in deep dark
