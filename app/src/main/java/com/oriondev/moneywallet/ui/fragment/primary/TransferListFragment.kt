@@ -17,114 +17,107 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.model.Group;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.storage.wrapper.TransferHeaderCursor;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.TransferCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.model.Group
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.storage.wrapper.TransferHeaderCursor
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.TransferCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class TransferListFragment extends CursorListFragment implements TransferCursorAdapter.ActionListener {
+class TransferListFragment : CursorListFragment(), TransferCursorAdapter.ActionListener {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_transfer_found);
+    companion object {
+
+        private fun walletSelection(currentWallet: Long): String {
+            if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
+                return "(" + Contract.Transfer.TRANSACTION_FROM_WALLET_COUNT_IN_TOTAL + " = 1 OR " +
+                        Contract.Transfer.TRANSACTION_TO_WALLET_COUNT_IN_TOTAL + " = 1)"
+            }
+            return "(" + Contract.Transfer.TRANSACTION_FROM_WALLET_ID + " = " + currentWallet + " OR " +
+                    Contract.Transfer.TRANSACTION_TO_WALLET_ID + " = " + currentWallet + ")"
+        }
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new TransferCursorAdapter(this);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_transfer_found)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return TransferCursorAdapter(this)
+    }
+
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_TRANSFERS;
-            long currentWallet = PreferenceManager.getCurrentWallet();
-            String selection = walletSelection(currentWallet)
-                    + " AND (DATETIME(" + Contract.Transfer.DATE + ") <= DATETIME('now', 'localtime')"
-                    + " OR DATETIME(" + Contract.Transfer.DATE + ", '+0 days') = " + Contract.Transfer.DATE + ")";
-            String sortOrder = Contract.Transfer.DATE + " DESC";
-            Group groupType = PreferenceManager.getCurrentGroupType();
-            return new WrappedCursorLoader(activity, uri, null, selection, null,
-                    sortOrder, groupType);
+            val uri: Uri = DataContentProvider.CONTENT_TRANSFERS
+            val currentWallet = PreferenceManager.getCurrentWallet()
+            val selection = walletSelection(currentWallet) +
+                    " AND (DATETIME(" + Contract.Transfer.DATE + ") <= DATETIME('now', 'localtime')" +
+                    " OR DATETIME(" + Contract.Transfer.DATE + ", '+0 days') = " + Contract.Transfer.DATE + ")"
+            val sortOrder = Contract.Transfer.DATE + " DESC"
+            val groupType: Group = PreferenceManager.getCurrentGroupType()
+            return WrappedCursorLoader(activity, uri, null, selection, null,
+                    sortOrder, groupType)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    private static String walletSelection(long currentWallet) {
-        if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-            return "(" + Contract.Transfer.TRANSACTION_FROM_WALLET_COUNT_IN_TOTAL + " = 1 OR " +
-                    Contract.Transfer.TRANSACTION_TO_WALLET_COUNT_IN_TOTAL + " = 1)";
-        }
-        return "(" + Contract.Transfer.TRANSACTION_FROM_WALLET_ID + " = " + currentWallet + " OR " +
-                Contract.Transfer.TRANSACTION_TO_WALLET_ID + " = " + currentWallet + ")";
-    }
-
-    @Override
-    public void onHeaderClick() {
+    override fun onHeaderClick() {
 
     }
 
-    @Override
-    public void onTransferClick(long id) {
-        Activity activity = getActivity();
+    override fun onTransferClick(id: Long) {
+        val activity: Activity? = activity
         if (activity != null) {
-            Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-            intent.putExtra(Message.ITEM_ID, id);
-            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_TRANSFER);
-            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+            val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+            intent.putExtra(Message.ITEM_ID, id)
+            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_TRANSFER)
+            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
         }
     }
 
-    @Override
-    protected boolean shouldRefreshOnCurrentWalletChange() {
+    override fun shouldRefreshOnCurrentWalletChange(): Boolean {
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true;
+        return true
     }
 
-    private static class WrappedCursorLoader extends CursorLoader {
+    private class WrappedCursorLoader : CursorLoader {
 
-        private final Group mGroup;
+        private val mGroup: Group
 
-        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
-                                    @Nullable String[] selectionArgs, @Nullable String sortOrder, Group group) {
-            super(context, uri, projection, selection, selectionArgs, sortOrder);
-            mGroup = group;
+        internal constructor(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
+                             selectionArgs: Array<String>?, sortOrder: String?, group: Group) : super(context, uri, projection, selection, selectionArgs, sortOrder) {
+            mGroup = group
         }
 
-        @Override
-        public Cursor loadInBackground() {
-            Cursor cursor = super.loadInBackground();
-            return new TransferHeaderCursor(cursor, mGroup);
+        override fun loadInBackground(): Cursor? {
+            val cursor = super.loadInBackground()
+            return TransferHeaderCursor(cursor, mGroup)
         }
     }
 }
