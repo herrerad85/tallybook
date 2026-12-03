@@ -27,7 +27,11 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import androidx.annotation.MenuRes;
 import androidx.annotation.NonNull;
@@ -156,6 +160,8 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     private static final String SS_OPEN_CALCULATOR = "NewEditTransactionActivity::SavedState::OpenCalculator";
     private static final String SS_CATEGORY_FILLED_BY_RULE = "NewEditTransactionActivity::SavedState::CategoryFilledByRule";
 
+    private static final long RULE_FILL_DELAY_MILLIS = 500L;
+
     private TextView mCurrencyTextView;
     private TextView mMoneyTextView;
     private MaterialEditText mDescriptionEditText;
@@ -193,6 +199,17 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     // itself. Kept across a rotation only while it is still waiting, for the lock screen. It is
     // cleared before the keypad opens, so a rotated editor never opens it a second time
     private boolean mOpenCalculatorOnResume;
+
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable mFillCategoryFromRules = new Runnable() {
+
+        @Override
+        public void run() {
+            fillCategoryFromRules();
+        }
+
+    };
 
     private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
 
@@ -969,8 +986,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         mPartMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_PART_MONEY_PICKER, null, 0L);
         mSplitPartsEditor.attach(mRules, mMoneyPicker, mCategoryPicker, mPartCategoryPicker, mPartMoneyPicker);
         // here and not with the other listeners, because this one reaches the category picker and
-        // the pickers are built above. A focus listener and not a text watcher, so the lookup runs
-        // once the user has finished typing instead of once per character
+        // the pickers are built above.
         mDescriptionEditText.setOnFocusChangeListener(new View.OnFocusChangeListener() {
 
             @Override
@@ -978,6 +994,25 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                 if (!hasFocus) {
                     fillCategoryFromRules();
                 }
+            }
+
+        });
+        mDescriptionEditText.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                mHandler.removeCallbacks(mFillCategoryFromRules);
+                mHandler.postDelayed(mFillCategoryFromRules, RULE_FILL_DELAY_MILLIS);
             }
 
         });
@@ -1125,6 +1160,13 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         outState.putBoolean(SS_OPEN_CALCULATOR, mOpenCalculatorOnResume);
         outState.putBoolean(SS_CATEGORY_FILLED_BY_RULE, mCategoryFilledByRule);
         mSplitPartsEditor.saveState(outState);
+        mHandler.removeCallbacks(mFillCategoryFromRules);
+    }
+
+    @Override
+    protected void onDestroy() {
+        mHandler.removeCallbacks(mFillCategoryFromRules);
+        super.onDestroy();
     }
 
     private void readParts(ContentResolver contentResolver, Uri uri) {
