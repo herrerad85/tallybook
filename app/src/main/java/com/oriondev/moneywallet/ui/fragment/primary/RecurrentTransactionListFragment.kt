@@ -17,86 +17,78 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.app.Activity;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.RecurrentTransactionCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.RecurrentTransactionCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.CursorListFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 04/11/18.
  */
-public class RecurrentTransactionListFragment extends CursorListFragment implements RecurrentTransactionCursorAdapter.ActionListener {
+class RecurrentTransactionListFragment : CursorListFragment(), RecurrentTransactionCursorAdapter.ActionListener {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_recurrence_found);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_recurrence_found)
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new RecurrentTransactionCursorAdapter(this);
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return RecurrentTransactionCursorAdapter(this)
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, @Nullable Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS;
-            String selection;
-            String[] arguments;
-            long currentWallet = PreferenceManager.getCurrentWallet();
+            val uri: Uri = DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS
+            val selection: String
+            val arguments: Array<String>?
+            val currentWallet = PreferenceManager.getCurrentWallet()
             if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                selection = Contract.RecurrentTransaction.WALLET_COUNT_IN_TOTAL + " = 1";
-                arguments = null;
+                selection = Contract.RecurrentTransaction.WALLET_COUNT_IN_TOTAL + " = 1"
+                arguments = null
             } else {
-                selection = Contract.RecurrentTransaction.WALLET_ID + " = ?";
-                arguments = new String[] {String.valueOf(currentWallet)};
+                selection = Contract.RecurrentTransaction.WALLET_ID + " = ?"
+                arguments = arrayOf(currentWallet.toString())
             }
-            String sortOrder = Contract.RecurrentTransaction.NEXT_OCCURRENCE + " IS NULL OR DATETIME(" + Contract.RecurrentTransaction.NEXT_OCCURRENCE + ") < DATETIME('now', 'localtime'), " + Contract.RecurrentTransaction.NEXT_OCCURRENCE + " ASC";
-            return new CursorLoader(activity, uri, null, selection, arguments, sortOrder);
+            val sortOrder = Contract.RecurrentTransaction.NEXT_OCCURRENCE + " IS NULL OR DATETIME(" + Contract.RecurrentTransaction.NEXT_OCCURRENCE + ") < DATETIME('now', 'localtime'), " + Contract.RecurrentTransaction.NEXT_OCCURRENCE + " ASC"
+            return CursorLoader(activity, uri, null, selection, arguments, sortOrder)
         } else {
-            throw new IllegalStateException("Activity is null");
+            throw IllegalStateException("Activity is null")
         }
     }
 
-    @Override
-    public void onRecurrentTransactionClick(long id) {
-        Activity activity = getActivity();
+    override fun onRecurrentTransactionClick(id: Long) {
+        val activity: Activity? = activity
         if (activity != null) {
-            Intent intent = new Intent(LocalAction.ACTION_ITEM_CLICK);
-            intent.putExtra(Message.ITEM_ID, id);
-            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_RECURRENT_TRANSACTION);
-            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent);
+            val intent = Intent(LocalAction.ACTION_ITEM_CLICK)
+            intent.putExtra(Message.ITEM_ID, id)
+            intent.putExtra(Message.ITEM_TYPE, Message.TYPE_RECURRENT_TRANSACTION)
+            LocalBroadcastManager.getInstance(activity).sendBroadcast(intent)
         }
     }
 
-    @Override
-    protected boolean shouldRefreshOnCurrentWalletChange() {
+    override fun shouldRefreshOnCurrentWalletChange(): Boolean {
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true;
+        return true
     }
 }
