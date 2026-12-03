@@ -17,45 +17,42 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
 /**
  * Created by andrea on 09/02/18.
  */
-public abstract class MultiPanelAppBarFragment extends MultiPanelFragment {
+abstract class MultiPanelAppBarFragment : MultiPanelFragment() {
 
-    private ViewGroup mAppBarContainer;
-    private ViewGroup mLeftAppBarContainer;
+    private var mAppBarContainer: ViewGroup? = null
+    private var mLeftAppBarContainer: ViewGroup? = null
 
-    @Override
-    protected View onInflateRootLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_multi_panel_appbar, container, false);
+    override fun onInflateRootLayout(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        return inflater.inflate(R.layout.fragment_multi_panel_appbar, container, false)
     }
 
-    protected void onSetupRootLayout(View view) {
-        super.onSetupRootLayout(view);
-        mAppBarContainer = view.findViewById(R.id.primary_app_bar_container);
-        mLeftAppBarContainer = view.findViewById(R.id.left_primary_app_bar_container);
+    override fun onSetupRootLayout(view: View) {
+        super.onSetupRootLayout(view)
+        mAppBarContainer = view.findViewById(R.id.primary_app_bar_container)
+        mLeftAppBarContainer = view.findViewById(R.id.left_primary_app_bar_container)
     }
 
-    protected void onConfigureRootLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        ViewGroup appBarContainer = mLeftAppBarContainer != null ? mLeftAppBarContainer : mAppBarContainer;
-        onCreatePrimaryAppBar(inflater, appBarContainer, savedInstanceState);
-        super.onConfigureRootLayout(inflater, container, savedInstanceState);
+    override fun onConfigureRootLayout(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?) {
+        val appBarContainer = if (mLeftAppBarContainer != null) mLeftAppBarContainer else mAppBarContainer
+        onCreatePrimaryAppBar(inflater, appBarContainer!!, savedInstanceState)
+        super.onConfigureRootLayout(inflater, container, savedInstanceState)
     }
 
-    protected abstract void onCreatePrimaryAppBar(LayoutInflater inflater, @NonNull ViewGroup primaryAppBar, @Nullable Bundle savedInstanceState);
+    protected abstract fun onCreatePrimaryAppBar(inflater: LayoutInflater, primaryAppBar: ViewGroup, savedInstanceState: Bundle?)
 
-    protected abstract void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState);
+    abstract override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?)
 
-    protected abstract void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState);
+    abstract override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?)
 }
