@@ -77,7 +77,7 @@ class OverviewSettingPicker : Fragment(), OverviewSettingDialog.Callback {
             val endDate: Date?
             val calendar = Calendar.getInstance()
             calendar.setFirstDayOfWeek(Calendar.SUNDAY)
-            val groupType = PreferenceManager.getCurrentGroupType()
+            val groupType = PreferenceManager.getOverviewGroupType()
             when (groupType!!) {
                 Group.DAILY -> {
                     // we consider the current week
@@ -122,7 +122,7 @@ class OverviewSettingPicker : Fragment(), OverviewSettingDialog.Callback {
                     endDate = calendar.getTime()
                 }
             }
-            mOverviewSetting = OverviewSetting(startDate, endDate, groupType, OverviewSetting.CashFlow.NET_INCOMES)
+            mOverviewSetting = OverviewSetting(startDate, endDate, groupType, PreferenceManager.getOverviewCashFlow())
         }
         mOverviewSettingDialog = childFragmentManager.findFragmentByTag(getDialogTag()) as OverviewSettingDialog?
         if (mOverviewSettingDialog == null) {
@@ -164,6 +164,16 @@ class OverviewSettingPicker : Fragment(), OverviewSettingDialog.Callback {
 
     override fun onOverviewSettingChanged(overviewSetting: OverviewSetting?) {
         mOverviewSetting = overviewSetting
+        if (overviewSetting != null) {
+            val groupType = overviewSetting.getGroupType()
+            if (groupType != null) {
+                PreferenceManager.setOverviewGroupType(groupType)
+                val cashFlow = overviewSetting.getCashFlow()
+                if (overviewSetting.getType() == OverviewSetting.Type.CASH_FLOW && cashFlow != null) {
+                    PreferenceManager.setOverviewCashFlow(cashFlow)
+                }
+            }
+        }
         fireCallbackSafely()
     }
 

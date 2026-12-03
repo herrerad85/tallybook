@@ -34,6 +34,7 @@ import com.oriondev.moneywallet.broadcast.DailyBroadcastReceiver;
 import com.oriondev.moneywallet.broadcast.LocalAction;
 import com.oriondev.moneywallet.model.Group;
 import com.oriondev.moneywallet.model.LockMode;
+import com.oriondev.moneywallet.model.OverviewSetting;
 import com.oriondev.moneywallet.ui.widget.WalletWidgetObserver;
 
 import java.util.Calendar;
@@ -72,6 +73,8 @@ public class PreferenceManager {
     private static final String FIRST_DAY_OF_WEEK = "first_day_of_week";
     private static final String FIRST_DAY_OF_MONTH = "first_day_of_month";
     private static final String GROUP_TYPE = "group_type";
+    private static final String OVERVIEW_GROUP_TYPE = "overview_group_type";
+    private static final String OVERVIEW_CASH_FLOW = "overview_cash_flow";
     private static final String EXCHANGE_RATE_SERVICE = "exchange_rate_service";
     private static final String EXCHANGE_RATE_LAST_UPDATE = "exchange_rate_last_update";
     private static final String DAILY_REMINDER = "daily_reminder";
@@ -293,6 +296,14 @@ public class PreferenceManager {
         mPreferences.edit().putInt(GROUP_TYPE, groupType.getType()).apply();
     }
 
+    public static void setOverviewGroupType(Group groupType) {
+        mPreferences.edit().putInt(OVERVIEW_GROUP_TYPE, groupType.getType()).apply();
+    }
+
+    public static void setOverviewCashFlow(OverviewSetting.CashFlow cashFlow) {
+        mPreferences.edit().putString(OVERVIEW_CASH_FLOW, cashFlow.name()).apply();
+    }
+
     public static void setCurrentIncomeColor(int color) {
         mPreferences.edit().putInt(COLOR_INCOME, color).apply();
     }
@@ -454,6 +465,24 @@ public class PreferenceManager {
             index = GROUP_TYPE_MONTHLY;
         }
         return Group.fromType(index);
+    }
+
+    public static Group getOverviewGroupType() {
+        int index = mPreferences.getInt(OVERVIEW_GROUP_TYPE, -1);
+        if (index < GROUP_TYPE_DAILY || index > GROUP_TYPE_YEARLY) {
+            return getCurrentGroupType();
+        }
+        return Group.fromType(index);
+    }
+
+    public static OverviewSetting.CashFlow getOverviewCashFlow() {
+        String name = mPreferences.getString(OVERVIEW_CASH_FLOW, null);
+        for (OverviewSetting.CashFlow cashFlow : OverviewSetting.CashFlow.values()) {
+            if (cashFlow.name().equals(name)) {
+                return cashFlow;
+            }
+        }
+        return OverviewSetting.CashFlow.NET_INCOMES;
     }
 
     public static int getDefaultColorIncome() {
