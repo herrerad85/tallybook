@@ -66,6 +66,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider;
 import com.oriondev.moneywallet.storage.database.SQLiteDataException;
 import com.oriondev.moneywallet.storage.database.TransactionContentValuesBuilder;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
+import com.oriondev.moneywallet.suggestion.DescriptionSuggestionPopup;
 import com.oriondev.moneywallet.ui.view.AttachmentView;
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
 import com.oriondev.moneywallet.ui.view.text.Validator;
@@ -189,6 +190,8 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     private MoneyPicker mPartMoneyPicker;
 
     private SplitPartsEditor mSplitPartsEditor;
+
+    private DescriptionSuggestionPopup mDescriptionSuggestionPopup;
 
     private TransactionEditorRules mRules = new TransactionEditorRules();
 
@@ -993,7 +996,17 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             public void onFocusChange(View view, boolean hasFocus) {
                 if (!hasFocus) {
                     fillCategoryFromRules();
+                    mDescriptionSuggestionPopup.dismiss();
                 }
+            }
+
+        });
+        mDescriptionSuggestionPopup = new DescriptionSuggestionPopup(this, mDescriptionEditText, new Runnable() {
+
+            @Override
+            public void run() {
+                mHandler.removeCallbacks(mFillCategoryFromRules);
+                fillCategoryFromRules();
             }
 
         });
@@ -1013,6 +1026,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             public void afterTextChanged(Editable s) {
                 mHandler.removeCallbacks(mFillCategoryFromRules);
                 mHandler.postDelayed(mFillCategoryFromRules, RULE_FILL_DELAY_MILLIS);
+                mDescriptionSuggestionPopup.onTextChanged(s);
             }
 
         });
@@ -1034,6 +1048,9 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             onFieldsFilled();
         } else {
             mCategoryFilledByRule = savedInstanceState.getBoolean(SS_CATEGORY_FILLED_BY_RULE);
+        }
+        if (mRules.getType() != TYPE_DEBT && mRules.getType() != TYPE_SAVING) {
+            mDescriptionSuggestionPopup.start();
         }
     }
 
@@ -1161,11 +1178,15 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         outState.putBoolean(SS_CATEGORY_FILLED_BY_RULE, mCategoryFilledByRule);
         mSplitPartsEditor.saveState(outState);
         mHandler.removeCallbacks(mFillCategoryFromRules);
+        mDescriptionSuggestionPopup.dismiss();
     }
 
     @Override
     protected void onDestroy() {
         mHandler.removeCallbacks(mFillCategoryFromRules);
+        if (mDescriptionSuggestionPopup != null) {
+            mDescriptionSuggestionPopup.release();
+        }
         super.onDestroy();
     }
 

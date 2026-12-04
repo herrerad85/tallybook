@@ -69,6 +69,13 @@ public class DataContentProvider extends ContentProvider {
     public static final Uri CONTENT_CATEGORY_RULES = Uri.parse("content://" + AUTHORITY + "/category_rules");
     public static final Uri CONTENT_ATTACHMENTS = Uri.parse("content://" + AUTHORITY + "/attachments");
     /**
+     * One row per description plain transactions were saved with, carrying
+     * {@link Contract.Transaction#DESCRIPTION}, {@link Contract.Transaction#DESCRIPTION_COUNT} and
+     * {@link Contract.Transaction#DESCRIPTION_LAST_DATE}. Projection, selection and sort order
+     * are ignored.
+     */
+    public static final Uri CONTENT_TRANSACTION_DESCRIPTIONS = Uri.parse("content://" + AUTHORITY + "/transactions/descriptions");
+    /**
      * One row per category a transaction's money falls under, a split transaction giving one per
      * part and one for what is left under its main category. Same columns as
      * {@link #CONTENT_TRANSACTIONS} plus {@link Contract.Transaction#LINE_ID}.
@@ -176,6 +183,7 @@ public class DataContentProvider extends ContentProvider {
     private static final int CATEGORY_LINE_DELETED_LIST = 62;
     private static final int TRANSACTION_DELETED_ITEM = 63;
     private static final int TRANSFER_DELETED_ITEM = 64;
+    private static final int TRANSACTION_DESCRIPTION_LIST = 65;
 
     private static final UriMatcher mUriMatcher = createUriMatcher();
 
@@ -247,6 +255,7 @@ public class DataContentProvider extends ContentProvider {
         matcher.addURI(AUTHORITY, "category_lines/deleted", CATEGORY_LINE_DELETED_LIST);
         matcher.addURI(AUTHORITY, "transactions/deleted/#", TRANSACTION_DELETED_ITEM);
         matcher.addURI(AUTHORITY, "transfers/deleted/#", TRANSFER_DELETED_ITEM);
+        matcher.addURI(AUTHORITY, "transactions/descriptions", TRANSACTION_DESCRIPTION_LIST);
         return matcher;
     }
 
@@ -465,6 +474,9 @@ public class DataContentProvider extends ContentProvider {
             case DELETED_LIST:
                 cursor = new MultiUriCursorWrapper(db().getDeletedItems(projection, selection, selectionArgs, sortOrder));
                 break;
+            case TRANSACTION_DESCRIPTION_LIST:
+                cursor = new MultiUriCursorWrapper(db().getTransactionDescriptions());
+                break;
         }
         if (cursor != null) {
             cursor.setNotificationUri(getContentResolver(), CONTENT_ALL);
@@ -583,6 +595,8 @@ public class DataContentProvider extends ContentProvider {
             case TRANSACTION_DELETED_LIST:
             case CATEGORY_LINE_DELETED_LIST:
                 return "vnd.android.cursor.dir/vnd.com.oriondev.moneywallet.storage.transaction";
+            case TRANSACTION_DESCRIPTION_LIST:
+                return "vnd.android.cursor.dir/vnd.com.oriondev.moneywallet.storage.transaction.description";
         }
         return null;
     }
