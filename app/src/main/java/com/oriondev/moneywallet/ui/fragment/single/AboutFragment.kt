@@ -17,260 +17,254 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.single;
+package com.oriondev.moneywallet.ui.fragment.single
 
-import android.content.ActivityNotFoundException;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.DialogInterface
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import androidx.annotation.NonNull;
-import android.content.Intent;
-import android.graphics.PorterDuff;
-import android.net.Uri;
-import androidx.fragment.app.FragmentManager;
+import android.content.Intent
+import android.graphics.PorterDuff
+import android.net.Uri
+import androidx.fragment.app.FragmentManager
 
-import com.danielstone.materialaboutlibrary.MaterialAboutFragment;
-import com.danielstone.materialaboutlibrary.holders.MaterialAboutItemViewHolder;
-import com.danielstone.materialaboutlibrary.items.MaterialAboutActionItem;
-import com.danielstone.materialaboutlibrary.items.MaterialAboutItem;
-import com.danielstone.materialaboutlibrary.items.MaterialAboutItemOnClickAction;
-import com.danielstone.materialaboutlibrary.items.MaterialAboutTitleItem;
-import com.danielstone.materialaboutlibrary.model.MaterialAboutCard;
-import com.danielstone.materialaboutlibrary.model.MaterialAboutList;
-import com.danielstone.materialaboutlibrary.util.DefaultViewTypeManager;
-import com.danielstone.materialaboutlibrary.util.ViewTypeManager;
-import com.oriondev.moneywallet.BuildConfig;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.License;
-import com.oriondev.moneywallet.ui.fragment.dialog.ChangeLogDialog;
-import com.oriondev.moneywallet.ui.fragment.dialog.LicenseDialog;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.BugReport;
-import com.oriondev.moneywallet.utils.SystemBars;
+import com.danielstone.materialaboutlibrary.MaterialAboutFragment
+import com.danielstone.materialaboutlibrary.holders.MaterialAboutItemViewHolder
+import com.danielstone.materialaboutlibrary.items.MaterialAboutActionItem
+import com.danielstone.materialaboutlibrary.items.MaterialAboutItem
+import com.danielstone.materialaboutlibrary.items.MaterialAboutItemOnClickAction
+import com.danielstone.materialaboutlibrary.items.MaterialAboutTitleItem
+import com.danielstone.materialaboutlibrary.model.MaterialAboutCard
+import com.danielstone.materialaboutlibrary.model.MaterialAboutList
+import com.danielstone.materialaboutlibrary.util.DefaultViewTypeManager
+import com.danielstone.materialaboutlibrary.util.ViewTypeManager
+import com.oriondev.moneywallet.BuildConfig
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.License
+import com.oriondev.moneywallet.ui.fragment.dialog.ChangeLogDialog
+import com.oriondev.moneywallet.ui.fragment.dialog.LicenseDialog
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.BugReport
+import com.oriondev.moneywallet.utils.SystemBars
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.BufferedReader
+import java.io.InputStream
+import java.io.InputStreamReader
 
 /**
  * Created by andrea on 31/03/18.
  */
-public class AboutFragment extends MaterialAboutFragment {
+class AboutFragment : MaterialAboutFragment() {
 
-    private static final String TAG_CHANGE_LOG = "AboutFragment::Tag::ChangeLogDialog";
-    private static final String TAG_LICENSE = "AboutFragment::Tag::LicenseDialog";
+    companion object {
+
+        private const val TAG_CHANGE_LOG = "AboutFragment::Tag::ChangeLogDialog"
+        private const val TAG_LICENSE = "AboutFragment::Tag::LicenseDialog"
+    }
 
     /**
      * The list on this screen is built by the about library, not by a layout of ours, so it is
      * reached through the library's own id once the view exists. Without this its last card sits
      * under the navigation bar.
      */
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = super.onCreateView(inflater, container, savedInstanceState);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        val view: View? = super.onCreateView(inflater, container, savedInstanceState)
         if (view != null) {
             SystemBars.pad(view.findViewById(com.danielstone.materialaboutlibrary.R.id.mal_recyclerview),
-                    false, getResources().getBoolean(R.bool.panel_fills_window), true);
+                    false, resources.getBoolean(R.bool.panel_fills_window), true)
         }
-        return view;
+        return view
     }
 
-    @Override
-    protected MaterialAboutList getMaterialAboutList(Context context) {
+    override fun getMaterialAboutList(context: Context?): MaterialAboutList? {
         try {
-            StringBuilder jsonBuilder = new StringBuilder();
-            InputStream inputStream = context.getAssets().open("resources/about.json");
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                jsonBuilder.append(line);
+            val jsonBuilder = StringBuilder()
+            val inputStream: InputStream = (context as Context).assets.open("resources/about.json")
+            val bufferedReader = BufferedReader(InputStreamReader(inputStream))
+            while (true) {
+                val line: String = bufferedReader.readLine() ?: break
+                jsonBuilder.append(line)
             }
-            JSONObject aboutObj = new JSONObject(jsonBuilder.toString());
-            return generateAboutScreen(context, aboutObj);
-        } catch (Exception e) {
-            e.printStackTrace();
+            val aboutObj = JSONObject(jsonBuilder.toString())
+            return generateAboutScreen(context, aboutObj)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-        return null;
+        return null
     }
 
-    private MaterialAboutList generateAboutScreen(final Context context, final JSONObject aboutObj) throws JSONException {
-        MaterialAboutList.Builder screenBuilder = new MaterialAboutList.Builder();
+    @Throws(JSONException::class)
+    private fun generateAboutScreen(context: Context, aboutObj: JSONObject): MaterialAboutList {
+        val screenBuilder = MaterialAboutList.Builder()
         // the main card contains static information about the project
         screenBuilder.addCard(createThemedAboutCard()
-                .addItem(new MaterialAboutActionItem.Builder()
+                .addItem(MaterialAboutActionItem.Builder()
                         .icon(R.drawable.ic_restore_black_24dp)
                         .text(R.string.about_hint_version)
                         .subText(BuildConfig.VERSION_NAME)
                         .build()
                 )
-                .addItem(new MaterialAboutActionItem.Builder()
+                .addItem(MaterialAboutActionItem.Builder()
                         .icon(R.drawable.ic_track_changes_black_24dp)
                         .text(R.string.about_hint_changelog)
-                        .setOnClickAction(new MaterialAboutItemOnClickAction() {
+                        .setOnClickAction(object : MaterialAboutItemOnClickAction {
 
-                            @Override
-                            public void onClick() {
-                                FragmentManager fragmentManager = getChildFragmentManager();
-                                ChangeLogDialog.showSafely(fragmentManager, TAG_CHANGE_LOG);
+                            override fun onClick() {
+                                val fragmentManager: FragmentManager = childFragmentManager
+                                ChangeLogDialog.showSafely(fragmentManager, TAG_CHANGE_LOG)
                             }
 
                         })
                         .build()
                 )
-                .addItem(new MaterialAboutActionItem.Builder()
+                .addItem(MaterialAboutActionItem.Builder()
                         .icon(R.drawable.ic_star_black_24dp)
                         .text(R.string.about_hint_rate_app)
-                        .setOnClickAction(new MaterialAboutItemOnClickAction() {
+                        .setOnClickAction(object : MaterialAboutItemOnClickAction {
 
-                            @Override
-                            public void onClick() {
-                                Uri uri = Uri.parse("market://details?id=" + context.getPackageName());
-                                Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                            override fun onClick() {
+                                val uri = Uri.parse("market://details?id=" + context.packageName)
+                                val intent = Intent(Intent.ACTION_VIEW, uri)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                                 try {
-                                    startActivity(intent);
-                                } catch (ActivityNotFoundException e) {
-                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("http://play.google.com/store/apps/details?id=" + context.getPackageName())));
+                                    startActivity(intent)
+                                } catch (e: ActivityNotFoundException) {
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://play.google.com/store/apps/details?id=" + context.packageName)))
                                 }
                             }
 
                         })
                         .build()
                 )
-                .addItem(new MaterialAboutActionItem.Builder()
+                .addItem(MaterialAboutActionItem.Builder()
                         .icon(R.drawable.ic_library_books_black_24dp)
                         .text(R.string.about_hint_open_source_libraries)
-                        .setOnClickAction(new MaterialAboutItemOnClickAction() {
+                        .setOnClickAction(object : MaterialAboutItemOnClickAction {
 
-                            @Override
-                            public void onClick() {
-                                FragmentManager fragmentManager = getChildFragmentManager();
-                                LicenseDialog.showSafely(fragmentManager, TAG_LICENSE, new LicenseDialog.Callback() {
+                            override fun onClick() {
+                                val fragmentManager: FragmentManager = childFragmentManager
+                                LicenseDialog.showSafely(fragmentManager, TAG_LICENSE, object : LicenseDialog.Callback {
 
-                                    @Override
-                                    public void onLicenseClick(License license) {
+                                    override fun onLicenseClick(license: License) {
                                         try {
-                                            Uri uri = Uri.parse(license.getUrl());
-                                            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                                        } catch (ActivityNotFoundException ignore) {}
+                                            val uri = Uri.parse(license.getUrl())
+                                            startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                        } catch (ignore: ActivityNotFoundException) {}
                                     }
 
-                                });
+                                })
                             }
 
                         })
                         .build()
                 )
-                .addItem(new MaterialAboutActionItem.Builder()
+                .addItem(MaterialAboutActionItem.Builder()
                         .icon(R.drawable.ic_bug_report_black_24dp)
                         .text(R.string.about_hint_report_bug)
-                        .setOnClickAction(new MaterialAboutItemOnClickAction() {
+                        .setOnClickAction(object : MaterialAboutItemOnClickAction {
 
-                            @Override
-                            public void onClick() {
+                            override fun onClick() {
                                 try {
-                                    JSONObject repositoryObj = aboutObj.getJSONObject("repository");
-                                    Uri uri = BugReport.newIssueUri(repositoryObj.getString("issue_url"));
+                                    val repositoryObj = aboutObj.getJSONObject("repository")
+                                    val uri = BugReport.newIssueUri(repositoryObj.getString("issue_url"))
                                     ThemedDialog.buildMaterialDialog(context)
                                             .setTitle(R.string.about_hint_report_bug)
                                             .setMessage(getString(R.string.message_report_bug) + "\n\n" + uri.getQueryParameter("body"))
-                                            .setPositiveButton(R.string.action_open, new DialogInterface.OnClickListener() {
+                                            .setPositiveButton(R.string.action_open, object : DialogInterface.OnClickListener {
 
-                                                @Override
-                                                public void onClick(DialogInterface dialog, int which) {
+                                                override fun onClick(dialog: DialogInterface?, which: Int) {
                                                     try {
-                                                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                                                    } catch (ActivityNotFoundException ignore) {}
+                                                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                                    } catch (ignore: ActivityNotFoundException) {}
                                                 }
 
                                             })
                                             .setNegativeButton(android.R.string.cancel, null)
-                                            .show();
-                                } catch (JSONException ignore) {}
+                                            .show()
+                                } catch (ignore: JSONException) {}
                             }
 
                         })
                         .build()
                 )
-                .build());
+                .build())
         // now we have to iterate the other info object and build all the other cards
-        JSONArray otherInfo = aboutObj.getJSONArray("other_info");
+        val otherInfo: JSONArray? = aboutObj.getJSONArray("other_info")
         if (otherInfo != null) {
-            for (int i = 0; i < otherInfo.length(); i++) {
-                MaterialAboutCard.Builder cardBuilder = createThemedAboutCard();
-                JSONObject infoObj = otherInfo.getJSONObject(i);
-                String nameRes = infoObj.getString("name_resource");
-                cardBuilder.title(getStringByResource(context, nameRes));
-                JSONArray itemArray = infoObj.getJSONArray("items");
-                for (int j = 0; j < itemArray.length(); j++) {
-                    MaterialAboutActionItem.Builder itemBuilder = new MaterialAboutActionItem.Builder();
-                    JSONObject itemObj = itemArray.getJSONObject(j);
+            for (i in 0 until otherInfo.length()) {
+                val cardBuilder = createThemedAboutCard()
+                val infoObj = otherInfo.getJSONObject(i)
+                val nameRes = infoObj.getString("name_resource")
+                cardBuilder.title(getStringByResource(context, nameRes))
+                val itemArray = infoObj.getJSONArray("items")
+                for (j in 0 until itemArray.length()) {
+                    val itemBuilder = MaterialAboutActionItem.Builder()
+                    val itemObj = itemArray.getJSONObject(j)
                     if (itemObj.has("icon")) {
-                        String iconRes = itemObj.getString("icon");
-                        itemBuilder.icon(getIconResourceId(context, iconRes));
+                        val iconRes = itemObj.getString("icon")
+                        itemBuilder.icon(getIconResourceId(context, iconRes))
                     }
                     if (itemObj.has("title")) {
-                        String text = itemObj.getString("title");
-                        itemBuilder.text(text);
+                        val text = itemObj.getString("title")
+                        itemBuilder.text(text)
                     } else if (itemObj.has("title_resource")) {
-                        String textRes = itemObj.getString("title_resource");
-                        itemBuilder.text(getStringByResource(context, textRes));
+                        val textRes = itemObj.getString("title_resource")
+                        itemBuilder.text(getStringByResource(context, textRes))
                     }
                     if (itemObj.has("subtitle")) {
-                        String subtext = itemObj.getString("subtitle");
-                        itemBuilder.subText(subtext);
+                        val subtext = itemObj.getString("subtitle")
+                        itemBuilder.subText(subtext)
                     } else if (itemObj.has("subtitle_resource")) {
-                        String subtextRes = itemObj.getString("subtitle_resource");
-                        itemBuilder.subText(getStringByResource(context, subtextRes));
+                        val subtextRes = itemObj.getString("subtitle_resource")
+                        itemBuilder.subText(getStringByResource(context, subtextRes))
                     }
                     if (itemObj.has("link")) {
-                        final String url = itemObj.getString("link");
-                        itemBuilder.setOnClickAction(new MaterialAboutItemOnClickAction() {
+                        val url = itemObj.getString("link")
+                        itemBuilder.setOnClickAction(object : MaterialAboutItemOnClickAction {
 
-                            @Override
-                            public void onClick() {
+                            override fun onClick() {
                                 try {
-                                    Uri uri = Uri.parse(url);
-                                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                                } catch (ActivityNotFoundException ignore) {}
+                                    val uri = Uri.parse(url)
+                                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                } catch (ignore: ActivityNotFoundException) {}
                             }
 
-                        });
+                        })
                     }
-                    cardBuilder.addItem(itemBuilder.build());
+                    cardBuilder.addItem(itemBuilder.build())
                 }
-                screenBuilder.addCard(cardBuilder.build());
+                screenBuilder.addCard(cardBuilder.build())
             }
         }
-        return screenBuilder.build();
+        return screenBuilder.build()
     }
 
-    private int getIconResourceId(Context context, String resource) {
-        String packageName = context.getPackageName();
-        return context.getResources().getIdentifier(resource, "drawable", packageName);
+    private fun getIconResourceId(context: Context, resource: String?): Int {
+        val packageName = context.packageName
+        return context.resources.getIdentifier(resource, "drawable", packageName)
     }
 
-    private String getStringByResource(Context context, String resource) {
-        String packageName = context.getPackageName();
-        int resId = context.getResources().getIdentifier(resource, "string", packageName);
-        return resId > 0 ? context.getString(resId) : null;
+    private fun getStringByResource(context: Context, resource: String?): String? {
+        val packageName = context.packageName
+        val resId = context.resources.getIdentifier(resource, "string", packageName)
+        return if (resId > 0) context.getString(resId) else null
     }
 
-    private MaterialAboutCard.Builder createThemedAboutCard() {
-        ITheme theme = ThemeEngine.getTheme();
-        return new MaterialAboutCard.Builder()
-                .cardColor(theme.getColorCardBackground())
-                .titleColor(theme.getTextColorPrimary());
+    private fun createThemedAboutCard(): MaterialAboutCard.Builder {
+        val theme: ITheme = ThemeEngine.getTheme()
+        return MaterialAboutCard.Builder()
+                .cardColor(theme.colorCardBackground)
+                .titleColor(theme.textColorPrimary)
     }
 
     /**
@@ -279,31 +273,31 @@ public class AboutFragment extends MaterialAboutFragment {
      * adapter to manage the layout of internal items.
      * @return a custom implementation of the ViewTypeManager that handle the theme application.
      */
-    protected ViewTypeManager getViewTypeManager() {
-        return new ThemedViewTypeManager();
+    override fun getViewTypeManager(): ViewTypeManager {
+        return ThemedViewTypeManager()
     }
 
     /**
      * This class is a custom implementation of the DefaultViewTypeManager and let the ThemeEngine
      * to directly apply the theme to the view holder items.
      */
-    private class ThemedViewTypeManager extends DefaultViewTypeManager {
+    private inner class ThemedViewTypeManager : DefaultViewTypeManager() {
 
-        @Override
-        public void setupItem(int itemType, MaterialAboutItemViewHolder holder, MaterialAboutItem item, Context context) {
-            ITheme theme = ThemeEngine.getTheme();
-            switch(itemType) {
-                case 0:
-                    MaterialAboutActionItem.setupItem((MaterialAboutActionItem.MaterialAboutActionItemViewHolder)holder, (MaterialAboutActionItem)item, context);
-                    ((MaterialAboutActionItem.MaterialAboutActionItemViewHolder) holder).text.setTextColor(theme.getTextColorPrimary());
-                    ((MaterialAboutActionItem.MaterialAboutActionItemViewHolder) holder).subText.setTextColor(theme.getTextColorSecondary());
-                    ((MaterialAboutActionItem.MaterialAboutActionItemViewHolder) holder).icon.setColorFilter(theme.getIconColor(), PorterDuff.Mode.SRC_IN);
-                    break;
-                case 1:
-                    MaterialAboutTitleItem.setupItem((MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder)holder, (MaterialAboutTitleItem)item, context);
-                    ((MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder) holder).text.setTextColor(theme.getTextColorPrimary());
-                    ((MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder) holder).desc.setTextColor(theme.getTextColorSecondary());
-                    ((MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder) holder).icon.setColorFilter(theme.getIconColor(), PorterDuff.Mode.SRC_IN);
+        override fun setupItem(itemType: Int, holder: MaterialAboutItemViewHolder?, item: MaterialAboutItem?, context: Context?) {
+            val theme: ITheme = ThemeEngine.getTheme()
+            when (itemType) {
+                0 -> {
+                    MaterialAboutActionItem.setupItem(holder as MaterialAboutActionItem.MaterialAboutActionItemViewHolder?, item as MaterialAboutActionItem?, context)
+                    (holder as MaterialAboutActionItem.MaterialAboutActionItemViewHolder).text.setTextColor(theme.textColorPrimary)
+                    holder.subText.setTextColor(theme.textColorSecondary)
+                    holder.icon.setColorFilter(theme.iconColor, PorterDuff.Mode.SRC_IN)
+                }
+                1 -> {
+                    MaterialAboutTitleItem.setupItem(holder as MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder?, item as MaterialAboutTitleItem?, context)
+                    (holder as MaterialAboutTitleItem.MaterialAboutTitleItemViewHolder).text.setTextColor(theme.textColorPrimary)
+                    holder.desc.setTextColor(theme.textColorSecondary)
+                    holder.icon.setColorFilter(theme.iconColor, PorterDuff.Mode.SRC_IN)
+                }
             }
 
         }
