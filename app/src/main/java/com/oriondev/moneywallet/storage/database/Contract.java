@@ -132,6 +132,13 @@ public class Contract {
          * line, and the split is the part a line comes from, null on the line of the main category.
          */
         public static final String LINE_ID = "transaction_line_id";
+        /**
+         * The number of transactions carrying a description and the newest date among them, read
+         * only from {@link DataContentProvider#CONTENT_TRANSACTION_DESCRIPTIONS} next to
+         * {@link #DESCRIPTION}.
+         */
+        public static final String DESCRIPTION_COUNT = "transaction_description_count";
+        public static final String DESCRIPTION_LAST_DATE = "transaction_description_last_date";
         public static final String SPLIT_ID = Schema.TransactionSplit.ID;
         /**
          * Written with a wallet that moves a transaction across currency decimals, holding the

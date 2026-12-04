@@ -571,6 +571,10 @@
         <item quantity="one">"%d split transaction kept its category, because a split transaction cannot move between income and expense."</item>
         <item quantity="other">"%d split transactions kept their category, because a split transaction cannot move between income and expense."</item>
     </plurals>
+    <plurals name="message_description_suggestions">
+        <item quantity="one">"%d suggestion"</item>
+        <item quantity="other">"%d suggestions"</item>
+    </plurals>
     <string name="title_transactions_selected">"%d selected"</string>
     <string name="description_close_selection">"Close selection"</string>
     <plurals name="description_split_categories">

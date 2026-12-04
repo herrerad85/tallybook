@@ -3432,6 +3432,27 @@ import java.util.function.Supplier;
     }
 
     /**
+     * Every description a plain transaction was saved with, once per stored text, with how many
+     * transactions carry it and the newest date among them. Transfers, debts and savings are left
+     * out, and so are deleted rows and descriptions that are null or only spaces. Texts that differ
+     * only in case, accents or surrounding spaces come back as separate rows.
+     *
+     * @return a cursor with zero or more rows, holding the description, its count and its last
+     *         date.
+     */
+    /*package-local*/ Cursor getTransactionDescriptions() {
+        String query = "SELECT " + Schema.Transaction.DESCRIPTION + " AS " +
+                Contract.Transaction.DESCRIPTION + ", COUNT(*) AS " +
+                Contract.Transaction.DESCRIPTION_COUNT + ", MAX(" + Schema.Transaction.DATE +
+                ") AS " + Contract.Transaction.DESCRIPTION_LAST_DATE + " FROM " +
+                Schema.Transaction.TABLE + " WHERE " + Schema.Transaction.TYPE + " = " +
+                Contract.TransactionType.STANDARD + " AND " + Schema.Transaction.DELETED +
+                " = 0 AND " + Schema.Transaction.DESCRIPTION + " IS NOT NULL AND TRIM(" +
+                Schema.Transaction.DESCRIPTION + ") <> '' GROUP BY " + Schema.Transaction.DESCRIPTION;
+        return getReadableDatabase().rawQuery(query, null);
+    }
+
+    /**
      * The index a new rule is appended at, one past the highest the table holds. Rows flagged
      * deleted count too, so a rule a restored backup brings back cannot collide with one written
      * since.
