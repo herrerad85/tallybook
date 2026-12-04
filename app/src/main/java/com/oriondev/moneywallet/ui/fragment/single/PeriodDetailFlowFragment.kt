@@ -17,180 +17,172 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.single;
+package com.oriondev.moneywallet.ui.fragment.single
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.viewpager.widget.ViewPager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.fragment.app.Fragment
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.viewpager.widget.ViewPager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.PeriodDetailFlowLoader;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.model.PeriodDetailFlowData;
-import com.oriondev.moneywallet.storage.preference.CurrentWalletController;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.TransactionListActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.PieChartViewPagerAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.PeriodDetailFlowAdapter;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.PeriodDetailFlowLoader
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.model.PeriodDetailFlowData
+import com.oriondev.moneywallet.storage.preference.CurrentWalletController
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.TransactionListActivity
+import com.oriondev.moneywallet.ui.adapter.pager.PieChartViewPagerAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.PeriodDetailFlowAdapter
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 01/05/18.
  */
-public class PeriodDetailFlowFragment extends Fragment implements PeriodDetailFlowAdapter.Controller, LoaderManager.LoaderCallbacks<PeriodDetailFlowData>,CurrentWalletController {
+class PeriodDetailFlowFragment : Fragment(), PeriodDetailFlowAdapter.Controller, LoaderManager.LoaderCallbacks<PeriodDetailFlowData>,CurrentWalletController {
 
-    private static final int LOADER_FRAGMENT_DATA = 3648;
+    companion object {
 
-    private static final String ARG_START_DATE = "PeriodDetailFlowFragment::Arguments::StartDate";
-    private static final String ARG_END_DATE = "PeriodDetailFlowFragment::Arguments::EndDate";
-    private static final String ARG_INCOMES = "PeriodDetailFlowFragment::Arguments::Incomes";
+        private const val LOADER_FRAGMENT_DATA = 3648
 
-    private static final String STATE_EXPANDED = "PeriodDetailFlowFragment::State::Expanded";
+        private const val ARG_START_DATE = "PeriodDetailFlowFragment::Arguments::StartDate"
+        private const val ARG_END_DATE = "PeriodDetailFlowFragment::Arguments::EndDate"
+        private const val ARG_INCOMES = "PeriodDetailFlowFragment::Arguments::Incomes"
 
-    public static PeriodDetailFlowFragment newInstance(Date start, Date end, boolean incomes) {
-        Bundle arguments = new Bundle();
-        arguments.putSerializable(ARG_START_DATE, start);
-        arguments.putSerializable(ARG_END_DATE, end);
-        arguments.putBoolean(ARG_INCOMES, incomes);
-        PeriodDetailFlowFragment fragment = new PeriodDetailFlowFragment();
-        fragment.setArguments(arguments);
-        return fragment;
+        private const val STATE_EXPANDED = "PeriodDetailFlowFragment::State::Expanded"
+
+        @JvmStatic
+        fun newInstance(start: Date?, end: Date?, incomes: Boolean): PeriodDetailFlowFragment {
+            val arguments = Bundle()
+            arguments.putSerializable(ARG_START_DATE, start)
+            arguments.putSerializable(ARG_END_DATE, end)
+            arguments.putBoolean(ARG_INCOMES, incomes)
+            val fragment = PeriodDetailFlowFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
-    private TextView mHeaderLeftTextView;
-    private TextView mHeaderRightTextView;
-    private RecyclerView mRecyclerView;
+    private var mHeaderLeftTextView: TextView? = null
+    private var mHeaderRightTextView: TextView? = null
+    private var mRecyclerView: RecyclerView? = null
 
-    private PieChartViewPagerAdapter mPieChartViewPagerAdapter;
-    private View mPieChartViewPagerIndicator;
-    private PeriodDetailFlowAdapter mRecyclerViewAdapter;
+    private var mPieChartViewPagerAdapter: PieChartViewPagerAdapter? = null
+    private var mPieChartViewPagerIndicator: View? = null
+    private var mRecyclerViewAdapter: PeriodDetailFlowAdapter? = null
 
-    private Date mStartDate;
-    private Date mEndDate;
-    private boolean mIncomes;
+    private var mStartDate: Date? = null
+    private var mEndDate: Date? = null
+    private var mIncomes: Boolean = false
 
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
 
-    private BroadcastReceiver mBroadcastReceiver;
+    private var mBroadcastReceiver: BroadcastReceiver? = null
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this)
     }
 
-    @Override
-    public void onDetach() {
-        PreferenceManager.unregisterCurrentWalletObserver(getActivity(), mBroadcastReceiver);
-        super.onDetach();
+    override fun onDetach() {
+        PreferenceManager.unregisterCurrentWalletObserver(activity, mBroadcastReceiver)
+        super.onDetach()
     }
 
-    @Nullable
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_period_detail, container, false);
-        mHeaderLeftTextView = view.findViewById(R.id.left_text_view);
-        mHeaderRightTextView = view.findViewById(R.id.right_text_view);
-        ViewPager pieChartViewPager = view.findViewById(R.id.chart_view_pager);
-        mPieChartViewPagerIndicator = view.findViewById(R.id.view_pager_indicator);
-        mRecyclerView = view.findViewById(R.id.recycler_view);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        val view = inflater.inflate(R.layout.layout_panel_period_detail, container, false)
+        mHeaderLeftTextView = view.findViewById(R.id.left_text_view)
+        mHeaderRightTextView = view.findViewById(R.id.right_text_view)
+        val pieChartViewPager: ViewPager? = view.findViewById(R.id.chart_view_pager)
+        mPieChartViewPagerIndicator = view.findViewById(R.id.view_pager_indicator)
+        mRecyclerView = view.findViewById(R.id.recycler_view)
         // unpack the arguments bundle
-        Bundle arguments = getArguments();
+        val arguments: Bundle? = arguments
         if (arguments != null) {
-            mStartDate = (Date) arguments.getSerializable(ARG_START_DATE);
-            mEndDate = (Date) arguments.getSerializable(ARG_END_DATE);
-            mIncomes = arguments.getBoolean(ARG_INCOMES);
+            mStartDate = arguments.getSerializable(ARG_START_DATE) as Date?
+            mEndDate = arguments.getSerializable(ARG_END_DATE) as Date?
+            mIncomes = arguments.getBoolean(ARG_INCOMES)
         } else {
-            throw new IllegalStateException("The fragment must be initialized using the newInstance() method");
+            throw IllegalStateException("The fragment must be initialized using the newInstance() method")
         }
         // create the adapter
-        mPieChartViewPagerAdapter = new PieChartViewPagerAdapter();
-        pieChartViewPager.setAdapter(mPieChartViewPagerAdapter);
-        mRecyclerViewAdapter = new PeriodDetailFlowAdapter(this, mIncomes);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        mRecyclerView.setNestedScrollingEnabled(false);
-        mRecyclerView.setAdapter(mRecyclerViewAdapter);
+        mPieChartViewPagerAdapter = PieChartViewPagerAdapter()
+        pieChartViewPager!!.adapter = mPieChartViewPagerAdapter
+        mRecyclerViewAdapter = PeriodDetailFlowAdapter(this, mIncomes)
+        mRecyclerView!!.layoutManager = LinearLayoutManager(activity)
+        mRecyclerView!!.isNestedScrollingEnabled = false
+        mRecyclerView!!.adapter = mRecyclerViewAdapter
         // A recreate builds a new adapter, so what the user had open comes back from saved state.
         if (savedInstanceState != null) {
-            long[] expanded = savedInstanceState.getLongArray(STATE_EXPANDED);
+            val expanded: LongArray? = savedInstanceState.getLongArray(STATE_EXPANDED)
             if (expanded != null) {
-                mRecyclerViewAdapter.setExpandedCategories(expanded);
+                mRecyclerViewAdapter!!.setExpandedCategories(expanded)
             }
         }
         // return the view
-        return view;
+        return view
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
         if (mRecyclerViewAdapter != null) {
-            outState.putLongArray(STATE_EXPANDED, mRecyclerViewAdapter.getExpandedCategories());
+            outState.putLongArray(STATE_EXPANDED, mRecyclerViewAdapter!!.getExpandedCategories())
         }
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        mHeaderLeftTextView.setText(mIncomes ? R.string.hint_incomes : R.string.hint_expenses);
-        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        mHeaderLeftTextView!!.setText(if (mIncomes) R.string.hint_incomes else R.string.hint_expenses)
+        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this)
     }
 
-    @Override
-    public void onCategoryClick(long id) {
-        Intent intent = new Intent(getActivity(), TransactionListActivity.class);
-        intent.putExtra(TransactionListActivity.CATEGORY_ID, id);
-        intent.putExtra(TransactionListActivity.START_DATE, mStartDate);
-        intent.putExtra(TransactionListActivity.END_DATE, mEndDate);
-        startActivity(intent);
+    override fun onCategoryClick(id: Long) {
+        val intent = Intent(activity, TransactionListActivity::class.java)
+        intent.putExtra(TransactionListActivity.CATEGORY_ID, id)
+        intent.putExtra(TransactionListActivity.START_DATE, mStartDate)
+        intent.putExtra(TransactionListActivity.END_DATE, mEndDate)
+        startActivity(intent)
     }
 
-    @Override
-    public Loader<PeriodDetailFlowData> onCreateLoader(int id, Bundle args) {
-        return new PeriodDetailFlowLoader(getActivity(), mStartDate, mEndDate, mIncomes);
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<PeriodDetailFlowData> {
+        return PeriodDetailFlowLoader(requireActivity(), mStartDate, mEndDate, mIncomes)
     }
 
-    @Override
-    public void onLoadFinished(Loader<PeriodDetailFlowData> loader, PeriodDetailFlowData data) {
+    override fun onLoadFinished(loader: Loader<PeriodDetailFlowData>, data: PeriodDetailFlowData?) {
         if (data != null) {
             if (mIncomes) {
-                mMoneyFormatter.applyTintedIncome(mHeaderRightTextView, data.getTotalMoney());
+                mMoneyFormatter.applyTintedIncome(mHeaderRightTextView, data.getTotalMoney())
             } else {
-                mMoneyFormatter.applyTintedExpense(mHeaderRightTextView, data.getTotalMoney());
+                mMoneyFormatter.applyTintedExpense(mHeaderRightTextView, data.getTotalMoney())
             }
-            mPieChartViewPagerAdapter.setData(data);
-            mRecyclerViewAdapter.setData(data);
-            mPieChartViewPagerIndicator.setVisibility(data.getChartCount() > 1 ? View.VISIBLE : View.GONE);
-            mRecyclerView.setVisibility(View.VISIBLE);
+            mPieChartViewPagerAdapter!!.setData(data)
+            mRecyclerViewAdapter!!.setData(data)
+            mPieChartViewPagerIndicator!!.visibility = if (data.getChartCount() > 1) View.VISIBLE else View.GONE
+            mRecyclerView!!.visibility = View.VISIBLE
         } else {
-            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, Money.empty());
-            mPieChartViewPagerAdapter.setData(null);
-            mRecyclerViewAdapter.setData(null);
-            mPieChartViewPagerIndicator.setVisibility(View.GONE);
-            mRecyclerView.setVisibility(View.GONE);
+            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, Money.empty())
+            mPieChartViewPagerAdapter!!.setData(null)
+            mRecyclerViewAdapter!!.setData(null)
+            mPieChartViewPagerIndicator!!.visibility = View.GONE
+            mRecyclerView!!.visibility = View.GONE
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<PeriodDetailFlowData> loader) {
+    override fun onLoaderReset(loader: Loader<PeriodDetailFlowData>) {
         // nothing to release
     }
 
-    @Override
-    public void onCurrentWalletChanged(long walletId) {
-        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this);
+    override fun onCurrentWalletChanged(walletId: Long) {
+        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this)
     }
 }
