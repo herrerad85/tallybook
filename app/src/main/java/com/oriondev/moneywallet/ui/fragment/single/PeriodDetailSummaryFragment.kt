@@ -17,172 +17,165 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.single;
+package com.oriondev.moneywallet.ui.fragment.single
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.viewpager.widget.ViewPager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.fragment.app.Fragment
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.viewpager.widget.ViewPager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.PeriodDetailSummaryLoader;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.model.PeriodDetailSummaryData;
-import com.oriondev.moneywallet.model.PeriodMoney;
-import com.oriondev.moneywallet.storage.preference.CurrentWalletController;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.TransactionListActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.BarChartViewPagerAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.PeriodDetailSummaryAdapter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.PeriodDetailSummaryLoader
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.model.PeriodDetailSummaryData
+import com.oriondev.moneywallet.model.PeriodMoney
+import com.oriondev.moneywallet.storage.preference.CurrentWalletController
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.TransactionListActivity
+import com.oriondev.moneywallet.ui.adapter.pager.BarChartViewPagerAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.PeriodDetailSummaryAdapter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 01/05/18.
  */
-public class PeriodDetailSummaryFragment extends Fragment implements PeriodDetailSummaryAdapter.Controller, LoaderManager.LoaderCallbacks<PeriodDetailSummaryData>,CurrentWalletController {
+class PeriodDetailSummaryFragment : Fragment(), PeriodDetailSummaryAdapter.Controller, LoaderManager.LoaderCallbacks<PeriodDetailSummaryData>,CurrentWalletController {
 
-    private static final int LOADER_FRAGMENT_DATA = 3650;
+    companion object {
 
-    private static final String ARG_START_DATE = "PeriodDetailSummaryFragment::Arguments::StartDate";
-    private static final String ARG_END_DATE = "PeriodDetailSummaryFragment::Arguments::EndDate";
+        private const val LOADER_FRAGMENT_DATA = 3650
 
-    public static PeriodDetailSummaryFragment newInstance(Date start, Date end) {
-        Bundle arguments = new Bundle();
-        arguments.putSerializable(ARG_START_DATE, start);
-        arguments.putSerializable(ARG_END_DATE, end);
-        PeriodDetailSummaryFragment fragment = new PeriodDetailSummaryFragment();
-        fragment.setArguments(arguments);
-        return fragment;
+        private const val ARG_START_DATE = "PeriodDetailSummaryFragment::Arguments::StartDate"
+        private const val ARG_END_DATE = "PeriodDetailSummaryFragment::Arguments::EndDate"
+
+        @JvmStatic
+        fun newInstance(start: Date?, end: Date?): PeriodDetailSummaryFragment {
+            val arguments = Bundle()
+            arguments.putSerializable(ARG_START_DATE, start)
+            arguments.putSerializable(ARG_END_DATE, end)
+            val fragment = PeriodDetailSummaryFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
-    private TextView mHeaderLeftTextView;
-    private TextView mHeaderRightTextView;
-    private RecyclerView mRecyclerView;
+    private var mHeaderLeftTextView: TextView? = null
+    private var mHeaderRightTextView: TextView? = null
+    private var mRecyclerView: RecyclerView? = null
 
-    private BarChartViewPagerAdapter mBarChartViewPagerAdapter;
-    private View mChartViewPagerIndicator;
-    private PeriodDetailSummaryAdapter mRecyclerViewAdapter;
+    private var mBarChartViewPagerAdapter: BarChartViewPagerAdapter? = null
+    private var mChartViewPagerIndicator: View? = null
+    private var mRecyclerViewAdapter: PeriodDetailSummaryAdapter? = null
 
-    private Date mStartDate;
-    private Date mEndDate;
+    private var mStartDate: Date? = null
+    private var mEndDate: Date? = null
 
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
 
-    private BroadcastReceiver mBroadcastReceiver;
+    private var mBroadcastReceiver: BroadcastReceiver? = null
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this)
     }
 
-    @Override
-    public void onDetach() {
-        PreferenceManager.unregisterCurrentWalletObserver(getActivity(), mBroadcastReceiver);
-        super.onDetach();
+    override fun onDetach() {
+        PreferenceManager.unregisterCurrentWalletObserver(activity, mBroadcastReceiver)
+        super.onDetach()
     }
 
-    @Nullable
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_period_detail, container, false);
-        mHeaderLeftTextView = view.findViewById(R.id.left_text_view);
-        mHeaderRightTextView = view.findViewById(R.id.right_text_view);
-        ViewPager barChartViewPager = view.findViewById(R.id.chart_view_pager);
-        mChartViewPagerIndicator = view.findViewById(R.id.view_pager_indicator);
-        mRecyclerView = view.findViewById(R.id.recycler_view);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        val view = inflater.inflate(R.layout.layout_panel_period_detail, container, false)
+        mHeaderLeftTextView = view.findViewById(R.id.left_text_view)
+        mHeaderRightTextView = view.findViewById(R.id.right_text_view)
+        val barChartViewPager: ViewPager? = view.findViewById(R.id.chart_view_pager)
+        mChartViewPagerIndicator = view.findViewById(R.id.view_pager_indicator)
+        mRecyclerView = view.findViewById(R.id.recycler_view)
         // unpack the arguments bundle
-        Bundle arguments = getArguments();
+        val arguments: Bundle? = arguments
         if (arguments != null) {
-            mStartDate = (Date) arguments.getSerializable(ARG_START_DATE);
-            mEndDate = (Date) arguments.getSerializable(ARG_END_DATE);
+            mStartDate = arguments.getSerializable(ARG_START_DATE) as Date?
+            mEndDate = arguments.getSerializable(ARG_END_DATE) as Date?
         } else {
-            throw new IllegalStateException("The fragment must be initialized using the newInstance() method");
+            throw IllegalStateException("The fragment must be initialized using the newInstance() method")
         }
         // create the adapter
-        mBarChartViewPagerAdapter = new BarChartViewPagerAdapter();
-        barChartViewPager.setAdapter(mBarChartViewPagerAdapter);
-        mRecyclerViewAdapter = new PeriodDetailSummaryAdapter(this);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        mRecyclerView.setNestedScrollingEnabled(false);
-        mRecyclerView.setAdapter(mRecyclerViewAdapter);
+        mBarChartViewPagerAdapter = BarChartViewPagerAdapter()
+        barChartViewPager!!.adapter = mBarChartViewPagerAdapter
+        mRecyclerViewAdapter = PeriodDetailSummaryAdapter(this)
+        mRecyclerView!!.layoutManager = LinearLayoutManager(activity)
+        mRecyclerView!!.isNestedScrollingEnabled = false
+        mRecyclerView!!.adapter = mRecyclerViewAdapter
         // return the view
-        return view;
+        return view
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        mHeaderLeftTextView.setText(R.string.hint_net_incomes);
-        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        mHeaderLeftTextView!!.setText(R.string.hint_net_incomes)
+        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this)
     }
 
-    @Override
-    public void onPeriodClick(PeriodMoney periodMoney) {
-        Intent intent = new Intent(getActivity(), TransactionListActivity.class);
-        intent.putExtra(TransactionListActivity.START_DATE, periodMoney.getStartDate());
-        intent.putExtra(TransactionListActivity.END_DATE, periodMoney.getEndDate());
-        startActivity(intent);
+    override fun onPeriodClick(periodMoney: PeriodMoney) {
+        val intent = Intent(activity, TransactionListActivity::class.java)
+        intent.putExtra(TransactionListActivity.START_DATE, periodMoney.getStartDate())
+        intent.putExtra(TransactionListActivity.END_DATE, periodMoney.getEndDate())
+        startActivity(intent)
     }
 
-    @Override
-    public Loader<PeriodDetailSummaryData> onCreateLoader(int id, Bundle args) {
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<PeriodDetailSummaryData> {
         // TODO: [low] in future we can let the user choice the group type from the UI
         // but now it is not possible, just calculate which is the better strategy
         // depending on the date range
-        int groupType;
-        int daysBetween = DateUtils.getDaysBetween(mStartDate, mEndDate);
+        val groupType: Int
+        val daysBetween = DateUtils.getDaysBetween(mStartDate, mEndDate)
         if (daysBetween == 0) {
-            groupType = PeriodDetailSummaryLoader.GROUP_BY_HOUR;
+            groupType = PeriodDetailSummaryLoader.GROUP_BY_HOUR
         } else if (daysBetween > 0 && daysBetween <= 7) {
-            groupType = PeriodDetailSummaryLoader.GROUP_BY_DAY;
+            groupType = PeriodDetailSummaryLoader.GROUP_BY_DAY
         } else if (daysBetween > 7 && daysBetween <= 31) {
-            groupType = PeriodDetailSummaryLoader.GROUP_BY_WEEK;
+            groupType = PeriodDetailSummaryLoader.GROUP_BY_WEEK
         } else if (daysBetween > 31 && daysBetween <= 365) {
-            groupType = PeriodDetailSummaryLoader.GROUP_BY_MONTH;
+            groupType = PeriodDetailSummaryLoader.GROUP_BY_MONTH
         } else {
-            groupType = PeriodDetailSummaryLoader.GROUP_BY_YEAR;
+            groupType = PeriodDetailSummaryLoader.GROUP_BY_YEAR
         }
-        return new PeriodDetailSummaryLoader(getActivity(), mStartDate, mEndDate, groupType);
+        return PeriodDetailSummaryLoader(requireActivity(), mStartDate, mEndDate, groupType)
     }
 
-    @Override
-    public void onLoadFinished(Loader<PeriodDetailSummaryData> loader, PeriodDetailSummaryData data) {
+    override fun onLoadFinished(loader: Loader<PeriodDetailSummaryData>, data: PeriodDetailSummaryData?) {
         if (data != null) {
-            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, data.getNetIncomes());
-            mBarChartViewPagerAdapter.setData(data);
-            mRecyclerViewAdapter.setData(data);
-            mChartViewPagerIndicator.setVisibility(data.getChartCount() > 1 ? View.VISIBLE : View.GONE);
-            mRecyclerView.setVisibility(View.VISIBLE);
+            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, data.getNetIncomes())
+            mBarChartViewPagerAdapter!!.setData(data)
+            mRecyclerViewAdapter!!.setData(data)
+            mChartViewPagerIndicator!!.visibility = if (data.getChartCount() > 1) View.VISIBLE else View.GONE
+            mRecyclerView!!.visibility = View.VISIBLE
         } else {
-            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, Money.empty());
-            mBarChartViewPagerAdapter.setData(null);
-            mRecyclerViewAdapter.setData(null);
-            mChartViewPagerIndicator.setVisibility(View.GONE);
-            mRecyclerView.setVisibility(View.GONE);
+            mMoneyFormatter.applyNotTinted(mHeaderRightTextView, Money.empty())
+            mBarChartViewPagerAdapter!!.setData(null)
+            mRecyclerViewAdapter!!.setData(null)
+            mChartViewPagerIndicator!!.visibility = View.GONE
+            mRecyclerView!!.visibility = View.GONE
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<PeriodDetailSummaryData> loader) {
+    override fun onLoaderReset(loader: Loader<PeriodDetailSummaryData>) {
         // nothing to release
     }
 
-    @Override
-    public void onCurrentWalletChanged(long walletId) {
-        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this);
+    override fun onCurrentWalletChanged(walletId: Long) {
+        LoaderManager.getInstance(this).restartLoader(LOADER_FRAGMENT_DATA, null, this)
     }
 }
