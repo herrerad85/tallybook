@@ -58,6 +58,8 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
 
     private static final String SS_QUERY = "CategoryPickerActivity::SavedState::Query";
 
+    private static final int REQUEST_NEW_CATEGORY = 375;
+
     private String mQuery = "";
 
     @Override
@@ -152,9 +154,14 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
     protected void onFloatingActionButtonClick() {
         Intent intent = new Intent(this, NewEditCategoryActivity.class);
         intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
+        String name = mQuery.trim();
+        if (!name.isEmpty()) {
+            intent.putExtra(NewEditCategoryActivity.NAME, name);
+        }
         if (getOnlyType() != null) {
             intent.putExtra(NewEditCategoryActivity.TYPE, getOnlyType());
-            startActivity(intent);
+            intent.putExtra(NewEditCategoryActivity.LOCK_TYPE, true);
+            startActivityForResult(intent, REQUEST_NEW_CATEGORY);
             return;
         }
         switch (getViewPagerPosition()) {
@@ -166,11 +173,26 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
                 intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.EXPENSE);
                 break;
         }
-        startActivity(intent);
+        startActivityForResult(intent, REQUEST_NEW_CATEGORY);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_NEW_CATEGORY) {
+            if (resultCode == RESULT_OK && data != null && data.hasExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID)) {
+                pickCategory(data.getLongExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, 0L), getOnlyType());
+            }
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
     }
 
     @Override
     public void onCategoryClick(long id) {
+        pickCategory(id, null);
+    }
+
+    private void pickCategory(long id, Contract.CategoryType type) {
         ContentResolver contentResolver = getContentResolver();
         Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, id);
         String[] projection = new String[] {
@@ -192,6 +214,9 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
                 );
             }
             cursor.close();
+            if (type != null && (category == null || category.getType() != type)) {
+                return;
+            }
             intent.putExtra(RESULT_CATEGORY, category);
             setResult(RESULT_OK, intent);
             finish();

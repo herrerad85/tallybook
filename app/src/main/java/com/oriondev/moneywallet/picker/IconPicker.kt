@@ -52,7 +52,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
 
         private const val REQUEST_ICON_PICKER = 57
 
-        private const val DEFAULT_BACKGROUND_COLOR = "#000000"
+        const val DEFAULT_BACKGROUND_COLOR = "#000000"
 
         private const val TAG_COLOR_CHOOSER = "IconPicker::Tag::ColorChooserDialog"
 

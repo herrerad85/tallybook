@@ -38,6 +38,7 @@ import android.widget.RadioButton;
 
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.model.Category;
+import com.oriondev.moneywallet.model.ColorIcon;
 import com.oriondev.moneywallet.model.Icon;
 import com.oriondev.moneywallet.picker.CategoryPicker;
 import com.oriondev.moneywallet.picker.IconPicker;
@@ -55,6 +56,9 @@ import com.oriondev.moneywallet.utils.IconLoader;
 public class NewEditCategoryActivity extends NewEditItemActivity implements IconPicker.Controller, CategoryPicker.Controller {
 
     public static final String TYPE = "NewEditCategoryActivity::Type";
+    public static final String NAME = "NewEditCategoryActivity::Name";
+    public static final String LOCK_TYPE = "NewEditCategoryActivity::LockType";
+    public static final String RESULT_CATEGORY_ID = "NewEditCategoryActivity::Result::CategoryId";
 
     private static final String TAG_ICON_PICKER = "NewEditCategoryActivity::Tag::IconPicker";
     private static final String TAG_CURRENCY_PICKER = "NewEditCategoryActivity::Tag::CategoryPicker";
@@ -176,6 +180,11 @@ public class NewEditCategoryActivity extends NewEditItemActivity implements Icon
                 if (type == null) {
                     type = Contract.CategoryType.INCOME;
                 }
+                String name = intent.getStringExtra(NAME);
+                if (name != null) {
+                    mNameEditText.setText(name);
+                    icon = new ColorIcon(IconPicker.DEFAULT_BACKGROUND_COLOR, IconLoader.getColorIconString(name));
+                }
             }
         } else {
             mIsSystemCategory = savedInstanceState.getBoolean(SS_SYSTEM_CATEGORY);
@@ -186,6 +195,9 @@ public class NewEditCategoryActivity extends NewEditItemActivity implements Icon
         mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon);
         mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CURRENCY_PICKER, category);
         setCurrentCategoryType(type);
+        if (getIntent().getBooleanExtra(LOCK_TYPE, false)) {
+            findViewById(R.id.category_type).setVisibility(View.GONE);
+        }
         // configure pickers
         mIconPicker.listenOn(mNameEditText);
     }
@@ -271,8 +283,14 @@ public class NewEditCategoryActivity extends NewEditItemActivity implements Icon
             switch (mode) {
                 case NEW_ITEM:
                     try {
-                        contentResolver.insert(DataContentProvider.CONTENT_CATEGORIES, contentValues);
-                        setResult(RESULT_OK);
+                        Uri uri = contentResolver.insert(DataContentProvider.CONTENT_CATEGORIES, contentValues);
+                        if (uri != null) {
+                            Intent data = new Intent();
+                            data.putExtra(RESULT_CATEGORY_ID, ContentUris.parseId(uri));
+                            setResult(RESULT_OK, data);
+                        } else {
+                            setResult(RESULT_OK);
+                        }
                         finish();
                     } catch (SQLiteDataException e) {
                         // this should never happen because the ui will handle it but a bug may still be here
