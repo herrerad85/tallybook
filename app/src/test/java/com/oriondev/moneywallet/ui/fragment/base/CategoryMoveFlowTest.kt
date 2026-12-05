@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 
 import androidx.appcompat.app.AlertDialog
@@ -24,6 +25,7 @@ import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.activity.BackupListActivity
 import com.oriondev.moneywallet.ui.activity.CategoryPickerActivity
+import com.oriondev.moneywallet.ui.activity.NewEditCategoryActivity
 import com.oriondev.moneywallet.ui.fragment.base.DeletedItemScreen.addHost
 import com.oriondev.moneywallet.ui.fragment.base.DeletedItemScreen.addPanel
 import com.oriondev.moneywallet.ui.fragment.base.DeletedItemScreen.idleMainLooper
@@ -37,6 +39,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -167,6 +170,71 @@ class CategoryMoveFlowTest {
             assertEquals(before, ledger.rows("categories", "1") + ledger.rows("transactions", "1") + ledger.rows("budget_categories", "1"))
             assertEquals(0L, panel.itemId)
             assertEquals(emptyList<String>(), shownDialogMessages())
+        }
+    }
+
+    @Test
+    fun aCategoryAddedFromThePickerSearchMovesAndDeletesAndUndoOnTheSnackbarPutsItBack() {
+        val transaction = ledger.insertTransaction(ledger.transaction(cash, household, 900L))
+        ledger.insertBudget(household, cash)
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            lateinit var shown: Pair<AppBarHost, CategoryItemFragment>
+            lateinit var picker: Intent
+            scenario.onActivity { activity ->
+                shown = showCategory(activity, household)
+                tapDelete(shown.second)
+                picker = pressMove(activity)
+            }
+            lateinit var editor: Intent
+            var pickerResult = Activity.RESULT_CANCELED
+            var pickerData: Intent? = null
+            ActivityScenario.launch<CategoryPickerActivity>(picker).use { pickerScenario ->
+                pickerScenario.onActivity { activity ->
+                    activity.findViewById<EditText>(R.id.search_edit_text).setText("  Repairs  ")
+                    activity.findViewById<View>(R.id.floating_action_button).performClick()
+                    editor = shadowOf(activity).nextStartedActivityForResult.intent
+                    assertEquals("Repairs", editor.getStringExtra(NewEditCategoryActivity.NAME))
+                }
+                var editorResult = Activity.RESULT_CANCELED
+                var editorData: Intent? = null
+                ActivityScenario.launch<NewEditCategoryActivity>(editor).use { editorScenario ->
+                    editorScenario.onActivity { activity ->
+                        activity.findViewById<Toolbar>(R.id.primary_toolbar).menu.performIdentifierAction(R.id.action_save_changes, 0)
+                        editorResult = shadowOf(activity).resultCode
+                        editorData = shadowOf(activity).resultIntent
+                    }
+                }
+                pickerScenario.onActivity { activity ->
+                    shadowOf(activity).receiveResult(editor, editorResult, editorData)
+                    assertTrue("the picker stayed open", activity.isFinishing)
+                    pickerResult = shadowOf(activity).resultCode
+                    pickerData = shadowOf(activity).resultIntent
+                }
+            }
+            val repairs = ledger.rows("categories", "category_name = 'Repairs'").single()["category_id"] as Long
+            assertEquals(Contract.CategoryType.EXPENSE.value.toLong(), ledger.rows("categories", "category_id = $repairs").single()["category_type"])
+            val before = ledger.rows("categories", "1") + ledger.rows("transactions", "1") + ledger.rows("budget_categories", "1")
+            scenario.onActivity { activity ->
+                val (host, panel) = shown
+                shadowOf(activity).receiveResult(picker, pickerResult, pickerData)
+                idleMainLooper()
+
+                assertEquals(0L, ledger.count("categories", "category_id = $household"))
+                assertEquals(repairs, ledger.rows("transactions", "transaction_id = $transaction").single()["transaction_category"])
+                assertPanelClosed(host, panel)
+                val snackbar = snackbarsOf(activity).single()
+                assertSame("the snackbar is not on the primary panel", host.primaryPanel, snackbar.parent)
+                assertEquals(context.getString(R.string.snackbar_message_category_deleted), snackbarText(snackbar))
+                val undo = undoOf(snackbar)
+                assertEquals(context.getString(R.string.action_undo), undo.text.toString())
+
+                undo.performClick()
+                idleMainLooper()
+
+                assertEquals(before, ledger.rows("categories", "1") + ledger.rows("transactions", "1") + ledger.rows("budget_categories", "1"))
+                assertEquals(0L, panel.itemId)
+                assertEquals(emptyList<String>(), shownDialogMessages())
+            }
         }
     }
 
