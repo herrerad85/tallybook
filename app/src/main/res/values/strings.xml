@@ -111,6 +111,7 @@
     <string name="hint_not_exclude_wallet">"Show this wallet in the total count"</string>
     <string name="hint_category">"Category"</string>
     <string name="hint_category_rule_pattern">"Text to look for"</string>
+    <string name="hint_category_rule_from_description">"Descriptions containing “%1$s” always get this category"</string>
     <string name="hint_categories">"Categories"</string>
     <string name="hint_parent_category">"Parent category"</string>
     <string name="hint_show_category_report">"Show this category inside the reports"</string>

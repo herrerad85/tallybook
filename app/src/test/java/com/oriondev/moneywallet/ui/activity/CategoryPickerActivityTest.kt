@@ -9,6 +9,8 @@ import android.content.Intent
 import android.view.View
 import android.widget.EditText
 
+import com.google.android.material.checkbox.MaterialCheckBox
+
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -22,6 +24,8 @@ import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.ui.view.theme.Util
 import com.oriondev.moneywallet.utils.IconLoader
 
 import org.junit.Assert.assertEquals
@@ -42,6 +46,8 @@ class CategoryPickerActivityTest {
     companion object {
         private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
         private const val PARENT_PICKER = "NewEditCategoryActivity::Tag::CategoryPicker"
+        private const val TRANSACTION_CATEGORY_PICKER = "NewEditTransactionActivity::Tag::CategoryPicker"
+        private const val TRANSACTION_PART_CATEGORY_PICKER = "NewEditTransactionActivity::Tag::PartCategoryPicker"
         private const val REQUEST_NEW_CATEGORY = 375
         private const val REQUEST_CODE_LOCK_ACTIVITY = 20
     }
@@ -244,6 +250,213 @@ class CategoryPickerActivityTest {
         } finally {
             PreferenceManager.setCurrentLockMode(LockMode.NONE)
         }
+    }
+
+    @Test
+    fun noRuleRowIsShownWithoutADescriptionOfAtLeastThreeCharactersOnceTrimmed() {
+        for (description in listOf(null, "   ", "ab", "  ab  ")) {
+            ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent(description)).use { scenario ->
+                scenario.onActivity { activity ->
+                    assertNull("a row for <$description>", activity.findViewById<View>(R.id.rule_check_box))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theRuleRowShowsUntickedWithTheTrimmedDescription() {
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("  abc  ")).use { scenario ->
+            scenario.onActivity { activity ->
+                val box = ruleCheckBox(activity)
+                assertEquals(View.VISIBLE, box.visibility)
+                assertFalse(box.isChecked)
+                assertEquals(activity.getString(R.string.hint_category_rule_from_description, "abc"), box.text.toString())
+                assertEquals("Descriptions containing \u201cabc\u201d always get this category", box.text.toString())
+                assertEquals(3, box.maxLines)
+            }
+        }
+    }
+
+    @Test
+    fun aTickedTapReturnsTheTrimmedDescriptionWithTheCategory() {
+        val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("  Starbucks  ")).use { scenario ->
+            scenario.onActivity { activity ->
+                ruleCheckBox(activity).isChecked = true
+                activity.onCategoryClick(coffee)
+                assertEquals(Activity.RESULT_OK, shadowOf(activity).resultCode)
+                assertEquals(coffee, resultCategory(activity).getId())
+                assertEquals("Starbucks", shadowOf(activity).resultIntent.getStringExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun anUntickedTapReturnsNoPattern() {
+        val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.onCategoryClick(coffee)
+                assertEquals(coffee, resultCategory(activity).getId())
+                assertFalse(shadowOf(activity).resultIntent.hasExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun aTickedTapOnACategoryThatIsGoneReturnsNoPattern() {
+        val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                ruleCheckBox(activity).isChecked = true
+                assertEquals(1, mResolver.delete(ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, coffee), null, null))
+                activity.onCategoryClick(coffee)
+                val result = shadowOf(activity).resultIntent
+                assertNotNull(result)
+                assertNull(result.getParcelableExtra<Category>(CategoryPickerActivity.RESULT_CATEGORY))
+                assertFalse(result.hasExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun aCategoryMadeWithTheFabWhileTheBoxIsTickedCarriesThePattern() {
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                ruleCheckBox(activity).isChecked = true
+                search(activity, "Coffee")
+                val editor = clickFab(activity).intent
+                val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+                shadowOf(activity).receiveResult(editor, Activity.RESULT_OK,
+                        Intent().putExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, coffee))
+                assertTrue("the picker stayed open", activity.isFinishing)
+                assertEquals(coffee, resultCategory(activity).getId())
+                assertEquals("Starbucks", shadowOf(activity).resultIntent.getStringExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun theTickSurvivesARotation() {
+        val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                ruleCheckBox(activity).isChecked = true
+            }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                assertTrue(ruleCheckBox(activity).isChecked)
+                activity.onCategoryClick(coffee)
+                assertEquals("Starbucks", shadowOf(activity).resultIntent.getStringExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun theTickSurvivesARecreateWhileTheCategoryEditorIsOpen() {
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                ruleCheckBox(activity).isChecked = true
+                search(activity, "Coffee")
+                clickFab(activity)
+            }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                assertTrue(ruleCheckBox(activity).isChecked)
+                val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
+                activity.onActivityResult(REQUEST_NEW_CATEGORY, Activity.RESULT_OK,
+                        Intent().putExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, coffee))
+                assertTrue("the picker stayed open", activity.isFinishing)
+                assertEquals(coffee, resultCategory(activity).getId())
+                assertEquals("Starbucks", shadowOf(activity).resultIntent.getStringExtra(CategoryPickerActivity.RESULT_RULE_PATTERN))
+            }
+        }
+    }
+
+    @Test
+    fun theRuleRowTakesTheColorsOfTheBarLikeTheTabsAbove() {
+        ThemeEngine.clearPreview()
+        val systemColors = ThemeEngine.isSystemColorsEnabled()
+        ThemeEngine.setUseSystemColors(false)
+        val accent = ThemeEngine.getTheme().colorAccent
+        try {
+            assertRuleRowColors(true)
+            ThemeEngine.setColorAccent(ThemeEngine.getTheme().colorPrimaryBackground)
+            assertRuleRowColors(false)
+        } finally {
+            ThemeEngine.setColorAccent(accent)
+            ThemeEngine.setUseSystemColors(systemColors)
+        }
+    }
+
+    @Test
+    fun theSplitPartPickerAndThePlainPickerOfferNoRule() {
+        val wallet = ContentValues()
+        wallet.put(Contract.Wallet.NAME, "Cash")
+        wallet.put(Contract.Wallet.ICON, ICON)
+        wallet.put(Contract.Wallet.CURRENCY, "EUR")
+        wallet.put(Contract.Wallet.START_MONEY, 0L)
+        wallet.put(Contract.Wallet.COUNT_IN_TOTAL, true)
+        wallet.put(Contract.Wallet.ARCHIVED, false)
+        mResolver.insert(DataContentProvider.CONTENT_WALLETS, wallet)
+        val intents = mutableListOf<Intent>()
+        val editor = Intent(ApplicationProvider.getApplicationContext(), NewEditTransactionActivity::class.java)
+        editor.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        ActivityScenario.launch<NewEditTransactionActivity>(editor).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.findViewById<EditText>(R.id.description_edit_text).setText("Starbucks")
+                (activity.supportFragmentManager.findFragmentByTag(TRANSACTION_PART_CATEGORY_PICKER) as CategoryPicker)
+                        .showPicker(Contract.CategoryType.EXPENSE)
+                intents.add(shadowOf(activity).nextStartedActivityForResult.intent)
+                (activity.supportFragmentManager.findFragmentByTag(TRANSACTION_CATEGORY_PICKER) as CategoryPicker).showPicker()
+                intents.add(shadowOf(activity).nextStartedActivityForResult.intent)
+                activity.findViewById<View>(R.id.category_edit_text).performClick()
+                val offering = shadowOf(activity).nextStartedActivityForResult.intent
+                assertEquals("Starbucks", offering.getStringExtra(CategoryPickerActivity.RULE_DESCRIPTION))
+            }
+        }
+        for (intent in intents) {
+            assertEquals(CategoryPickerActivity::class.java.name, intent.component!!.className)
+            assertFalse(intent.hasExtra(CategoryPickerActivity.RULE_DESCRIPTION))
+            ActivityScenario.launch<CategoryPickerActivity>(intent).use { scenario ->
+                scenario.onActivity { activity ->
+                    assertNull(activity.findViewById<View>(R.id.rule_check_box))
+                }
+            }
+        }
+    }
+
+    private fun assertRuleRowColors(accentVisible: Boolean) {
+        ActivityScenario.launch<CategoryPickerActivity>(rulePickerIntent("Starbucks")).use { scenario ->
+            scenario.onActivity { activity ->
+                val theme = ThemeEngine.getTheme()
+                val background = theme.colorPrimaryBackground
+                val text = theme.getBestTextColor(background)
+                val ticked = if (accentVisible) theme.colorAccent else text
+                assertEquals(Util.visibleOr(theme.colorAccent, background, text), ticked)
+                val box = ruleCheckBox(activity)
+                assertEquals(text, box.currentTextColor)
+                assertEquals(text, box.buttonTintList!!.getColorForState(intArrayOf(-android.R.attr.state_checked), 0))
+                assertEquals(ticked, box.buttonTintList!!.getColorForState(intArrayOf(android.R.attr.state_checked), 0))
+                assertNotNull("the box draws no tick", box.buttonIconDrawable)
+                assertEquals(background, box.buttonIconTintList!!.getColorForState(intArrayOf(android.R.attr.state_checked), 0))
+                assertEquals(background, box.buttonIconTintList!!.getColorForState(intArrayOf(-android.R.attr.state_checked), 0))
+            }
+        }
+    }
+
+    private fun ruleCheckBox(activity: CategoryPickerActivity): MaterialCheckBox {
+        val box = activity.findViewById<MaterialCheckBox>(R.id.rule_check_box)
+        assertNotNull("no rule row", box)
+        return box
+    }
+
+    private fun rulePickerIntent(description: String?): Intent {
+        val intent = pickerIntent(null)
+        if (description != null) {
+            intent.putExtra(CategoryPickerActivity.RULE_DESCRIPTION, description)
+        }
+        return intent
     }
 
     private fun assertStaysOpen(pickerIntent: Intent, resultCode: Int, data: Intent?) {

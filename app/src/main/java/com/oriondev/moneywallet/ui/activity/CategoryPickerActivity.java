@@ -22,6 +22,7 @@ package com.oriondev.moneywallet.ui.activity;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -37,6 +38,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.model.Category;
 import com.oriondev.moneywallet.storage.database.Contract;
@@ -44,6 +46,8 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider;
 import com.oriondev.moneywallet.ui.activity.base.SinglePanelViewPagerActivity;
 import com.oriondev.moneywallet.ui.adapter.pager.CategoryViewPagerAdapter;
 import com.oriondev.moneywallet.ui.fragment.primary.CategoryListFragment;
+import com.oriondev.moneywallet.ui.view.theme.ITheme;
+import com.oriondev.moneywallet.ui.view.theme.Util;
 import com.oriondev.moneywallet.utils.IconLoader;
 
 /**
@@ -55,12 +59,16 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
     public static final String SHOW_SYSTEM_CATEGORIES = "CategoryPickerActivity::Argument::ShowSystemCategories";
     public static final String RESULT_CATEGORY = "CategoryPickerActivity::Result::Category";
     public static final String ONLY_TYPE = "CategoryPickerActivity::Argument::OnlyType";
+    public static final String RULE_DESCRIPTION = "CategoryPickerActivity::Argument::RuleDescription";
+    public static final String RESULT_RULE_PATTERN = "CategoryPickerActivity::Result::RulePattern";
 
     private static final String SS_QUERY = "CategoryPickerActivity::SavedState::Query";
 
     private static final int REQUEST_NEW_CATEGORY = 375;
 
     private String mQuery = "";
+
+    private MaterialCheckBox mRuleCheckBox;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,6 +143,42 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
     private Contract.CategoryType getOnlyType() {
         Intent intent = getIntent();
         return intent != null ? (Contract.CategoryType) intent.getSerializableExtra(ONLY_TYPE) : null;
+    }
+
+    @Override
+    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        super.onCreateHeaderView(inflater, parent, savedInstanceState);
+        String pattern = getRulePattern();
+        if (pattern != null) {
+            inflater.inflate(R.layout.layout_category_picker_rule, parent, true);
+            mRuleCheckBox = parent.findViewById(R.id.rule_check_box);
+            mRuleCheckBox.setText(getString(R.string.hint_category_rule_from_description, pattern));
+        }
+    }
+
+    private String getRulePattern() {
+        Intent intent = getIntent();
+        String description = intent != null ? intent.getStringExtra(RULE_DESCRIPTION) : null;
+        if (description == null || description.trim().length() < 3) {
+            return null;
+        }
+        return description.trim();
+    }
+
+    @Override
+    protected void onThemeSetup(@NonNull ITheme theme) {
+        super.onThemeSetup(theme);
+        if (mRuleCheckBox != null) {
+            int background = theme.getColorPrimaryBackground();
+            int text = theme.getBestTextColor(background);
+            int checked = Util.visibleOr(theme.getColorAccent(), background, text);
+            mRuleCheckBox.setTextColor(text);
+            mRuleCheckBox.setButtonTintList(new ColorStateList(new int[][] {
+                    new int[] {android.R.attr.state_checked},
+                    new int[] {-android.R.attr.state_checked}
+            }, new int[] {checked, text}));
+            mRuleCheckBox.setButtonIconTintList(ColorStateList.valueOf(background));
+        }
     }
 
     @Override
@@ -218,6 +262,9 @@ public class CategoryPickerActivity extends SinglePanelViewPagerActivity impleme
                 return;
             }
             intent.putExtra(RESULT_CATEGORY, category);
+            if (category != null && mRuleCheckBox != null && mRuleCheckBox.isChecked()) {
+                intent.putExtra(RESULT_RULE_PATTERN, getRulePattern());
+            }
             setResult(RESULT_OK, intent);
             finish();
         }
