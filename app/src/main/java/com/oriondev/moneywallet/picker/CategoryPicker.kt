@@ -43,6 +43,8 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
         private const val SS_CURRENT_CATEGORY = "ParentCategoryPicker::SavedState::CurrentCategory"
         private const val SS_CURRENT_CATEGORIES = "ParentCategoryPicker::SavedState::CurrentCategories"
         private const val SS_MULTI_CATEGORY = "ParentCategoryPicker::SavedState::MultiCategory"
+        private const val SS_PENDING_RULE_PATTERN = "ParentCategoryPicker::SavedState::PendingRulePattern"
+        private const val SS_PENDING_RULE_CATEGORY_ID = "ParentCategoryPicker::SavedState::PendingRuleCategoryId"
         private const val ARG_DEFAULT_CATEGORY = "ParentCategoryPicker::Arguments::DefaultCategory"
         private const val ARG_DEFAULT_CATEGORIES = "ParentCategoryPicker::Arguments::DefaultCategories"
         private const val ARG_MULTI_CATEGORY = "ParentCategoryPicker::Arguments::MultiCategory"
@@ -95,6 +97,8 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
     private var mMultiCategory: Boolean = false
     private var mCurrentCategory: Category? = null
     private var mCurrentCategories: Array<Category?>? = null
+    private var mPendingRulePattern: String? = null
+    private var mPendingRuleCategoryId: Long = 0L
 
     private var mParentCategoryPickerDialog: ParentCategoryPickerDialog? = null
     private var mMultiCategoryPickerDialog: MultiCategoryPickerDialog? = null
@@ -119,6 +123,8 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
             mMultiCategory = savedInstanceState.getBoolean(SS_MULTI_CATEGORY)
             mCurrentCategory = savedInstanceState.getParcelable(SS_CURRENT_CATEGORY)
             mCurrentCategories = toCategories(savedInstanceState.getParcelableArray(SS_CURRENT_CATEGORIES))
+            mPendingRulePattern = savedInstanceState.getString(SS_PENDING_RULE_PATTERN)
+            mPendingRuleCategoryId = savedInstanceState.getLong(SS_PENDING_RULE_CATEGORY_ID)
         } else {
             val arguments: Bundle? = arguments
             if (arguments != null) {
@@ -187,6 +193,8 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
         outState.putBoolean(SS_MULTI_CATEGORY, mMultiCategory)
         outState.putParcelable(SS_CURRENT_CATEGORY, mCurrentCategory)
         outState.putParcelableArray(SS_CURRENT_CATEGORIES, mCurrentCategories)
+        outState.putString(SS_PENDING_RULE_PATTERN, mPendingRulePattern)
+        outState.putLong(SS_PENDING_RULE_CATEGORY_ID, mPendingRuleCategoryId)
     }
 
     fun isSelected(): Boolean {
@@ -207,6 +215,8 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
 
     fun setCategory(category: Category?) {
         mCurrentCategory = category
+        mPendingRulePattern = null
+        mPendingRuleCategoryId = 0L
         fireCallbackSafely()
     }
 
@@ -214,8 +224,21 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
         return mCurrentCategory
     }
 
+    fun getPendingRulePattern(): String? {
+        val category = mCurrentCategory
+        return if (category != null && category.getId() == mPendingRuleCategoryId) mPendingRulePattern else null
+    }
+
     fun showPicker() {
         showPicker(true, false)
+    }
+
+    fun showPickerOfferingRule(description: String?) {
+        val intent = Intent(activity, CategoryPickerActivity::class.java)
+        intent.putExtra(CategoryPickerActivity.SHOW_SUB_CATEGORIES, true)
+        intent.putExtra(CategoryPickerActivity.SHOW_SYSTEM_CATEGORIES, false)
+        intent.putExtra(CategoryPickerActivity.RULE_DESCRIPTION, description)
+        startActivityForResult(intent, REQUEST_CATEGORY_PICKER)
     }
 
     fun showPicker(showSubCategories: Boolean, showSystemCategories: Boolean) {
@@ -244,7 +267,16 @@ class CategoryPicker : Fragment(), ParentCategoryPickerDialog.Callback, MultiCat
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_CATEGORY_PICKER) {
             if (resultCode == Activity.RESULT_OK) {
-                mCurrentCategory = data!!.getParcelableExtra(CategoryPickerActivity.RESULT_CATEGORY)
+                val category: Category? = data!!.getParcelableExtra(CategoryPickerActivity.RESULT_CATEGORY)
+                val pattern = data.getStringExtra(CategoryPickerActivity.RESULT_RULE_PATTERN)
+                mCurrentCategory = category
+                if (category != null && pattern != null) {
+                    mPendingRulePattern = pattern
+                    mPendingRuleCategoryId = category.getId()
+                } else {
+                    mPendingRulePattern = null
+                    mPendingRuleCategoryId = 0L
+                }
                 fireCallbackSafely()
             }
         } else {

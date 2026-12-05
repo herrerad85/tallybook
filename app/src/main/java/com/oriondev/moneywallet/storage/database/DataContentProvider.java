@@ -107,12 +107,14 @@ public class DataContentProvider extends ContentProvider {
     public static final String CALL_CATEGORY_IN_USE = "category_in_use";
     public static final String CALL_MOVE_CATEGORY = "move_category";
     public static final String CALL_RESTORE_CATEGORY = "restore_category";
+    public static final String CALL_PLACE_CATEGORY_RULE = "place_category_rule";
 
     public static final String KEY_CATEGORY_ID = "category_id";
     public static final String KEY_TARGET_ID = "target_id";
     public static final String KEY_TRANSACTIONS = "transactions";
     public static final String KEY_IN_USE = "in_use";
     public static final String KEY_RESTORED = "restored";
+    public static final String KEY_PATTERN = "pattern";
 
     private static final int CURRENCY_LIST = 1;
     private static final int WALLET_LIST = 2;
@@ -875,6 +877,13 @@ public class DataContentProvider extends ContentProvider {
                 Bundle restored = new Bundle();
                 restored.putBoolean(KEY_RESTORED, rows > 0);
                 return restored;
+            case CALL_PLACE_CATEGORY_RULE:
+                boolean placed = SQLDatabase.inSharedTransaction(getContext(), database -> database.placeCategoryRule(
+                        extras.getString(KEY_PATTERN), extras.getLong(KEY_CATEGORY_ID)));
+                if (placed) {
+                    notifyObservers(CONTENT_CATEGORY_RULES, CONTENT_CATEGORY_RULES);
+                }
+                return null;
         }
         return super.call(method, arg, extras);
     }

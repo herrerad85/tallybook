@@ -3513,6 +3513,83 @@ import java.util.function.Supplier;
         return getWritableDatabase().update(Schema.CategoryRule.TABLE, cv, where, whereArgs);
     }
 
+    /*package-local*/ boolean placeCategoryRule(String pattern, long categoryId) {
+        Long winnerId = null;
+        Cursor cursor = getReadableDatabase().rawQuery("SELECT " + Schema.CategoryRule.ID + ", " +
+                Schema.CategoryRule.CATEGORY + " FROM " + Schema.CategoryRule.TABLE + " WHERE " +
+                Schema.CategoryRule.DELETED + " = 0 AND instr(lower(?), lower(" +
+                Schema.CategoryRule.PATTERN + ")) > 0 ORDER BY " + Schema.CategoryRule.INDEX +
+                ", " + Schema.CategoryRule.ID + " LIMIT 1", new String[]{pattern});
+        try {
+            if (cursor.moveToFirst()) {
+                if (cursor.getLong(1) == categoryId) {
+                    return false;
+                }
+                winnerId = cursor.getLong(0);
+            }
+        } finally {
+            cursor.close();
+        }
+        long ruleId = -1L;
+        cursor = getReadableDatabase().rawQuery("SELECT " + Schema.CategoryRule.ID + " FROM " +
+                Schema.CategoryRule.TABLE + " WHERE " + Schema.CategoryRule.DELETED + " = 0 AND lower(" +
+                Schema.CategoryRule.PATTERN + ") = lower(?) ORDER BY " + Schema.CategoryRule.INDEX +
+                ", " + Schema.CategoryRule.ID + " LIMIT 1", new String[]{pattern});
+        try {
+            if (cursor.moveToFirst()) {
+                ruleId = cursor.getLong(0);
+            }
+        } finally {
+            cursor.close();
+        }
+        if (ruleId != -1L) {
+            ContentValues cv = new ContentValues();
+            cv.put(Schema.CategoryRule.CATEGORY, categoryId);
+            cv.put(Schema.CategoryRule.LAST_EDIT, System.currentTimeMillis());
+            getWritableDatabase().update(Schema.CategoryRule.TABLE, cv, Schema.CategoryRule.ID + " = ?",
+                    new String[]{String.valueOf(ruleId)});
+        } else {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put(Contract.CategoryRule.PATTERN, pattern);
+            contentValues.put(Contract.CategoryRule.CATEGORY_ID, categoryId);
+            ruleId = insertCategoryRule(contentValues);
+            if (ruleId == -1L) {
+                return false;
+            }
+        }
+        if (winnerId == null || winnerId == ruleId) {
+            return true;
+        }
+        List<Long> order = new ArrayList<>();
+        Map<Long, Long> indexes = new HashMap<>();
+        cursor = getReadableDatabase().rawQuery("SELECT " + Schema.CategoryRule.ID + ", " +
+                Schema.CategoryRule.INDEX + " FROM " + Schema.CategoryRule.TABLE + " ORDER BY " +
+                Schema.CategoryRule.INDEX + ", " + Schema.CategoryRule.ID, null);
+        try {
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(0);
+                indexes.put(id, cursor.getLong(1));
+                if (id == winnerId) {
+                    order.add(ruleId);
+                }
+                if (id != ruleId) {
+                    order.add(id);
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        for (int position = 0; position < order.size(); position++) {
+            if (indexes.get(order.get(position)) != position) {
+                ContentValues cv = new ContentValues();
+                cv.put(Schema.CategoryRule.INDEX, position);
+                getWritableDatabase().update(Schema.CategoryRule.TABLE, cv, Schema.CategoryRule.ID + " = ?",
+                        new String[]{String.valueOf(order.get(position))});
+            }
+        }
+        return true;
+    }
+
     /**
      * Delete a category rule from the database.
      *

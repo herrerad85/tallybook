@@ -322,7 +322,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
 
             @Override
             public void onClick(View v) {
-                mCategoryPicker.showPicker();
+                mCategoryPicker.showPickerOfferingRule(mDescriptionEditText.getTextAsString());
             }
 
         });
@@ -1247,7 +1247,8 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                 String.valueOf(mConfirmedCheckBox.isChecked()),
                 String.valueOf(mCountInTotalCheckBox.isChecked()),
                 attachments.toString(),
-                mSplitPartsEditor.encodeParts()
+                mSplitPartsEditor.encodeParts(),
+                mCategoryPicker.getPendingRulePattern()
         };
     }
 
@@ -1517,10 +1518,11 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             }
             ContentResolver contentResolver = getContentResolver();
             Intent data = null;
+            Uri itemUri = null;
             try {
                 switch (mode) {
                     case NEW_ITEM:
-                        Uri itemUri = contentResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, contentValues);
+                        itemUri = contentResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, contentValues);
                         if (itemUri != null) {
                             data = new Intent();
                             data.putExtra(ID, ContentUris.parseId(itemUri));
@@ -1550,6 +1552,13 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
                 return;
+            }
+            String rulePattern = mCategoryPicker.getPendingRulePattern();
+            if (rulePattern != null && (mode != Mode.NEW_ITEM || itemUri != null)) {
+                Bundle extras = new Bundle();
+                extras.putString(DataContentProvider.KEY_PATTERN, rulePattern);
+                extras.putLong(DataContentProvider.KEY_CATEGORY_ID, mCategoryPicker.getCurrentCategory().getId());
+                contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_PLACE_CATEGORY_RULE, null, extras);
             }
             mAttachmentPicker.cleanUp(false);
             setResult(RESULT_OK, data);
