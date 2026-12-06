@@ -199,6 +199,26 @@ class CategoryRuleListActivityTest {
     }
 
     @Test
+    fun undoTappedTwicePutsTheRowsBackOnceAndShowsNoError() {
+        val rule = insertRule("shop")
+        val before = transactionRows()
+        launch { activity ->
+            returnFromEditor(activity, Activity.RESULT_OK, rule)
+            button(DialogInterface.BUTTON_POSITIVE).performClick()
+            idleMainLooper()
+            assertEquals(listOf(shop, shop), categoriesOf(bigShop, cornerShop))
+
+            val undo = undoOf(snackbarsOf(activity).single())
+            undo.performClick()
+            undo.performClick()
+            idleMainLooper()
+
+            assertEquals(before, transactionRows())
+            assertEquals(emptyList<String>(), shownDialogMessages())
+        }
+    }
+
+    @Test
     @Config(qualifiers = "w800dp-h600dp")
     fun applyOnAWideScreenShowsTheSnackbarToo() {
         val rule = insertRule("shop")
