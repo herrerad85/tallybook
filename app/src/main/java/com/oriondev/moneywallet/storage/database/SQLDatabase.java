@@ -3175,6 +3175,8 @@ import java.util.function.Supplier;
     private static final String KEY_MOVED_ROWS = "moved_rows";
     private static final String KEY_DELETED_ROWS = "deleted_rows";
     private static final String KEY_LAST_EDIT = "last_edit";
+    private static final String KEY_PRIOR_ROWS = "prior_rows";
+    private static final String KEY_RULE_CATEGORY_ID = "rule_category_id";
 
     private static final String[][] CATEGORY_REFERENCES = new String[][] {
             {Schema.Category.TABLE, Schema.Category.PARENT, Schema.Category.UUID, Schema.Category.LAST_EDIT},
@@ -3351,6 +3353,87 @@ import java.util.function.Supplier;
                 whereArgs[0] = prior.getAsString(reference[2]);
                 rows += getWritableDatabase().update(reference[0], cv, where, whereArgs);
             }
+        }
+        return rows;
+    }
+
+    private static String getCategoryRuleTransactionsWhere(long ruleId) {
+        String rule = String.valueOf(ruleId);
+        return Schema.Transaction.TYPE + " = " + Contract.TransactionType.STANDARD + " AND " +
+                Schema.Transaction.DELETED + " = 0 AND EXISTS (SELECT * FROM " + Schema.CategoryRule.TABLE +
+                " AS r JOIN " + Schema.Category.TABLE + " AS c ON r." + Schema.CategoryRule.CATEGORY + " = c." +
+                Schema.Category.ID + " WHERE r." + Schema.CategoryRule.ID + " = " + rule + " AND r." +
+                Schema.CategoryRule.DELETED + " = 0 AND c." + Schema.Category.DELETED + " = 0 AND c." +
+                Schema.Category.TYPE + " IN (" + Schema.CategoryType.INCOME + ", " + Schema.CategoryType.EXPENSE +
+                ")) AND (SELECT m." + Schema.CategoryRule.ID + " FROM " + Schema.CategoryRule.TABLE + " AS m WHERE m." +
+                Schema.CategoryRule.DELETED + " = 0 AND instr(lower(" + Schema.Transaction.TABLE + "." +
+                Schema.Transaction.DESCRIPTION + "), lower(m." + Schema.CategoryRule.PATTERN + ")) > 0 ORDER BY m." +
+                Schema.CategoryRule.INDEX + ", m." + Schema.CategoryRule.ID + " LIMIT 1) = " + rule + " AND " +
+                Schema.Transaction.CATEGORY + " != (SELECT " + Schema.CategoryRule.CATEGORY + " FROM " +
+                Schema.CategoryRule.TABLE + " WHERE " + Schema.CategoryRule.ID + " = " + rule + ") AND " +
+                Schema.Transaction.DIRECTION + " = (SELECT CASE c." + Schema.Category.TYPE + " WHEN " +
+                Schema.CategoryType.INCOME + " THEN " + Schema.Direction.INCOME + " WHEN " +
+                Schema.CategoryType.EXPENSE + " THEN " + Schema.Direction.EXPENSE + " END FROM " +
+                Schema.CategoryRule.TABLE + " AS r JOIN " + Schema.Category.TABLE + " AS c ON r." +
+                Schema.CategoryRule.CATEGORY + " = c." + Schema.Category.ID + " WHERE r." + Schema.CategoryRule.ID +
+                " = " + rule + ") AND NOT EXISTS (SELECT * FROM " + Schema.TransactionSplit.TABLE + " AS s WHERE s." +
+                Schema.TransactionSplit.TRANSACTION + " = " + Schema.Transaction.TABLE + "." + Schema.Transaction.ID +
+                " AND s." + Schema.TransactionSplit.DELETED + " = 0)";
+    }
+
+    long countCategoryRuleTransactions(long ruleId) {
+        return DatabaseUtils.longForQuery(getReadableDatabase(), "SELECT COUNT(*) FROM " + Schema.Transaction.TABLE +
+                " WHERE " + getCategoryRuleTransactionsWhere(ruleId), null);
+    }
+
+    Bundle applyCategoryRule(long ruleId) {
+        String where = getCategoryRuleTransactionsWhere(ruleId);
+        ArrayList<ContentValues> priorRows = new ArrayList<>();
+        Cursor cursor = getReadableDatabase().query(Schema.Transaction.TABLE, new String[] {Schema.Transaction.UUID,
+                Schema.Transaction.CATEGORY, Schema.Transaction.LAST_EDIT}, where, null, null, null, null);
+        try {
+            while (cursor.moveToNext()) {
+                ContentValues prior = new ContentValues();
+                DatabaseUtils.cursorRowToContentValues(cursor, prior);
+                priorRows.add(prior);
+            }
+        } finally {
+            cursor.close();
+        }
+        if (priorRows.isEmpty()) {
+            return null;
+        }
+        long categoryId = DatabaseUtils.longForQuery(getReadableDatabase(), "SELECT " + Schema.CategoryRule.CATEGORY +
+                " FROM " + Schema.CategoryRule.TABLE + " WHERE " + Schema.CategoryRule.ID + " = ?",
+                new String[] {String.valueOf(ruleId)});
+        long now = System.currentTimeMillis();
+        ContentValues cv = new ContentValues();
+        cv.put(Schema.Transaction.CATEGORY, categoryId);
+        cv.put(Schema.Transaction.LAST_EDIT, now);
+        int rows = getWritableDatabase().update(Schema.Transaction.TABLE, cv, where, null);
+        Bundle record = new Bundle();
+        record.putParcelableArrayList(KEY_PRIOR_ROWS, priorRows);
+        record.putLong(KEY_RULE_CATEGORY_ID, categoryId);
+        record.putLong(KEY_LAST_EDIT, now);
+        record.putLong(DataContentProvider.KEY_TRANSACTIONS, rows);
+        return record;
+    }
+
+    int restoreCategoryRule(Bundle record) {
+        ArrayList<ContentValues> priorRows = record.getParcelableArrayList(KEY_PRIOR_ROWS);
+        if (priorRows == null || !record.containsKey(KEY_RULE_CATEGORY_ID) || !record.containsKey(KEY_LAST_EDIT)) {
+            return 0;
+        }
+        String where = Schema.Transaction.UUID + " = ? AND " + Schema.Transaction.CATEGORY + " = ? AND " +
+                Schema.Transaction.LAST_EDIT + " = ?";
+        String[] whereArgs = new String[] {null, String.valueOf(record.getLong(KEY_RULE_CATEGORY_ID)),
+                String.valueOf(record.getLong(KEY_LAST_EDIT))};
+        int rows = 0;
+        for (ContentValues prior : priorRows) {
+            ContentValues cv = new ContentValues(prior);
+            cv.remove(Schema.Transaction.UUID);
+            whereArgs[0] = prior.getAsString(Schema.Transaction.UUID);
+            rows += getWritableDatabase().update(Schema.Transaction.TABLE, cv, where, whereArgs);
         }
         return rows;
     }

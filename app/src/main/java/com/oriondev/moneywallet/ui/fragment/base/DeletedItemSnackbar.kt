@@ -39,8 +39,14 @@ object DeletedItemSnackbar {
 
     @JvmStatic
     fun show(anchor: View, message: CharSequence, undo: Runnable) {
+        var undone = false
         Snackbar.make(anchor, message, Snackbar.LENGTH_LONG)
-                .setAction(R.string.action_undo) { undo.run() }
+                .setAction(R.string.action_undo) {
+                    if (!undone) {
+                        undone = true
+                        undo.run()
+                    }
+                }
                 .show()
     }
 

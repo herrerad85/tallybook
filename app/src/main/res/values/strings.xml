@@ -531,6 +531,17 @@
     <string name="message_error_delete_wallet_of_transfer">"This wallet cannot be deleted because is used in one or more transfers. Please remove the related transfers to delete this wallet."</string>
     <string name="message_delete_category">"Are you sure you want to delete this category? Its automatic category rules are deleted with it."</string>
     <string name="message_delete_category_rule">"Are you sure you want to delete the rule for %1$s?"</string>
+    <string name="action_apply">"Apply"</string>
+    <string name="action_not_now">"Not now"</string>
+    <plurals name="message_apply_category_rule">
+        <item quantity="one">"Apply this rule to %d past transaction?"</item>
+        <item quantity="other">"Apply this rule to %d past transactions?"</item>
+    </plurals>
+    <plurals name="snackbar_message_category_rule_applied">
+        <item quantity="one">"%d transaction changed"</item>
+        <item quantity="other">"%d transactions changed"</item>
+    </plurals>
+    <string name="message_error_restore_category_rule">"The transactions could not be put back"</string>
     <string name="message_error_insert_category_deep_hierarchy">"Nested child categories are not supported: the selected parent category is already a child of another category."</string>
     <string name="message_error_insert_category_not_consistent">"The selected parent category is not of the same type of this category."</string>
     <string name="message_error_update_category_deep_hierarchy">"Nested child categories are not supported: this category has one or more children and cannot be updated as child category."</string>

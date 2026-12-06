@@ -22,6 +22,7 @@ package com.oriondev.moneywallet.ui.activity;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -47,6 +48,8 @@ import com.oriondev.moneywallet.utils.IconLoader;
  * holding it is filed under.
  */
 public class NewEditCategoryRuleActivity extends NewEditItemActivity implements CategoryPicker.Controller {
+
+    public static final String RESULT_RULE_ID = "NewEditCategoryRuleActivity::Result::RuleId";
 
     private static final String TAG_CATEGORY_PICKER = "NewEditCategoryRuleActivity::Tag::CategoryPicker";
 
@@ -181,17 +184,24 @@ public class NewEditCategoryRuleActivity extends NewEditItemActivity implements 
             ContentValues contentValues = new ContentValues();
             contentValues.put(Contract.CategoryRule.PATTERN, mPatternEditText.getTextAsString().trim());
             contentValues.put(Contract.CategoryRule.CATEGORY_ID, mCategoryPicker.getCurrentCategory().getId());
+            Intent data = null;
             switch (mode) {
                 case NEW_ITEM:
                     // no index is named, so the insert appends the rule after the ones stored
-                    contentResolver.insert(DataContentProvider.CONTENT_CATEGORY_RULES, contentValues);
+                    Uri ruleUri = contentResolver.insert(DataContentProvider.CONTENT_CATEGORY_RULES, contentValues);
+                    if (ruleUri != null) {
+                        data = new Intent();
+                        data.putExtra(RESULT_RULE_ID, ContentUris.parseId(ruleUri));
+                    }
                     break;
                 case EDIT_ITEM:
                     Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORY_RULES, getItemId());
                     contentResolver.update(uri, contentValues, null, null);
+                    data = new Intent();
+                    data.putExtra(RESULT_RULE_ID, getItemId());
                     break;
             }
-            setResult(RESULT_OK);
+            setResult(RESULT_OK, data);
             finish();
         }
     }
