@@ -108,6 +108,9 @@ public class DataContentProvider extends ContentProvider {
     public static final String CALL_MOVE_CATEGORY = "move_category";
     public static final String CALL_RESTORE_CATEGORY = "restore_category";
     public static final String CALL_PLACE_CATEGORY_RULE = "place_category_rule";
+    public static final String CALL_COUNT_CATEGORY_RULE = "count_category_rule";
+    public static final String CALL_APPLY_CATEGORY_RULE = "apply_category_rule";
+    public static final String CALL_RESTORE_CATEGORY_RULE = "restore_category_rule";
 
     public static final String KEY_CATEGORY_ID = "category_id";
     public static final String KEY_TARGET_ID = "target_id";
@@ -115,6 +118,7 @@ public class DataContentProvider extends ContentProvider {
     public static final String KEY_IN_USE = "in_use";
     public static final String KEY_RESTORED = "restored";
     public static final String KEY_PATTERN = "pattern";
+    public static final String KEY_RULE_ID = "rule_id";
 
     private static final int CURRENCY_LIST = 1;
     private static final int WALLET_LIST = 2;
@@ -884,6 +888,30 @@ public class DataContentProvider extends ContentProvider {
                     notifyObservers(CONTENT_CATEGORY_RULES, CONTENT_CATEGORY_RULES);
                 }
                 return null;
+            case CALL_COUNT_CATEGORY_RULE:
+                Bundle count = new Bundle();
+                count.putLong(KEY_TRANSACTIONS, db().countCategoryRuleTransactions(extras.getLong(KEY_RULE_ID)));
+                return count;
+            case CALL_APPLY_CATEGORY_RULE:
+                Bundle applied = SQLDatabase.inSharedTransaction(getContext(), database -> database.applyCategoryRule(
+                        extras.getLong(KEY_RULE_ID)));
+                if (applied != null) {
+                    notifyCategoryMoved();
+                }
+                return applied;
+            case CALL_RESTORE_CATEGORY_RULE:
+                int restoredRows;
+                try {
+                    restoredRows = SQLDatabase.inSharedTransaction(getContext(), database -> database.restoreCategoryRule(extras));
+                } catch (SQLException e) {
+                    restoredRows = 0;
+                }
+                if (restoredRows > 0) {
+                    notifyCategoryMoved();
+                }
+                Bundle ruleRestored = new Bundle();
+                ruleRestored.putBoolean(KEY_RESTORED, restoredRows > 0);
+                return ruleRestored;
         }
         return super.call(method, arg, extras);
     }
