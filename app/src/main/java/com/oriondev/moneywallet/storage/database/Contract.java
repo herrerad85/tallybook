@@ -242,6 +242,7 @@ public class Contract {
         public static final String GROUP_NAME = Schema.Alias.CATEGORY_GROUP_NAME;
         public static final String GROUP_INDEX = Schema.Alias.CATEGORY_GROUP_INDEX;
         public static final String TAG = Schema.Category.TAG;
+        public static final String TRANSACTION_COUNT = "category_transaction_count";
     }
 
     public static final class Debt {

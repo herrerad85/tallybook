@@ -53,7 +53,7 @@ public class CategoryMultiPanelViewPagerFragment extends MultiPanelViewPagerItem
     @NonNull
     @Override
     protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new CategoryViewPagerAdapter(fragmentManager, getActivity(), true, true);
+        return new CategoryViewPagerAdapter(fragmentManager, getActivity(), true, true, null, true);
     }
 
     @Override
