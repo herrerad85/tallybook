@@ -184,7 +184,7 @@ class CategoryPickerActivityTest {
                 shadowOf(activity).receiveResult(editor, resultCode, result)
                 assertFalse("the picker closed", activity.isFinishing)
                 assertNull(shadowOf(activity).resultIntent)
-                assertEquals("Coffee", activity.categoryQuery)
+                assertEquals("Coffee", activity.getCategoryQuery())
             }
         }
     }
@@ -469,7 +469,7 @@ class CategoryPickerActivityTest {
                 shadowOf(activity).receiveResult(editor, resultCode, data)
                 assertFalse("the picker closed", activity.isFinishing)
                 assertNull(shadowOf(activity).resultIntent)
-                assertEquals("Coffee", activity.categoryQuery)
+                assertEquals("Coffee", activity.getCategoryQuery())
                 assertEquals("Coffee", activity.findViewById<EditText>(R.id.search_edit_text).text.toString())
                 assertEquals(0, pager.currentItem)
             }
