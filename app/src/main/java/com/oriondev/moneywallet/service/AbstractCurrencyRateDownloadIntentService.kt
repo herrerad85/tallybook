@@ -28,12 +28,8 @@ import androidx.core.app.NotificationCompat
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.service.currencyapi.CurrencyApiCurrencyRateDownloadIntentService
 import com.oriondev.moneywallet.service.openexchangerates.OpenExchangeRatesCurrencyRateDownloadIntentService
-import com.oriondev.moneywallet.broadcast.LocalAction
-import com.oriondev.moneywallet.model.CurrencyUnit
-import com.oriondev.moneywallet.storage.cache.ExchangeRateCache
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.notification.NotificationContract
-import com.oriondev.moneywallet.utils.CurrencyManager
 
 /**
  * Created by andre on 24/03/2018.
@@ -59,13 +55,10 @@ abstract class AbstractCurrencyRateDownloadIntentService : IntentService {
         }
     }
 
-    private val mCache: ExchangeRateCache?
     private var mBuilder: NotificationCompat.Builder? = null
     private var mReporter: TaskReporter? = null
 
-    constructor(name: String) : super(name) {
-        mCache = CurrencyManager.getExchangeRateCache()
-    }
+    constructor(name: String) : super(name)
 
     override fun onHandleIntent(intent: Intent?) {
         mReporter = TaskReporter(this)
@@ -76,8 +69,13 @@ abstract class AbstractCurrencyRateDownloadIntentService : IntentService {
         ForegroundServices.startDataSync(this, NotificationContract.NOTIFICATION_ID_EXCHANGE_RATE_PROGRESS, mBuilder!!.build())
         var exception: Exception? = null
         try {
-            updateExchangeRates()
-            sendBroadcastMessage()
+            ExchangeRateDownloadOperation.download(this, object : ExchangeRateDownloadOperation.ProgressListener {
+
+                override fun onProgress(operation: String, percentage: Int) {
+                    setCurrentProgress(operation, percentage)
+                }
+
+            })
         } catch (e: Exception) {
             exception = e
         } finally {
@@ -86,18 +84,6 @@ abstract class AbstractCurrencyRateDownloadIntentService : IntentService {
         if (exception != null) {
             showError(exception.message)
         }
-    }
-
-    @Throws(Exception::class)
-    protected abstract fun updateExchangeRates()
-
-    private fun sendBroadcastMessage() {
-        PreferenceManager.setLastExchangeRateUpdateTimestamp(System.currentTimeMillis())
-        mReporter!!.broadcast(LocalAction.ACTION_EXCHANGE_RATES_UPDATED)
-    }
-
-    protected fun storeExchangeRate(currency: CurrencyUnit, rate: Double, timestamp: Long) {
-        mCache!!.setExchangeRate(currency.iso, rate, timestamp)
     }
 
     protected fun setCurrentProgress(operation: String, percentage: Int) {
@@ -115,7 +101,7 @@ abstract class AbstractCurrencyRateDownloadIntentService : IntentService {
         mReporter!!.showNotification(NotificationContract.NOTIFICATION_ID_EXCHANGE_RATE_ERROR, mBuilder!!)
     }
 
-    inner class MissingApiKey : Exception {
+    class MissingApiKey : Exception {
 
         constructor(message: String) : super(message)
     }

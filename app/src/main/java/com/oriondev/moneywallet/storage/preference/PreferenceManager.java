@@ -78,6 +78,7 @@ public class PreferenceManager {
     private static final String EXCHANGE_RATE_SERVICE = "exchange_rate_service";
     private static final String EXCHANGE_RATE_LAST_UPDATE = "exchange_rate_last_update";
     private static final String EXCHANGE_RATE_SERVICE_CHOSEN = "exchange_rate_service_chosen";
+    private static final String EXCHANGE_RATE_DAILY_UPDATE = "exchange_rate_daily_update";
     private static final String DAILY_REMINDER = "daily_reminder";
     private static final String FIRST_START = "first_start";
     private static final String SERVICE_API_KEY = "user_api_key_";
@@ -355,6 +356,10 @@ public class PreferenceManager {
         mPreferences.edit().putLong(EXCHANGE_RATE_LAST_UPDATE, timestamp).apply();
     }
 
+    public static void setExchangeRateDailyUpdateEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(EXCHANGE_RATE_DAILY_UPDATE, enabled).apply();
+    }
+
     public static void setIsFirstStartDone(boolean done) {
         mPreferences.edit().putBoolean(FIRST_START, done).apply();
     }
@@ -550,6 +555,10 @@ public class PreferenceManager {
 
     public static long getLastExchangeRateUpdateTimestamp() {
         return mPreferences.getLong(EXCHANGE_RATE_LAST_UPDATE, 0);
+    }
+
+    public static boolean isExchangeRateDailyUpdateEnabled() {
+        return mPreferences.getBoolean(EXCHANGE_RATE_DAILY_UPDATE, false);
     }
 
     public static boolean isFirstStartDone() {

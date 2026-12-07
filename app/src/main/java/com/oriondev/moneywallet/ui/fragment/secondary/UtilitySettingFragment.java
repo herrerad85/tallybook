@@ -53,6 +53,7 @@ import com.oriondev.moneywallet.broadcast.AddTransactionReceiver;
 import com.oriondev.moneywallet.broadcast.LocalAction;
 import com.oriondev.moneywallet.model.LockMode;
 import com.oriondev.moneywallet.service.AbstractCurrencyRateDownloadIntentService;
+import com.oriondev.moneywallet.service.ExchangeRateUpdateJobService;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.utils.SystemBars;
 import com.oriondev.moneywallet.ui.activity.CategoryRuleListActivity;
@@ -97,6 +98,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
     private ThemedInputPreference mExchangeRateCustomApiKey;
     private ThemedInputPreference mMapTileServerPreference;
     private Preference mExchangeRateUpdatePreference;
+    private SwitchPreferenceCompat mExchangeRateDailyUpdatePreference;
     private Preference mCurrencyManagementPreference;
     private Preference mCategoryRulesPreference;
     private SwitchPreferenceCompat mAutomationSavePreference;
@@ -131,6 +133,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         mExchangeRateServiceListPreference = (ThemedListPreference) findPreference("exchange_rate_source");
         mExchangeRateCustomApiKey = (ThemedInputPreference) findPreference("exchange_rate_api_key");
         mExchangeRateUpdatePreference = findPreference("exchange_rate_update");
+        mExchangeRateDailyUpdatePreference = (SwitchPreferenceCompat) findPreference("exchange_rate_daily_update");
         mCurrencyManagementPreference = findPreference("currency_management");
         mCategoryRulesPreference = findPreference("category_rules");
         mAutomationSavePreference = (SwitchPreferenceCompat) findPreference("automation_save");
@@ -192,6 +195,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         setupCurrentExchangeRateService();
         setupCurrentExchangeRateCustomApiKey();
         setupCurrentExchangeRateUpdate();
+        setupCurrentExchangeRateDailyUpdate();
         setupCurrentAutomationSave();
         // attach a listener to get notified when values changes
         mDailyReminderPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -308,6 +312,17 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
                     Intent intent = AbstractCurrencyRateDownloadIntentService.buildIntent(activity);
                     activity.startService(intent);
                 }
+                return false;
+            }
+
+        });
+        mExchangeRateDailyUpdatePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+
+            @Override
+            public boolean onPreferenceChange(Preference preference, Object newValue) {
+                PreferenceManager.setExchangeRateDailyUpdateEnabled((Boolean) newValue);
+                ExchangeRateUpdateJobService.scheduleExchangeRateUpdateTask(preference.getContext());
+                setupCurrentExchangeRateDailyUpdate();
                 return false;
             }
 
@@ -538,6 +553,10 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         String summary = DateFormatter.getDateFromToday(new Date(timestamp));
         String fullSummary = getString(R.string.setting_summary_exchange_rate_update, summary);
         mExchangeRateUpdatePreference.setSummary(fullSummary);
+    }
+
+    private void setupCurrentExchangeRateDailyUpdate() {
+        mExchangeRateDailyUpdatePreference.setChecked(PreferenceManager.isExchangeRateDailyUpdateEnabled());
     }
 
     private void setupCurrentAutomationSave() {
