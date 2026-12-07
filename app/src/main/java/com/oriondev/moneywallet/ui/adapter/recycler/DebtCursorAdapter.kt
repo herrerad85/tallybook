@@ -53,6 +53,7 @@ class DebtCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
     private var mIndexDescription = 0
     private var mIndexMoney = 0
     private var mIndexProgress = 0
+    private var mIndexAdded = 0
     private var mIndexInterest = 0
     private var mIndexCurrency = 0
     private var mIndexExpirationDate = 0
@@ -79,6 +80,7 @@ class DebtCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
         mIndexDescription = cursor.getColumnIndex(Contract.Debt.DESCRIPTION)
         mIndexMoney = cursor.getColumnIndex(Contract.Debt.MONEY)
         mIndexProgress = cursor.getColumnIndex(Contract.Debt.PROGRESS)
+        mIndexAdded = cursor.getColumnIndex(Contract.Debt.ADDED)
         mIndexInterest = cursor.getColumnIndex(Contract.Debt.INTEREST)
         mIndexCurrency = cursor.getColumnIndex(Contract.Debt.WALLET_CURRENCY)
         mIndexExpirationDate = cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE)
@@ -128,7 +130,7 @@ class DebtCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
         IconLoader.loadInto(icon, holder.mAvatarImageView)
         holder.mDescriptionTextView.text = cursor.getString(mIndexDescription)
         val currency = CurrencyManager.getCurrency(cursor.getString(mIndexCurrency))
-        val target = cursor.getLong(mIndexMoney)
+        val target = cursor.getLong(mIndexMoney) + if (mIndexAdded >= 0) cursor.getLong(mIndexAdded) else 0L
         val progress = Math.abs(cursor.getLong(mIndexProgress))
         val debtType = Contract.DebtType.fromValue(cursor.getInt(mIndexDebtType))
         // the same test that decides between the figure left to settle and completed below, so

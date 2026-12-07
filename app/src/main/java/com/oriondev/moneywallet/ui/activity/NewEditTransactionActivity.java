@@ -23,6 +23,7 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -64,6 +65,7 @@ import com.oriondev.moneywallet.picker.WalletPicker;
 import com.oriondev.moneywallet.storage.database.Contract;
 import com.oriondev.moneywallet.storage.database.DataContentProvider;
 import com.oriondev.moneywallet.storage.database.SQLiteDataException;
+import com.oriondev.moneywallet.storage.database.SplitPartsCodec;
 import com.oriondev.moneywallet.storage.database.TransactionContentValuesBuilder;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.suggestion.DescriptionSuggestionPopup;
@@ -80,6 +82,7 @@ import com.oriondev.moneywallet.utils.IntentExtras;
 import com.oriondev.moneywallet.utils.MoneyFormatter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -172,6 +175,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     private MaterialEditText mWalletEditText;
     private MaterialEditText mEventEditText;
     private MaterialEditText mPeopleEditText;
+    private MaterialEditText mDebtEditText;
     private MaterialEditText mPlaceEditText;
     private MaterialEditText mNoteEditText;
     private CheckBox mConfirmedCheckBox;
@@ -243,6 +247,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         mWalletEditText = view.findViewById(R.id.wallet_edit_text);
         mEventEditText = view.findViewById(R.id.event_edit_text);
         mPeopleEditText = view.findViewById(R.id.people_edit_text);
+        mDebtEditText = view.findViewById(R.id.debt_edit_text);
         mPlaceEditText = view.findViewById(R.id.place_edit_text);
         mNoteEditText = view.findViewById(R.id.note_edit_text);
         mConfirmedCheckBox = view.findViewById(R.id.confirmed_checkbox);
@@ -258,6 +263,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         mWalletEditText.setTextViewMode(true);
         mEventEditText.setTextViewMode(true);
         mPeopleEditText.setTextViewMode(true);
+        mDebtEditText.setTextViewMode(true);
         mPlaceEditText.setTextViewMode(true);
         // add validators
         mDateEditText.addValidator(new Validator() {
@@ -384,6 +390,23 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             @Override
             public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
                 mPersonPicker.setPeople(null);
+                return false;
+            }
+
+        });
+        mDebtEditText.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                showDebtPicker();
+            }
+
+        });
+        mDebtEditText.setOnCancelButtonClickListener(new MaterialEditText.CancelButtonListener() {
+
+            @Override
+            public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
+                setDebt(null);
                 return false;
             }
 
@@ -703,6 +726,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                             Contract.Debt.TYPE,
                             Contract.Debt.DESCRIPTION,
                             Contract.Debt.MONEY,
+                            Contract.Debt.ADDED,
                             Contract.Debt.PROGRESS,
                             Contract.Debt.WALLET_ID,
                             Contract.Debt.WALLET_NAME,
@@ -722,7 +746,8 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                             mDescriptionEditText.setText(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Debt.DESCRIPTION)));
                             if (TransactionEditorRules.settlesInFull(intent.getIntExtra(DEBT_ACTION, 0))) {
                                 money = TransactionEditorRules.settleDebtPrefill(
-                                        cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.MONEY)),
+                                        cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.MONEY))
+                                                + cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.ADDED)),
                                         cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.PROGRESS)));
                             }
                             wallet = new Wallet(
@@ -1141,6 +1166,101 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
         return currencyIso;
     }
 
+    private Cursor queryDebtsToLink(String currencyIso) {
+        String[] projection = new String[] {
+                Contract.Debt.ID,
+                Contract.Debt.DESCRIPTION,
+                Contract.Debt.PEOPLE_IDS
+        };
+        String selection = "(" + Contract.Debt.ARCHIVED + " = 0 AND " + Contract.Debt.WALLET_CURRENCY +
+                " = ?) OR " + Contract.Debt.ID + " = ?";
+        String[] selectionArgs = new String[] {
+                String.valueOf(currencyIso),
+                String.valueOf(mRules.getDebtId() != null ? mRules.getDebtId() : -1L)
+        };
+        return getContentResolver().query(DataContentProvider.CONTENT_DEBTS, projection, selection,
+                selectionArgs, Contract.Debt.DESCRIPTION + " COLLATE NOCASE ASC");
+    }
+
+    private String currentWalletCurrency() {
+        Wallet wallet = mWalletPicker.getCurrentWallet();
+        return wallet != null && wallet.getCurrency() != null ? wallet.getCurrency().getIso() : null;
+    }
+
+    private void showDebtField() {
+        boolean splitParts = !SplitPartsCodec.encode(new ArrayList<SplitPartsCodec.Part>())
+                .equals(mSplitPartsEditor.encodeParts());
+        boolean eligibleDebts = false;
+        String description = null;
+        Cursor cursor = queryDebtsToLink(currentWalletCurrency());
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                eligibleDebts = true;
+                if (mRules.getDebtId() != null && mRules.getDebtId() == cursor.getLong(
+                        cursor.getColumnIndexOrThrow(Contract.Debt.ID))) {
+                    description = cursor.getString(cursor.getColumnIndexOrThrow(Contract.Debt.DESCRIPTION));
+                }
+            }
+            cursor.close();
+        }
+        mDebtEditText.setText(description);
+        mDebtEditText.setVisibility(mRules.offersDebtLink(splitParts, eligibleDebts) ? View.VISIBLE : View.GONE);
+    }
+
+    private void setDebt(Long debtId) {
+        mRules.setDebtId(debtId);
+        showDebtField();
+        mSplitPartsEditor.showParts();
+    }
+
+    private void showDebtPicker() {
+        List<Long> people = new ArrayList<>();
+        Person[] currentPeople = mPersonPicker.getCurrentPeople();
+        if (currentPeople != null) {
+            for (Person person : currentPeople) {
+                if (person != null) {
+                    people.add(person.getId());
+                }
+            }
+        }
+        final List<Long> ids = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        List<Long> otherIds = new ArrayList<>();
+        List<String> otherNames = new ArrayList<>();
+        Cursor cursor = queryDebtsToLink(currentWalletCurrency());
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(Contract.Debt.DESCRIPTION));
+                List<Long> debtPeople = Contract.parseObjectIds(
+                        cursor.getString(cursor.getColumnIndexOrThrow(Contract.Debt.PEOPLE_IDS)));
+                if (debtPeople != null && !Collections.disjoint(debtPeople, people)) {
+                    ids.add(id);
+                    names.add(name);
+                } else {
+                    otherIds.add(id);
+                    otherNames.add(name);
+                }
+            }
+            cursor.close();
+        }
+        ids.addAll(otherIds);
+        names.addAll(otherNames);
+        ThemedDialog.buildMaterialDialog(this)
+                .setTitle(R.string.hint_debt)
+                .setSingleChoiceItems(names.toArray(new String[0]), ids.indexOf(mRules.getDebtId()),
+                        new DialogInterface.OnClickListener() {
+
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                        setDebt(ids.get(which));
+                    }
+
+                })
+                .show();
+    }
+
     private static long readAmountExtra(Intent intent, Wallet wallet) {
         Bundle extras = intent.getExtras();
         if (wallet == null || wallet.getCurrency() == null || extras == null) {
@@ -1248,7 +1368,8 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
                 String.valueOf(mCountInTotalCheckBox.isChecked()),
                 attachments.toString(),
                 mSplitPartsEditor.encodeParts(),
-                mCategoryPicker.getPendingRulePattern()
+                mCategoryPicker.getPendingRulePattern(),
+                String.valueOf(mRules.getDebtId())
         };
     }
 
@@ -1633,6 +1754,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
     public void onCategoryChanged(String tag, Category category) {
         if (TAG_PART_CATEGORY_PICKER.equals(tag)) {
             mSplitPartsEditor.onPartCategoryChanged(category);
+            showDebtField();
             return;
         }
         // every pick reaches here, the user's through the picker and the rules' through
@@ -1666,6 +1788,7 @@ public class NewEditTransactionActivity extends NewEditItemActivity implements M
             mWalletEditText.setText(null);
             mMoneyPicker.setCurrency(null);
         }
+        showDebtField();
     }
 
     @Override

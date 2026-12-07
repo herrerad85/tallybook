@@ -146,7 +146,20 @@ public class TransactionEditorRules implements Serializable {
      * limited.
      */
     public boolean limitsWalletsToDebtCurrency() {
-        return mType == TYPE_DEBT && mHeldToDebtCurrency;
+        return (mType == TYPE_DEBT && mHeldToDebtCurrency) || (mType == TYPE_STANDARD && mDebtId != null);
+    }
+
+    /**
+     * Whether the editor shows the field that links a plain transaction to a debt. A transfer leg,
+     * a debt row, a saving row and a row a recurrence wrote never show it, and neither does a row
+     * split into parts. Otherwise it shows while a debt is linked, or while some debt could be.
+     *
+     * @param splitParts whether the split editor holds any part.
+     * @param eligibleDebts whether any debt can be offered for the wallet on screen.
+     */
+    public boolean offersDebtLink(boolean splitParts, boolean eligibleDebts) {
+        return mType == TYPE_STANDARD && !mRecurrent && mSavingId == null && !splitParts
+                && (mDebtId != null || eligibleDebts);
     }
 
     /** Whether a category this row is filed under makes it a payment and not a debt's own row. */

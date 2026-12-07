@@ -131,6 +131,17 @@
         app:met_leftIcon="@drawable/ic_people_black_24dp" />
 
     <com.oriondev.moneywallet.ui.view.theme.ThemedMaterialEditText
+        android:id="@+id/debt_edit_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_debt"
+        android:inputType="textMultiLine"
+        android:visibility="gone"
+        app:met_mode="floatingLabel"
+        app:met_leftIcon="@drawable/ic_debt_24dp"
+        app:met_showCancelButton="true" />
+
+    <com.oriondev.moneywallet.ui.view.theme.ThemedMaterialEditText
         android:id="@+id/place_edit_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

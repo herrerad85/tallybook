@@ -90,6 +90,7 @@ public class DebtListFragment extends CursorListFragment implements DebtCursorAd
                     Contract.Debt.MONEY,
                     Contract.Debt.PROGRESS,
                     Contract.Debt.INTEREST,
+                    Contract.Debt.ADDED,
                     Contract.Debt.WALLET_CURRENCY,
                     Contract.Debt.EXPIRATION_DATE,
                     Contract.Debt.ARCHIVED,

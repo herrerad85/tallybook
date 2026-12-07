@@ -58,8 +58,9 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
      * is how it would be lost.
      */
     public static final String SQL_IS_SETTLED = "(CASE WHEN " + Contract.Debt.ARCHIVED + " = 1 OR "
-            + "(" + Contract.Debt.MONEY + " <> 0 AND "
-            + "ABS(COALESCE(" + Contract.Debt.PROGRESS + ", 0)) >= ABS(" + Contract.Debt.MONEY + "))"
+            + "(" + Contract.Debt.MONEY + " + " + Contract.Debt.ADDED + " <> 0 AND "
+            + "ABS(COALESCE(" + Contract.Debt.PROGRESS + ", 0)) >= ABS(" + Contract.Debt.MONEY + " + "
+            + Contract.Debt.ADDED + "))"
             + " THEN 1 ELSE 0 END)";
 
     public static final String COLUMN_IS_SETTLED = "debt_is_settled";
@@ -79,6 +80,7 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
         int indexDebtCurrency = cursor.getColumnIndex(Contract.Debt.WALLET_CURRENCY);
         int indexDebtMoney = cursor.getColumnIndex(Contract.Debt.MONEY);
         int indexDebtProgress = cursor.getColumnIndex(Contract.Debt.PROGRESS);
+        int indexDebtAdded = cursor.getColumnIndex(Contract.Debt.ADDED);
         int indexIsSettled = cursor.getColumnIndex(COLUMN_IS_SETTLED);
         if (cursor.moveToFirst()) {
             Header header = null;
@@ -103,7 +105,8 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
                 // if current header than sum the remaining money
                 if (!settled) {
                     String currency = cursor.getString(indexDebtCurrency);
-                    long money = cursor.getLong(indexDebtMoney);
+                    long money = cursor.getLong(indexDebtMoney)
+                            + (indexDebtAdded >= 0 ? cursor.getLong(indexDebtAdded) : 0L);
                     long progress = cursor.getLong(indexDebtProgress);
                     // clamped, not merely expected to be positive: a debt saved for no money is
                     // treated as unsettled and can still have payments against it, and paying more

@@ -67,6 +67,7 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
 
     private static final int DEBT_LOADER_ID = 53321;
     private static final int PEOPLE_LOADER_ID = 53322;
+    private static final int LINKED_TRANSACTIONS_LOADER_ID = 53323;
 
     private View mProgressLayout;
     private View mMainLayout;
@@ -134,7 +135,7 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
             intent.putExtra(NewEditItemActivity.ID, getItemId());
             startActivity(intent);
         } else if (itemId == R.id.action_delete_item) {
-            showDeleteDialog(getActivity());
+            LoaderManager.getInstance(this).restartLoader(LINKED_TRANSACTIONS_LOADER_ID, null, this);
         }
         return false;
     }
@@ -191,10 +192,15 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
                 .show();
     }
 
-    private void showDeleteDialog(Context context) {
+    private void showDeleteDialog(Context context, int linkedTransactions) {
+        String message = getString(R.string.message_delete_debt);
+        if (linkedTransactions > 0) {
+            message += "\n\n" + getResources().getQuantityString(
+                    R.plurals.message_delete_debt_linked_transactions, linkedTransactions, linkedTransactions);
+        }
         ThemedDialog.buildMaterialDialog(context)
                 .setTitle(R.string.title_warning)
-                .setMessage(R.string.message_delete_debt)
+                .setMessage(message)
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
 
                     @Override
@@ -254,6 +260,7 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
                         Contract.Debt.ICON,
                         Contract.Debt.WALLET_CURRENCY,
                         Contract.Debt.MONEY,
+                        Contract.Debt.ADDED,
                         Contract.Debt.DESCRIPTION,
                         Contract.Debt.DATE,
                         Contract.Debt.EXPIRATION_DATE,
@@ -268,6 +275,15 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
                         "*"
                 };
                 return new CursorLoader(getActivity(), Uri.withAppendedPath(uri, "people"), projection, null, null, null);
+            } else if (id == LINKED_TRANSACTIONS_LOADER_ID) {
+                String[] projection = new String[] {
+                        Contract.Transaction.ID
+                };
+                String selection = Contract.Transaction.TYPE + " = ?";
+                String[] selectionArgs = new String[] {
+                        String.valueOf(Contract.TransactionType.STANDARD)
+                };
+                return new CursorLoader(activity, Uri.withAppendedPath(uri, "transactions"), projection, selection, selectionArgs, null);
             }
         }
         return null;
@@ -286,7 +302,8 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
                 } else {
                     mCurrencyTextView.setText("?");
                 }
-                long money = cursor.getLong(cursor.getColumnIndex(Contract.Debt.MONEY));
+                long money = cursor.getLong(cursor.getColumnIndex(Contract.Debt.MONEY))
+                        + cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.ADDED));
                 mMoneyTextView.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN));
                 String description = cursor.getString(cursor.getColumnIndex(Contract.Debt.DESCRIPTION));
                 if (!TextUtils.isEmpty(description)) {
@@ -331,6 +348,10 @@ public class DebtItemFragment extends SecondaryPanelFragment implements LoaderMa
                 showItemId(0L);
             }
             setLoadingScreen(false);
+        } else if (loader.getId() == LINKED_TRANSACTIONS_LOADER_ID) {
+            int linkedTransactions = cursor != null ? cursor.getCount() : 0;
+            LoaderManager.getInstance(this).destroyLoader(LINKED_TRANSACTIONS_LOADER_ID);
+            showDeleteDialog(getActivity(), linkedTransactions);
         } else if (loader.getId() == PEOPLE_LOADER_ID) {
             if (cursor != null && cursor.moveToFirst()) {
                 StringBuilder builder = new StringBuilder();
