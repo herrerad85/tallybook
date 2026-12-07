@@ -23,6 +23,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
+import com.oriondev.moneywallet.service.ExchangeRateUpdateJobService
+
 /**
  * Created by andrea on 29/07/18.
  */
@@ -38,6 +40,7 @@ class BootBroadcastReceiver : BroadcastReceiver() {
             DailyBroadcastReceiver.scheduleDailyNotification(context)
             RecurrenceBroadcastReceiver.scheduleRecurrenceTask(context)
             AutoBackupBroadcastReceiver.ensureAutoBackupTaskScheduled(context)
+            ExchangeRateUpdateJobService.ensureExchangeRateUpdateTaskScheduled(context)
         }
     }
 }

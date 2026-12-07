@@ -27,6 +27,7 @@ import android.util.Log
 import com.oriondev.moneywallet.broadcast.AutoBackupBroadcastReceiver
 import com.oriondev.moneywallet.broadcast.DailyBroadcastReceiver
 import com.oriondev.moneywallet.broadcast.RecurrenceBroadcastReceiver
+import com.oriondev.moneywallet.service.ExchangeRateUpdateJobService
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.DeletedItems
 import com.oriondev.moneywallet.storage.database.SystemCategoryLocalizer
@@ -111,5 +112,6 @@ class App : Application() {
         DailyBroadcastReceiver.scheduleDailyNotification(this)
         RecurrenceBroadcastReceiver.scheduleRecurrenceTask(this)
         AutoBackupBroadcastReceiver.ensureAutoBackupTaskScheduled(this)
+        ExchangeRateUpdateJobService.ensureExchangeRateUpdateTaskScheduled(this)
     }
 }
