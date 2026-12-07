@@ -178,9 +178,11 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
             });
         }
         mExchangeRateServiceListPreference.setEntries(new String[] {
+                getString(R.string.setting_item_utility_exchange_rates_service_currency_api),
                 getString(R.string.setting_item_utility_exchange_rates_service_oer)
         });
         mExchangeRateServiceListPreference.setEntryValues(new String[] {
+                String.valueOf(PreferenceManager.SERVICE_CURRENCY_API),
                 String.valueOf(PreferenceManager.SERVICE_OPEN_EXCHANGE_RATE)
         });
         // setup current (or default) values
@@ -484,8 +486,11 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
                 mExchangeRateServiceListPreference.setSummary(R.string.setting_item_utility_exchange_rates_service_oer);
                 mExchangeRateCustomApiKey.setContent(R.string.setting_item_utility_exchange_rates_service_oer_custom_api_key_message);
                 break;
+            case PreferenceManager.SERVICE_CURRENCY_API:
+                mExchangeRateServiceListPreference.setSummary(R.string.setting_item_utility_exchange_rates_service_currency_api);
+                break;
         }
-        if (PreferenceManager.hasCurrentExchangeRateServiceDefaultApiKey()) {
+        if (index != PreferenceManager.SERVICE_OPEN_EXCHANGE_RATE || PreferenceManager.hasCurrentExchangeRateServiceDefaultApiKey()) {
             mExchangeRateCustomApiKey.setVisible(false);
         } else {
             mExchangeRateCustomApiKey.setVisible(true);

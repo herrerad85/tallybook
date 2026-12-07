@@ -26,6 +26,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 
 import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.service.currencyapi.CurrencyApiCurrencyRateDownloadIntentService
 import com.oriondev.moneywallet.service.openexchangerates.OpenExchangeRatesCurrencyRateDownloadIntentService
 import com.oriondev.moneywallet.broadcast.LocalAction
 import com.oriondev.moneywallet.model.CurrencyUnit
@@ -47,6 +48,9 @@ abstract class AbstractCurrencyRateDownloadIntentService : IntentService {
             when (service) {
                 PreferenceManager.SERVICE_OPEN_EXCHANGE_RATE -> {
                     return Intent(activity, OpenExchangeRatesCurrencyRateDownloadIntentService::class.java)
+                }
+                PreferenceManager.SERVICE_CURRENCY_API -> {
+                    return Intent(activity, CurrencyApiCurrencyRateDownloadIntentService::class.java)
                 }
                 else -> {
                     throw IllegalStateException("Unknown exchange rate service: " + service)

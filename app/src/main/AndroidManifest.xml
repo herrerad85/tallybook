@@ -175,6 +175,9 @@
         <service
             android:name=".service.openexchangerates.OpenExchangeRatesCurrencyRateDownloadIntentService"
             android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".service.currencyapi.CurrencyApiCurrencyRateDownloadIntentService"
+            android:foregroundServiceType="dataSync" />
         <service android:name=".service.AttachmentHandlerIntentService" />
         <service
             android:name=".service.BackupHandlerIntentService"
