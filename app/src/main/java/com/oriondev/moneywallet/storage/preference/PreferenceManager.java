@@ -77,6 +77,7 @@ public class PreferenceManager {
     private static final String OVERVIEW_CASH_FLOW = "overview_cash_flow";
     private static final String EXCHANGE_RATE_SERVICE = "exchange_rate_service";
     private static final String EXCHANGE_RATE_LAST_UPDATE = "exchange_rate_last_update";
+    private static final String EXCHANGE_RATE_SERVICE_CHOSEN = "exchange_rate_service_chosen";
     private static final String DAILY_REMINDER = "daily_reminder";
     private static final String FIRST_START = "first_start";
     private static final String SERVICE_API_KEY = "user_api_key_";
@@ -112,6 +113,7 @@ public class PreferenceManager {
     public static final int GROUP_TYPE_YEARLY = 3;
 
     public static final int SERVICE_OPEN_EXCHANGE_RATE = 1;
+    public static final int SERVICE_CURRENCY_API = 2;
 
     public static final int DAILY_REMINDER_DISABLED = -1;
 
@@ -333,6 +335,22 @@ public class PreferenceManager {
         mPreferences.edit().putInt(EXCHANGE_RATE_SERVICE, exchangeRateService).apply();
     }
 
+    /**
+     * Runs once per install. Keeps OpenExchangeRates.org for a user who saved a key for it and
+     * moves everyone else to the currency API, which needs no key. Once it has run, the service
+     * stored is the one the user picks and this never overwrites it.
+     */
+    public static void chooseExchangeRateServiceOnce() {
+        if (mPreferences.contains(EXCHANGE_RATE_SERVICE_CHOSEN)) {
+            return;
+        }
+        int service = TextUtils.isEmpty(getServiceApiKey(SERVICE_OPEN_EXCHANGE_RATE)) ? SERVICE_CURRENCY_API : SERVICE_OPEN_EXCHANGE_RATE;
+        mPreferences.edit()
+                .putInt(EXCHANGE_RATE_SERVICE, service)
+                .putBoolean(EXCHANGE_RATE_SERVICE_CHOSEN, true)
+                .apply();
+    }
+
     public static void setLastExchangeRateUpdateTimestamp(long timestamp) {
         mPreferences.edit().putLong(EXCHANGE_RATE_LAST_UPDATE, timestamp).apply();
     }
@@ -514,7 +532,7 @@ public class PreferenceManager {
     }
 
     public static int getCurrentExchangeRateService() {
-        return mPreferences.getInt(EXCHANGE_RATE_SERVICE, SERVICE_OPEN_EXCHANGE_RATE);
+        return mPreferences.getInt(EXCHANGE_RATE_SERVICE, SERVICE_CURRENCY_API);
     }
 
     public static boolean hasCurrentExchangeRateServiceDefaultApiKey() {

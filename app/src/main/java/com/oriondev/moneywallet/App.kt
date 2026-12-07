@@ -61,6 +61,7 @@ class App : Application() {
         super.onCreate()
         mLocales = resources.configuration.locales
         PreferenceManager.initialize(this)
+        PreferenceManager.chooseExchangeRateServiceOnce()
         BackendManager.initialize(this)
         ThemeEngine.initialize(this)
         CurrencyManager.initialize(this)
