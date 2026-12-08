@@ -594,3 +594,159 @@ a9982b653e77ad50bf8ee2c4d996d6a4db5bc5bc
 33394eaf994f872e48d281e8a81f8f65b09d6739
 # Convert SinglePanelViewPagerActivity to Kotlin
 1a3b73e46a4d5c2e9ba65c7d7aee3003bbe2a16e
+# Convert ThemedActivityDynamicColorTest to Kotlin
+76972b9c412caa8ca6f8d695fa2d4be48b583578
+# Convert ThemedActivitySecureFlagTest to Kotlin
+bf9a399ed00d50b5f2e178aa93f18684a5e4e14b
+# Convert ThemedActivityTeardownTest to Kotlin
+008809359c316185e63f059a9471700815c7a21a
+# Convert ChartAxisDigitsTest to Kotlin
+ce7db5d1aa23a45c84cdd0eaa8455f48d4867f46
+# Convert OverviewAxisLabelRangeTest to Kotlin
+7be6412488dec888531d0150c97318524d132c22
+# Convert BudgetCursorAdapterTest to Kotlin
+1f192da2c36452ad0dbf2d6a007b64aa32d2f460
+# Convert CardLongTitleTest to Kotlin
+b63cf0831b2a09056ee92882fd8a1726b3f08206
+# Convert HeaderLabelFloorTest to Kotlin
+ee7d9dd65ebc1770cc35212c8cd6c8663ac27312
+# Convert HeaderStackedCurrenciesTest to Kotlin
+ba5cb1e6c94bce8851edfdf6ba8d477ac63c201c
+# Convert HeaderSummaryWidthTest to Kotlin
+52929e3f9200cd1653f7cf20a7611f8c61aaa5de
+# Convert OverviewItemRowTest to Kotlin
+511775c8904048a3a3b22833ad02ed1a4f081c83
+# Convert PeriodSummaryTransferRowTest to Kotlin
+7ae0570fe38382e222de2617d9e1e55bad861403
+# Convert BackupFileOrderTest to Kotlin
+b7f0b2cd497033313509d7b7784eaad7ade02e1c
+# Convert CategorySearchTrimTest to Kotlin
+6a991dd11e948909f7fce83a7ac831ea24da6ffb
+# Convert CollapsedPeriodsTest to Kotlin
+cd0ca473d0a7207fe03f05ea2846aa64430545c9
+# Convert CurrencyHeaderRowsTest to Kotlin
+7f405c3cf96aca1c56b16b7847817b67fd63ac29
+# Convert DatedAheadRowTest to Kotlin
+48533f231e32168d762cbcb9ed33d5dcd49b0ccb
+# Convert DebtCursorAdapterTest to Kotlin
+57e15ba19c66077c4c96407f020bb052cf32f538
+# Convert HeaderBackgroundTest to Kotlin
+97a8d983db290fc71e0409db35aa3851120d39ad
+# Convert HeaderTransferSignTest to Kotlin
+97932f8c7d1910af96da016df40b59e78a46af3c
+# Convert HeaderZeroFigureTest to Kotlin
+6dba5645578c92b6726c5f156ceca29268aa315a
+# Convert IconAdapterFilterTest to Kotlin
+45574627369694539dd3420c3dcdbff1c379d9bb
+# Convert PersonRowAccessibilityTest to Kotlin
+bd1d5f443f86b5e913cf9b84c6df1a10f5553e95
+# Convert ReorderAccessibilityDelegateTest to Kotlin
+22e14fb16f4cd8098c898c3ad86e63d150b26f51
+# Convert SortOrderReloadTest to Kotlin
+57f839ae178763dd5dcf3750d0a232bd32fe37e0
+# Convert TransactionBackgroundTest to Kotlin
+71558e318b3022aee21d3fe1143b55c7c2c1c76a
+# Convert TransactionSelectionTest to Kotlin
+706a5ee1a17df1e5f22df99a72884867108c40cf
+# Convert TransferLegRowTest to Kotlin
+e6318e0c7561c21293f4f5e7aaab09435c7bc648
+# Convert TransferTitleArrowTest to Kotlin
+5bb4d01632a447a8568057c3d585776ecf2f3ed8
+# Convert UnconfirmedMarkerTest to Kotlin
+191254cd08c528ae23dd5a6ff4211d33cbdf1aa0
+# Convert BudgetTypePickerDialog to Kotlin
+e29c8f45efed790bc5e17393b7bbf02032b4261f
+# Convert CurrencyConverterDialog to Kotlin
+9836a76271067c8a0d8714320dca4a591fdb144e
+# Convert DataFormatPickerDialog to Kotlin
+a3cae0ca0097e69d5e40feacbf5f3b0f0ab41e4a
+# Convert EventPickerDialog to Kotlin
+2aec04cc8f836579c9ab867c92315dd2ca4cf1b8
+# Convert ExportColumnsDialogFragment to Kotlin
+01ae8edecd34cab83292fca96e6ad0d779a7d81a
+# Convert MultiCategoryPickerDialog to Kotlin
+9086625255a9d6712cc9a5afca4747c5530fd354
+# Convert ParentCategoryPickerDialog to Kotlin
+736c0ad3eaff3fcf5ce7eed43275d404cb590a38
+# Convert PeoplePickerDialog to Kotlin
+5e4d7f0264b3cd9da426cdfd57d0bb1394801ffc
+# Convert PlacePickerDialog to Kotlin
+210a776fd46884ee124b16440c87cda5d5b57133
+# Convert WalletPickerDialog to Kotlin
+2d21a296ce1300d5857bf889f04257dc430761f2
+# Convert AutoBackupSettingDialog to Kotlin
+73f0d873159daf186826779f88cd963111200367
+# Convert ChangeLogDialog to Kotlin
+4a0feb533a4109edd32afeadd9a42adab834d024
+# Convert ColorChooserDialog to Kotlin
+c576291a8920364de6a3588262e64afe6c183518
+# Convert ColorPalette to Kotlin
+d75c6afa7510b53031f75601f84cdc7efd56636a
+# Convert CustomDigitSetupDialog to Kotlin
+a15eeb76d63cdb455503244b4e43dedfda186002
+# Convert GenericProgressDialog to Kotlin
+e07a0db34cd996bf03592c7cdf26909102fef94a
+# Convert LicenseDialog to Kotlin
+c147ba5b7af01b1f039d9fa67a84fce03b1fc3e6
+# Convert OverviewSettingDialog to Kotlin
+bebae179d7de582233eaeb35d1c19756691fa1f4
+# Convert RecurrencePickerDialog to Kotlin
+f483056f1f1b9ee51b05170f6ecacc13effa1b0c
+# Convert MultiPanelController to Kotlin
+1a1a6ead13d4634c71d79241b9a3e144d393ce00
+# Convert MultiPanelFragment to Kotlin
+43a412cc39983f556bdc77b0e72bad1cdf7b0042
+# Convert NavigableFragment to Kotlin
+6e333d0d2d17073f391bb3edbb4c5e27d5a7d967
+# Convert SecondaryPanelFragment to Kotlin
+10867a4f0b0e82240ec6b01ba8552e818757b1cd
+# Convert TransactionSelectionMode to Kotlin
+72e735c24fe5c95fd38006927fdeeee432ce36e0
+# Convert CursorListFragment to Kotlin
+ae650cbe285962545c4561cbdee3e73e5eab639c
+# Convert MultiPanelAppBarFragment to Kotlin
+5f71b797817dc65581999ed75b26068a52649cbb
+# Convert MultiPanelAppBarItemFragment to Kotlin
+cb79c2b7184d8b4cae0d455e046bfb655328c01d
+# Convert MultiPanelCursorListFragment to Kotlin
+790195cbda2a3ca492d33fc3f09d98fcf90b1afd
+# Convert MultiPanelCursorListItemFragment to Kotlin
+667fceaafd6bd3ee436e7790cbdedb5cdef73c2b
+# Convert MultiPanelViewPagerFragment to Kotlin
+af114064404dc5e94b67f3cbd827516fe08e0520
+# Convert MultiPanelViewPagerItemFragment to Kotlin
+331aa403bcf02faf956555cbf9b8a903398bc097
+# Convert MultiPanelViewPagerMultiItemFragment to Kotlin
+ddc2a9a776ee08f13c0224c1a667962f585f630e
+# Convert SinglePanelFragment to Kotlin
+1e7dd40d3514ad50df2fb412d38a2598d58ffc36
+# Convert BudgetListFragment to Kotlin
+d0e66aa8df7eb482007009df41ed7a2449fcbb3c
+# Convert CategoryListFragment to Kotlin
+5d01c869d4b637b09167010796e52245db2a97d5
+# Convert DebtListFragment to Kotlin
+f8519e501c2ab5f0bd5a2eeba7baebd08af520ba
+# Convert EventListFragment to Kotlin
+c6ffed7d17b27c4dbc36f1f81a9f3433fb0bd5fa
+# Convert RecurrentTransactionListFragment to Kotlin
+8f385bc2de7b0c2e9fe97b5bc856ddd67b3cbde6
+# Convert RecurrentTransferListFragment to Kotlin
+00ed65c84fb6fd2cd4deb01b227b202f3e1c7b45
+# Convert SavingListFragment to Kotlin
+0855a4faf8ebf03eae265d6421b9c3e79c728176
+# Convert TransactionListFragment to Kotlin
+88a64f5eacb9175acb9f4ecd8349787e791c7972
+# Convert TransactionModelListFragment to Kotlin
+b94ea65cf3428ae112aa61f14f7d06d7f5f5aeb1
+# Convert TransferListFragment to Kotlin
+504390fb0afedafeffd8e55d9410bca0635e0191
+# Convert TransferModelListFragment to Kotlin
+7986280b995ac9f85c36f57075a55c11cf06fe80
+# Convert AboutFragment to Kotlin
+45fb662c8771ff1db5f0001208de7859c9ea0e92
+# Convert PeriodDetailFlowFragment to Kotlin
+78ba8b7d6b3b1f28f1450066b489168b387f3042
+# Convert PeriodDetailSummaryFragment to Kotlin
+c721d2ab39deb561d44460cf302fe4672d5ceea8
+# Convert OverviewSinglePanelFragment to Kotlin
+0aac4311a76e9feb066dee160346bc60c0be321e
