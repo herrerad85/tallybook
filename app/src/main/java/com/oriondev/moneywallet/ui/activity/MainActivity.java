@@ -65,6 +65,8 @@ import com.google.android.material.shape.MaterialShapeDrawable;
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.broadcast.LocalAction;
 import com.oriondev.moneywallet.model.ColorIcon;
+import com.oriondev.moneywallet.model.ExchangeRate;
+import com.oriondev.moneywallet.model.MainCurrencyTotal;
 import com.oriondev.moneywallet.model.Money;
 import com.oriondev.moneywallet.model.WalletAccount;
 import com.oriondev.moneywallet.service.BackupHandlerIntentService;
@@ -90,6 +92,7 @@ import com.oriondev.moneywallet.ui.view.theme.ITheme;
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
 import com.oriondev.moneywallet.ui.view.theme.ThemedRecyclerView;
+import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.IconLoader;
 import com.oriondev.moneywallet.utils.MoneyFormatter;
 import com.oriondev.moneywallet.utils.SystemBars;
@@ -178,9 +181,11 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
     private ImageView mSecondWalletView;
     private TextView mWalletNameView;
     private TextView mWalletMoneyView;
+    private TextView mWalletMissingRateView;
     private ImageView mWalletListArrowView;
 
     private WalletAccount mCurrentWallet;
+    private List<String> mMissingRates;
     private boolean mWalletListShown;
 
     private int mCurrentSelection;
@@ -310,6 +315,7 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
         mSecondWalletView = mHeaderView.findViewById(R.id.second_wallet_image_view);
         mWalletNameView = mHeaderView.findViewById(R.id.wallet_name_text_view);
         mWalletMoneyView = mHeaderView.findViewById(R.id.wallet_money_text_view);
+        mWalletMissingRateView = mHeaderView.findViewById(R.id.wallet_missing_rate_text_view);
         mWalletListArrowView = mHeaderView.findViewById(R.id.wallet_list_arrow_image_view);
         View.OnClickListener quickSwitch = view -> switchWallet((WalletAccount) view.getTag(view.getId()));
         mFirstWalletView.setOnClickListener(quickSwitch);
@@ -359,6 +365,8 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
 
     private void registerReceiver() {
         IntentFilter filter = new IntentFilter(LocalAction.ACTION_BACKUP_SERVICE_FINISHED);
+        filter.addAction(LocalAction.ACTION_MAIN_CURRENCY_CHANGED);
+        filter.addAction(LocalAction.ACTION_EXCHANGE_RATES_UPDATED);
         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, filter);
     }
 
@@ -630,6 +638,7 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
     public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
         mCursor = cursor;
         mWallets.clear();
+        mMissingRates = null;
         Money total = new Money();
         if (cursor != null) {
             int indexWalletId = cursor.getColumnIndex(Contract.Wallet.ID);
@@ -662,6 +671,18 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
         }
         if (!mWallets.isEmpty() && total.getNumberOfCurrencies() > 0) {
             String name = getString(R.string.total_wallet_name);
+            String mainCurrency = PreferenceManager.getMainCurrency();
+            if (CurrencyManager.getCurrency(mainCurrency) != null) {
+                MainCurrencyTotal converted = MainCurrencyTotal.of(total, mainCurrency, (from, to) -> {
+                    ExchangeRate rate = CurrencyManager.getExchangeRate(CurrencyManager.getCurrency(from), CurrencyManager.getCurrency(to));
+                    return rate != null ? rate.getRate() : null;
+                }, iso -> CurrencyManager.getExchangeRateCache().hasUsableRate(iso), iso -> CurrencyManager.getDecimals(CurrencyManager.getCurrency(iso)));
+                if (converted instanceof MainCurrencyTotal.Converted) {
+                    total = new Money(mainCurrency, ((MainCurrencyTotal.Converted) converted).getMinorUnits());
+                } else {
+                    mMissingRates = ((MainCurrencyTotal.MissingRates) converted).getCurrencies();
+                }
+            }
             mWallets.add(new WalletAccount(PreferenceManager.TOTAL_WALLET_ID, name, new ColorIcon("#000000", name.substring(0, 1)), total));
         }
         long currentWalletId = PreferenceManager.getCurrentWallet();
@@ -776,6 +797,12 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
             mWalletNameView.setText(R.string.msg_no_wallet_found);
             mWalletMoneyView.setText(R.string.msg_add_one_wallet);
         }
+        if (mMissingRates != null && mCurrentWallet != null && mCurrentWallet.getId() == PreferenceManager.TOTAL_WALLET_ID) {
+            mWalletMissingRateView.setText(getString(R.string.message_no_exchange_rate_for, TextUtils.join(", ", mMissingRates)));
+            mWalletMissingRateView.setVisibility(View.VISIBLE);
+        } else {
+            mWalletMissingRateView.setVisibility(View.GONE);
+        }
         List<WalletAccount> others = new ArrayList<>(mWallets);
         others.remove(mCurrentWallet);
         bindQuickSwitch(mFirstWalletView, others.size() > 0 ? others.get(0) : null);
@@ -828,6 +855,7 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
         mHeaderView.setBackgroundColor(backgroundColor);
         mWalletNameView.setTextColor(textColor);
         mWalletMoneyView.setTextColor(textColor);
+        mWalletMissingRateView.setTextColor(textColor);
         mWalletListArrowView.setColorFilter(textColor, PorterDuff.Mode.SRC_ATOP);
         // a thin ring keeps the wallet icon visible when its color is the header's own
         GradientDrawable ring = new GradientDrawable();
@@ -888,9 +916,14 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent != null) {
-                int action = intent.getIntExtra(BackupHandlerIntentService.ACTION, 0);
-                if (action == BackupHandlerIntentService.ACTION_RESTORE) {
+                if (LocalAction.ACTION_MAIN_CURRENCY_CHANGED.equals(intent.getAction())
+                        || LocalAction.ACTION_EXCHANGE_RATES_UPDATED.equals(intent.getAction())) {
                     getSupportLoaderManager().restartLoader(LOADER_WALLETS, null, MainActivity.this);
+                } else if (LocalAction.ACTION_BACKUP_SERVICE_FINISHED.equals(intent.getAction())) {
+                    int action = intent.getIntExtra(BackupHandlerIntentService.ACTION, 0);
+                    if (action == BackupHandlerIntentService.ACTION_RESTORE) {
+                        getSupportLoaderManager().restartLoader(LOADER_WALLETS, null, MainActivity.this);
+                    }
                 }
             }
         }

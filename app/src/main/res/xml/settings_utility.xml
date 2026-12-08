@@ -76,6 +76,11 @@
             android:summary="@string/setting_summary_exchange_rate_daily_update"
             android:persistent="false" />
 
+        <com.oriondev.moneywallet.ui.preference.ThemedListPreference
+            android:key="main_currency"
+            android:title="@string/setting_title_main_currency"
+            android:persistent="false" />
+
         <com.oriondev.moneywallet.ui.preference.ThemedPreference
             android:key="currency_management"
             android:title="@string/setting_title_currency_management"
