@@ -101,7 +101,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
          * is what a transfer between two counted wallets in the same currency does.
          */
         @JvmStatic
-        fun isZero(money: Money): Boolean {
+        internal fun isZero(money: Money): Boolean {
             for (amount in money.currencyMoneys.values) {
                 if (amount != 0L) {
                     return false
@@ -121,7 +121,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
          * header counting two it reads as two zeros and is cut off the way any long figure is.
          */
         @JvmStatic
-        fun orZero(money: Money, counted: Money): Money {
+        internal fun orZero(money: Money, counted: Money): Money {
             if (money.numberOfCurrencies > 0) {
                 return money
             }
@@ -367,7 +367,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
         notifyDataSetChanged()
     }
 
-    fun togglePeriod(key: String) {
+    internal fun togglePeriod(key: String) {
         // Read, change, write, so that the other list this adapter shares the stored set with
         // keeps its own hiding.
         val stored = PreferenceManager.getCollapsedPeriods()
