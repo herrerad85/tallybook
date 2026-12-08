@@ -63,7 +63,7 @@ class ExchangeRateDailyUpdateSettingTest {
             assertTrue("the update row is not in the category", position >= 0)
             assertSame(row, category.getPreference(position + 1))
             assertEquals("Update every day", row.title.toString())
-            assertEquals("Once a day, while your wallets use more than one currency", row.summary.toString())
+            assertEquals("Once a day, while your wallets and main currency use more than one currency", row.summary.toString())
             assertFalse(row.isChecked)
         }
     }

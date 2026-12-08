@@ -125,6 +125,14 @@ public class ExchangeRateCache {
         return null;
     }
 
+    public boolean hasUsableRate(String currency) {
+        if (currency == null) {
+            return false;
+        }
+        CacheObj cacheObj = mCacheMemory.get(currency);
+        return cacheObj != null && Double.isFinite(cacheObj.mRate) && cacheObj.mRate > 0;
+    }
+
     private class CacheObj {
 
         private String mCurrency;
