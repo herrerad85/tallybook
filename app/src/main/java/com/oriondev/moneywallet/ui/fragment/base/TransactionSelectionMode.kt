@@ -73,8 +73,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
         private val sDeleteExecutor: Executor = Executors.newSingleThreadExecutor { r -> Thread(r, "TransactionSelectionDelete") }
         private val sMainHandler = Handler(Looper.getMainLooper())
 
-        @JvmStatic
-        /*package-local*/ fun deleteTransactions(resolver: ContentResolver, ids: LongArray, deletedAt: Long): DeletedRows {
+        /*package-local*/ internal fun deleteTransactions(resolver: ContentResolver, ids: LongArray, deletedAt: Long): DeletedRows {
             val selectionArgs = arrayOf(deletedAt.toString())
             val deleted: MutableList<Long> = ArrayList()
             val refused: MutableSet<Long> = HashSet()
@@ -97,8 +96,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
          *
          * @return the message, or null when nothing was skipped.
          */
-        @JvmStatic
-        /*package-local*/ fun buildSkippedMessage(resources: Resources, skipped: SkippedRows): String? {
+        /*package-local*/ internal fun buildSkippedMessage(resources: Resources, skipped: SkippedRows): String? {
             val message = StringBuilder()
             if (skipped.mRefused > 0) {
                 message.append(resources.getQuantityString(R.plurals.message_error_change_selected_transactions,
@@ -112,8 +110,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
         }
 
         // the selection can have changed while the count waited behind a write
-        @JvmStatic
-        /*package-local*/ fun isSameSelection(selected: LongArray, snapshot: LongArray): Boolean {
+        /*package-local*/ internal fun isSameSelection(selected: LongArray, snapshot: LongArray): Boolean {
             if (snapshot.size == 0 || selected.size != snapshot.size) {
                 return false
             }
@@ -129,8 +126,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
             return true
         }
 
-        @JvmStatic
-        /*package-local*/ fun buildMoveMessage(resources: Resources, resolver: ContentResolver, ids: LongArray,
+        /*package-local*/ internal fun buildMoveMessage(resources: Resources, resolver: ContentResolver, ids: LongArray,
                                                walletId: Long, walletName: String?, walletIso: String?): String {
             val to = if (walletIso != null) CurrencyManager.getCurrency(walletIso) else null
             var count = 0
@@ -159,8 +155,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
             return message
         }
 
-        @JvmStatic
-        /*package-local*/ fun buildCategoryMessage(resources: Resources, resolver: ContentResolver, ids: LongArray,
+        /*package-local*/ internal fun buildCategoryMessage(resources: Resources, resolver: ContentResolver, ids: LongArray,
                                                    category: Category): String {
             var count = 0
             val split = querySplit(resolver, ids)
@@ -225,8 +220,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
             return if (isStandard(row) && to != null) from else null
         }
 
-        @JvmStatic
-        /*package-local*/ fun moveTransactions(resolver: ContentResolver, ids: LongArray, walletId: Long,
+        /*package-local*/ internal fun moveTransactions(resolver: ContentResolver, ids: LongArray, walletId: Long,
                                                walletIso: String?): Int {
             val to = if (walletIso != null) CurrencyManager.getCurrency(walletIso) else null
             val projection = arrayOf(Contract.Transaction.TYPE, Contract.Transaction.WALLET_ID,
@@ -262,8 +256,7 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
             return skipped
         }
 
-        @JvmStatic
-        /*package-local*/ fun changeCategory(resolver: ContentResolver, ids: LongArray, category: Category): SkippedRows {
+        /*package-local*/ internal fun changeCategory(resolver: ContentResolver, ids: LongArray, category: Category): SkippedRows {
             val projection = arrayOf(Contract.Transaction.ID, Contract.Transaction.TYPE,
                     Contract.Transaction.CATEGORY_ID, Contract.Transaction.DIRECTION)
             val split = querySplit(resolver, ids)
@@ -578,23 +571,23 @@ open class TransactionSelectionMode : Toolbar.OnMenuItemClickListener {
         }
     }
 
-    /*package-local*/ class DeletedRows {
+    /*package-local*/ internal class DeletedRows {
 
-        /*package-local*/ @JvmField val mDeleted: List<Long>
-        /*package-local*/ @JvmField val mRefused: Set<Long>
+        /*package-local*/ internal val mDeleted: List<Long>
+        /*package-local*/ internal val mRefused: Set<Long>
 
-        /*package-local*/ constructor(deleted: List<Long>, refused: Set<Long>) {
+        /*package-local*/ internal constructor(deleted: List<Long>, refused: Set<Long>) {
             mDeleted = deleted
             mRefused = refused
         }
     }
 
-    /*package-local*/ class SkippedRows {
+    /*package-local*/ internal class SkippedRows {
 
-        /*package-local*/ @JvmField val mRefused: Int
-        /*package-local*/ @JvmField val mSplit: Int
+        /*package-local*/ internal val mRefused: Int
+        /*package-local*/ internal val mSplit: Int
 
-        /*package-local*/ constructor(refused: Int, split: Int) {
+        /*package-local*/ internal constructor(refused: Int, split: Int) {
             mRefused = refused
             mSplit = split
         }
