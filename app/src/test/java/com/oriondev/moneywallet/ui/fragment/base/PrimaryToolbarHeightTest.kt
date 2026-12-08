@@ -17,54 +17,54 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.app.Activity;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.app.Activity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import androidx.annotation.LayoutRes;
-import androidx.test.core.app.ActivityScenario;
+import androidx.annotation.LayoutRes
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert.assertEquals
 
 /**
  * On the phone layouts the primary toolbar must wrap its content so a two line Persian title
  * and subtitle both fit. A fixed action bar height leaves the wallet name clipped.
  */
-@RunWith(RobolectricTestRunner.class)
+@RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp")
-public class PrimaryToolbarHeightTest {
+class PrimaryToolbarHeightTest {
 
     @Test
-    public void theAppbarWithoutScrollLayoutLetsThePrimaryToolbarWrapItsContent() {
-        checkThePrimaryToolbarWrapsItsContent(R.layout.fragment_multi_panel_appbar_without_scroll);
+    fun theAppbarWithoutScrollLayoutLetsThePrimaryToolbarWrapItsContent() {
+        checkThePrimaryToolbarWrapsItsContent(R.layout.fragment_multi_panel_appbar_without_scroll)
     }
 
     @Test
-    public void theMultiPanelLayoutLetsThePrimaryToolbarWrapItsContent() {
-        checkThePrimaryToolbarWrapsItsContent(R.layout.fragment_multi_panel);
+    fun theMultiPanelLayoutLetsThePrimaryToolbarWrapItsContent() {
+        checkThePrimaryToolbarWrapsItsContent(R.layout.fragment_multi_panel)
     }
 
-    private static void checkThePrimaryToolbarWrapsItsContent(@LayoutRes int layoutRes) {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                View toolbar = inflate(activity, layoutRes).findViewById(R.id.primary_toolbar);
-                assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, toolbar.getLayoutParams().height);
-            });
+    private fun checkThePrimaryToolbarWrapsItsContent(@LayoutRes layoutRes: Int) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val toolbar = inflate(activity, layoutRes).findViewById<View>(R.id.primary_toolbar)
+                assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, toolbar.layoutParams.height)
+            }
         }
     }
 
-    private static View inflate(Activity activity, @LayoutRes int layoutRes) {
-        return LayoutInflater.from(activity).inflate(layoutRes, null);
+    private fun inflate(activity: Activity, @LayoutRes layoutRes: Int): View {
+        return LayoutInflater.from(activity).inflate(layoutRes, null)
     }
 }
