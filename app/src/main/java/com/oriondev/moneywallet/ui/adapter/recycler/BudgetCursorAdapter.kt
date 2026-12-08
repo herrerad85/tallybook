@@ -65,7 +65,7 @@ class BudgetCursorAdapter : AbstractCursorAdapter<BudgetCursorAdapter.ViewHolder
 
         @VisibleForTesting
         @JvmField
-        var sToday: Long? = null
+        internal var sToday: Long? = null
 
         private fun getPeriodHeight(amount: Long, areaHeight: Int, scale: Long): Int {
             if (amount <= 0) {
