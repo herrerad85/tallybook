@@ -12156,7 +12156,7 @@
         errorLine1="        String date = cursor.getString(cursor.getColumnIndex(Contract.Transaction.DATE));"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransactionListFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransactionListFragment.kt"
             line="168"
             column="40"/>
     </issue>
@@ -12486,7 +12486,7 @@
         errorLine1="        String date = cursor.getString(cursor.getColumnIndex(Contract.Transfer.DATE));"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransferListFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/primary/TransferListFragment.kt"
             line="174"
             column="40"/>
     </issue>
@@ -12992,8 +12992,8 @@
         errorLine1="        return context.getResources().getIdentifier(resource, &quot;drawable&quot;, packageName);"
         errorLine2="                                      ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/single/AboutFragment.java"
-            line="221"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/single/AboutFragment.kt"
+            line="254"
             column="39"/>
     </issue>
 
@@ -13003,8 +13003,8 @@
         errorLine1="        int resId = context.getResources().getIdentifier(resource, &quot;string&quot;, packageName);"
         errorLine2="                                           ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/single/AboutFragment.java"
-            line="226"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/single/AboutFragment.kt"
+            line="259"
             column="44"/>
     </issue>
 
