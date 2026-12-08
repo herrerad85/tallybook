@@ -17,146 +17,136 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.base;
+package com.oriondev.moneywallet.ui.fragment.base
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.MenuItem;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.ViewGroup
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-import java.util.Date;
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 /**
  * A detail panel closes itself through navigateBackSafely after every item delete. That closes
  * the panel and nothing else, while back still ends the selection. On the phone layout the panel
  * is already hidden here, as after a back press made before the delete returned.
  */
-@RunWith(RobolectricTestRunner.class)
-public class MultiPanelSelectionTest {
+@RunWith(RobolectricTestRunner::class)
+class MultiPanelSelectionTest {
 
     @Test
-    public void aPanelClosingItselfKeepsTheSelectionAndBackStillEndsIt() {
-        checkThePanelCloseKeepsTheSelection();
+    fun aPanelClosingItselfKeepsTheSelectionAndBackStillEndsIt() {
+        checkThePanelCloseKeepsTheSelection()
     }
 
     @Test
     @Config(qualifiers = "w840dp-h480dp")
-    public void onTheTwoPanelLayoutAPanelClosingItselfKeepsTheSelectionAndBackStillEndsIt() {
-        checkThePanelCloseKeepsTheSelection();
+    fun onTheTwoPanelLayoutAPanelClosingItselfKeepsTheSelectionAndBackStillEndsIt() {
+        checkThePanelCloseKeepsTheSelection()
     }
 
-    private static void checkThePanelCloseKeepsTheSelection() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                Host host = new Host();
-                activity.getSupportFragmentManager().beginTransaction()
+    private fun checkThePanelCloseKeepsTheSelection() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val host = Host()
+                activity.supportFragmentManager.beginTransaction()
                         .add(android.R.id.content, host)
-                        .commitNow();
-                Panel panel = new Panel();
-                host.getChildFragmentManager().beginTransaction()
+                        .commitNow()
+                val panel = Panel()
+                host.childFragmentManager.beginTransaction()
                         .add(R.id.secondary_panel_container, panel)
-                        .commitNow();
-                SelectionForwarder forwarder = new SelectionForwarder();
-                TransactionCursorAdapter adapter = new TransactionCursorAdapter(forwarder);
-                forwarder.mSelectionMode = new TransactionSelectionMode(host, host, adapter);
-                adapter.setSelectedIds(new long[] {1L});
-                String selectedTitle = host.getString(R.string.title_transactions_selected, 1);
-                assertEquals(selectedTitle, String.valueOf(host.getPrimaryToolbar().getTitle()));
-                panel.navigateBackSafely();
-                assertEquals(1, adapter.getSelectedIds().length);
-                assertEquals(selectedTitle, String.valueOf(host.getPrimaryToolbar().getTitle()));
-                assertTrue(host.navigateBack());
-                assertEquals(0, adapter.getSelectedIds().length);
-                assertFalse(host.navigateBack());
-            });
+                        .commitNow()
+                val forwarder = SelectionForwarder()
+                val adapter = TransactionCursorAdapter(forwarder)
+                forwarder.mSelectionMode = TransactionSelectionMode(host, host, adapter)
+                adapter.setSelectedIds(longArrayOf(1L))
+                val selectedTitle = host.getString(R.string.title_transactions_selected, 1)
+                assertEquals(selectedTitle, host.primaryToolbar!!.title.toString())
+                panel.navigateBackSafely()
+                assertEquals(1, adapter.getSelectedIds().size)
+                assertEquals(selectedTitle, host.primaryToolbar!!.title.toString())
+                assertTrue(host.navigateBack())
+                assertEquals(0, adapter.getSelectedIds().size)
+                assertFalse(host.navigateBack())
+            }
         }
     }
 
-    public static class Host extends MultiPanelFragment {
+    class Host : MultiPanelFragment() {
 
-        @Override
-        protected void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState) {
+        override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
             // nothing drawn
         }
 
-        @Override
-        protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
+        override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
             // the case adds its panel itself
         }
 
-        @Override
-        protected int getTitleRes() {
-            return R.string.app_name;
+        override fun getTitleRes(): Int {
+            return R.string.app_name
+        }
+
+        public override fun showSecondaryPanel() {
+            super.showSecondaryPanel()
         }
     }
 
-    public static class Panel extends SecondaryPanelFragment {
+    class Panel : SecondaryPanelFragment() {
 
-        @Override
-        protected void onCreateHeaderView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
+        override fun onCreateHeaderView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
             // nothing drawn
         }
 
-        @Override
-        protected void onCreateBodyView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
+        override fun onCreateBodyView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
             // nothing drawn
         }
 
-        @Override
-        protected String getTitle() {
-            return "";
+        override fun getTitle(): String? {
+            return ""
         }
 
-        @Override
-        protected int onInflateMenu() {
-            return 0;
+        override fun onInflateMenu(): Int {
+            return 0
         }
 
-        @Override
-        public boolean onMenuItemClick(MenuItem item) {
-            return false;
+        override fun onMenuItemClick(item: MenuItem): Boolean {
+            return false
         }
 
-        @Override
-        protected void onShowItemId(long itemId) {
+        override fun onShowItemId(itemId: Long) {
             // nothing drawn
         }
     }
 
-    private static class SelectionForwarder implements TransactionCursorAdapter.ActionListener {
+    private class SelectionForwarder : TransactionCursorAdapter.ActionListener {
 
-        private TransactionSelectionMode mSelectionMode;
+        lateinit var mSelectionMode: TransactionSelectionMode
 
-        @Override
-        public void onHeaderClick(Date startDate, Date endDate) {
+        override fun onHeaderClick(startDate: Date, endDate: Date) {
             // never called here
         }
 
-        @Override
-        public void onTransactionClick(long id) {
+        override fun onTransactionClick(id: Long) {
             // never called here
         }
 
-        @Override
-        public void onSelectionChanged(int count) {
-            mSelectionMode.onSelectionChanged(count);
+        override fun onSelectionChanged(count: Int) {
+            mSelectionMode.onSelectionChanged(count)
         }
     }
 }
