@@ -51,6 +51,7 @@ import android.view.ViewGroup;
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.broadcast.AddTransactionReceiver;
 import com.oriondev.moneywallet.broadcast.LocalAction;
+import com.oriondev.moneywallet.model.CurrencyUnit;
 import com.oriondev.moneywallet.model.LockMode;
 import com.oriondev.moneywallet.service.AbstractCurrencyRateDownloadIntentService;
 import com.oriondev.moneywallet.service.ExchangeRateUpdateJobService;
@@ -62,14 +63,19 @@ import com.oriondev.moneywallet.ui.activity.LockActivity;
 import com.oriondev.moneywallet.ui.preference.ThemedInputPreference;
 import com.oriondev.moneywallet.ui.preference.ThemedListPreference;
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateFormatter;
 import com.oriondev.moneywallet.utils.Urls;
 import com.oriondev.moneywallet.utils.Utils;
 import com.oriondev.moneywallet.view.MapViewWrapper;
 
+import java.text.Collator;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -99,6 +105,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
     private ThemedInputPreference mMapTileServerPreference;
     private Preference mExchangeRateUpdatePreference;
     private SwitchPreferenceCompat mExchangeRateDailyUpdatePreference;
+    private ThemedListPreference mMainCurrencyPreference;
     private Preference mCurrencyManagementPreference;
     private Preference mCategoryRulesPreference;
     private SwitchPreferenceCompat mAutomationSavePreference;
@@ -134,6 +141,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         mExchangeRateCustomApiKey = (ThemedInputPreference) findPreference("exchange_rate_api_key");
         mExchangeRateUpdatePreference = findPreference("exchange_rate_update");
         mExchangeRateDailyUpdatePreference = (SwitchPreferenceCompat) findPreference("exchange_rate_daily_update");
+        mMainCurrencyPreference = (ThemedListPreference) findPreference("main_currency");
         mCurrencyManagementPreference = findPreference("currency_management");
         mCategoryRulesPreference = findPreference("category_rules");
         mAutomationSavePreference = (SwitchPreferenceCompat) findPreference("automation_save");
@@ -188,6 +196,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
                 String.valueOf(PreferenceManager.SERVICE_CURRENCY_API),
                 String.valueOf(PreferenceManager.SERVICE_OPEN_EXCHANGE_RATE)
         });
+        setupMainCurrencyEntries();
         // setup current (or default) values
         setupCurrentDailyReminder();
         setupCurrentLockMode();
@@ -196,6 +205,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         setupCurrentExchangeRateCustomApiKey();
         setupCurrentExchangeRateUpdate();
         setupCurrentExchangeRateDailyUpdate();
+        setupCurrentMainCurrency();
         setupCurrentAutomationSave();
         // attach a listener to get notified when values changes
         mDailyReminderPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -307,11 +317,7 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
 
             @Override
             public boolean onPreferenceClick(Preference preference) {
-                Activity activity = getActivity();
-                if (activity != null) {
-                    Intent intent = AbstractCurrencyRateDownloadIntentService.buildIntent(activity);
-                    activity.startService(intent);
-                }
+                startExchangeRateUpdate();
                 return false;
             }
 
@@ -323,6 +329,20 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
                 PreferenceManager.setExchangeRateDailyUpdateEnabled((Boolean) newValue);
                 ExchangeRateUpdateJobService.scheduleExchangeRateUpdateTask(preference.getContext());
                 setupCurrentExchangeRateDailyUpdate();
+                return false;
+            }
+
+        });
+        mMainCurrencyPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+
+            @Override
+            public boolean onPreferenceChange(Preference preference, Object newValue) {
+                String iso = TextUtils.isEmpty((String) newValue) ? null : (String) newValue;
+                PreferenceManager.setMainCurrency(preference.getContext(), iso);
+                setupCurrentMainCurrency();
+                if (iso != null) {
+                    startExchangeRateUpdate();
+                }
                 return false;
             }
 
@@ -411,6 +431,8 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
         // this row renders a time too, from the same place, so leaving it out would have the two
         // rows on one screen disagreeing about the format
         setupCurrentExchangeRateUpdate();
+        setupMainCurrencyEntries();
+        setupCurrentMainCurrency();
     }
 
     /**
@@ -557,6 +579,50 @@ public class UtilitySettingFragment extends PreferenceFragmentCompat {
 
     private void setupCurrentExchangeRateDailyUpdate() {
         mExchangeRateDailyUpdatePreference.setChecked(PreferenceManager.isExchangeRateDailyUpdateEnabled());
+    }
+
+    private void setupMainCurrencyEntries() {
+        List<CurrencyUnit> currencies = new ArrayList<>();
+        for (CurrencyUnit currency : CurrencyManager.getCurrencies()) {
+            if (currency.getIso() != null) {
+                currencies.add(currency);
+            }
+        }
+        Collator collator = Collator.getInstance(Locale.getDefault());
+        currencies.sort(Comparator.comparing(CurrencyUnit::getName, collator).thenComparing(CurrencyUnit::getIso));
+        String[] entries = new String[currencies.size() + 1];
+        String[] values = new String[currencies.size() + 1];
+        entries[0] = getString(R.string.setting_item_main_currency_none);
+        values[0] = "";
+        for (int i = 0; i < currencies.size(); i++) {
+            entries[i + 1] = currencies.get(i).getName();
+            values[i + 1] = currencies.get(i).getIso();
+        }
+        mMainCurrencyPreference.setEntries(entries);
+        mMainCurrencyPreference.setEntryValues(values);
+    }
+
+    private void setupCurrentMainCurrency() {
+        String iso = PreferenceManager.getMainCurrency();
+        CurrencyUnit currency = CurrencyManager.getCurrency(iso);
+        if (iso != null && currency == null) {
+            PreferenceManager.setMainCurrency(getActivity(), null);
+        }
+        if (currency != null) {
+            mMainCurrencyPreference.setValue(currency.getIso());
+            mMainCurrencyPreference.setSummary(currency.getName());
+        } else {
+            mMainCurrencyPreference.setValue("");
+            mMainCurrencyPreference.setSummary(R.string.setting_item_main_currency_none);
+        }
+    }
+
+    private void startExchangeRateUpdate() {
+        Activity activity = getActivity();
+        if (activity != null) {
+            Intent intent = AbstractCurrencyRateDownloadIntentService.buildIntent(activity);
+            activity.startService(intent);
+        }
     }
 
     private void setupCurrentAutomationSave() {

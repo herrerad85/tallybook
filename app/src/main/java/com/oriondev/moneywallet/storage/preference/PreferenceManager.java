@@ -79,6 +79,7 @@ public class PreferenceManager {
     private static final String EXCHANGE_RATE_LAST_UPDATE = "exchange_rate_last_update";
     private static final String EXCHANGE_RATE_SERVICE_CHOSEN = "exchange_rate_service_chosen";
     private static final String EXCHANGE_RATE_DAILY_UPDATE = "exchange_rate_daily_update";
+    private static final String MAIN_CURRENCY = "main_currency";
     private static final String DAILY_REMINDER = "daily_reminder";
     private static final String FIRST_START = "first_start";
     private static final String SERVICE_API_KEY = "user_api_key_";
@@ -360,6 +361,11 @@ public class PreferenceManager {
         mPreferences.edit().putBoolean(EXCHANGE_RATE_DAILY_UPDATE, enabled).apply();
     }
 
+    public static void setMainCurrency(Context context, String iso) {
+        mPreferences.edit().putString(MAIN_CURRENCY, iso).apply();
+        LocalBroadcastManager.getInstance(context).sendBroadcast(new Intent(LocalAction.ACTION_MAIN_CURRENCY_CHANGED));
+    }
+
     public static void setIsFirstStartDone(boolean done) {
         mPreferences.edit().putBoolean(FIRST_START, done).apply();
     }
@@ -559,6 +565,10 @@ public class PreferenceManager {
 
     public static boolean isExchangeRateDailyUpdateEnabled() {
         return mPreferences.getBoolean(EXCHANGE_RATE_DAILY_UPDATE, false);
+    }
+
+    public static String getMainCurrency() {
+        return mPreferences.getString(MAIN_CURRENCY, null);
     }
 
     public static boolean isFirstStartDone() {

@@ -33,6 +33,7 @@ object LocalAction {
     const val ACTION_BACKEND_SERVICE_FINISHED = "LocalBroadCast::BackendServiceFinished"
     const val ACTION_BACKEND_SERVICE_FAILED = "LocalBroadCast::BackendServiceFailed"
     const val ACTION_EXCHANGE_RATES_UPDATED = "LocalBroadCast::ExchangeRatesUpdated"
+    const val ACTION_MAIN_CURRENCY_CHANGED = "LocalBroadCast::MainCurrencyChanged"
     const val ACTION_ATTACHMENT_OP_STARTED = "LocalBroadCast::AttachmentOperationStarted"
     const val ACTION_ATTACHMENT_OP_FINISHED = "LocalBroadCast::AttachmentOperationFinished"
     const val ACTION_ATTACHMENT_OP_FAILED = "LocalBroadCast::AttachmentOperationFailed"

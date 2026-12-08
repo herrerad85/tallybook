@@ -32,6 +32,7 @@ import android.util.Log
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.utils.CurrencyManager
 
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -113,9 +114,10 @@ class ExchangeRateUpdateJobService : JobService() {
         }
 
         /**
-         * Downloads the rates when the switch is on, the wallets hold more than one currency and
-         * the last update is at least 12 hours old. Runs on the calling thread and returns whether
-         * the job should be retried, which is only after a failed download.
+         * Downloads the rates when the switch is on, the wallets and the main currency hold more
+         * than one currency and the last update is at least 12 hours old. Runs on the calling
+         * thread and returns whether the job should be retried, which is only after a failed
+         * download.
          */
         @JvmStatic
         fun runUpdate(context: Context): Boolean {
@@ -143,6 +145,10 @@ class ExchangeRateUpdateJobService : JobService() {
                 while (cursor.moveToNext()) {
                     currencies.add(cursor.getString(0))
                 }
+            }
+            val mainCurrency = PreferenceManager.getMainCurrency()
+            if (CurrencyManager.getCurrency(mainCurrency) != null) {
+                currencies.add(mainCurrency)
             }
             return currencies.size
         }

@@ -181,6 +181,46 @@ class ExchangeRateUpdateJobServiceTest {
     }
 
     @Test
+    fun withEveryWalletInEurosAndDollarsAsMainCurrencyRatesThirteenHoursOldAreDownloaded() {
+        PreferenceManager.setExchangeRateDailyUpdateEnabled(true)
+        PreferenceManager.setMainCurrency(context, "USD")
+        ledger.insertWallet("Cash", "EUR")
+        ledger.insertWallet("Bank", "EUR")
+        PreferenceManager.setLastExchangeRateUpdateTimestamp(System.currentTimeMillis() - 13L * HOUR)
+
+        assertFalse(ExchangeRateUpdateJobService.runUpdate(context))
+
+        assertEquals(1, requests.get())
+    }
+
+    @Test
+    fun withEveryWalletInEurosAndEurosAsMainCurrencyNothingIsDownloaded() {
+        PreferenceManager.setExchangeRateDailyUpdateEnabled(true)
+        PreferenceManager.setMainCurrency(context, "EUR")
+        ledger.insertWallet("Cash", "EUR")
+        ledger.insertWallet("Bank", "EUR")
+        PreferenceManager.setLastExchangeRateUpdateTimestamp(System.currentTimeMillis() - 13L * HOUR)
+
+        assertFalse(ExchangeRateUpdateJobService.runUpdate(context))
+
+        assertEquals(0, requests.get())
+    }
+
+    @Test
+    fun aMainCurrencyTheTableDoesNotKnowDoesNotCount() {
+        PreferenceManager.setExchangeRateDailyUpdateEnabled(true)
+        assertNull(CurrencyManager.getCurrency("XYZ"))
+        PreferenceManager.setMainCurrency(context, "XYZ")
+        ledger.insertWallet("Cash", "EUR")
+        ledger.insertWallet("Bank", "EUR")
+        PreferenceManager.setLastExchangeRateUpdateTimestamp(System.currentTimeMillis() - 13L * HOUR)
+
+        assertFalse(ExchangeRateUpdateJobService.runUpdate(context))
+
+        assertEquals(0, requests.get())
+    }
+
+    @Test
     fun aDeletedWalletInASecondCurrencyDoesNotCount() {
         PreferenceManager.setExchangeRateDailyUpdateEnabled(true)
         ledger.insertWallet("Cash", "EUR")

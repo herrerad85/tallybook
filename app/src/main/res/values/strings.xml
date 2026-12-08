@@ -723,7 +723,10 @@
     <string name="setting_summary_exchange_rate_update">"Last update: %s"</string>
     <string name="setting_summary_exchange_rate_never_updated">"Not updated yet"</string>
     <string name="setting_title_exchange_rate_daily_update">"Update every day"</string>
-    <string name="setting_summary_exchange_rate_daily_update">"Once a day, while your wallets use more than one currency"</string>
+    <string name="setting_summary_exchange_rate_daily_update">"Once a day, while your wallets and main currency use more than one currency"</string>
+    <string name="setting_title_main_currency">"Main currency"</string>
+    <string name="setting_item_main_currency_none">"None"</string>
+    <string name="message_no_exchange_rate_for">"No exchange rate for %1$s"</string>
     <string name="setting_title_currency_management">"Manage currencies"</string>
     <string name="setting_summary_currency_management">"Add custom currencies"</string>
     <string name="setting_title_category_rules">"Automatic categories"</string>
