@@ -57,6 +57,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -2739,6 +2740,33 @@ import java.util.function.Supplier;
      * @return a cursor with zero or more rows.
      */
     /*package-local*/ Cursor getCategories(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
+        return queryFrom(getCategoriesSubQuery(projection), projection, selection, selectionArgs, sortOrder);
+    }
+
+    /*package-local*/ String getCategoriesSubQuery(String[] projection) {
+        String transactionCountColumn = "";
+        String transactionCountJoin = "";
+        if (projection != null && Arrays.asList(projection).contains(Contract.Category.TRANSACTION_COUNT)) {
+            String ownPairs = "SELECT t." + Schema.Transaction.ID + " AS " + Schema.Transaction.ID + ", t." +
+                    Schema.Transaction.CATEGORY + " AS " + Schema.Category.ID + " FROM " +
+                    Schema.Transaction.TABLE + " AS t WHERE t." + Schema.Transaction.DELETED + " = 0";
+            String partPairs = "SELECT t." + Schema.Transaction.ID + ", s." + Schema.TransactionSplit.CATEGORY +
+                    " FROM " + Schema.TransactionSplit.TABLE + " AS s JOIN " + Schema.Transaction.TABLE +
+                    " AS t ON s." + Schema.TransactionSplit.TRANSACTION + " = t." + Schema.Transaction.ID +
+                    " WHERE s." + Schema.TransactionSplit.DELETED + " = 0 AND t." + Schema.Transaction.DELETED + " = 0";
+            String parentPairs = "SELECT u." + Schema.Transaction.ID + ", ch." + Schema.Category.PARENT +
+                    " FROM (" + ownPairs + " UNION " + partPairs + ") AS u JOIN " + Schema.Category.TABLE +
+                    " AS ch ON ch." + Schema.Category.ID + " = u." + Schema.Category.ID + " JOIN " +
+                    Schema.Category.TABLE + " AS pa ON pa." + Schema.Category.ID + " = ch." + Schema.Category.PARENT +
+                    " WHERE ch." + Schema.Category.DELETED + " = 0 AND pa." + Schema.Category.DELETED +
+                    " = 0 AND ch." + Schema.Category.TYPE + " = pa." + Schema.Category.TYPE;
+            transactionCountColumn = ", IFNULL(n." + Contract.Category.TRANSACTION_COUNT + ", 0) AS " +
+                    Contract.Category.TRANSACTION_COUNT;
+            transactionCountJoin = " LEFT JOIN (SELECT " + Schema.Category.ID + ", COUNT(*) AS " +
+                    Contract.Category.TRANSACTION_COUNT + " FROM (" + ownPairs + " UNION " + parentPairs +
+                    " UNION " + partPairs + ") GROUP BY " + Schema.Category.ID + ") AS n ON n." +
+                    Schema.Category.ID + " = c." + Schema.Category.ID;
+        }
         String subQuery = "SELECT " +
                 "c." + Schema.Category.ID + " AS " + Contract.Category.ID + ", " +
                 "c." + Schema.Category.NAME + " AS " + Contract.Category.NAME + ", " +
@@ -2755,11 +2783,12 @@ import java.util.function.Supplier;
                 "c." + Schema.Category.INDEX + " AS " + Contract.Category.INDEX + ", " +
                 "IFNULL(p." + Schema.Category.ID + ", c." + Schema.Category.ID + ") AS " + Contract.Category.GROUP_ID + ", " +
                 "IFNULL(p." + Schema.Category.NAME + ", c." + Schema.Category.NAME + ") AS " + Contract.Category.GROUP_NAME + ", " +
-                "IFNULL(p." + Schema.Category.INDEX + ", c." + Schema.Category.INDEX + ") AS " + Contract.Category.GROUP_INDEX + " " +
+                "IFNULL(p." + Schema.Category.INDEX + ", c." + Schema.Category.INDEX + ") AS " + Contract.Category.GROUP_INDEX +
+                transactionCountColumn + " " +
                 "FROM " + Schema.Category.TABLE + " AS c LEFT JOIN " + Schema.Category.TABLE +
                 " AS p ON c." + Schema.Category.PARENT + " = p." + Schema.Category.ID + " AND p." +
-                Schema.Category.DELETED + " = 0 WHERE c." + Schema.Category.DELETED + " = 0";
-        return queryFrom(subQuery, projection, selection, selectionArgs, sortOrder);
+                Schema.Category.DELETED + " = 0" + transactionCountJoin + " WHERE c." + Schema.Category.DELETED + " = 0";
+        return subQuery;
     }
 
     /**

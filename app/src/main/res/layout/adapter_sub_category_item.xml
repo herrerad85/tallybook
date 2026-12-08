@@ -23,13 +23,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/material_component_lists_one_line_with_avatar_height"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/material_component_lists_one_line_with_avatar_height"
     android:background="?attr/selectableItemBackground" >
 
     <com.oriondev.moneywallet.ui.view.theme.ThemedCategoryChildIndicator
         android:id="@+id/category_child_indicator"
         android:layout_width="@dimen/material_component_lists_one_line_avatar_width"
-        android:layout_height="@dimen/material_component_lists_one_line_with_avatar_height"
+        android:layout_height="0dp"
         android:layout_marginLeft="@dimen/material_component_lists_one_line_avatar_start_margin"
         android:layout_marginStart="@dimen/material_component_lists_one_line_avatar_start_margin"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -54,13 +55,33 @@
         android:layout_marginStart="@dimen/material_component_lists_one_line_primary_text_start_margin"
         android:layout_marginRight="@dimen/material_component_lists_one_line_primary_text_end_margin"
         android:layout_marginEnd="@dimen/material_component_lists_one_line_primary_text_end_margin"
+        android:layout_marginTop="8dp"
+        android:textAlignment="viewStart"
         android:textSize="@dimen/material_component_lists_one_line_with_avatar_primary_text_size"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/count_text_view"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_goneMarginBottom="8dp"
         app:layout_constraintStart_toEndOf="@+id/icon_image_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:theme_textColor="textColorPrimary"
         tools:text="Euro" />
+
+    <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+        android:id="@+id/count_text_view"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/material_component_lists_one_line_primary_text_start_margin"
+        android:layout_marginEnd="@dimen/material_component_lists_one_line_primary_text_end_margin"
+        android:layout_marginBottom="8dp"
+        android:textAlignment="viewStart"
+        android:textSize="@dimen/material_component_lists_two_line_with_avatar_secondary_text_size"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/name_text_view"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/icon_image_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:theme_textColor="textColorSecondary" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

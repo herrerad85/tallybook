@@ -53,6 +53,7 @@ class CategoryCursorAdapter : AbstractCursorAdapter<CategoryCursorAdapter.Catego
     private var mIndexCategoryIcon = 0
     private var mIndexCategoryName = 0
     private var mIndexCategoryParentId = 0
+    private var mIndexCategoryTransactionCount = -1
 
     /**
      * Cursor row of each row on screen, in order. Hiding a category's children leaves their
@@ -88,6 +89,7 @@ class CategoryCursorAdapter : AbstractCursorAdapter<CategoryCursorAdapter.Catego
         mIndexCategoryIcon = cursor.getColumnIndex(Contract.Category.ICON)
         mIndexCategoryName = cursor.getColumnIndex(Contract.Category.NAME)
         mIndexCategoryParentId = cursor.getColumnIndex(Contract.Category.PARENT)
+        mIndexCategoryTransactionCount = cursor.getColumnIndex(Contract.Category.TRANSACTION_COUNT)
         // The superclass calls this from two places: when it takes a new cursor, after that
         // cursor is in place and before it tells the list anything changed, and from its own
         // constructor. The constructor call cannot land here, because this adapter is always
@@ -212,6 +214,14 @@ class CategoryCursorAdapter : AbstractCursorAdapter<CategoryCursorAdapter.Catego
         IconLoader.loadInto(icon, holder.mIconImageView)
         val name = cursor.getString(mIndexCategoryName)
         holder.mNameTextView.text = name
+        if (mIndexCategoryTransactionCount != -1) {
+            val count = cursor.getInt(mIndexCategoryTransactionCount)
+            holder.mCountTextView.text = holder.itemView.resources.getQuantityString(
+                    R.plurals.category_transaction_count, count, count)
+            holder.mCountTextView.visibility = View.VISIBLE
+        } else {
+            holder.mCountTextView.visibility = View.GONE
+        }
         if (holder.itemViewType == TYPE_CHILD) {
             holder.mChildIndicator!!.setLast(isLastChild(cursor.position))
         } else {
@@ -275,6 +285,7 @@ class CategoryCursorAdapter : AbstractCursorAdapter<CategoryCursorAdapter.Catego
         internal val mIconImageView: ImageView = itemView.findViewById(R.id.icon_image_view)
         internal val mChildrenToggle: ImageView? = itemView.findViewById(R.id.children_toggle_image_view)
         internal val mNameTextView: TextView = itemView.findViewById(R.id.name_text_view)
+        internal val mCountTextView: TextView = itemView.findViewById(R.id.count_text_view)
 
         init {
             itemView.setOnClickListener(this)

@@ -49,12 +49,15 @@ class CategoryListFragment : CursorListFragment(), CategoryCursorAdapter.Categor
 
         private const val ARG_CATEGORY_TYPE = "CategoryListFragment::Arguments::CategoryType"
         private const val ARG_SHOW_CHILDREN = "CategoryListFragment::Arguments::ShowChildren"
+        private const val ARG_SHOW_COUNTS = "CategoryListFragment::Arguments::ShowCounts"
 
         @JvmStatic
-        fun newInstance(type: Contract.CategoryType, showChildren: Boolean): CategoryListFragment {
+        @JvmOverloads
+        fun newInstance(type: Contract.CategoryType, showChildren: Boolean, showCounts: Boolean = false): CategoryListFragment {
             val arguments = Bundle()
             arguments.putSerializable(ARG_CATEGORY_TYPE, type)
             arguments.putBoolean(ARG_SHOW_CHILDREN, showChildren)
+            arguments.putBoolean(ARG_SHOW_COUNTS, showCounts)
             val fragment = CategoryListFragment()
             fragment.arguments = arguments
             return fragment
@@ -106,14 +109,18 @@ class CategoryListFragment : CursorListFragment(), CategoryCursorAdapter.Categor
                 throw IllegalArgumentException("Unknown category type for this fragment")
             }
             val showChildren = arguments.getBoolean(ARG_SHOW_CHILDREN, true)
+            val showCounts = arguments.getBoolean(ARG_SHOW_COUNTS, false)
             // query the content provider
             val uri: Uri = DataContentProvider.CONTENT_CATEGORIES
-            val projection = arrayOf(
+            var projection = arrayOf(
                     Contract.Category.ID,
                     Contract.Category.ICON,
                     Contract.Category.NAME,
                     Contract.Category.PARENT
             )
+            if (showCounts) {
+                projection += Contract.Category.TRANSACTION_COUNT
+            }
             var selection = Contract.Category.TYPE + " = ?"
             if (!showChildren) {
                 selection += " AND " + Contract.Category.PARENT + " IS NULL"

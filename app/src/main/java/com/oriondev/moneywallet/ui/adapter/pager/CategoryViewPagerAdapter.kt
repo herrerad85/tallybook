@@ -37,6 +37,7 @@ class CategoryViewPagerAdapter : FragmentPagerAdapter {
     private val mShowSubCategories: Boolean
     private val mShowSystemCategories: Boolean
     private val mOnlyType: Contract.CategoryType?
+    private val mShowCounts: Boolean
 
     constructor(fm: FragmentManager, context: Context?, showSubCategories: Boolean, showSystemCategories: Boolean) :
             this(fm, context, showSubCategories, showSystemCategories, null)
@@ -44,12 +45,15 @@ class CategoryViewPagerAdapter : FragmentPagerAdapter {
     /**
      * @param onlyType the one type to show as the only page, or null for every type.
      */
+    @JvmOverloads
     constructor(fm: FragmentManager, context: Context?, showSubCategories: Boolean,
-                showSystemCategories: Boolean, onlyType: Contract.CategoryType?) : super(fm) {
+                showSystemCategories: Boolean, onlyType: Contract.CategoryType?,
+                showCounts: Boolean = false) : super(fm) {
         mContext = context
         mShowSubCategories = showSubCategories
         mShowSystemCategories = showSystemCategories
         mOnlyType = onlyType
+        mShowCounts = showCounts
     }
 
     /**
@@ -68,8 +72,8 @@ class CategoryViewPagerAdapter : FragmentPagerAdapter {
 
     override fun getItem(position: Int): Fragment {
         when (pageOf(position)) {
-            0 -> return CategoryListFragment.newInstance(Contract.CategoryType.INCOME, mShowSubCategories)
-            1 -> return CategoryListFragment.newInstance(Contract.CategoryType.EXPENSE, mShowSubCategories)
+            0 -> return CategoryListFragment.newInstance(Contract.CategoryType.INCOME, mShowSubCategories, mShowCounts)
+            1 -> return CategoryListFragment.newInstance(Contract.CategoryType.EXPENSE, mShowSubCategories, mShowCounts)
             2 -> return CategoryListFragment.newInstance(Contract.CategoryType.SYSTEM, mShowSubCategories)
             else -> throw IllegalArgumentException("Invalid adapter position: " + position)
         }

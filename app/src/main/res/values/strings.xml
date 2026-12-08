@@ -561,6 +561,10 @@
         <item quantity="one">"%d transaction uses this category. Move it to another category and delete this category? Budgets, recurring items and models that use it move too."</item>
         <item quantity="other">"%d transactions use this category. Move them to another category and delete it? Budgets, recurring items and models that use it move too."</item>
     </plurals>
+    <plurals name="category_transaction_count">
+        <item quantity="one">"%d transaction"</item>
+        <item quantity="other">"%d transactions"</item>
+    </plurals>
     <string name="message_move_category_items">"Budgets, recurring items or models use this category. Move them to another category and delete it?"</string>
     <string name="menu_action_move_to_wallet">"Move to wallet"</string>
     <string name="menu_action_change_category">"Change category"</string>
