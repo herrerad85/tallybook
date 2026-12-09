@@ -1222,7 +1222,7 @@
         errorLine1="            Icon icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Event.ICON)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.kt"
             line="181"
             column="59"/>
     </issue>
@@ -1233,7 +1233,7 @@
         errorLine1="            mNameTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Event.NAME)));"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.kt"
             line="183"
             column="52"/>
     </issue>
@@ -1244,7 +1244,7 @@
         errorLine1="            DateFormatter.applyDate(mStartDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.START_DATE))));"
         errorLine2="                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.kt"
             line="184"
             column="109"/>
     </issue>
@@ -1255,7 +1255,7 @@
         errorLine1="            DateFormatter.applyDate(mEndDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.END_DATE))));"
         errorLine2="                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.kt"
             line="185"
             column="107"/>
     </issue>
@@ -1266,7 +1266,7 @@
         errorLine1="            String note = cursor.getString(cursor.getColumnIndex(Contract.Event.NOTE));"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/EventItemFragment.kt"
             line="186"
             column="44"/>
     </issue>

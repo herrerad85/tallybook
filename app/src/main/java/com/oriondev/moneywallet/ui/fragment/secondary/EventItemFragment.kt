@@ -17,185 +17,174 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.ContentUris
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.database.Cursor
+import android.os.Bundle
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditEventActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.TransactionListActivity;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditEventActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.TransactionListActivity
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andrea on 03/04/18.
  */
-public class EventItemFragment extends SecondaryPanelFragment implements LoaderManager.LoaderCallbacks<Cursor> {
+class EventItemFragment : SecondaryPanelFragment(), LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final int EVENT_LOADER_ID = 53322;
+    companion object {
 
-    private View mProgressLayout;
-    private View mMainLayout;
-
-    private ImageView mAvatarImageView;
-    private TextView mNameTextView;
-    private TextView mStartDateTextView;
-    private TextView mEndDateTextView;
-    private TextView mNoteTextView;
-
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_header_show_icon_name_item, parent, true);
-        mAvatarImageView = view.findViewById(R.id.avatar_image_view);
-        mNameTextView = view.findViewById(R.id.name_text_view);
+        private const val EVENT_LOADER_ID = 53322
     }
 
-    @Override
-    protected void onCreateBodyView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_show_event_item, parent, true);
-        mProgressLayout = view.findViewById(R.id.secondary_panel_progress_wheel);
-        mMainLayout = view.findViewById(R.id.secondary_panel_layout);
-        mStartDateTextView = view.findViewById(R.id.start_date_text_view);
-        mEndDateTextView = view.findViewById(R.id.end_date_text_view);
-        mNoteTextView = view.findViewById(R.id.note_text_view);
+    private var mProgressLayout: View? = null
+    private var mMainLayout: View? = null
+
+    private var mAvatarImageView: ImageView? = null
+    private var mNameTextView: TextView? = null
+    private var mStartDateTextView: TextView? = null
+    private var mEndDateTextView: TextView? = null
+    private var mNoteTextView: TextView? = null
+
+    override fun onCreateHeaderView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_header_show_icon_name_item, parent, true)
+        mAvatarImageView = view.findViewById(R.id.avatar_image_view)
+        mNameTextView = view.findViewById(R.id.name_text_view)
     }
 
-    @Override
-    protected String getTitle() {
-        return getString(R.string.title_fragment_item_event);
+    override fun onCreateBodyView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_panel_show_event_item, parent, true)
+        mProgressLayout = view.findViewById(R.id.secondary_panel_progress_wheel)
+        mMainLayout = view.findViewById(R.id.secondary_panel_layout)
+        mStartDateTextView = view.findViewById(R.id.start_date_text_view)
+        mEndDateTextView = view.findViewById(R.id.end_date_text_view)
+        mNoteTextView = view.findViewById(R.id.note_text_view)
     }
 
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_list_edit_delete_item;
+    override fun getTitle(): String? {
+        return getString(R.string.title_fragment_item_event)
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
-        if (itemId == R.id.action_show_transaction_list) {
-            Intent intent = new Intent(getActivity(), TransactionListActivity.class);
-            intent.putExtra(TransactionListActivity.EVENT_ID, getItemId());
-            startActivity(intent);
-        } else if (itemId == R.id.action_edit_item) {
-            Intent intent = new Intent(getActivity(), NewEditEventActivity.class);
-            intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.EDIT_ITEM);
-            intent.putExtra(NewEditItemActivity.ID, getItemId());
-            startActivity(intent);
-        } else if (itemId == R.id.action_delete_item) {
-            showDeleteDialog(getActivity());
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_list_edit_delete_item
+    }
+
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val menuId = item.itemId
+        if (menuId == R.id.action_show_transaction_list) {
+            val intent = Intent(activity, TransactionListActivity::class.java)
+            intent.putExtra(TransactionListActivity.EVENT_ID, itemId)
+            startActivity(intent)
+        } else if (menuId == R.id.action_edit_item) {
+            val intent = Intent(activity, NewEditEventActivity::class.java)
+            intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.EDIT_ITEM)
+            intent.putExtra(NewEditItemActivity.ID, itemId)
+            startActivity(intent)
+        } else if (menuId == R.id.action_delete_item) {
+            showDeleteDialog(activity)
         }
-        return false;
+        return false
     }
 
-    private void showDeleteDialog(Context context) {
+    private fun showDeleteDialog(context: Context?) {
         ThemedDialog.buildMaterialDialog(context)
                 .setTitle(R.string.title_warning)
                 .setMessage(R.string.message_delete_event)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Activity activity = getActivity();
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        val activity: Activity? = activity
                         if (activity != null) {
-                            Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, getItemId());
-                            ContentResolver contentResolver = activity.getContentResolver();
-                            contentResolver.delete(uri, null, null);
-                            navigateBackSafely();
-                            showItemId(0L);
+                            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, itemId)
+                            val contentResolver = activity.contentResolver
+                            contentResolver.delete(uri, null, null)
+                            navigateBackSafely()
+                            showItemId(0L)
                         }
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show()
     }
 
-    @Override
-    protected void onShowItemId(long itemId) {
-        setLoadingScreen(true);
-        LoaderManager.getInstance(this).restartLoader(EVENT_LOADER_ID, null, this);
+    override fun onShowItemId(itemId: Long) {
+        setLoadingScreen(true)
+        LoaderManager.getInstance(this).restartLoader(EVENT_LOADER_ID, null, this)
     }
 
-    private void setLoadingScreen(boolean loading) {
+    private fun setLoadingScreen(loading: Boolean) {
         if (loading) {
-            mAvatarImageView.setImageDrawable(null);
-            mNameTextView.setText(null);
-            mProgressLayout.setVisibility(View.VISIBLE);
-            mMainLayout.setVisibility(View.GONE);
+            mAvatarImageView!!.setImageDrawable(null)
+            mNameTextView!!.setText(null)
+            mProgressLayout!!.visibility = View.VISIBLE
+            mMainLayout!!.visibility = View.GONE
         } else {
-            mProgressLayout.setVisibility(View.GONE);
-            mMainLayout.setVisibility(View.VISIBLE);
+            mProgressLayout!!.visibility = View.GONE
+            mMainLayout!!.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, getItemId());
-            String[] projection = new String[] {
+            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, itemId)
+            val projection = arrayOf(
                     Contract.Event.NAME,
                     Contract.Event.ICON,
                     Contract.Event.START_DATE,
                     Contract.Event.END_DATE,
                     Contract.Event.NOTE
-            };
-            return new CursorLoader(getActivity(), uri, projection, null, null, null);
+            )
+            return CursorLoader(activity, uri, projection, null, null, null)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor cursor) {
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
         if (cursor != null && cursor.moveToFirst()) {
-            Icon icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Event.ICON)));
-            IconLoader.loadInto(icon, mAvatarImageView);
-            mNameTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Event.NAME)));
-            DateFormatter.applyDate(mStartDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.START_DATE))));
-            DateFormatter.applyDate(mEndDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.END_DATE))));
-            String note = cursor.getString(cursor.getColumnIndex(Contract.Event.NOTE));
+            val icon: Icon? = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Event.ICON)))
+            IconLoader.loadInto(icon, mAvatarImageView)
+            mNameTextView!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Event.NAME)))
+            DateFormatter.applyDate(mStartDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.START_DATE))))
+            DateFormatter.applyDate(mEndDateTextView, DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.END_DATE))))
+            val note: String? = cursor.getString(cursor.getColumnIndex(Contract.Event.NOTE))
             if (!TextUtils.isEmpty(note)) {
-                mNoteTextView.setText(note);
-                mNoteTextView.setVisibility(View.VISIBLE);
+                mNoteTextView!!.setText(note)
+                mNoteTextView!!.visibility = View.VISIBLE
             } else {
-                mNoteTextView.setVisibility(View.GONE);
+                mNoteTextView!!.visibility = View.GONE
             }
         } else {
-            showItemId(0L);
+            showItemId(0L)
         }
-        setLoadingScreen(false);
+        setLoadingScreen(false)
     }
 
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
+    override fun onLoaderReset(loader: Loader<Cursor>) {
         // nothing to release
     }
 }
