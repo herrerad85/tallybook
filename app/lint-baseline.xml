@@ -7624,7 +7624,7 @@
         errorLine1="            String iso = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.WALLET_FROM_CURRENCY));"
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="207"
             column="43"/>
     </issue>
@@ -7635,7 +7635,7 @@
         errorLine1="            long money = cursor.getLong(cursor.getColumnIndex(Contract.RecurrentTransfer.MONEY_FROM));"
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="214"
             column="41"/>
     </issue>
@@ -7646,7 +7646,7 @@
         errorLine1="            String description = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.DESCRIPTION));"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="216"
             column="51"/>
     </issue>
@@ -7657,7 +7657,7 @@
         errorLine1="            String walletFrom = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.WALLET_FROM_NAME));"
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="223"
             column="50"/>
     </issue>
@@ -7668,7 +7668,7 @@
         errorLine1="            String walletTo = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.WALLET_TO_NAME));"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="224"
             column="48"/>
     </issue>
@@ -7679,7 +7679,7 @@
         errorLine1="            if (cursor.getLong(cursor.getColumnIndex(Contract.RecurrentTransfer.MONEY_TAX)) > 0L) {"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="227"
             column="32"/>
     </issue>
@@ -7690,7 +7690,7 @@
         errorLine1="                long tax = cursor.getLong(cursor.getColumnIndex(Contract.RecurrentTransfer.MONEY_TAX));"
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="228"
             column="43"/>
     </issue>
@@ -7701,7 +7701,7 @@
         errorLine1="                Date startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.START_DATE)));"
         errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="235"
             column="86"/>
     </issue>
@@ -7712,7 +7712,7 @@
         errorLine1="                String rule = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.RULE));"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="236"
             column="48"/>
     </issue>
@@ -7723,7 +7723,7 @@
         errorLine1="            String event = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.EVENT_NAME));"
         errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="242"
             column="45"/>
     </issue>
@@ -7734,7 +7734,7 @@
         errorLine1="            String place = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.PLACE_NAME));"
         errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="249"
             column="45"/>
     </issue>
@@ -7745,7 +7745,7 @@
         errorLine1="            String note = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.NOTE));"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="256"
             column="44"/>
     </issue>
@@ -7756,7 +7756,7 @@
         errorLine1="            mConfirmedCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.RecurrentTransfer.CONFIRMED)) == 1);"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="263"
             column="57"/>
     </issue>
@@ -7767,7 +7767,7 @@
         errorLine1="            mCountInTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.RecurrentTransfer.COUNT_IN_TOTAL)) == 1);"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/RecurrentTransferItemFragment.kt"
             line="264"
             column="60"/>
     </issue>
