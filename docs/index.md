@@ -24,6 +24,8 @@ A wallet has a name, a currency, an **Initial amount** and an optional **Group**
 
 On **Transactions**, the round + button opens **New transaction** on the Transactions tab and **New transfer** on the Transfers tab. A transaction needs a category, a date and a wallet. A transfer moves money **From** one of your wallets **To** another, with an optional **Tax**. The category decides whether money comes in or goes out, which is why the keypad refuses a minus sign ([FAQ](FAQ.md)).
 
+<img src="images/receipt-photo.png" width="270" alt="The paperclip menu in the transaction editor">
+
 - A transaction or a transfer dated in the future shows at the top of its list with a calendar icon. The balance leaves it out until its date arrives, and the app says so when you save.
 - Long press the Tallybook icon on your home screen for **New transaction** and **New transfer** shortcuts.
 - The paperclip in the toolbar of either editor attaches a file. **Take photo** opens your camera app and attaches the picture, and **Choose file** picks one already on the phone. **Take photo** is missing when no camera app is installed.
@@ -31,6 +33,8 @@ On **Transactions**, the round + button opens **New transaction** on the Transac
 ## Splitting a transaction
 
 One receipt can cover several categories. In **New transaction**, or when you edit one, **Split into categories** adds a part. Pick its category, then its amount, and add more parts the same way with **Add a part**. Tap a part to change its category, amount or note, or to remove it.
+
+<img src="images/split.png" width="270" alt="A receipt split into two parts, with the remainder under Groceries">
 
 - The category you picked for the transaction stays its main category. Whatever the parts leave of the amount is the remainder, and it stays under the main category. The **Remaining under** line shows it as you go.
 - The amount is still the whole receipt, so wallet balances and totals count it once. A part needs an amount above zero, the parts cannot add up to more than the amount, and every part has to be of the same type as the main category, income or expense.
@@ -42,6 +46,8 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 **Categories** has three tabs, Incomes, Expenses and System. The + button adds a category, and **Sort** in the toolbar reorders them.
 
+<img src="images/category-move.png" width="270" alt="Deleting a category that transactions use offers to move them">
+
 - A category can have a **Parent category** of the same type, one level deep only.
 - **Settings, Utilities, Automatic categories** fills in the category of a new transaction when its description contains a rule's text, ignoring case. A category you picked yourself is never replaced.
 - Deleting a category that transactions, budgets, recurrences or models use offers to move them to another category of the same type, then deletes it. A category with subcategories, or one a split transaction uses as a part, still cannot be deleted.
@@ -49,6 +55,8 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 ## The transactions list and the day strip
 
 **Transactions** is the start screen, and Back returns to it. It lists the current wallet's transactions in periods, each under a header with its totals. **Settings, User interface, Grouping** sets the period length. Tap a transaction for Edit, Delete and, in its menu, **Duplicate**. Tap a header for charts ([FAQ](FAQ.md)), or its arrow to fold the period away.
+
+<img src="images/calendar-day.png" width="270" alt="The calendar with the day's transactions and total"> <img src="images/hide-amounts.png" width="270" alt="The transactions list with Hide amounts on">
 
 - Long press a transaction to start a selection, then tap more. The toolbar offers **Delete**, **Move to wallet** and **Change category** for all of them. The two sides of a transfer cannot be selected.
 - Swipe a transaction to the right to delete it, with **Undo** in the message that follows. This works in the calendar and in search results too, but not while a selection is open. The two sides of a transfer cannot be swiped.
@@ -60,9 +68,13 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 Deleted transactions and transfers stay in **Recently deleted**, near the bottom of the navigation drawer, for 90 days. Tap one to **Restore** it or **Delete forever**. **Empty all** in the toolbar deletes everything in it for good.
 
+<img src="images/recently-deleted.png" width="270" alt="Recently deleted with Restore and Delete forever">
+
 ## Search
 
 **Search** is in the toolbar of **Transactions**. You build a search from criteria: Category, Text, People, Status, Wallet, Amount and Date.
+
+<img src="images/search.png" width="270" alt="A search for a word, with the result count and total">
 
 - Text looks in the description, note, event and place.
 - The **All** chip means every criterion must match. Tap it for **Any**, where one is enough.
@@ -74,6 +86,8 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 ## Budgets
 
 **Budgets** has two tabs, Running and Expired. A budget has a **Type** (Incomes, Expenses or Category), dates and wallets.
+
+<img src="images/budgets-menu.png" width="270" alt="Running budgets with the Sort and Show last 3 periods menu"> <img src="images/budget-detail.png" width="270" alt="An Expenses budget with its category budgets and spent per day">
 
 - Tick **Repeat this budget** and pick a **Recurrence**. When a period ends, the app opens the next one with the same settings, and the old period stays under Expired.
 - While **Repeat this budget** is ticked, the editor shows the average the budget counted over its last 3 periods. Tap it to use it as the limit. It is hidden while **Use the category budgets inside it as the limit** is ticked and when those periods counted nothing.
