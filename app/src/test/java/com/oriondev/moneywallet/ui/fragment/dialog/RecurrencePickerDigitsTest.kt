@@ -17,114 +17,115 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.os.Looper;
-import android.widget.EditText;
+import android.os.Looper
+import android.widget.EditText
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.RecurrenceSetting;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.RecurrenceSetting
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 
-import java.util.Date;
-import java.util.Locale;
+import java.util.Date
+import java.util.Locale
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The recurrence picker writes its every and times counts in the digits of the app's language,
  * and reads them back into the same numbers. A count it failed to parse would silently come back
  * as 1, so the counts used here are above 1.
  */
-@RunWith(RobolectricTestRunner.class)
+@RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fa-rIR")
-public class RecurrencePickerDigitsTest {
+class RecurrencePickerDigitsTest {
 
-    private static final String TAG_HOST = "RecurrencePickerDigitsTest::Host";
-    private static final String TAG_DIALOG = "RecurrencePickerDigitsTest::Dialog";
+    companion object {
 
-    private static final int EVERY = 2;
-    private static final int TIMES = 3;
+        private const val TAG_HOST = "RecurrencePickerDigitsTest::Host"
+        private const val TAG_DIALOG = "RecurrencePickerDigitsTest::Dialog"
 
-    public static class HostFragment extends Fragment {
+        private const val EVERY = 2
+        private const val TIMES = 3
     }
 
-    private static RecurrenceSetting everyTwoDaysThreeTimes() {
-        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(new Date(),
-                RecurrenceSetting.TYPE_DAILY);
-        builder.setOffset(EVERY);
-        builder.setEndFor(TIMES);
-        return builder.build();
+    class HostFragment : Fragment()
+
+    private fun everyTwoDaysThreeTimes(): RecurrenceSetting {
+        val builder = RecurrenceSetting.Builder(Date(),
+                RecurrenceSetting.TYPE_DAILY)
+        builder.setOffset(EVERY)
+        builder.setEndFor(TIMES)
+        return builder.build()
     }
 
-    private static EditText every(RecurrencePickerDialog dialog) {
-        return dialog.getDialog().findViewById(R.id.every_number_edit_text);
+    private fun every(dialog: RecurrencePickerDialog): EditText {
+        return dialog.dialog!!.findViewById(R.id.every_number_edit_text)
     }
 
-    private static EditText times(RecurrencePickerDialog dialog) {
-        return dialog.getDialog().findViewById(R.id.end_type_for_edit_text);
+    private fun times(dialog: RecurrencePickerDialog): EditText {
+        return dialog.dialog!!.findViewById(R.id.end_type_for_edit_text)
     }
 
-    private static void assertCounts(RecurrencePickerDialog dialog) {
-        assertEquals("fa", Locale.getDefault().getLanguage());
-        assertEquals("the every count", "۲", every(dialog).getText().toString());
-        assertEquals("the times count", "۳", times(dialog).getText().toString());
-        RecurrenceSetting read = dialog.getCurrentRecurrenceSetting();
-        assertEquals(RecurrenceSetting.END_FOR, read.getEndType());
-        assertEquals("the every count read back", EVERY, read.getOffsetValue());
-        assertEquals("the times count read back", TIMES, read.getOccurrenceValue());
+    private fun assertCounts(dialog: RecurrencePickerDialog) {
+        assertEquals("fa", Locale.getDefault().language)
+        assertEquals("the every count", "۲", every(dialog).text.toString())
+        assertEquals("the times count", "۳", times(dialog).text.toString())
+        val read = dialog.getCurrentRecurrenceSetting()
+        assertEquals(RecurrenceSetting.END_FOR, read.getEndType())
+        assertEquals("the every count read back", EVERY, read.getOffsetValue())
+        assertEquals("the times count read back", TIMES, read.getOccurrenceValue())
     }
 
-    private interface Case {
+    private fun interface Case {
 
-        void run(ActivityController<AppCompatActivity> controller, RecurrencePickerDialog dialog);
+        fun run(controller: ActivityController<AppCompatActivity>, dialog: RecurrencePickerDialog)
     }
 
-    private static void run(Case body) {
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
+    private fun run(body: Case) {
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
         try {
-            HostFragment host = new HostFragment();
-            controller.get().getSupportFragmentManager().beginTransaction()
-                    .add(host, TAG_HOST).commitNow();
-            RecurrencePickerDialog dialog = RecurrencePickerDialog.newInstance();
-            dialog.showPicker(host.getChildFragmentManager(), TAG_DIALOG,
-                    everyTwoDaysThreeTimes(), true, false);
-            host.getChildFragmentManager().executePendingTransactions();
-            body.run(controller, dialog);
+            val host = HostFragment()
+            controller.get().supportFragmentManager.beginTransaction()
+                    .add(host, TAG_HOST).commitNow()
+            val dialog = RecurrencePickerDialog.newInstance()
+            dialog.showPicker(host.childFragmentManager, TAG_DIALOG,
+                    everyTwoDaysThreeTimes(), true, false)
+            host.childFragmentManager.executePendingTransactions()
+            body.run(controller, dialog)
         } finally {
-            controller.close();
+            controller.close()
         }
     }
 
     @Test
-    public void theCountsAreWrittenInPersianDigitsAndReadBack() {
-        run((controller, dialog) -> assertCounts(dialog));
+    fun theCountsAreWrittenInPersianDigitsAndReadBack() {
+        run { controller, dialog -> assertCounts(dialog) }
     }
 
     @Test
-    public void theCountsSurviveARecreate() {
-        run((controller, dialog) -> {
-            controller.recreate();
-            shadowOf(Looper.getMainLooper()).idle();
-            Fragment host = controller.get().getSupportFragmentManager()
-                    .findFragmentByTag(TAG_HOST);
-            assertNotNull(host);
-            RecurrencePickerDialog restored = (RecurrencePickerDialog) host
-                    .getChildFragmentManager().findFragmentByTag(TAG_DIALOG);
-            assertNotNull(restored);
-            assertCounts(restored);
-        });
+    fun theCountsSurviveARecreate() {
+        run { controller, dialog ->
+            controller.recreate()
+            shadowOf(Looper.getMainLooper()).idle()
+            val host = controller.get().supportFragmentManager
+                    .findFragmentByTag(TAG_HOST)
+            assertNotNull(host)
+            val restored = host!!
+                    .childFragmentManager.findFragmentByTag(TAG_DIALOG) as RecurrencePickerDialog?
+            assertNotNull(restored)
+            assertCounts(restored!!)
+        }
     }
 }
