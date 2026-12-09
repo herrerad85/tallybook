@@ -26,6 +26,7 @@ On **Transactions**, the round + button opens **New transaction** on the Transac
 
 - A transaction or a transfer dated in the future shows at the top of its list with a calendar icon. The balance leaves it out until its date arrives, and the app says so when you save.
 - Long press the Tallybook icon on your home screen for **New transaction** and **New transfer** shortcuts.
+- The paperclip in the toolbar of either editor attaches a file. **Take photo** opens your camera app and attaches the picture, and **Choose file** picks one already on the phone. **Take photo** is missing when no camera app is installed.
 
 ## Splitting a transaction
 
@@ -43,14 +44,21 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 - A category can have a **Parent category** of the same type, one level deep only.
 - **Settings, Utilities, Automatic categories** fills in the category of a new transaction when its description contains a rule's text, ignoring case. A category you picked yourself is never replaced.
+- Deleting a category that transactions, budgets, recurrences or models use offers to move them to another category of the same type, then deletes it. A category with subcategories, or one a split transaction uses as a part, still cannot be deleted.
 
 ## The transactions list and the day strip
 
 **Transactions** is the start screen, and Back returns to it. It lists the current wallet's transactions in periods, each under a header with its totals. **Settings, User interface, Grouping** sets the period length. Tap a transaction for Edit, Delete and, in its menu, **Duplicate**. Tap a header for charts ([FAQ](FAQ.md)), or its arrow to fold the period away.
 
 - Long press a transaction to start a selection, then tap more. The toolbar offers **Delete**, **Move to wallet** and **Change category** for all of them. The two sides of a transfer cannot be selected.
-- **Calendar** in the toolbar opens a month row above a day strip. Days with transactions are marked, and tapping a day lists them.
+- Swipe a transaction to the right to delete it, with **Undo** in the message that follows. This works in the calendar and in search results too, but not while a selection is open. The two sides of a transfer cannot be swiped.
+- **Hide amounts**, the eye in the toolbar, shows amounts across the app as •••• until you tap it again. Editors, the Converter and exports still show the real numbers.
+- **Calendar** in the toolbar opens a month row above a day strip. Days with transactions are marked, and tapping a day lists them under a header with the day's total.
 - A clock next to the category name means the transaction is not confirmed. It counts toward balances and budgets only after you open it, tick **Confirmed** and save. A calendar means its date is still ahead.
+
+## Recently deleted
+
+Deleted transactions and transfers stay in **Recently deleted**, near the bottom of the navigation drawer, for 90 days. Tap one to **Restore** it or **Delete forever**. **Empty all** in the toolbar deletes everything in it for good.
 
 ## Search
 
@@ -75,9 +83,10 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 - Tap the row to make that total the limit. To keep the limit equal to the total as category budgets change, tick **Use the category budgets inside it as the limit** in the editor.
 - An Expenses budget also counts money lent, debt payments, interest paid, savings deposits, transfer fees and transfers to a wallet outside the budget. No category budget can cover those, so a limit set from the total can show over. After you save with the box ticked, unticking it keeps the total as the limit and does not bring back the one you typed.
 - An Expenses budget, or a category budget on expense categories, turns its bar amber once 80% of the limit is used and red once it goes over. On the Running tab, those over their limit come first, then the rest by how much of the limit is used, most first.
+- That order is **Most used**, the default. **Sort** in the toolbar menu of the Running tab switches it to **End date**, soonest first.
 - Once one of those goes over, its card says **Over by** and the amount over, where it otherwise says **Available**. While it is running and under its limit, **Left per day** is the money left divided by the days it has left.
 - Tap a budget to open it. On an expenses budget, **Spent per day** is what it counted divided by the days from its start to today, or to its end once it has ended.
-- On the Running tab, a repeating budget's card shows a bar for each of its last 3 periods, with the date each one started and **Last 3 periods** beside them. The thin line is today's limit, and on an expenses budget a bar above it is red. Long press a bar to see the amount. The bars show once at least one of those periods counted something.
+- On the Running tab, a repeating budget's card shows a bar for each of its last 3 periods, with the date each one started and **Last 3 periods** beside them. The thin line is today's limit, and on an expenses budget a bar above it is red. Long press a bar to see the amount. The bars show once at least one of those periods counted something. **Show last 3 periods** in the same toolbar menu turns the bars off and on.
 
 ## Savings
 
@@ -122,6 +131,7 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 - A backup can carry a password. Leave the field empty for none.
 - The **Auto backup** settings can also write your transactions as a CSV file, which is not password protected.
+- Before a restore replaces anything, the app saves a copy of your current data, with the same password as the file you restore, and the message at the end says where. That is usually Documents, Tallybook. The three newest copies are kept, and if the copy cannot be saved, nothing is restored.
 
 ## Import and export
 

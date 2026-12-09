@@ -22,7 +22,7 @@ No. Use Settings, Database, Backup services for anything you would be upset to l
 
 A backup holds everything and can be restored into an empty app. An export writes a file for reading somewhere else. Tallybook exports CSV, PDF and XLS, and of those it can only read CSV back. Importing a CSV brings in transactions, creating the wallets, categories, places and people it needs along the way, and a wallet it creates starts from zero. It does not bring back your budgets, savings, debts or recurrences.
 
-Restoring a backup replaces everything currently in the app, so it is not a merge.
+Restoring a backup replaces everything currently in the app, so it is not a merge. The app saves a copy of what was there first.
 
 ## How do I back up automatically?
 
@@ -39,6 +39,12 @@ Settings, Utilities, Manage currencies. You can add anything, including a crypto
 ## How do I edit or delete a category?
 
 Tap the category to open it. Edit and Delete are in the toolbar, next to the action that shows the transactions filed under it.
+
+A category that is in use can still be deleted, the app offers to move what uses it to another category first.
+
+## I deleted something by mistake
+
+Deleted transactions and transfers go to **Recently deleted** in the navigation drawer, and you can restore them from there for 90 days. Right after a delete, **Undo** in the message at the bottom of the screen brings it back too.
 
 ## How do I spend money I saved up?
 
