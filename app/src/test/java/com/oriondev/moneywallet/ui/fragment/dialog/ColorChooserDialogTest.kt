@@ -1,228 +1,228 @@
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.graphics.Color;
-import android.os.Looper;
-import android.util.DisplayMetrics;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.GridView;
+import android.graphics.Color
+import android.os.Looper
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.GridView
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.view.ColorSwatchView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.view.ColorSwatchView
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
 
 /**
  * Drives the color chooser on the JVM under a host fragment that plays the caller: which swatch it
  * opens on, what the hex field reads, and which color OK hands back. The swatches it reads are the
  * grid's own children, so what it sees is what the grid draws.
  */
-@RunWith(RobolectricTestRunner.class)
-public class ColorChooserDialogTest {
+@RunWith(RobolectricTestRunner::class)
+class ColorChooserDialogTest {
 
-    private static final String TAG_HOST = "ColorChooserDialogTest::Host";
-    private static final String TAG_DIALOG = "ColorChooserDialogTest::Dialog";
+    companion object {
+
+        private const val TAG_HOST = "ColorChooserDialogTest::Host"
+        private const val TAG_DIALOG = "ColorChooserDialogTest::Dialog"
+    }
 
     /** The caller the dialog resolves its callback from, keeping what it was handed. */
-    public static class HostFragment extends Fragment implements ColorChooserDialog.Callback {
+    class HostFragment : Fragment(), ColorChooserDialog.Callback {
 
-        Integer selected;
-        boolean dismissed;
+        var selected: Int? = null
+        var dismissed = false
 
-        @Override
-        public void onColorSelection(ColorChooserDialog dialog, int color) {
-            selected = color;
+        override fun onColorSelection(dialog: ColorChooserDialog?, color: Int) {
+            selected = color
         }
 
-        @Override
-        public void onColorChooserDismissed(ColorChooserDialog dialog) {
-            dismissed = true;
+        override fun onColorChooserDismissed(dialog: ColorChooserDialog?) {
+            dismissed = true
         }
     }
 
     @Test
-    public void aPreselectThatThePaletteCarriesOpensOnItsSwatch() {
-        run(Color.parseColor("#3F51B5"), false, (host, dialog) -> {
-            assertTrue(swatch(dialog, 4).isSwatchSelected());
-            assertFalse(swatch(dialog, 0).isSwatchSelected());
-            assertEquals("3F51B5", hex(dialog).getText().toString());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFF3F51B5), host.selected);
-        });
+    fun aPreselectThatThePaletteCarriesOpensOnItsSwatch() {
+        run(Color.parseColor("#3F51B5"), false) { host, dialog ->
+            assertTrue(swatch(dialog, 4).isSwatchSelected())
+            assertFalse(swatch(dialog, 0).isSwatchSelected())
+            assertEquals("3F51B5", hex(dialog).text.toString())
+            ok(dialog)
+            assertEquals(0xFF3F51B5.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void aPreselectOutsideThePaletteOpensOnNoSwatchAtAll() {
-        run(Color.parseColor("#FF0000"), false, (host, dialog) -> {
-            GridView grid = grid(dialog);
-            assertEquals(grid.getAdapter().getCount(), grid.getChildCount());
-            for (int index = 0; index < grid.getChildCount(); index++) {
-                assertFalse(swatch(dialog, index).isSwatchSelected());
+    fun aPreselectOutsideThePaletteOpensOnNoSwatchAtAll() {
+        run(Color.parseColor("#FF0000"), false) { host, dialog ->
+            val grid = grid(dialog)
+            assertEquals(grid.adapter.count, grid.childCount)
+            for (index in 0 until grid.childCount) {
+                assertFalse(swatch(dialog, index).isSwatchSelected())
             }
-            assertEquals("FF0000", hex(dialog).getText().toString());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFFFF0000), host.selected);
-        });
+            assertEquals("FF0000", hex(dialog).text.toString())
+            ok(dialog)
+            assertEquals(0xFFFF0000.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void aColorTypedIntoTheHexFieldSelectsItsSwatch() {
-        run(Color.parseColor("#FF0000"), false, (host, dialog) -> {
-            hex(dialog).setText("4CAF50");
-            layout(dialog);
-            assertEquals("#4CAF50", preview(dialog).getContentDescription().toString());
-            assertTrue(swatch(dialog, 9).isSwatchSelected());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFF4CAF50), host.selected);
-        });
+    fun aColorTypedIntoTheHexFieldSelectsItsSwatch() {
+        run(Color.parseColor("#FF0000"), false) { host, dialog ->
+            hex(dialog).setText("4CAF50")
+            layout(dialog)
+            assertEquals("#4CAF50", preview(dialog).contentDescription.toString())
+            assertTrue(swatch(dialog, 9).isSwatchSelected())
+            ok(dialog)
+            assertEquals(0xFF4CAF50.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void aColorTypedWithAnExtraDigitIsCutToTheSixTheFieldHolds() {
-        run(Color.parseColor("#FF0000"), false, (host, dialog) -> {
-            hex(dialog).setText("4CAF50A");
-            layout(dialog);
-            assertEquals("4CAF50", hex(dialog).getText().toString());
-            assertTrue(swatch(dialog, 9).isSwatchSelected());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFF4CAF50), host.selected);
-        });
+    fun aColorTypedWithAnExtraDigitIsCutToTheSixTheFieldHolds() {
+        run(Color.parseColor("#FF0000"), false) { host, dialog ->
+            hex(dialog).setText("4CAF50A")
+            layout(dialog)
+            assertEquals("4CAF50", hex(dialog).text.toString())
+            assertTrue(swatch(dialog, 9).isSwatchSelected())
+            ok(dialog)
+            assertEquals(0xFF4CAF50.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void aTapOnAHueOtherThanTheRingedOneTakesItsColorAndShade() {
-        run(Color.parseColor("#FF0000"), false, (host, dialog) -> {
-            swatch(dialog, 4).performClick();
-            layout(dialog);
-            assertEquals(10, grid(dialog).getChildCount());
+    fun aTapOnAHueOtherThanTheRingedOneTakesItsColorAndShade() {
+        run(Color.parseColor("#FF0000"), false) { host, dialog ->
+            swatch(dialog, 4).performClick()
+            layout(dialog)
+            assertEquals(10, grid(dialog).childCount)
             // Indigo 500 is the hue itself and the sixth of the shades this level is showing.
-            assertTrue(swatch(dialog, 5).isSwatchSelected());
-            assertEquals("3F51B5", hex(dialog).getText().toString());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFF3F51B5), host.selected);
-        });
+            assertTrue(swatch(dialog, 5).isSwatchSelected())
+            assertEquals("3F51B5", hex(dialog).text.toString())
+            ok(dialog)
+            assertEquals(0xFF3F51B5.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void backFromAShadeLevelRingsTheFamilyOfTheTypedColorAndDrillingBackInKeepsIt() {
-        run(Color.parseColor("#3F51B5"), false, (host, dialog) -> {
-            swatch(dialog, 4).performClick();
-            layout(dialog);
-            assertEquals(dialog.getString(R.string.action_back), negative(dialog).getText().toString());
-            assertEquals(10, grid(dialog).getChildCount());
-            assertTrue(swatch(dialog, 5).isSwatchSelected());
+    fun backFromAShadeLevelRingsTheFamilyOfTheTypedColorAndDrillingBackInKeepsIt() {
+        run(Color.parseColor("#3F51B5"), false) { host, dialog ->
+            swatch(dialog, 4).performClick()
+            layout(dialog)
+            assertEquals(dialog.getString(R.string.action_back), negative(dialog).text.toString())
+            assertEquals(10, grid(dialog).childCount)
+            assertTrue(swatch(dialog, 5).isSwatchSelected())
             // Red 300, a shade of a hue other than the one this level is showing.
-            hex(dialog).setText("E57373");
-            layout(dialog);
-            GridView shades = grid(dialog);
-            assertEquals(shades.getAdapter().getCount(), shades.getChildCount());
-            for (int index = 0; index < shades.getChildCount(); index++) {
-                assertFalse(swatch(dialog, index).isSwatchSelected());
+            hex(dialog).setText("E57373")
+            layout(dialog)
+            val shades = grid(dialog)
+            assertEquals(shades.adapter.count, shades.childCount)
+            for (index in 0 until shades.childCount) {
+                assertFalse(swatch(dialog, index).isSwatchSelected())
             }
-            back(dialog);
-            layout(dialog);
-            assertEquals(19, grid(dialog).getChildCount());
-            assertTrue(swatch(dialog, 0).isSwatchSelected());
-            assertFalse(swatch(dialog, 4).isSwatchSelected());
-            assertEquals("E57373", hex(dialog).getText().toString());
-            swatch(dialog, 0).performClick();
-            layout(dialog);
-            assertEquals(dialog.getString(R.string.action_back), negative(dialog).getText().toString());
-            assertEquals(10, grid(dialog).getChildCount());
-            assertTrue(swatch(dialog, 3).isSwatchSelected());
-            assertEquals("E57373", hex(dialog).getText().toString());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFFE57373), host.selected);
-        });
+            back(dialog)
+            layout(dialog)
+            assertEquals(19, grid(dialog).childCount)
+            assertTrue(swatch(dialog, 0).isSwatchSelected())
+            assertFalse(swatch(dialog, 4).isSwatchSelected())
+            assertEquals("E57373", hex(dialog).text.toString())
+            swatch(dialog, 0).performClick()
+            layout(dialog)
+            assertEquals(dialog.getString(R.string.action_back), negative(dialog).text.toString())
+            assertEquals(10, grid(dialog).childCount)
+            assertTrue(swatch(dialog, 3).isSwatchSelected())
+            assertEquals("E57373", hex(dialog).text.toString())
+            ok(dialog)
+            assertEquals(0xFFE57373.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void aPreselectCarryingAnAlphaChannelIsTakenAsItsOpaqueColor() {
-        run(0x803F51B5, false, (host, dialog) -> {
-            assertTrue(swatch(dialog, 4).isSwatchSelected());
-            assertEquals("3F51B5", hex(dialog).getText().toString());
-            ok(dialog);
-            assertEquals(Integer.valueOf(0xFF3F51B5), host.selected);
-        });
+    fun aPreselectCarryingAnAlphaChannelIsTakenAsItsOpaqueColor() {
+        run(0x803F51B5.toInt(), false) { host, dialog ->
+            assertTrue(swatch(dialog, 4).isSwatchSelected())
+            assertEquals("3F51B5", hex(dialog).text.toString())
+            ok(dialog)
+            assertEquals(0xFF3F51B5.toInt(), host.selected)
+        }
     }
 
     @Test
-    public void rotatingOnTheShadeLevelKeepsTheLevelTheRingAndTheField() {
-        run(Color.parseColor("#3F51B5"), false, (host, dialog) -> {
-            swatch(dialog, 4).performClick();
-            layout(dialog);
+    fun rotatingOnTheShadeLevelKeepsTheLevelTheRingAndTheField() {
+        run(Color.parseColor("#3F51B5"), false) { host, dialog ->
+            swatch(dialog, 4).performClick()
+            layout(dialog)
             // Indigo 50, the first of the shades this level is showing.
-            hex(dialog).setText("E8EAF6");
-            layout(dialog);
-            assertTrue(swatch(dialog, 0).isSwatchSelected());
+            hex(dialog).setText("E8EAF6")
+            layout(dialog)
+            assertTrue(swatch(dialog, 0).isSwatchSelected())
 
-            mController.recreate();
-            shadowOf(Looper.getMainLooper()).idle();
-            HostFragment restoredHost = (HostFragment) mController.get()
-                    .getSupportFragmentManager().findFragmentByTag(TAG_HOST);
-            assertNotNull(restoredHost);
-            ColorChooserDialog restored = (ColorChooserDialog) restoredHost
-                    .getChildFragmentManager().findFragmentByTag(TAG_DIALOG);
-            assertNotNull(restored);
-            layout(restored);
-            assertEquals(10, grid(restored).getChildCount());
-            assertTrue(swatch(restored, 0).isSwatchSelected());
-            assertEquals("E8EAF6", hex(restored).getText().toString());
+            mController.recreate()
+            shadowOf(Looper.getMainLooper()).idle()
+            val restoredHost = mController.get()
+                    .supportFragmentManager.findFragmentByTag(TAG_HOST) as HostFragment?
+            assertNotNull(restoredHost)
+            val restored = restoredHost!!
+                    .childFragmentManager.findFragmentByTag(TAG_DIALOG) as ColorChooserDialog?
+            assertNotNull(restored)
+            layout(restored!!)
+            assertEquals(10, grid(restored).childCount)
+            assertTrue(swatch(restored, 0).isSwatchSelected())
+            assertEquals("E8EAF6", hex(restored).text.toString())
             assertEquals(restored.getString(R.string.action_back),
-                    negative(restored).getText().toString());
+                    negative(restored).text.toString())
 
-            back(restored);
-            layout(restored);
-            assertEquals(19, grid(restored).getChildCount());
-            assertTrue(swatch(restored, 4).isSwatchSelected());
-            ok(restored);
-            assertEquals(Integer.valueOf(0xFFE8EAF6), restoredHost.selected);
-        });
+            back(restored)
+            layout(restored)
+            assertEquals(19, grid(restored).childCount)
+            assertTrue(swatch(restored, 4).isSwatchSelected())
+            ok(restored)
+            assertEquals(0xFFE8EAF6.toInt(), restoredHost.selected)
+        }
     }
 
-    private interface Case {
+    private fun interface Case {
 
-        void run(HostFragment host, ColorChooserDialog dialog);
+        fun run(host: HostFragment, dialog: ColorChooserDialog)
     }
 
-    private ActivityController<AppCompatActivity> mController;
+    private lateinit var mController: ActivityController<AppCompatActivity>
 
-    private void run(int preselect, boolean accentPalette, Case body) {
+    private fun run(preselect: Int, accentPalette: Boolean, body: Case) {
         // The host is a bare AppCompatActivity, which the manifest does not declare, so it is
         // driven through a controller instead of through ActivityScenario. The controller is a
         // field so that a case which recreates the activity can reach it.
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
-        mController = controller;
+        val controller: ActivityController<AppCompatActivity> =
+                Robolectric.buildActivity(AppCompatActivity::class.java).setup()
+        mController = controller
         try {
-            AppCompatActivity activity = controller.get();
-            HostFragment host = new HostFragment();
-            activity.getSupportFragmentManager().beginTransaction().add(host, TAG_HOST).commitNow();
-            ColorChooserDialog dialog = ColorChooserDialog.newInstance(
-                    R.string.dialog_color_picker_title, accentPalette, preselect);
-            dialog.show(host.getChildFragmentManager(), TAG_DIALOG);
-            host.getChildFragmentManager().executePendingTransactions();
-            assertNull(host.selected);
-            layout(dialog);
-            body.run(host, dialog);
+            val activity = controller.get()
+            val host = HostFragment()
+            activity.supportFragmentManager.beginTransaction().add(host, TAG_HOST).commitNow()
+            val dialog = ColorChooserDialog.newInstance(
+                    R.string.dialog_color_picker_title, accentPalette, preselect)
+            dialog.show(host.childFragmentManager, TAG_DIALOG)
+            host.childFragmentManager.executePendingTransactions()
+            assertNull(host.selected)
+            layout(dialog)
+            body.run(host, dialog)
         } finally {
-            controller.close();
+            controller.close()
         }
     }
 
@@ -231,42 +231,42 @@ public class ColorChooserDialogTest {
      * adapter rebuilds them on the next layout, so this runs again after anything that changes the
      * grid.
      */
-    private void layout(ColorChooserDialog dialog) {
-        View decor = dialog.getDialog().getWindow().getDecorView();
-        DisplayMetrics metrics = decor.getResources().getDisplayMetrics();
+    private fun layout(dialog: ColorChooserDialog) {
+        val decor = dialog.dialog!!.window!!.decorView
+        val metrics = decor.resources.displayMetrics
         decor.measure(View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.AT_MOST),
-                View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.AT_MOST));
-        decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+                View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.AT_MOST))
+        decor.layout(0, 0, decor.measuredWidth, decor.measuredHeight)
     }
 
-    private GridView grid(ColorChooserDialog dialog) {
-        return dialog.getDialog().findViewById(R.id.color_chooser_grid_view);
+    private fun grid(dialog: ColorChooserDialog): GridView {
+        return dialog.dialog!!.findViewById(R.id.color_chooser_grid_view)
     }
 
-    private ColorSwatchView swatch(ColorChooserDialog dialog, int index) {
-        return (ColorSwatchView) grid(dialog).getChildAt(index);
+    private fun swatch(dialog: ColorChooserDialog, index: Int): ColorSwatchView {
+        return grid(dialog).getChildAt(index) as ColorSwatchView
     }
 
-    private EditText hex(ColorChooserDialog dialog) {
-        return dialog.getDialog().findViewById(R.id.color_chooser_hex_edit_text);
+    private fun hex(dialog: ColorChooserDialog): EditText {
+        return dialog.dialog!!.findViewById(R.id.color_chooser_hex_edit_text)
     }
 
-    private ColorSwatchView preview(ColorChooserDialog dialog) {
-        return dialog.getDialog().findViewById(R.id.color_chooser_preview_view);
+    private fun preview(dialog: ColorChooserDialog): ColorSwatchView {
+        return dialog.dialog!!.findViewById(R.id.color_chooser_preview_view)
     }
 
-    private Button negative(ColorChooserDialog dialog) {
-        return ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_NEGATIVE);
+    private fun negative(dialog: ColorChooserDialog): Button {
+        return (dialog.dialog as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE)
     }
 
-    private void back(ColorChooserDialog dialog) {
-        negative(dialog).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+    private fun back(dialog: ColorChooserDialog) {
+        negative(dialog).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private void ok(ColorChooserDialog dialog) {
-        ((AlertDialog) dialog.getDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    private fun ok(dialog: ColorChooserDialog) {
+        (dialog.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         // AlertController hands the button click to a Handler, and the looper is paused here.
-        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(Looper.getMainLooper()).idle()
     }
 }
