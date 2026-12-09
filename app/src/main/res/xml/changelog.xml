@@ -20,6 +20,22 @@
 
 <changelog>
 
+    <version versionName="1.21.0" versionDate="Dec 9, 2026">
+        <change>[b]New![/b] Settings, Utilities has a Main currency. Pick one and the Total converts every currency at its stored rate and shows one figure. It starts at None, so nothing changes until you pick one.</change>
+        <change>[b]New![/b] Exchange rates download from a free source that needs no API key. Anyone with a saved OpenExchangeRates.org key stays on it.</change>
+        <change>[b]New![/b] An Update every day switch under Update exchange rates keeps the rates fresh in the background. It is off by default.</change>
+        <change>[b]New![/b] The transaction editor has a Debt field, so paying a debt down or adding to it is entered with the transaction. Deleting a debt keeps those transactions, unlinked.</change>
+        <change>[b]New![/b] After two letters, the description field suggests up to five past descriptions, the most used first.</change>
+        <change>[b]New![/b] The category from your rules shows while you type the description, before you save.</change>
+        <change>[b]New![/b] Picking a category offers a box to always give that category to descriptions containing what you typed.</change>
+        <change>[b]New![/b] Saving a category rule offers to apply it to the past transactions it matches, with Undo.</change>
+        <change>[b]New![/b] When the category picker's search finds nothing, the add button makes a category with that name and picks it.</change>
+        <change>[b]New![/b] The Categories screen shows how many transactions use each category.</change>
+        <change>[b]New![/b] Overview remembers the grouping and cash flow you pick, after a restart too.</change>
+        <change>Tapping Undo twice on a snackbar no longer shows a false "could not be put back" error.</change>
+        <change>Long category names wrap onto more lines instead of being cut off, in the picker too.</change>
+    </version>
+
     <version versionName="1.20.0" versionDate="Dec 2, 2026">
         <change>[b]New![/b] An eye on the Transactions toolbar hides the amounts across the app and the home screen widget, showing •••• in place of the digits. Tap it again to show them.</change>
         <change>[b]New![/b] The paperclip in the transaction and transfer editors offers Take photo, which saves a picture from the camera app as an attachment.</change>

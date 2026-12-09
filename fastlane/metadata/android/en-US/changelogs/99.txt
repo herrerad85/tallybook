@@ -1,0 +1,16 @@
+New:
+* One Total in a main currency
+* Exchange rates with no API key
+* Daily exchange rate update
+* Debt field in the transaction editor
+* Past description suggestions
+* Rule category shows as you type
+* Rule offer when picking a category
+* Apply a rule to past transactions
+* New category from picker search
+* Transaction count per category
+* Overview remembers its grouping
+
+Fixes:
+* Undo runs once on a double tap
+* Long category names wrap
