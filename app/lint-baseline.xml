@@ -6876,7 +6876,7 @@
         errorLine1="            Icon icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Person.ICON)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.kt"
             line="179"
             column="59"/>
     </issue>
@@ -6887,7 +6887,7 @@
         errorLine1="            mNameTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Person.NAME)));"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.kt"
             line="181"
             column="52"/>
     </issue>
@@ -6898,7 +6898,7 @@
         errorLine1="            String note = cursor.getString(cursor.getColumnIndex(Contract.Person.NOTE));"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/PersonItemFragment.kt"
             line="182"
             column="44"/>
     </issue>
