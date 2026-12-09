@@ -1,167 +1,173 @@
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.database.Cursor;
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
-import com.oriondev.moneywallet.utils.DateUtils;
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.utils.DateUtils
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.Arrays
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Assert.assertEquals
 
-@RunWith(RobolectricTestRunner.class)
-public class PickerDialogNameOrderTest {
+@RunWith(RobolectricTestRunner::class)
+class PickerDialogNameOrderTest {
 
-    private static final String TAG_DIALOG = "PickerDialogNameOrderTest::Dialog";
-    private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}";
-    private static final String[] NAMES = {"Zed", "apple", "bob", "\u00c9mile"};
-    private static final List<String> IN_ORDER = Arrays.asList("apple", "bob", "\u00c9mile", "Zed");
+    companion object {
 
-    private ContentResolver mResolver;
+        private const val TAG_DIALOG = "PickerDialogNameOrderTest::Dialog"
+        private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
+        private val NAMES = arrayOf("Zed", "apple", "bob", "\u00c9mile")
+        private val IN_ORDER: List<String> = Arrays.asList("apple", "bob", "\u00c9mile", "Zed")
+    }
 
-    private interface Show {
+    private lateinit var mResolver: ContentResolver
 
-        void run(FragmentManager fragmentManager);
+    private fun interface Show {
+
+        fun run(fragmentManager: FragmentManager)
     }
 
     @Before
-    public void setUp() {
-        TestDatabases.useFreshDatabase(ApplicationProvider.getApplicationContext());
-        mResolver = ApplicationProvider.getApplicationContext().getContentResolver();
+    fun setUp() {
+        TestDatabases.useFreshDatabase(ApplicationProvider.getApplicationContext())
+        mResolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
     }
 
     @Test
-    public void thePeoplePickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        for (String name : NAMES) {
-            ContentValues values = new ContentValues();
-            values.put(Contract.Person.NAME, name);
-            values.put(Contract.Person.ICON, ICON);
-            mResolver.insert(DataContentProvider.CONTENT_PEOPLE, values);
+    fun thePeoplePickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        for (name in NAMES) {
+            val values = ContentValues()
+            values.put(Contract.Person.NAME, name)
+            values.put(Contract.Person.ICON, ICON)
+            mResolver.insert(DataContentProvider.CONTENT_PEOPLE, values)
         }
-        PeoplePickerDialog dialog = PeoplePickerDialog.newInstance();
-        assertEquals(IN_ORDER, listed(dialog, Contract.Person.NAME,
-                fragmentManager -> dialog.showPicker(fragmentManager, TAG_DIALOG, null)));
+        val dialog = PeoplePickerDialog.newInstance()
+        assertEquals(IN_ORDER, listed(dialog, Contract.Person.NAME) { fragmentManager ->
+                    dialog.showPicker(fragmentManager, TAG_DIALOG, null)
+            })
     }
 
     @Test
-    public void thePlacePickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        for (String name : NAMES) {
-            ContentValues values = new ContentValues();
-            values.put(Contract.Place.NAME, name);
-            values.put(Contract.Place.ICON, ICON);
-            mResolver.insert(DataContentProvider.CONTENT_PLACES, values);
+    fun thePlacePickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        for (name in NAMES) {
+            val values = ContentValues()
+            values.put(Contract.Place.NAME, name)
+            values.put(Contract.Place.ICON, ICON)
+            mResolver.insert(DataContentProvider.CONTENT_PLACES, values)
         }
-        PlacePickerDialog dialog = PlacePickerDialog.newInstance();
-        assertEquals(IN_ORDER, listed(dialog, Contract.Place.NAME,
-                fragmentManager -> dialog.showPicker(fragmentManager, TAG_DIALOG, null)));
+        val dialog = PlacePickerDialog.newInstance()
+        assertEquals(IN_ORDER, listed(dialog, Contract.Place.NAME) { fragmentManager ->
+                    dialog.showPicker(fragmentManager, TAG_DIALOG, null)
+            })
     }
 
     @Test
-    public void theEventPickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        for (String name : NAMES) {
-            ContentValues values = new ContentValues();
-            values.put(Contract.Event.NAME, name);
-            values.put(Contract.Event.ICON, ICON);
-            values.put(Contract.Event.START_DATE, DateUtils.getSQLDateString(new Date()));
-            values.put(Contract.Event.END_DATE, DateUtils.getSQLDateString(new Date()));
-            mResolver.insert(DataContentProvider.CONTENT_EVENTS, values);
+    fun theEventPickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        for (name in NAMES) {
+            val values = ContentValues()
+            values.put(Contract.Event.NAME, name)
+            values.put(Contract.Event.ICON, ICON)
+            values.put(Contract.Event.START_DATE, DateUtils.getSQLDateString(Date()))
+            values.put(Contract.Event.END_DATE, DateUtils.getSQLDateString(Date()))
+            mResolver.insert(DataContentProvider.CONTENT_EVENTS, values)
         }
-        EventPickerDialog dialog = EventPickerDialog.newInstance();
-        assertEquals(IN_ORDER, listed(dialog, Contract.Event.NAME,
-                fragmentManager -> dialog.showPicker(fragmentManager, TAG_DIALOG, null, null)));
+        val dialog = EventPickerDialog.newInstance()
+        assertEquals(IN_ORDER, listed(dialog, Contract.Event.NAME) { fragmentManager ->
+                    dialog.showPicker(fragmentManager, TAG_DIALOG, null, null)
+            })
     }
 
     @Test
-    public void theParentCategoryPickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        for (String name : NAMES) {
-            insertCategory(name, null);
+    fun theParentCategoryPickerListsInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        for (name in NAMES) {
+            insertCategory(name, null)
         }
-        ParentCategoryPickerDialog dialog = ParentCategoryPickerDialog.newInstance();
-        assertEquals(IN_ORDER, listed(dialog, Contract.Category.NAME,
-                fragmentManager -> dialog.showPicker(fragmentManager, TAG_DIALOG, null, 0L,
-                        Contract.CategoryType.EXPENSE)));
+        val dialog = ParentCategoryPickerDialog.newInstance()
+        assertEquals(IN_ORDER, listed(dialog, Contract.Category.NAME) { fragmentManager ->
+                    dialog.showPicker(fragmentManager, TAG_DIALOG, null, 0L,
+                        Contract.CategoryType.EXPENSE)
+            })
     }
 
     @Test
-    public void theMultiCategoryPickerListsParentsAndTheirChildrenInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        insertCategory("Zed", null);
-        long apple = insertCategory("apple", null);
-        insertCategory("bob", null);
-        insertCategory("\u00c9mile", null);
-        for (String name : new String[] {"Zinc", "acorn", "berry", "\u00c9clair"}) {
-            insertCategory(name, apple);
+    fun theMultiCategoryPickerListsParentsAndTheirChildrenInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        insertCategory("Zed", null)
+        val apple = insertCategory("apple", null)
+        insertCategory("bob", null)
+        insertCategory("\u00c9mile", null)
+        for (name in arrayOf("Zinc", "acorn", "berry", "\u00c9clair")) {
+            insertCategory(name, apple)
         }
-        MultiCategoryPickerDialog dialog = MultiCategoryPickerDialog.newInstance();
+        val dialog = MultiCategoryPickerDialog.newInstance()
         assertEquals(Arrays.asList("apple", "acorn", "berry", "\u00c9clair", "Zinc", "bob", "\u00c9mile", "Zed"),
-                listed(dialog, Contract.Category.NAME,
-                        fragmentManager -> dialog.showPicker(fragmentManager, TAG_DIALOG, null)));
+                listed(dialog, Contract.Category.NAME) { fragmentManager ->
+                            dialog.showPicker(fragmentManager, TAG_DIALOG, null)
+                    })
     }
 
     @Test
-    public void theWalletPickerListsWalletsAtTheSameIndexInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
-        for (String name : NAMES) {
-            ContentValues values = new ContentValues();
-            values.put(Contract.Wallet.NAME, name);
-            values.put(Contract.Wallet.ICON, ICON);
-            values.put(Contract.Wallet.CURRENCY, "EUR");
-            values.put(Contract.Wallet.START_MONEY, 0L);
-            values.put(Contract.Wallet.COUNT_IN_TOTAL, true);
-            mResolver.insert(DataContentProvider.CONTENT_WALLETS, values);
+    fun theWalletPickerListsWalletsAtTheSameIndexInNameOrderWhateverTheCaseOrAccentOfTheFirstLetter() {
+        for (name in NAMES) {
+            val values = ContentValues()
+            values.put(Contract.Wallet.NAME, name)
+            values.put(Contract.Wallet.ICON, ICON)
+            values.put(Contract.Wallet.CURRENCY, "EUR")
+            values.put(Contract.Wallet.START_MONEY, 0L)
+            values.put(Contract.Wallet.COUNT_IN_TOTAL, true)
+            mResolver.insert(DataContentProvider.CONTENT_WALLETS, values)
         }
-        WalletPickerDialog dialog = WalletPickerDialog.newInstance();
-        assertEquals(IN_ORDER, listed(dialog, Contract.Wallet.NAME,
-                fragmentManager -> dialog.showSinglePicker(fragmentManager, TAG_DIALOG, null)));
+        val dialog = WalletPickerDialog.newInstance()
+        assertEquals(IN_ORDER, listed(dialog, Contract.Wallet.NAME) { fragmentManager ->
+                    dialog.showSinglePicker(fragmentManager, TAG_DIALOG, null)
+            })
     }
 
-    private long insertCategory(String name, Long parent) {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Category.NAME, name);
-        values.put(Contract.Category.ICON, ICON);
-        values.put(Contract.Category.TYPE, Contract.CategoryType.EXPENSE.getValue());
-        values.put(Contract.Category.SHOW_REPORT, true);
-        values.put(Contract.Category.PARENT, parent);
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_CATEGORIES, values));
+    private fun insertCategory(name: String, parent: Long?): Long {
+        val values = ContentValues()
+        values.put(Contract.Category.NAME, name)
+        values.put(Contract.Category.ICON, ICON)
+        values.put(Contract.Category.TYPE, Contract.CategoryType.EXPENSE.value)
+        values.put(Contract.Category.SHOW_REPORT, true)
+        values.put(Contract.Category.PARENT, parent)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_CATEGORIES, values)!!)
     }
 
-    private static List<String> listed(DialogFragment dialog, String column, Show show) {
-        List<String> listed = new ArrayList<>();
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
+    private fun listed(dialog: DialogFragment, column: String, show: Show): List<String> {
+        val listed: MutableList<String> = ArrayList()
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
         try {
-            FragmentManager fragmentManager = controller.get().getSupportFragmentManager();
-            show.run(fragmentManager);
-            fragmentManager.executePendingTransactions();
-            CursorLoader loader = (CursorLoader) LoaderManager.getInstance(dialog).<Cursor>getLoader(1);
-            try (Cursor cursor = loader.loadInBackground()) {
-                while (cursor.moveToNext()) {
-                    listed.add(cursor.getString(cursor.getColumnIndexOrThrow(column)));
+            val fragmentManager = controller.get().supportFragmentManager
+            show.run(fragmentManager)
+            fragmentManager.executePendingTransactions()
+            val loader = LoaderManager.getInstance(dialog).getLoader<Cursor>(1) as CursorLoader
+            loader.loadInBackground().use { cursor ->
+                while (cursor!!.moveToNext()) {
+                    listed.add(cursor.getString(cursor.getColumnIndexOrThrow(column)))
                 }
             }
         } finally {
-            controller.close();
+            controller.close()
         }
-        return listed;
+        return listed
     }
 }
