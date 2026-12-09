@@ -17,29 +17,28 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.dialog;
+package com.oriondev.moneywallet.ui.fragment.dialog
 
-import android.app.Dialog;
-import android.view.WindowManager;
-import android.view.View;
-import android.widget.EditText;
-import android.widget.GridView;
+import android.app.Dialog
+import android.view.WindowManager
+import android.view.View
+import android.widget.EditText
+import android.widget.GridView
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 
-import com.oriondev.moneywallet.R;
+import com.oriondev.moneywallet.R
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 /**
  * A preview repaints every screen behind the chooser, so it happens once, and only for a color the
@@ -48,30 +47,32 @@ import static org.junit.Assert.assertTrue;
  * The hex field's watcher is what makes a typed color take effect, and the dialog writes that field
  * itself when it opens and on every tap, so both of those reach the watcher too.
  */
-@RunWith(RobolectricTestRunner.class)
-public class ColorChooserPreviewTest {
+@RunWith(RobolectricTestRunner::class)
+class ColorChooserPreviewTest {
 
-    private static final int PRESELECT = 0xFF3F51B5;
+    companion object {
+
+        private const val PRESELECT = 0xFF3F51B5.toInt()
+    }
 
     @Test
-    public void openingTheChooserPreviewsNothingAndOneTapPreviewsOnce() {
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
+    fun openingTheChooserPreviewsNothingAndOneTapPreviewsOnce() {
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
         try {
-            CountingHost host = new CountingHost();
-            controller.get().getSupportFragmentManager()
-                    .beginTransaction().add(host, "host").commitNow();
-            ColorChooserDialog chooser =
-                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT);
-            chooser.showNow(host.getChildFragmentManager(), "chooser");
+            val host = CountingHost()
+            controller.get().supportFragmentManager
+                    .beginTransaction().add(host, "host").commitNow()
+            val chooser =
+                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT)
+            chooser.showNow(host.childFragmentManager, "chooser")
 
             assertEquals("the color the chooser opened on was previewed before anyone picked it",
-                    0, host.mPreviews);
+                    0, host.mPreviews)
 
-            firstSwatchOf(chooser).performClick();
-            assertEquals("one tap, one repaint of every screen", 1, host.mPreviews);
+            firstSwatchOf(chooser).performClick()
+            assertEquals("one tap, one repaint of every screen", 1, host.mPreviews)
         } finally {
-            controller.close();
+            controller.close()
         }
     }
 
@@ -81,29 +82,28 @@ public class ColorChooserPreviewTest {
      * custom value leaves behind.
      */
     @Test
-    public void aPreviewOutlivesTheScreenBeingRebuiltUnderAHalfTypedHexValue() {
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
+    fun aPreviewOutlivesTheScreenBeingRebuiltUnderAHalfTypedHexValue() {
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
         try {
-            AppCompatActivity activity = controller.get();
-            CountingHost host = new CountingHost();
-            activity.getSupportFragmentManager()
-                    .beginTransaction().add(host, "host").commitNow();
-            ColorChooserDialog chooser =
-                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT);
-            chooser.showNow(host.getChildFragmentManager(), "chooser");
-            firstSwatchOf(chooser).performClick();
-            hexFieldOf(chooser).setText("F4433");
+            val activity = controller.get()
+            val host = CountingHost()
+            activity.supportFragmentManager
+                    .beginTransaction().add(host, "host").commitNow()
+            val chooser =
+                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT)
+            chooser.showNow(host.childFragmentManager, "chooser")
+            firstSwatchOf(chooser).performClick()
+            hexFieldOf(chooser).setText("F4433")
 
-            controller.recreate();
+            controller.recreate()
 
-            CountingHost restored = (CountingHost) controller.get()
-                    .getSupportFragmentManager().findFragmentByTag("host");
-            assertNotNull(restored);
+            val restored = controller.get()
+                    .supportFragmentManager.findFragmentByTag("host") as CountingHost?
+            assertNotNull(restored)
             assertEquals("the rebuilt screen was left showing the stored color while the chooser"
-                    + " still held the picked one", 1, restored.mPreviews);
+                    + " still held the picked one", 1, restored!!.mPreviews)
         } finally {
-            controller.close();
+            controller.close()
         }
     }
 
@@ -112,65 +112,61 @@ public class ColorChooserPreviewTest {
      * the color that is stored ends the preview and has to look like it did on opening.
      */
     @Test
-    public void theDimFollowsWhatIsBeingPreviewed() {
-        ActivityController<AppCompatActivity> controller =
-                Robolectric.buildActivity(AppCompatActivity.class).setup();
+    fun theDimFollowsWhatIsBeingPreviewed() {
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
         try {
-            CountingHost host = new CountingHost();
-            controller.get().getSupportFragmentManager()
-                    .beginTransaction().add(host, "host").commitNow();
-            ColorChooserDialog chooser =
-                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT);
-            chooser.showNow(host.getChildFragmentManager(), "chooser");
-            assertTrue("the chooser opened over an undimmed screen", isDimmed(chooser));
+            val host = CountingHost()
+            controller.get().supportFragmentManager
+                    .beginTransaction().add(host, "host").commitNow()
+            val chooser =
+                    ColorChooserDialog.newInstance(R.string.dialog_color_picker_title, false, PRESELECT)
+            chooser.showNow(host.childFragmentManager, "chooser")
+            assertTrue("the chooser opened over an undimmed screen", isDimmed(chooser))
 
-            firstSwatchOf(chooser).performClick();
-            assertFalse("the dim stayed over the color being previewed", isDimmed(chooser));
+            firstSwatchOf(chooser).performClick()
+            assertFalse("the dim stayed over the color being previewed", isDimmed(chooser))
 
-            hexFieldOf(chooser).setText("3F51B5");
-            assertTrue("nothing is previewed and the dim never came back", isDimmed(chooser));
+            hexFieldOf(chooser).setText("3F51B5")
+            assertTrue("nothing is previewed and the dim never came back", isDimmed(chooser))
         } finally {
-            controller.close();
+            controller.close()
         }
     }
 
-    private boolean isDimmed(ColorChooserDialog chooser) {
-        Dialog dialog = chooser.getDialog();
-        assertNotNull(dialog);
-        assertNotNull(dialog.getWindow());
-        return (dialog.getWindow().getAttributes().flags
-                & WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0;
+    private fun isDimmed(chooser: ColorChooserDialog): Boolean {
+        val dialog: Dialog? = chooser.dialog
+        assertNotNull(dialog)
+        assertNotNull(dialog!!.window)
+        return (dialog.window!!.attributes.flags
+                and WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0
     }
 
-    private EditText hexFieldOf(ColorChooserDialog chooser) {
-        Dialog dialog = chooser.getDialog();
-        assertNotNull(dialog);
-        return dialog.findViewById(R.id.color_chooser_hex_edit_text);
+    private fun hexFieldOf(chooser: ColorChooserDialog): EditText {
+        val dialog: Dialog? = chooser.dialog
+        assertNotNull(dialog)
+        return dialog!!.findViewById(R.id.color_chooser_hex_edit_text)
     }
 
-    private View firstSwatchOf(ColorChooserDialog chooser) {
-        Dialog dialog = chooser.getDialog();
-        assertNotNull(dialog);
-        GridView grid = dialog.findViewById(R.id.color_chooser_grid_view);
-        assertNotNull(grid);
-        return grid.getAdapter().getView(0, null, grid);
+    private fun firstSwatchOf(chooser: ColorChooserDialog): View {
+        val dialog: Dialog? = chooser.dialog
+        assertNotNull(dialog)
+        val grid = dialog!!.findViewById<GridView>(R.id.color_chooser_grid_view)
+        assertNotNull(grid)
+        return grid.adapter.getView(0, null, grid)
     }
 
-    public static class CountingHost extends Fragment implements ColorChooserDialog.Callback {
+    class CountingHost : Fragment(), ColorChooserDialog.Callback {
 
-        private int mPreviews;
+        internal var mPreviews = 0
 
-        @Override
-        public void onColorSelection(ColorChooserDialog dialog, int color) {}
+        override fun onColorSelection(dialog: ColorChooserDialog?, color: Int) {}
 
-        @Override
-        public void onColorChooserDismissed(ColorChooserDialog dialog) {}
+        override fun onColorChooserDismissed(dialog: ColorChooserDialog?) {}
 
         /** As the engine does, which refuses to override the color that is stored. */
-        @Override
-        public boolean onColorPreview(ColorChooserDialog dialog, int color) {
-            mPreviews++;
-            return color != PRESELECT;
+        override fun onColorPreview(dialog: ColorChooserDialog?, color: Int): Boolean {
+            mPreviews++
+            return color != PRESELECT
         }
     }
 }
