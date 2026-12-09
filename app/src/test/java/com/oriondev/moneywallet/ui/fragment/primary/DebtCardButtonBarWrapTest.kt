@@ -17,226 +17,223 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.primary;
+package com.oriondev.moneywallet.ui.fragment.primary
 
-import android.database.MatrixCursor;
-import android.text.Layout;
-import android.view.ContextThemeWrapper;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
+import android.database.MatrixCursor
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.test.core.app.ActivityScenario;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
-import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.DebtCursorAdapter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.storage.wrapper.DebtHeaderCursor
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.DebtCursorAdapter
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-import java.util.ArrayList;
-import java.util.List;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
-@RunWith(RobolectricTestRunner.class)
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-public class DebtCardButtonBarWrapTest {
+class DebtCardButtonBarWrapTest {
 
-    private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}";
-    private static final String TAG_FRAGMENT = "DebtCardButtonBarWrapTest::Fragment";
+    companion object {
 
-    private static final String[] COLUMNS = new String[] {
-            Contract.Debt.ID,
-            Contract.Debt.TYPE,
-            Contract.Debt.ICON,
-            Contract.Debt.DESCRIPTION,
-            Contract.Debt.MONEY,
-            Contract.Debt.PROGRESS,
-            Contract.Debt.INTEREST,
-            Contract.Debt.WALLET_CURRENCY,
-            Contract.Debt.EXPIRATION_DATE,
-            Contract.Debt.ARCHIVED,
-            Contract.Debt.PLACE_ID,
-            Contract.Debt.PLACE_NAME,
-            DebtHeaderCursor.COLUMN_IS_SETTLED
-    };
+        private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
+        private const val TAG_FRAGMENT = "DebtCardButtonBarWrapTest::Fragment"
+
+        private val COLUMNS = arrayOf(
+                Contract.Debt.ID,
+                Contract.Debt.TYPE,
+                Contract.Debt.ICON,
+                Contract.Debt.DESCRIPTION,
+                Contract.Debt.MONEY,
+                Contract.Debt.PROGRESS,
+                Contract.Debt.INTEREST,
+                Contract.Debt.WALLET_CURRENCY,
+                Contract.Debt.EXPIRATION_DATE,
+                Contract.Debt.ARCHIVED,
+                Contract.Debt.PLACE_ID,
+                Contract.Debt.PLACE_NAME,
+                DebtHeaderCursor.COLUMN_IS_SETTLED
+        )
+    }
 
     @Before
-    public void setUp() {
-        TestDatabases.useFreshDatabase(ApplicationProvider.getApplicationContext());
+    fun setUp() {
+        TestDatabases.useFreshDatabase(ApplicationProvider.getApplicationContext())
     }
 
     @Test
     @Config(qualifiers = "en-w360dp-xhdpi", fontScale = 1.3f)
-    public void everyLabelIsWholeInEnglishAtLargeTextOnASmallScreen() {
-        assertEveryLabelWhole(Contract.DebtType.DEBT);
-        assertEveryLabelWhole(Contract.DebtType.CREDIT);
+    fun everyLabelIsWholeInEnglishAtLargeTextOnASmallScreen() {
+        assertEveryLabelWhole(Contract.DebtType.DEBT)
+        assertEveryLabelWhole(Contract.DebtType.CREDIT)
     }
 
     @Test
     @Config(qualifiers = "de-w411dp-xxhdpi", fontScale = 2.0f)
-    public void everyLabelIsWholeInGermanAtTheLargestText() {
-        assertEveryLabelWhole(Contract.DebtType.DEBT);
-        assertEveryLabelWhole(Contract.DebtType.CREDIT);
+    fun everyLabelIsWholeInGermanAtTheLargestText() {
+        assertEveryLabelWhole(Contract.DebtType.DEBT)
+        assertEveryLabelWhole(Contract.DebtType.CREDIT)
     }
 
     @Test
     @Config(qualifiers = "ru-w411dp-xxhdpi", fontScale = 2.0f)
-    public void everyLabelIsWholeInRussianAtTheLargestText() {
-        assertEveryLabelWhole(Contract.DebtType.DEBT);
-        assertEveryLabelWhole(Contract.DebtType.CREDIT);
+    fun everyLabelIsWholeInRussianAtTheLargestText() {
+        assertEveryLabelWhole(Contract.DebtType.DEBT)
+        assertEveryLabelWhole(Contract.DebtType.CREDIT)
     }
 
     @Test
     @Config(qualifiers = "fa-w360dp-xhdpi", fontScale = 2.0f)
-    public void everyLabelIsWholeRightToLeftAtTheLargestText() {
-        assertEveryLabelWhole(Contract.DebtType.DEBT);
-        assertEveryLabelWhole(Contract.DebtType.CREDIT);
+    fun everyLabelIsWholeRightToLeftAtTheLargestText() {
+        assertEveryLabelWhole(Contract.DebtType.DEBT)
+        assertEveryLabelWhole(Contract.DebtType.CREDIT)
     }
 
     @Test
     @Config(qualifiers = "en-w360dp-xhdpi")
-    public void buttonsThatFitStayOnOneRowAsHighAsBefore() {
-        assertOneRowAgainstTheEnd();
+    fun buttonsThatFitStayOnOneRowAsHighAsBefore() {
+        assertOneRowAgainstTheEnd()
     }
 
     @Test
     @Config(qualifiers = "fa-w360dp-xhdpi")
-    public void buttonsThatFitStayOnOneRowRightToLeft() {
-        assertOneRowAgainstTheEnd();
+    fun buttonsThatFitStayOnOneRowRightToLeft() {
+        assertOneRowAgainstTheEnd()
     }
 
-    private void assertOneRowAgainstTheEnd() {
-        for (Contract.DebtType debtType : Contract.DebtType.values()) {
-            onBar(debtType, bar -> {
-                boolean rtl = bar.getResources().getConfiguration().getLayoutDirection()
-                        == View.LAYOUT_DIRECTION_RTL;
-                List<Button> buttons = visibleButtons(bar);
-                assertEquals(debtType + " visible buttons", 3, buttons.size());
-                assertEquals(debtType + " bar height", bar.getResources().getDimensionPixelSize(
-                        R.dimen.material_component_lists_card_action_button_height), bar.getHeight());
-                for (Button button : buttons) {
-                    assertEquals(debtType + " " + button.getText() + " top",
-                            bar.getPaddingTop(), button.getTop());
-                    assertEquals(debtType + " " + button.getText() + " bottom",
-                            bar.getHeight() - bar.getPaddingBottom(), button.getBottom());
+    private fun assertOneRowAgainstTheEnd() {
+        for (debtType in Contract.DebtType.values()) {
+            onBar(debtType) { bar ->
+                val rtl = bar.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val buttons = visibleButtons(bar)
+                assertEquals("$debtType visible buttons", 3, buttons.size)
+                assertEquals("$debtType bar height", bar.resources.getDimensionPixelSize(
+                        R.dimen.material_component_lists_card_action_button_height), bar.height)
+                for (button in buttons) {
+                    assertEquals("$debtType ${button.text} top",
+                            bar.paddingTop, button.top)
+                    assertEquals("$debtType ${button.text} bottom",
+                            bar.height - bar.paddingBottom, button.bottom)
                 }
-                int gap = bar.getResources().getDimensionPixelSize(
-                        R.dimen.material_component_lists_card_action_button_padding);
-                for (int i = 1; i < buttons.size(); i++) {
-                    Button before = buttons.get(i - 1);
-                    Button after = buttons.get(i);
-                    assertEquals(debtType + " gap before " + after.getText(),
-                            rtl ? before.getLeft() - gap : before.getRight() + gap,
-                            rtl ? after.getRight() : after.getLeft());
+                val gap = bar.resources.getDimensionPixelSize(
+                        R.dimen.material_component_lists_card_action_button_padding)
+                for (i in 1 until buttons.size) {
+                    val before = buttons[i - 1]
+                    val after = buttons[i]
+                    assertEquals("$debtType gap before ${after.text}",
+                            if (rtl) before.left - gap else before.right + gap,
+                            if (rtl) after.right else after.left)
                 }
-                Button last = buttons.get(buttons.size() - 1);
-                assertEquals(debtType + " last button against the end",
-                        rtl ? bar.getPaddingLeft() : bar.getWidth() - bar.getPaddingRight(),
-                        rtl ? last.getLeft() : last.getRight());
-            });
+                val last = buttons[buttons.size - 1]
+                assertEquals("$debtType last button against the end",
+                        if (rtl) bar.paddingLeft else bar.width - bar.paddingRight,
+                        if (rtl) last.left else last.right)
+            }
         }
     }
 
-    private void assertEveryLabelWhole(Contract.DebtType debtType) {
-        onBar(debtType, bar -> {
-            List<Button> buttons = visibleButtons(bar);
-            assertEquals(debtType + " visible buttons", 3, buttons.size());
-            for (Button button : buttons) {
-                String name = debtType + " " + button.getText();
-                Layout layout = button.getLayout();
-                assertEquals(name + " lines", 1, layout.getLineCount());
-                assertEquals(name + " ellipsis", 0, layout.getEllipsisCount(0));
-                int textWidth = button.getWidth() - button.getCompoundPaddingLeft()
-                        - button.getCompoundPaddingRight();
+    private fun assertEveryLabelWhole(debtType: Contract.DebtType) {
+        onBar(debtType) { bar ->
+            val buttons = visibleButtons(bar)
+            assertEquals("$debtType visible buttons", 3, buttons.size)
+            for (button in buttons) {
+                val name = "$debtType ${button.text}"
+                val layout = button.layout
+                assertEquals(name + " lines", 1, layout.lineCount)
+                assertEquals(name + " ellipsis", 0, layout.getEllipsisCount(0))
+                val textWidth = button.width - button.compoundPaddingLeft -
+                        button.compoundPaddingRight
                 assertTrue(name + " text of " + layout.getLineWidth(0) + " fits in " + textWidth,
-                        layout.getLineWidth(0) <= textWidth);
-                int textHeight = button.getHeight() - button.getExtendedPaddingTop()
-                        - button.getExtendedPaddingBottom();
-                assertTrue(name + " text of height " + layout.getHeight() + " fits in " + textHeight,
-                        layout.getHeight() <= textHeight);
-                assertTrue(name + " starts at " + button.getLeft() + " inside the bar",
-                        button.getLeft() >= bar.getPaddingLeft());
-                assertTrue(name + " ends at " + button.getRight() + " inside the bar of "
-                        + bar.getWidth(), button.getRight() <= bar.getWidth() - bar.getPaddingRight());
-                assertTrue(name + " top at " + button.getTop() + " inside the bar",
-                        button.getTop() >= bar.getPaddingTop());
-                assertTrue(name + " bottom at " + button.getBottom() + " inside the bar of "
-                        + bar.getHeight(), button.getBottom() <= bar.getHeight() - bar.getPaddingBottom());
+                        layout.getLineWidth(0) <= textWidth)
+                val textHeight = button.height - button.extendedPaddingTop -
+                        button.extendedPaddingBottom
+                assertTrue(name + " text of height " + layout.height + " fits in " + textHeight,
+                        layout.height <= textHeight)
+                assertTrue(name + " starts at " + button.left + " inside the bar",
+                        button.left >= bar.paddingLeft)
+                assertTrue(name + " ends at " + button.right + " inside the bar of " +
+                        bar.width, button.right <= bar.width - bar.paddingRight)
+                assertTrue(name + " top at " + button.top + " inside the bar",
+                        button.top >= bar.paddingTop)
+                assertTrue(name + " bottom at " + button.bottom + " inside the bar of " +
+                        bar.height, button.bottom <= bar.height - bar.paddingBottom)
             }
-            for (int i = 0; i < buttons.size(); i++) {
-                for (int j = i + 1; j < buttons.size(); j++) {
-                    Button a = buttons.get(i);
-                    Button b = buttons.get(j);
-                    assertTrue(debtType + " " + a.getText() + " overlaps " + b.getText(),
-                            a.getRight() <= b.getLeft() || b.getRight() <= a.getLeft()
-                                    || a.getBottom() <= b.getTop() || b.getBottom() <= a.getTop());
+            for (i in 0 until buttons.size) {
+                for (j in i + 1 until buttons.size) {
+                    val a = buttons[i]
+                    val b = buttons[j]
+                    assertTrue("$debtType ${a.text} overlaps ${b.text}",
+                            a.right <= b.left || b.right <= a.left ||
+                                    a.bottom <= b.top || b.bottom <= a.top)
                 }
             }
-        });
+        }
     }
 
-    private void onBar(Contract.DebtType debtType, BarCheck check) {
-        try (ActivityScenario<BackupListActivity> scenario =
-                     ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                DebtListFragment fragment = DebtListFragment.newInstance(debtType);
-                activity.getSupportFragmentManager()
+    private fun onBar(debtType: Contract.DebtType, check: BarCheck) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = DebtListFragment.newInstance(debtType)
+                activity.supportFragmentManager
                         .beginTransaction()
                         .add(android.R.id.content, fragment, TAG_FRAGMENT)
-                        .commitNow();
-                DebtCursorAdapter adapter = new DebtCursorAdapter(fragment);
-                MatrixCursor cursor = new MatrixCursor(COLUMNS);
-                long progress = debtType == Contract.DebtType.DEBT ? -2500L : 2500L;
-                cursor.addRow(new Object[] {
-                        42L, debtType.getValue(), ICON, "Rent", 10000L, progress, null, "EUR",
+                        .commitNow()
+                val adapter = DebtCursorAdapter(fragment)
+                val cursor = MatrixCursor(COLUMNS)
+                val progress = if (debtType == Contract.DebtType.DEBT) -2500L else 2500L
+                cursor.addRow(arrayOf<Any?>(
+                        42L, debtType.value, ICON, "Rent", 10000L, progress, null, "EUR",
                         null, 0, null, null, 0
-                });
-                adapter.changeCursor(new DebtHeaderCursor(cursor, debtType));
-                RecyclerView recyclerView = new RecyclerView(new ContextThemeWrapper(
-                        activity, R.style.MoneyWalletAppTheme));
-                recyclerView.setLayoutManager(new LinearLayoutManager(recyclerView.getContext()));
-                recyclerView.setAdapter(adapter);
-                recyclerView.setLayoutDirection(
-                        activity.getResources().getConfiguration().getLayoutDirection());
-                int width = activity.getResources().getDisplayMetrics().widthPixels;
+                ))
+                adapter.changeCursor(DebtHeaderCursor(cursor, debtType))
+                val recyclerView = RecyclerView(ContextThemeWrapper(
+                        activity, R.style.MoneyWalletAppTheme))
+                recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
+                recyclerView.adapter = adapter
+                recyclerView.layoutDirection =
+                        activity.resources.configuration.layoutDirection
+                val width = activity.resources.displayMetrics.widthPixels
                 recyclerView.measure(
                         View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(width * 4, View.MeasureSpec.EXACTLY));
-                recyclerView.layout(0, 0, width, width * 4);
-                View card = recyclerView.getLayoutManager().findViewByPosition(1);
-                assertTrue("nothing was laid out where the card belongs", card != null);
-                check.run(card.findViewById(R.id.button_bar_layout));
-            });
-        }
-    }
-
-    private interface BarCheck {
-
-        void run(ViewGroup bar);
-    }
-
-    private static List<Button> visibleButtons(ViewGroup bar) {
-        List<Button> buttons = new ArrayList<>();
-        for (int i = 0; i < bar.getChildCount(); i++) {
-            View child = bar.getChildAt(i);
-            if (child instanceof Button && child.getVisibility() == View.VISIBLE) {
-                buttons.add((Button) child);
+                        View.MeasureSpec.makeMeasureSpec(width * 4, View.MeasureSpec.EXACTLY))
+                recyclerView.layout(0, 0, width, width * 4)
+                val card = recyclerView.layoutManager!!.findViewByPosition(1)
+                assertTrue("nothing was laid out where the card belongs", card != null)
+                check.run(card!!.findViewById(R.id.button_bar_layout))
             }
         }
-        return buttons;
+    }
+
+    private fun interface BarCheck {
+
+        fun run(bar: ViewGroup)
+    }
+
+    private fun visibleButtons(bar: ViewGroup): List<Button> {
+        val buttons: MutableList<Button> = ArrayList()
+        for (i in 0 until bar.childCount) {
+            val child = bar.getChildAt(i)
+            if (child is Button && child.visibility == View.VISIBLE) {
+                buttons.add(child)
+            }
+        }
+        return buttons
     }
 }
