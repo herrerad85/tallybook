@@ -12629,7 +12629,7 @@
         errorLine1="            Icon icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="259"
             column="59"/>
     </issue>
@@ -12640,7 +12640,7 @@
         errorLine1="            mNameTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)));"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="261"
             column="52"/>
     </issue>
@@ -12651,7 +12651,7 @@
         errorLine1="            String currencyIso = cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY));"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="262"
             column="51"/>
     </issue>
@@ -12662,7 +12662,7 @@
         errorLine1="            long startMoney = cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY));"
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="268"
             column="46"/>
     </issue>
@@ -12673,7 +12673,7 @@
         errorLine1="            String note = cursor.getString(cursor.getColumnIndex(Contract.Wallet.NOTE));"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="270"
             column="44"/>
     </issue>
@@ -12684,7 +12684,7 @@
         errorLine1="            if (cursor.getInt(cursor.getColumnIndex(Contract.Wallet.ARCHIVED)) == 1) {"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="277"
             column="31"/>
     </issue>
@@ -12695,7 +12695,7 @@
         errorLine1="            mNotExcludeTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL)) == 1);"
         errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/WalletItemFragment.kt"
             line="284"
             column="63"/>
     </issue>
