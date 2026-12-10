@@ -27,6 +27,7 @@ import android.view.ViewGroup
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.charts.RadarChart
+import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.OverviewData
@@ -72,8 +73,28 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
                 barChart.setDrawMarkers(true)
                 if (overviewData != null) {
                     val barData = overviewData.getBarData()
+                    barChart.legend.isWordWrapEnabled = true
                     barChart.data = barData
                     if (barData != null) {
+                        val defaultFormatter = barChart.defaultValueFormatter
+                        for (dataSet in barData.dataSets) {
+                            dataSet.valueFormatter = object : ValueFormatter() {
+
+                                override fun getFormattedValue(value: Float): String {
+                                    return defaultFormatter.getFormattedValue(value)
+                                }
+
+                                override fun getBarStackedLabel(value: Float, stackedEntry: BarEntry): String {
+                                    val label = defaultFormatter.getBarStackedLabel(value, stackedEntry)
+                                    if (label == defaultFormatter.getFormattedValue(0f)
+                                            || label == defaultFormatter.getFormattedValue(-0f)) {
+                                        return ""
+                                    }
+                                    return label
+                                }
+
+                            }
+                        }
                         barData.isHighlightEnabled = false
                         val xAxis = barChart.xAxis
                         xAxis.granularity = 1f
