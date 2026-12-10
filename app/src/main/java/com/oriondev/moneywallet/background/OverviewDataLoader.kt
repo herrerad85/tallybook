@@ -36,6 +36,7 @@ import com.github.mikephil.charting.data.RadarEntry
 import com.github.mikephil.charting.interfaces.datasets.IBarDataSet
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import com.github.mikephil.charting.interfaces.datasets.IRadarDataSet
+import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.CurrencyUnit
 import com.oriondev.moneywallet.model.Group
 import com.oriondev.moneywallet.model.Money
@@ -46,6 +47,8 @@ import com.oriondev.moneywallet.model.PeriodMoney
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 import com.oriondev.moneywallet.utils.CurrencyManager
 import com.oriondev.moneywallet.utils.DateUtils
 
@@ -87,7 +90,8 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
                 Contract.Transaction.DATE,
                 Contract.Transaction.DIRECTION,
                 Contract.Transaction.WALLET_CURRENCY,
-                Contract.Transaction.MONEY
+                Contract.Transaction.MONEY,
+                Contract.Transaction.CATEGORY_TAG
         )
         var selection: String
         var selectionArgs: Array<String?>?
@@ -140,11 +144,19 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
                             val direction = cursor.getInt(cursor.getColumnIndex(Contract.Transaction.DIRECTION))
                             val currency = cursor.getString(cursor.getColumnIndex(Contract.Transaction.WALLET_CURRENCY))
                             val money = cursor.getLong(cursor.getColumnIndex(Contract.Transaction.MONEY))
-                            if (direction == Contract.Direction.INCOME) {
+                            val categoryTag = cursor.getString(cursor.getColumnIndexOrThrow(Contract.Transaction.CATEGORY_TAG))
+                            val incoming = direction == Contract.Direction.INCOME
+                            if (mOverviewSetting.getType() == OverviewSetting.Type.CASH_FLOW
+                                    && Contract.CategoryTag.TRANSFER.equals(categoryTag)) {
+                                currentPeriod.addTransfer(currency, money, incoming)
+                            } else if (incoming) {
                                 currentPeriod.addIncome(currency, money)
-                                totalNetIncomes.addMoney(currency, money)
                             } else if (direction == Contract.Direction.EXPENSE) {
                                 currentPeriod.addExpense(currency, money)
+                            }
+                            if (incoming) {
+                                totalNetIncomes.addMoney(currency, money)
+                            } else if (direction == Contract.Direction.EXPENSE) {
                                 totalNetIncomes.removeMoney(currency, money)
                             }
                         } else {
@@ -160,6 +172,11 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
         val barDataSets: MutableList<IBarDataSet> = ArrayList()
         val lineDataSets: MutableList<ILineDataSet> = ArrayList()
         val radarDataSets: MutableList<IRadarDataSet> = ArrayList()
+        val theme: ITheme = ThemeEngine.getTheme()
+        val incomeColor = theme.getVisibleColor(PreferenceManager.getCurrentIncomeColor(),
+                PreferenceManager.getDefaultColorIncome())
+        val expenseColor = theme.getVisibleColor(PreferenceManager.getCurrentExpenseColor(),
+                PreferenceManager.getDefaultColorExpense())
         for (currency in totalNetIncomes.currencies) {
             // for each currency we have to iterate the list of period money and generate
             // a valid chart data set for each chart types.
@@ -175,13 +192,16 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
                 // installation does not have, which a restore from another one leaves behind, and
                 // getCurrency answers null for it
                 val value = MoneyScale.toHumanAmount(money, CurrencyManager.getDecimals(currencyUnit)).toFloat()
-                barEntryList.add(BarEntry(i.toFloat(), value))
+                val incomes = MoneyScale.toHumanAmount(periodMoney.getIncomes().getMoney(currency), CurrencyManager.getDecimals(currencyUnit)).toFloat()
+                val expenses = MoneyScale.toHumanAmount(periodMoney.getExpenses().getMoney(currency), CurrencyManager.getDecimals(currencyUnit)).toFloat()
+                barEntryList.add(BarEntry(i.toFloat(), floatArrayOf(-expenses, incomes)))
                 lineEntryList.add(Entry(i.toFloat(), value))
                 radarEntryList.add(RadarEntry(value))
             }
             // generate one data set for each chart
             val barDataSet = BarDataSet(barEntryList, currency)
-            barDataSet.setColor(COLOR_PALETTE[barDataSets.size % COLOR_PALETTE.size])
+            barDataSet.setColors(expenseColor, incomeColor)
+            barDataSet.setStackLabels(arrayOf(context.getString(R.string.hint_expenses), context.getString(R.string.hint_incomes)))
             barDataSets.add(barDataSet)
             val lineDataSet = LineDataSet(lineEntryList, currency)
             lineDataSet.setColor(COLOR_PALETTE[barDataSets.size % COLOR_PALETTE.size])
