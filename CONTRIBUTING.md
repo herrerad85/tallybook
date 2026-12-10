@@ -1,6 +1,6 @@
 # Contributing to Tallybook
 
-Bug reports and pull requests are welcome in the [issue tracker](https://github.com/herrerad85/tallybook/issues). Current direction and open work live in the pinned [roadmap issue](https://github.com/herrerad85/tallybook/issues/15).
+Bug reports are welcome in the [issue tracker](https://github.com/herrerad85/tallybook/issues). The app is being converted from Java to Kotlin right now, and open issues are worked on as time allows. For now, pull requests from outside contributors are paused, except for translations and changes written only in Kotlin.
 
 People keep years of their own financial records in this app, and it runs on phones going back to Android 7. A change that works once, on one modern phone, in portrait, has not been tested yet.
 
