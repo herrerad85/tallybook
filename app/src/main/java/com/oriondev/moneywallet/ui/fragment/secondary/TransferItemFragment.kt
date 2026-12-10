@@ -17,340 +17,333 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.app.Activity;
-import android.content.ContentUris;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.ContentUris
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Attachment;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.MoneyScale;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditTransferActivity;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.view.AttachmentView;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Attachment
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.MoneyScale
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditTransferActivity
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.view.AttachmentView
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.ArrayList
+import java.util.Date
 
 /**
  * Created by andrea on 03/04/18.
  */
-public class TransferItemFragment extends SecondaryPanelFragment implements AttachmentView.Controller, LoaderManager.LoaderCallbacks<Cursor> {
+class TransferItemFragment : SecondaryPanelFragment(), AttachmentView.Controller, LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final int TRANSFER_LOADER_ID = 557639;
-    private static final int PEOPLE_LOADER_ID = 557640;
-    private static final int ATTACHMENTS_LOADER_ID = 557641;
+    companion object {
 
-    private View mProgressLayout;
-    private View mMainLayout;
+        private const val TRANSFER_LOADER_ID = 557639
+        private const val PEOPLE_LOADER_ID = 557640
+        private const val ATTACHMENTS_LOADER_ID = 557641
 
-    private TextView mCurrencyTextView;
-    private TextView mMoneyTextView;
-
-    private TextView mDescriptionTextView;
-    private TextView mDateTimeTextView;
-    private TextView mWalletFromTextView;
-    private TextView mWalletToTextView;
-    private TextView mTaxTextView;
-    private TextView mReceivedTextView;
-    private TextView mExchangeRateTextView;
-    private TextView mEventTextView;
-    private TextView mPeopleTextView;
-    private TextView mPlaceTextView;
-    private TextView mNoteTextView;
-    private CheckBox mConfirmedCheckBox;
-    private CheckBox mCountInTotalCheckBox;
-    private AttachmentView mAttachmentView;
-
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
-
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_header_show_money_item, parent, true);
-        mCurrencyTextView = view.findViewById(R.id.currency_text_view);
-        mMoneyTextView = view.findViewById(R.id.money_text_view);
-    }
-
-    @Override
-    protected void onCreateBodyView(LayoutInflater inflater, @NonNull ViewGroup parent, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_show_transfer_item, parent, true);
-        mProgressLayout = view.findViewById(R.id.secondary_panel_progress_wheel);
-        mMainLayout = view.findViewById(R.id.secondary_panel_layout);
-        mDescriptionTextView = view.findViewById(R.id.description_text_view);
-        mDateTimeTextView = view.findViewById(R.id.date_time_text_view);
-        mWalletFromTextView = view.findViewById(R.id.wallet_from_text_view);
-        mWalletToTextView = view.findViewById(R.id.wallet_to_text_view);
-        mTaxTextView = view.findViewById(R.id.tax_text_view);
-        mReceivedTextView = view.findViewById(R.id.received_text_view);
-        mExchangeRateTextView = view.findViewById(R.id.exchange_rate_text_view);
-        mEventTextView = view.findViewById(R.id.event_text_view);
-        mPeopleTextView = view.findViewById(R.id.people_text_view);
-        mPlaceTextView = view.findViewById(R.id.place_text_view);
-        mNoteTextView = view.findViewById(R.id.note_text_view);
-        mConfirmedCheckBox = view.findViewById(R.id.confirmed_checkbox);
-        mCountInTotalCheckBox = view.findViewById(R.id.count_in_total_checkbox);
-        mAttachmentView = view.findViewById(R.id.attachment_view);
-        mAttachmentView.setAllowRemove(false);
-        mAttachmentView.setController(this);
-    }
-
-    @Override
-    protected String getTitle() {
-        return getString(R.string.title_fragment_item_transfer);
-    }
-
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_edit_delete_item;
-    }
-
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
-        if (itemId == R.id.action_edit_item) {
-            Intent intent = new Intent(getActivity(), NewEditTransferActivity.class);
-            intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.EDIT_ITEM);
-            intent.putExtra(NewEditItemActivity.ID, getItemId());
-            startActivity(intent);
-        } else if (itemId == R.id.action_delete_item) {
-            deleteTransfer();
+        internal fun getRateString(rate: Double): String {
+            val value: BigDecimal = BigDecimal.valueOf(rate)
+            val format: NumberFormat = NumberFormat.getInstance()
+            format.setMinimumFractionDigits(2)
+            format.setMaximumFractionDigits(Math.max(2, 4 - value.precision() + value.scale()))
+            return format.format(rate)
         }
-        return false;
     }
 
-    private void deleteTransfer() {
-        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, getItemId());
-        deleteItemWithUndoInBackground(uri, R.string.snackbar_message_transfer_deleted, null);
+    private var mProgressLayout: View? = null
+    private var mMainLayout: View? = null
+
+    private var mCurrencyTextView: TextView? = null
+    private var mMoneyTextView: TextView? = null
+
+    private var mDescriptionTextView: TextView? = null
+    private var mDateTimeTextView: TextView? = null
+    private var mWalletFromTextView: TextView? = null
+    private var mWalletToTextView: TextView? = null
+    private var mTaxTextView: TextView? = null
+    private var mReceivedTextView: TextView? = null
+    private var mExchangeRateTextView: TextView? = null
+    private var mEventTextView: TextView? = null
+    private var mPeopleTextView: TextView? = null
+    private var mPlaceTextView: TextView? = null
+    private var mNoteTextView: TextView? = null
+    private var mConfirmedCheckBox: CheckBox? = null
+    private var mCountInTotalCheckBox: CheckBox? = null
+    private var mAttachmentView: AttachmentView? = null
+
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+
+    override fun onCreateHeaderView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_header_show_money_item, parent, true)
+        mCurrencyTextView = view.findViewById(R.id.currency_text_view)
+        mMoneyTextView = view.findViewById(R.id.money_text_view)
     }
 
-    @Override
-    protected void onShowItemId(long itemId) {
-        setLoadingScreen(true);
-        LoaderManager.getInstance(this).restartLoader(TRANSFER_LOADER_ID, null, this);
-        LoaderManager.getInstance(this).restartLoader(PEOPLE_LOADER_ID, null, this);
-        LoaderManager.getInstance(this).restartLoader(ATTACHMENTS_LOADER_ID, null, this);
+    override fun onCreateBodyView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_panel_show_transfer_item, parent, true)
+        mProgressLayout = view.findViewById(R.id.secondary_panel_progress_wheel)
+        mMainLayout = view.findViewById(R.id.secondary_panel_layout)
+        mDescriptionTextView = view.findViewById(R.id.description_text_view)
+        mDateTimeTextView = view.findViewById(R.id.date_time_text_view)
+        mWalletFromTextView = view.findViewById(R.id.wallet_from_text_view)
+        mWalletToTextView = view.findViewById(R.id.wallet_to_text_view)
+        mTaxTextView = view.findViewById(R.id.tax_text_view)
+        mReceivedTextView = view.findViewById(R.id.received_text_view)
+        mExchangeRateTextView = view.findViewById(R.id.exchange_rate_text_view)
+        mEventTextView = view.findViewById(R.id.event_text_view)
+        mPeopleTextView = view.findViewById(R.id.people_text_view)
+        mPlaceTextView = view.findViewById(R.id.place_text_view)
+        mNoteTextView = view.findViewById(R.id.note_text_view)
+        mConfirmedCheckBox = view.findViewById(R.id.confirmed_checkbox)
+        mCountInTotalCheckBox = view.findViewById(R.id.count_in_total_checkbox)
+        mAttachmentView = view.findViewById(R.id.attachment_view)
+        mAttachmentView!!.setAllowRemove(false)
+        mAttachmentView!!.setController(this)
     }
 
-    private void setLoadingScreen(boolean loading) {
+    override fun getTitle(): String? {
+        return getString(R.string.title_fragment_item_transfer)
+    }
+
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_edit_delete_item
+    }
+
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val menuId = item.itemId
+        if (menuId == R.id.action_edit_item) {
+            val intent = Intent(activity, NewEditTransferActivity::class.java)
+            intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.EDIT_ITEM)
+            intent.putExtra(NewEditItemActivity.ID, itemId)
+            startActivity(intent)
+        } else if (menuId == R.id.action_delete_item) {
+            deleteTransfer()
+        }
+        return false
+    }
+
+    private fun deleteTransfer() {
+        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, itemId)
+        deleteItemWithUndoInBackground(uri, R.string.snackbar_message_transfer_deleted, null)
+    }
+
+    override fun onShowItemId(itemId: Long) {
+        setLoadingScreen(true)
+        LoaderManager.getInstance(this).restartLoader(TRANSFER_LOADER_ID, null, this)
+        LoaderManager.getInstance(this).restartLoader(PEOPLE_LOADER_ID, null, this)
+        LoaderManager.getInstance(this).restartLoader(ATTACHMENTS_LOADER_ID, null, this)
+    }
+
+    private fun setLoadingScreen(loading: Boolean) {
         if (loading) {
-            mMoneyTextView.setText(null);
-            mCurrencyTextView.setText(null);
-            mDescriptionTextView.setText(null);
-            mDateTimeTextView.setText(null);
-            mWalletFromTextView.setText(null);
-            mWalletToTextView.setText(null);
-            mTaxTextView.setText(null);
-            mEventTextView.setText(null);
-            mPeopleTextView.setText(null);
-            mPlaceTextView.setText(null);
-            mNoteTextView.setText(null);
-            mConfirmedCheckBox.setText(null);
-            mCountInTotalCheckBox.setText(null);
-            mAttachmentView.setAttachments(null);
-            mProgressLayout.setVisibility(View.VISIBLE);
-            mMainLayout.setVisibility(View.GONE);
+            mMoneyTextView!!.setText(null)
+            mCurrencyTextView!!.setText(null)
+            mDescriptionTextView!!.setText(null)
+            mDateTimeTextView!!.setText(null)
+            mWalletFromTextView!!.setText(null)
+            mWalletToTextView!!.setText(null)
+            mTaxTextView!!.setText(null)
+            mEventTextView!!.setText(null)
+            mPeopleTextView!!.setText(null)
+            mPlaceTextView!!.setText(null)
+            mNoteTextView!!.setText(null)
+            mConfirmedCheckBox!!.setText(null)
+            mCountInTotalCheckBox!!.setText(null)
+            mAttachmentView!!.setAttachments(null)
+            mProgressLayout!!.visibility = View.VISIBLE
+            mMainLayout!!.visibility = View.GONE
         } else {
-            mProgressLayout.setVisibility(View.GONE);
-            mMainLayout.setVisibility(View.VISIBLE);
+            mProgressLayout!!.visibility = View.GONE
+            mMainLayout!!.visibility = View.VISIBLE
         }
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, getItemId());
+            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, itemId)
             if (id == TRANSFER_LOADER_ID) {
-                String[] projection = new String[] {
+                val projection = arrayOf(
                         "*"
-                };
-                return new CursorLoader(getActivity(), uri, projection, null, null, null);
+                )
+                return CursorLoader(activity, uri, projection, null, null, null)
             } else if (id == PEOPLE_LOADER_ID) {
-                String[] projection = new String[] {
+                val projection = arrayOf(
                         "*"
-                };
-                return new CursorLoader(getActivity(), Uri.withAppendedPath(uri, "people"), projection, null, null, null);
+                )
+                return CursorLoader(activity, Uri.withAppendedPath(uri, "people"), projection, null, null, null)
             } else if (id == ATTACHMENTS_LOADER_ID) {
-                String[] projection = new String[] {
+                val projection = arrayOf(
                         Contract.Attachment.ID,
                         Contract.Attachment.FILE,
                         Contract.Attachment.NAME,
                         Contract.Attachment.TYPE,
                         Contract.Attachment.SIZE
-                };
-                return new CursorLoader(getActivity(), Uri.withAppendedPath(uri, "attachments"), projection, null, null, null);
+                )
+                return CursorLoader(activity, Uri.withAppendedPath(uri, "attachments"), projection, null, null, null)
             }
         }
-        return null;
+        throw IllegalStateException("Activity is null or the loader id is unknown")
     }
 
-    @Override
-    public void onLoadFinished(Loader<Cursor> loader, Cursor cursor) {
-        if (loader.getId() == TRANSFER_LOADER_ID) {
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
+        if (loader.id == TRANSFER_LOADER_ID) {
             if (cursor != null && cursor.moveToFirst()) {
-                String iso = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_CURRENCY));
-                CurrencyUnit currency = CurrencyManager.getCurrency(iso);
+                val iso: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_CURRENCY))
+                val currency: CurrencyUnit? = CurrencyManager.getCurrency(iso)
                 if (currency != null) {
-                    mCurrencyTextView.setText(currency.getSymbol());
+                    mCurrencyTextView!!.setText(currency.symbol)
                 } else {
-                    mCurrencyTextView.setText("?");
+                    mCurrencyTextView!!.setText("?")
                 }
-                long money = cursor.getLong(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_MONEY));
-                mMoneyTextView.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN));
-                String description = cursor.getString(cursor.getColumnIndex(Contract.Transfer.DESCRIPTION));
+                val money: Long = cursor.getLong(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_MONEY))
+                mMoneyTextView!!.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN))
+                val description: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.DESCRIPTION))
                 if (!TextUtils.isEmpty(description)) {
-                    mDescriptionTextView.setText(description);
-                    mDescriptionTextView.setVisibility(View.VISIBLE);
+                    mDescriptionTextView!!.setText(description)
+                    mDescriptionTextView!!.visibility = View.VISIBLE
                 } else {
-                    mDescriptionTextView.setVisibility(View.GONE);
+                    mDescriptionTextView!!.visibility = View.GONE
                 }
-                Date datetime = DateUtils.getDateFromSQLDateTimeString(cursor.getString(cursor.getColumnIndex(Contract.Transfer.DATE)));
-                DateFormatter.applyDateTime(mDateTimeTextView, datetime);
-                String walletFrom = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_NAME));
-                String walletTo = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_NAME));
-                mWalletFromTextView.setText(walletFrom);
-                mWalletToTextView.setText(walletTo);
+                val datetime: Date = DateUtils.getDateFromSQLDateTimeString(cursor.getString(cursor.getColumnIndex(Contract.Transfer.DATE)))
+                DateFormatter.applyDateTime(mDateTimeTextView, datetime)
+                val walletFrom: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_WALLET_NAME))
+                val walletTo: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TO_WALLET_NAME))
+                mWalletFromTextView!!.setText(walletFrom)
+                mWalletToTextView!!.setText(walletTo)
                 if (!cursor.isNull(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TAX_ID))) {
-                    long tax = cursor.getLong(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TAX_MONEY));
-                    mTaxTextView.setText(mMoneyFormatter.getNotTintedString(currency, tax));
-                    mTaxTextView.setVisibility(View.VISIBLE);
+                    val tax: Long = cursor.getLong(cursor.getColumnIndex(Contract.Transfer.TRANSACTION_TAX_MONEY))
+                    mTaxTextView!!.setText(mMoneyFormatter.getNotTintedString(currency, tax))
+                    mTaxTextView!!.visibility = View.VISIBLE
                 } else {
-                    mTaxTextView.setVisibility(View.GONE);
+                    mTaxTextView!!.visibility = View.GONE
                 }
-                String toIso = cursor.getString(cursor.getColumnIndexOrThrow(Contract.Transfer.TRANSACTION_TO_WALLET_CURRENCY));
-                if (!iso.equals(toIso)) {
-                    CurrencyUnit toCurrency = CurrencyManager.getCurrency(toIso);
-                    CurrencyUnit shownCurrency = currency;
-                    CurrencyUnit shownToCurrency = toCurrency;
+                val toIso: String? = cursor.getString(cursor.getColumnIndexOrThrow(Contract.Transfer.TRANSACTION_TO_WALLET_CURRENCY))
+                if (iso!! != toIso) {
+                    val toCurrency: CurrencyUnit? = CurrencyManager.getCurrency(toIso)
+                    var shownCurrency: CurrencyUnit? = currency
+                    var shownToCurrency: CurrencyUnit? = toCurrency
                     if (currency != null && toCurrency != null) {
-                        shownCurrency = currency.withIsoSymbolIfSymbolsMatch(toCurrency);
-                        shownToCurrency = toCurrency.withIsoSymbolIfSymbolsMatch(currency);
+                        shownCurrency = currency.withIsoSymbolIfSymbolsMatch(toCurrency)
+                        shownToCurrency = toCurrency.withIsoSymbolIfSymbolsMatch(currency)
                     }
-                    long toMoney = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Transfer.TRANSACTION_TO_MONEY));
-                    String received = mMoneyFormatter.getNotTintedString(shownToCurrency, toMoney, MoneyFormatter.CurrencyMode.ALWAYS_SHOWN);
-                    mReceivedTextView.setText(toCurrency != null ? received : "? " + received);
-                    mReceivedTextView.setVisibility(View.VISIBLE);
+                    val toMoney: Long = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Transfer.TRANSACTION_TO_MONEY))
+                    val received: String = mMoneyFormatter.getNotTintedString(shownToCurrency, toMoney, MoneyFormatter.CurrencyMode.ALWAYS_SHOWN)
+                    mReceivedTextView!!.setText(if (toCurrency != null) received else "? " + received)
+                    mReceivedTextView!!.visibility = View.VISIBLE
                     if (currency != null && toCurrency != null && money != 0L && toMoney != 0L) {
-                        double rate = MoneyScale.deriveRate(money, toMoney, currency.getDecimals(), toCurrency.getDecimals());
-                        mExchangeRateTextView.setText(getString(R.string.hint_exchange_rate_value,
-                                shownCurrency.getSymbolOrIso(), getRateString(rate), shownToCurrency.getSymbolOrIso()));
-                        mExchangeRateTextView.setVisibility(View.VISIBLE);
+                        val rate: Double = MoneyScale.deriveRate(money, toMoney, currency.decimals, toCurrency.decimals)
+                        mExchangeRateTextView!!.setText(getString(R.string.hint_exchange_rate_value,
+                                shownCurrency!!.symbolOrIso, getRateString(rate), shownToCurrency!!.symbolOrIso))
+                        mExchangeRateTextView!!.visibility = View.VISIBLE
                     } else {
-                        mExchangeRateTextView.setVisibility(View.GONE);
+                        mExchangeRateTextView!!.visibility = View.GONE
                     }
                 } else {
-                    mReceivedTextView.setVisibility(View.GONE);
-                    mExchangeRateTextView.setVisibility(View.GONE);
+                    mReceivedTextView!!.visibility = View.GONE
+                    mExchangeRateTextView!!.visibility = View.GONE
                 }
-                String event = cursor.getString(cursor.getColumnIndex(Contract.Transfer.EVENT_NAME));
+                val event: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.EVENT_NAME))
                 if (!TextUtils.isEmpty(event)) {
-                    mEventTextView.setText(event);
-                    mEventTextView.setVisibility(View.VISIBLE);
+                    mEventTextView!!.setText(event)
+                    mEventTextView!!.visibility = View.VISIBLE
                 } else {
-                    mEventTextView.setVisibility(View.GONE);
+                    mEventTextView!!.visibility = View.GONE
                 }
-                String place = cursor.getString(cursor.getColumnIndex(Contract.Transfer.PLACE_NAME));
+                val place: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.PLACE_NAME))
                 if (!TextUtils.isEmpty(place)) {
-                    mPlaceTextView.setText(place);
-                    mPlaceTextView.setVisibility(View.VISIBLE);
+                    mPlaceTextView!!.setText(place)
+                    mPlaceTextView!!.visibility = View.VISIBLE
                 } else {
-                    mPlaceTextView.setVisibility(View.GONE);
+                    mPlaceTextView!!.visibility = View.GONE
                 }
-                String note = cursor.getString(cursor.getColumnIndex(Contract.Transfer.NOTE));
+                val note: String? = cursor.getString(cursor.getColumnIndex(Contract.Transfer.NOTE))
                 if (!TextUtils.isEmpty(note)) {
-                    mNoteTextView.setText(note);
-                    mNoteTextView.setVisibility(View.VISIBLE);
+                    mNoteTextView!!.setText(note)
+                    mNoteTextView!!.visibility = View.VISIBLE
                 } else {
-                    mNoteTextView.setVisibility(View.GONE);
+                    mNoteTextView!!.visibility = View.GONE
                 }
-                mConfirmedCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Transfer.CONFIRMED)) == 1);
-                mCountInTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Transfer.COUNT_IN_TOTAL)) == 1);
+                mConfirmedCheckBox!!.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Transfer.CONFIRMED)) == 1)
+                mCountInTotalCheckBox!!.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Transfer.COUNT_IN_TOTAL)) == 1)
             } else {
-                showItemId(0L);
+                showItemId(0L)
             }
-            setLoadingScreen(false);
-        } else if (loader.getId() == PEOPLE_LOADER_ID) {
+            setLoadingScreen(false)
+        } else if (loader.id == PEOPLE_LOADER_ID) {
             if (cursor != null && cursor.moveToFirst()) {
-                StringBuilder builder = new StringBuilder();
-                for (int i = 0; cursor.moveToPosition(i) && i < cursor.getCount(); i++) {
+                val builder = StringBuilder()
+                var i = 0
+                while (cursor.moveToPosition(i) && i < cursor.count) {
                     if (i != 0) {
-                        builder.append(", ");
+                        builder.append(", ")
                     }
-                    String name = cursor.getString(cursor.getColumnIndex(Contract.Person.NAME));
-                    builder.append(name);
+                    val name: String? = cursor.getString(cursor.getColumnIndex(Contract.Person.NAME))
+                    builder.append(name)
+                    i++
                 }
-                mPeopleTextView.setText(builder);
-                mPeopleTextView.setVisibility(View.VISIBLE);
+                mPeopleTextView!!.setText(builder)
+                mPeopleTextView!!.visibility = View.VISIBLE
             } else {
-                mPeopleTextView.setVisibility(View.GONE);
+                mPeopleTextView!!.visibility = View.GONE
             }
-        } else if (loader.getId() == ATTACHMENTS_LOADER_ID) {
+        } else if (loader.id == ATTACHMENTS_LOADER_ID) {
             if (cursor != null && cursor.moveToFirst()) {
-                List<Attachment> attachments = new ArrayList<>();
-                for (int i = 0; cursor.moveToPosition(i) && i < cursor.getCount(); i++) {
-                    attachments.add(new Attachment(
+                val attachments: MutableList<Attachment> = ArrayList()
+                var i = 0
+                while (cursor.moveToPosition(i) && i < cursor.count) {
+                    attachments.add(Attachment(
                             cursor.getLong(cursor.getColumnIndex(Contract.Attachment.ID)),
                             cursor.getString(cursor.getColumnIndex(Contract.Attachment.FILE)),
                             cursor.getString(cursor.getColumnIndex(Contract.Attachment.NAME)),
                             cursor.getString(cursor.getColumnIndex(Contract.Attachment.TYPE)),
                             cursor.getLong(cursor.getColumnIndex(Contract.Attachment.SIZE))
-                    ));
+                    ))
+                    i++
                 }
-                mAttachmentView.setAttachments(attachments);
-                mAttachmentView.setVisibility(View.VISIBLE);
+                mAttachmentView!!.setAttachments(attachments)
+                mAttachmentView!!.visibility = View.VISIBLE
             } else {
-                mAttachmentView.setVisibility(View.GONE);
+                mAttachmentView!!.visibility = View.GONE
             }
         }
     }
 
-    @Override
-    public void onLoaderReset(Loader<Cursor> loader) {
+    override fun onLoaderReset(loader: Loader<Cursor>) {
         // nothing to release
     }
 
-    @Override
-    public void onAttachmentClick(Attachment attachment) {
-        Attachment.openAttachment(getActivity(), attachment);
+    override fun onAttachmentClick(attachment: Attachment?) {
+        Attachment.openAttachment(activity, attachment)
     }
 
-    @Override
-    public void onAttachmentDelete(Attachment attachment) {
+    override fun onAttachmentDelete(attachment: Attachment?) {
         // attachment removal is not allowed here
-    }
-
-    static String getRateString(double rate) {
-        BigDecimal value = BigDecimal.valueOf(rate);
-        NumberFormat format = NumberFormat.getInstance();
-        format.setMinimumFractionDigits(2);
-        format.setMaximumFractionDigits(Math.max(2, 4 - value.precision() + value.scale()));
-        return format.format(rate);
     }
 }
