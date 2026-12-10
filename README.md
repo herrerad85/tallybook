@@ -73,7 +73,7 @@ Requirements: a recent Android SDK and JDK 17 or newer. Release builds use JDK 2
 
 ## Contributing
 
-Bug reports and pull requests are welcome in the [issue tracker](https://github.com/herrerad85/tallybook/issues). Current direction and open work live in the pinned [roadmap issue](https://github.com/herrerad85/tallybook/issues/15).
+Bug reports are welcome in the [issue tracker](https://github.com/herrerad85/tallybook/issues). The app is being converted from Java to Kotlin right now, and open issues are worked on as time allows. For now, pull requests from outside contributors are paused, except for translations and changes written only in Kotlin.
 
 For questions, or just to say thanks, use [Discussions](https://github.com/herrerad85/tallybook/discussions).
 
