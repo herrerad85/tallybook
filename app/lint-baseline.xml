@@ -991,7 +991,7 @@
         errorLine1="            Icon icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="209"
             column="59"/>
     </issue>
@@ -1002,7 +1002,7 @@
         errorLine1="            mNameTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)));"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="211"
             column="52"/>
     </issue>
@@ -1013,7 +1013,7 @@
         errorLine1="            if (!cursor.isNull(cursor.getColumnIndex(Contract.Category.PARENT))) {"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="212"
             column="32"/>
     </issue>
@@ -1024,7 +1024,7 @@
         errorLine1="                mParentCategoryTextView.setText(cursor.getString(cursor.getColumnIndex(Contract.Category.PARENT_NAME)));"
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="213"
             column="66"/>
     </issue>
@@ -1035,7 +1035,7 @@
         errorLine1="            Contract.CategoryType type = Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)));"
         errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="218"
             column="88"/>
     </issue>
@@ -1046,7 +1046,7 @@
         errorLine1="            if (cursor.getInt(cursor.getColumnIndex(Contract.Category.SHOW_REPORT)) == 1) {"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/fragment/secondary/CategoryItemFragment.kt"
             line="236"
             column="31"/>
     </issue>
