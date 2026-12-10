@@ -17,87 +17,79 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.content.Intent
+import android.os.Bundle
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.utils.SystemBars;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
-import com.oriondev.moneywallet.ui.activity.ImportExportActivity;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.utils.SystemBars
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
+import com.oriondev.moneywallet.ui.activity.ImportExportActivity
 
 /**
  * Created by andre on 21/03/2018.
  */
-public class DatabaseSettingFragment extends PreferenceFragmentCompat {
+class DatabaseSettingFragment : PreferenceFragmentCompat() {
 
-    private Preference mBackupServicesPreference;
-    private Preference mImportDataPreference;
-    private Preference mExportDataPreference;
+    private var mBackupServicesPreference: Preference? = null
+    private var mImportDataPreference: Preference? = null
+    private var mExportDataPreference: Preference? = null
 
-    @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.settings_database);
-        mBackupServicesPreference = findPreference("backup_services");
-        mImportDataPreference = findPreference("import_data");
-        mExportDataPreference = findPreference("export_data");
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        addPreferencesFromResource(R.xml.settings_database)
+        mBackupServicesPreference = findPreference<Preference>("backup_services")
+        mImportDataPreference = findPreference<Preference>("import_data")
+        mExportDataPreference = findPreference<Preference>("export_data")
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mBackupServicesPreference.setOnPreferenceClickListener(new androidx.preference.Preference.OnPreferenceClickListener() {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mBackupServicesPreference!!.setOnPreferenceClickListener(object : androidx.preference.Preference.OnPreferenceClickListener {
 
-            @Override
-            public boolean onPreferenceClick(androidx.preference.Preference preference) {
-                Intent intent = new Intent(getActivity(), BackupListActivity.class);
-                intent.putExtra(BackupListActivity.BACKUP_MODE, BackupListActivity.FULL);
-                startActivity(intent);
-                return false;
+            override fun onPreferenceClick(preference: androidx.preference.Preference): Boolean {
+                val intent = Intent(activity, BackupListActivity::class.java)
+                intent.putExtra(BackupListActivity.BACKUP_MODE, BackupListActivity.FULL)
+                startActivity(intent)
+                return false
             }
 
-        });
-        mImportDataPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+        })
+        mImportDataPreference!!.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
 
-            @Override
-            public boolean onPreferenceClick(Preference preference) {
-                Intent intent = new Intent(getActivity(), ImportExportActivity.class);
-                intent.putExtra(ImportExportActivity.MODE, ImportExportActivity.MODE_IMPORT);
-                startActivity(intent);
-                return false;
+            override fun onPreferenceClick(preference: Preference): Boolean {
+                val intent = Intent(activity, ImportExportActivity::class.java)
+                intent.putExtra(ImportExportActivity.MODE, ImportExportActivity.MODE_IMPORT)
+                startActivity(intent)
+                return false
             }
 
-        });
-        mExportDataPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+        })
+        mExportDataPreference!!.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
 
-            @Override
-            public boolean onPreferenceClick(Preference preference) {
-                Intent intent = new Intent(getActivity(), ImportExportActivity.class);
-                intent.putExtra(ImportExportActivity.MODE, ImportExportActivity.MODE_EXPORT);
-                startActivity(intent);
-                return false;
+            override fun onPreferenceClick(preference: Preference): Boolean {
+                val intent = Intent(activity, ImportExportActivity::class.java)
+                intent.putExtra(ImportExportActivity.MODE, ImportExportActivity.MODE_EXPORT)
+                startActivity(intent)
+                return false
             }
 
-        });
+        })
     }
 
-    @Override
-    public RecyclerView onCreateRecyclerView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        RecyclerView recyclerView = super.onCreateRecyclerView(inflater, parent, savedInstanceState);
-        recyclerView.setPadding(0, 0, 0, 0);
+    override fun onCreateRecyclerView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?): RecyclerView {
+        val recyclerView = super.onCreateRecyclerView(inflater, parent, savedInstanceState)
+        recyclerView.setPadding(0, 0, 0, 0)
         // After the reset above, not before it, or the navigation bar clearance is the
         // padding that gets zeroed.
         SystemBars.pad(recyclerView,
-                false, getResources().getBoolean(R.bool.secondary_panel_fills_window), true);
-        return recyclerView;
+                false, resources.getBoolean(R.bool.secondary_panel_fills_window), true)
+        return recyclerView
     }
 }
