@@ -17,106 +17,99 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.MenuRes;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import android.view.MenuItem;
+import android.app.Activity
+import android.content.Intent
+import android.database.Cursor
+import android.os.Bundle
+import androidx.annotation.MenuRes
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import android.view.MenuItem
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.MapActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditPlaceActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.PlaceCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.PlaceItemFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.MapActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditPlaceActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.PlaceCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.PlaceItemFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class PlaceMultiPanelFragment extends MultiPanelCursorListItemFragment implements PlaceCursorAdapter.ActionListener {
+class PlaceMultiPanelFragment : MultiPanelCursorListItemFragment(), PlaceCursorAdapter.ActionListener {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "PlaceMultiPanelFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_place_found);
+        private const val SECONDARY_FRAGMENT_TAG = "PlaceMultiPanelFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new PlaceCursorAdapter(this);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView?) {
+        recyclerView!!.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_place_found)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return PlaceCursorAdapter(this)
+    }
+
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_PLACES;
-            String[] projection = new String[] {
+            val uri = DataContentProvider.CONTENT_PLACES
+            val projection = arrayOf(
                     Contract.Place.ID,
                     Contract.Place.NAME,
                     Contract.Place.ICON,
                     Contract.Place.ADDRESS
-            };
-            String sortOrder = Contract.Place.NAME + " COLLATE LOCALIZED ASC";
-            return new CursorLoader(activity, uri, projection, null, null, sortOrder);
+            )
+            val sortOrder = Contract.Place.NAME + " COLLATE LOCALIZED ASC"
+            return CursorLoader(activity, uri, projection, null, null, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new PlaceItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return PlaceItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_place;
+    override fun getTitleRes(): Int {
+        return R.string.menu_place
     }
 
     @MenuRes
-    protected int onInflateMenu() {
-        return R.menu.menu_place_multipanel_fragment;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_place_multipanel_fragment
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_open_map) {
-            startActivity(new Intent(getActivity(), MapActivity.class));
+            startActivity(Intent(activity, MapActivity::class.java))
         }
-        return false;
+        return false
     }
 
-    @Override
-    public void onPlaceClick(long id) {
-        showItemId(id);
-        showSecondaryPanel();
+    override fun onPlaceClick(id: Long) {
+        showItemId(id)
+        showSecondaryPanel()
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditPlaceActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditPlaceActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 }
