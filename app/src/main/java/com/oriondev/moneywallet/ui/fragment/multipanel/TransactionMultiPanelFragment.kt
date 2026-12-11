@@ -17,68 +17,128 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.ContentUris;
-import android.content.Context;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import android.view.View;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.ContentUris
+import android.content.Context
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import androidx.annotation.StringRes
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import android.view.View
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.Group;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.picker.CategoryPicker;
-import com.oriondev.moneywallet.picker.WalletPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.CurrentWalletController;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback;
-import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-import com.oriondev.moneywallet.utils.DateUtils;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.model.Group
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.picker.CategoryPicker
+import com.oriondev.moneywallet.picker.WalletPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.CurrentWalletController
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback
+import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
+import com.oriondev.moneywallet.utils.DateUtils
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 08/04/18.
  */
-public class TransactionMultiPanelFragment extends MultiPanelCursorListItemFragment implements TransactionCursorAdapter.ActionListener, CurrentWalletController, WalletPicker.SingleWalletController, CategoryPicker.Controller {
+class TransactionMultiPanelFragment : MultiPanelCursorListItemFragment(), TransactionCursorAdapter.ActionListener, CurrentWalletController, WalletPicker.SingleWalletController, CategoryPicker.Controller {
 
-    private static final String FILTER_TYPE = "TransactionMultiPanelFragment::Arguments::FilterType";
-    private static final String FILTER_ID = "TransactionMultiPanelFragment::Arguments::FilterId";
-    private static final String FILTER_START_DATE = "TransactionMultiPanelFragment::Arguments::FilterStartDate";
-    private static final String FILTER_END_DATE = "TransactionMultiPanelFragment::Arguments::FilterEndDate";
+    companion object {
 
-    private static final String SECONDARY_PANEL_TAG = "TransactionMultiPanelFragment::Tag::SecondaryPanel";
+        private const val FILTER_TYPE = "TransactionMultiPanelFragment::Arguments::FilterType"
+        private const val FILTER_ID = "TransactionMultiPanelFragment::Arguments::FilterId"
+        private const val FILTER_START_DATE = "TransactionMultiPanelFragment::Arguments::FilterStartDate"
+        private const val FILTER_END_DATE = "TransactionMultiPanelFragment::Arguments::FilterEndDate"
 
-    private static final int HIDDEN_TRANSACTIONS_LOADER_ID = 60002;
+        private const val SECONDARY_PANEL_TAG = "TransactionMultiPanelFragment::Tag::SecondaryPanel"
 
-    private static final String[] HIDDEN_PROJECTION = new String[] {
-            Contract.Transaction.WALLET_ID,
-            Contract.Transaction.WALLET_COUNT_IN_TOTAL,
-            Contract.Transaction.DATE
-    };
+        private const val HIDDEN_TRANSACTIONS_LOADER_ID = 60002
 
-    public enum FilterType {
+        private val HIDDEN_PROJECTION = arrayOf(
+                Contract.Transaction.WALLET_ID,
+                Contract.Transaction.WALLET_COUNT_IN_TOTAL,
+                Contract.Transaction.DATE
+        )
+
+        @JvmStatic
+        fun newInstance(type: FilterType?, id: Long, startDate: Date?, endDate: Date?): TransactionMultiPanelFragment {
+            val fragment = TransactionMultiPanelFragment()
+            val arguments = Bundle()
+            arguments.putSerializable(FILTER_TYPE, type)
+            arguments.putLong(FILTER_ID, id)
+            arguments.putSerializable(FILTER_START_DATE, startDate)
+            arguments.putSerializable(FILTER_END_DATE, endDate)
+            fragment.setArguments(arguments)
+            return fragment
+        }
+
+        /**
+         * The content uri of the transactions belonging to the item this screen was opened for.
+         * Falls back to the unfiltered transaction uri when there is no item, which is the same
+         * default the loader has always carried.
+         */
+        private fun buildItemTransactionsUri(arguments: Bundle?): Uri? {
+            var uri = DataContentProvider.CONTENT_TRANSACTIONS
+            if (arguments == null) {
+                return uri
+            }
+            val type = arguments.getSerializable(FILTER_TYPE) as FilterType?
+            if (type == null) {
+                return uri
+            }
+            val itemId = arguments.getLong(FILTER_ID)
+            when (type) {
+                FilterType.CATEGORY -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, itemId)
+                FilterType.DEBT -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, itemId)
+                FilterType.BUDGET -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, itemId)
+                FilterType.SAVING -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_SAVINGS, itemId)
+                FilterType.EVENT -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, itemId)
+                FilterType.PLACE -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, itemId)
+                FilterType.PERSON -> uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PEOPLE, itemId)
+            }
+            return Uri.withAppendedPath(uri, "transactions")
+        }
+
+        /**
+         * The period the caller asked for, which is scope this screen was given rather than scope it
+         * applies on its own. Null when the caller asked for no period at all.
+         */
+        private fun buildDateRangeSelection(startDate: Date?, endDate: Date?): String? {
+            val builder = StringBuilder()
+            if (startDate != null) {
+                builder.append("DATETIME(").append(Contract.Transaction.DATE).append(") >= DATETIME('")
+                        .append(DateUtils.getSQLDateTimeString(startDate)).append("')")
+            }
+            if (endDate != null) {
+                if (builder.length > 0) {
+                    builder.append(" AND ")
+                }
+                builder.append("DATETIME(").append(Contract.Transaction.DATE).append(") <= DATETIME('")
+                        .append(DateUtils.getSQLDateTimeString(endDate)).append("')")
+            }
+            return if (builder.length > 0) builder.toString() else null
+        }
+    }
+
+    enum class FilterType {
         CATEGORY,
         DEBT,
         BUDGET,
@@ -88,167 +148,84 @@ public class TransactionMultiPanelFragment extends MultiPanelCursorListItemFragm
         PERSON
     }
 
-    public static TransactionMultiPanelFragment newInstance(FilterType type, long id, Date startDate, Date endDate) {
-        TransactionMultiPanelFragment fragment = new TransactionMultiPanelFragment();
-        Bundle arguments = new Bundle();
-        arguments.putSerializable(FILTER_TYPE, type);
-        arguments.putLong(FILTER_ID, id);
-        arguments.putSerializable(FILTER_START_DATE, startDate);
-        arguments.putSerializable(FILTER_END_DATE, endDate);
-        fragment.setArguments(arguments);
-        return fragment;
+    private var mBroadcastReceiver: BroadcastReceiver? = null
+    private var mSelectionMode: TransactionSelectionMode? = null
+    private var mAdvancedRecyclerView: AdvancedRecyclerView? = null
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this)
     }
 
-    private BroadcastReceiver mBroadcastReceiver;
-    private TransactionSelectionMode mSelectionMode;
-    private AdvancedRecyclerView mAdvancedRecyclerView;
-
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        mBroadcastReceiver = PreferenceManager.registerCurrentWalletObserver(context, this);
+    override fun onDetach() {
+        PreferenceManager.unregisterCurrentWalletObserver(activity, mBroadcastReceiver)
+        super.onDetach()
     }
 
-    @Override
-    public void onDetach() {
-        PreferenceManager.unregisterCurrentWalletObserver(getActivity(), mBroadcastReceiver);
-        super.onDetach();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return TransactionItemFragment()
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new TransactionItemFragment();
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_PANEL_TAG
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_PANEL_TAG;
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView?) {
+        recyclerView!!.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_transaction_found)
+        mAdvancedRecyclerView = recyclerView
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_transaction_found);
-        mAdvancedRecyclerView = recyclerView;
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        val adapter = TransactionCursorAdapter(this)
+        mSelectionMode = TransactionSelectionMode(this, this, adapter)
+        TransactionSwipeCallback.attach(mAdvancedRecyclerView!!.getRecyclerView()!!, adapter, mSelectionMode!!)
+        return adapter
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(this);
-        mSelectionMode = new TransactionSelectionMode(this, this, adapter);
-        TransactionSwipeCallback.attach(mAdvancedRecyclerView.getRecyclerView(), adapter, mSelectionMode);
-        return adapter;
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mSelectionMode!!.onRestoreInstanceState(savedInstanceState)
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mSelectionMode.onRestoreInstanceState(savedInstanceState);
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
         if (mSelectionMode != null) {
-            mSelectionMode.onSaveInstanceState(outState);
+            mSelectionMode!!.onSaveInstanceState(outState)
         }
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
-        Bundle arguments = getArguments();
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
+        val arguments: Bundle? = arguments
         if (activity != null && arguments != null) {
-            Uri uri = buildItemTransactionsUri(arguments);
-            Date startDate = (Date) arguments.getSerializable(FILTER_START_DATE);
-            Date endDate = (Date) arguments.getSerializable(FILTER_END_DATE);
-            String selection;
-            String[] selectionArgs;
-            long currentWallet = PreferenceManager.getCurrentWallet();
+            val uri = buildItemTransactionsUri(arguments)
+            val startDate = arguments.getSerializable(FILTER_START_DATE) as Date?
+            val endDate = arguments.getSerializable(FILTER_END_DATE) as Date?
+            var selection: String?
+            val selectionArgs: Array<String>?
+            val currentWallet = PreferenceManager.getCurrentWallet()
             if (!filtersByCurrentWallet()) {
-                selection = null;
-                selectionArgs = null;
+                selection = null
+                selectionArgs = null
             } else if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                selection = Contract.Transaction.WALLET_COUNT_IN_TOTAL + " = 1";
-                selectionArgs = null;
+                selection = Contract.Transaction.WALLET_COUNT_IN_TOTAL + " = 1"
+                selectionArgs = null
             } else {
-                selection = Contract.Transaction.WALLET_ID + " = ?";
-                selectionArgs = new String[] {String.valueOf(currentWallet)};
+                selection = Contract.Transaction.WALLET_ID + " = ?"
+                selectionArgs = arrayOf(currentWallet.toString())
             }
-            String notFuture = "DATETIME(" + Contract.Transaction.DATE + ") <= DATETIME('now', 'localtime')";
-            selection = selection != null ? selection + " AND " + notFuture : notFuture;
-            String dateRange = buildDateRangeSelection(startDate, endDate);
+            val notFuture = "DATETIME(" + Contract.Transaction.DATE + ") <= DATETIME('now', 'localtime')"
+            selection = if (selection != null) selection + " AND " + notFuture else notFuture
+            val dateRange = buildDateRangeSelection(startDate, endDate)
             if (dateRange != null) {
-                selection += " AND " + dateRange;
+                selection += " AND " + dateRange
             }
-            String sortOrder = Contract.Transaction.DATE + " DESC";
-            Group groupType = PreferenceManager.getCurrentGroupType();
-            return new WrappedCursorLoader(activity, uri, null, selection, selectionArgs, sortOrder, groupType, startDate, endDate);
+            val sortOrder = Contract.Transaction.DATE + " DESC"
+            val groupType = PreferenceManager.getCurrentGroupType()
+            return WrappedCursorLoader(activity, uri!!, null, selection, selectionArgs, sortOrder, groupType, startDate, endDate)
         }
-        return null;
-    }
-
-    /**
-     * The content uri of the transactions belonging to the item this screen was opened for.
-     * Falls back to the unfiltered transaction uri when there is no item, which is the same
-     * default the loader has always carried.
-     */
-    private static Uri buildItemTransactionsUri(@Nullable Bundle arguments) {
-        Uri uri = DataContentProvider.CONTENT_TRANSACTIONS;
-        if (arguments == null) {
-            return uri;
-        }
-        FilterType type = (FilterType) arguments.getSerializable(FILTER_TYPE);
-        if (type == null) {
-            return uri;
-        }
-        long itemId = arguments.getLong(FILTER_ID);
-        switch (type) {
-            case CATEGORY:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, itemId);
-                break;
-            case DEBT:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, itemId);
-                break;
-            case BUDGET:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, itemId);
-                break;
-            case SAVING:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_SAVINGS, itemId);
-                break;
-            case EVENT:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_EVENTS, itemId);
-                break;
-            case PLACE:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, itemId);
-                break;
-            case PERSON:
-                uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PEOPLE, itemId);
-                break;
-        }
-        return Uri.withAppendedPath(uri, "transactions");
-    }
-
-    /**
-     * The period the caller asked for, which is scope this screen was given rather than scope it
-     * applies on its own. Null when the caller asked for no period at all.
-     */
-    @Nullable
-    private static String buildDateRangeSelection(@Nullable Date startDate, @Nullable Date endDate) {
-        StringBuilder builder = new StringBuilder();
-        if (startDate != null) {
-            builder.append("DATETIME(").append(Contract.Transaction.DATE).append(") >= DATETIME('")
-                    .append(DateUtils.getSQLDateTimeString(startDate)).append("')");
-        }
-        if (endDate != null) {
-            if (builder.length() > 0) {
-                builder.append(" AND ");
-            }
-            builder.append("DATETIME(").append(Contract.Transaction.DATE).append(") <= DATETIME('")
-                    .append(DateUtils.getSQLDateTimeString(endDate)).append("')");
-        }
-        return builder.length() > 0 ? builder.toString() : null;
+        throw IllegalStateException("Activity is null or the fragment arguments are null")
     }
 
     /**
@@ -257,46 +234,41 @@ public class TransactionMultiPanelFragment extends MultiPanelCursorListItemFragm
      * some dated in the future. {@link #onCreateLoader(int, Bundle)} hides the second and third
      * without saying so, so when it comes back with nothing, ask what it is hiding.
      */
-    @Override
-    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
-        boolean empty = cursor == null || cursor.getCount() == 0;
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
+        val empty = cursor == null || cursor.count == 0
         if (empty) {
             // back to the plain message before the base makes it visible: a refined one from an
             // earlier load would otherwise stand on screen while this load is being explained
-            setEmptyText(R.string.message_no_transaction_found);
+            setEmptyText(R.string.message_no_transaction_found)
         }
-        super.onLoadFinished(loader, cursor);
+        super.onLoadFinished(loader, cursor)
         if (empty) {
-            LoaderManager.getInstance(this).restartLoader(HIDDEN_TRANSACTIONS_LOADER_ID, null, mHiddenTransactionsCallbacks);
+            LoaderManager.getInstance(this).restartLoader(HIDDEN_TRANSACTIONS_LOADER_ID, null, mHiddenTransactionsCallbacks)
         } else {
-            LoaderManager.getInstance(this).destroyLoader(HIDDEN_TRANSACTIONS_LOADER_ID);
+            LoaderManager.getInstance(this).destroyLoader(HIDDEN_TRANSACTIONS_LOADER_ID)
         }
     }
 
-    private final LoaderManager.LoaderCallbacks<Cursor> mHiddenTransactionsCallbacks = new LoaderManager.LoaderCallbacks<Cursor>() {
+    private val mHiddenTransactionsCallbacks: LoaderManager.LoaderCallbacks<Cursor> = object : LoaderManager.LoaderCallbacks<Cursor> {
 
-        @NonNull
-        @Override
-        public Loader<Cursor> onCreateLoader(int id, @Nullable Bundle args) {
-            Bundle arguments = getArguments();
-            Date startDate = arguments != null ? (Date) arguments.getSerializable(FILTER_START_DATE) : null;
-            Date endDate = arguments != null ? (Date) arguments.getSerializable(FILTER_END_DATE) : null;
+        override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+            val arguments: Bundle? = arguments
+            val startDate: Date? = if (arguments != null) arguments.getSerializable(FILTER_START_DATE) as Date? else null
+            val endDate: Date? = if (arguments != null) arguments.getSerializable(FILTER_END_DATE) as Date? else null
             // the same item, the same period, without the two clauses the user cannot see
-            return new CursorLoader(getActivity(), buildItemTransactionsUri(arguments), HIDDEN_PROJECTION,
-                    buildDateRangeSelection(startDate, endDate), null, null);
+            return CursorLoader(activity!!, buildItemTransactionsUri(arguments)!!, HIDDEN_PROJECTION,
+                    buildDateRangeSelection(startDate, endDate), null, null)
         }
 
-        @Override
-        public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor data) {
-            setEmptyText(describeHiddenTransactions(data));
+        override fun onLoadFinished(loader: Loader<Cursor>, data: Cursor?) {
+            setEmptyText(describeHiddenTransactions(data))
         }
 
-        @Override
-        public void onLoaderReset(@NonNull Loader<Cursor> loader) {
+        override fun onLoaderReset(loader: Loader<Cursor>) {
             // the message holds a copy of the string, not the cursor
         }
 
-    };
+    }
 
     /**
      * Walks the rows on the main thread, and stops early only once both answers are known, so
@@ -308,50 +280,51 @@ public class TransactionMultiPanelFragment extends MultiPanelCursorListItemFragm
      * @return the message for an empty list, naming what is being hidden from it.
      */
     @StringRes
-    private int describeHiddenTransactions(@Nullable Cursor cursor) {
-        boolean otherWallets = false;
-        boolean future = false;
+    private fun describeHiddenTransactions(cursor: Cursor?): Int {
+        var otherWallets = false
+        var future = false
         if (cursor != null) {
-            long currentWallet = PreferenceManager.getCurrentWallet();
+            val currentWallet = PreferenceManager.getCurrentWallet()
             // compared as text rather than parsed: the column and this string are both
             // yyyy-MM-dd HH:mm:ss in local time, which is the comparison the query itself makes
-            String now = DateUtils.getSQLDateTimeString(new Date());
-            int indexWalletId = cursor.getColumnIndex(Contract.Transaction.WALLET_ID);
-            int indexCountInTotal = cursor.getColumnIndex(Contract.Transaction.WALLET_COUNT_IN_TOTAL);
-            int indexDate = cursor.getColumnIndex(Contract.Transaction.DATE);
-            for (int i = 0; i < cursor.getCount() && !(otherWallets && future); i++) {
-                cursor.moveToPosition(i);
-                boolean inSelectedWallet = !filtersByCurrentWallet() || (currentWallet == PreferenceManager.TOTAL_WALLET_ID
-                        ? cursor.getInt(indexCountInTotal) == 1
-                        : cursor.getLong(indexWalletId) == currentWallet);
+            val now = DateUtils.getSQLDateTimeString(Date())
+            val indexWalletId = cursor.getColumnIndex(Contract.Transaction.WALLET_ID)
+            val indexCountInTotal = cursor.getColumnIndex(Contract.Transaction.WALLET_COUNT_IN_TOTAL)
+            val indexDate = cursor.getColumnIndex(Contract.Transaction.DATE)
+            var i = 0
+            while (i < cursor.count && !(otherWallets && future)) {
+                cursor.moveToPosition(i)
+                val inSelectedWallet = !filtersByCurrentWallet() || (if (currentWallet == PreferenceManager.TOTAL_WALLET_ID)
+                        cursor.getInt(indexCountInTotal) == 1
+                else
+                        cursor.getLong(indexWalletId) == currentWallet)
                 if (!inSelectedWallet) {
-                    otherWallets = true;
+                    otherWallets = true
                 } else {
                     // in the selected wallet and still missing from the list, so the date is
                     // the only clause that can be holding it back
-                    String date = cursor.getString(indexDate);
-                    future |= date != null && date.compareTo(now) > 0;
+                    val date = cursor.getString(indexDate)
+                    future = future or (date != null && date.compareTo(now) > 0)
                 }
+                i++
             }
         }
         if (otherWallets && future) {
-            return R.string.message_no_transaction_found_other_wallets_and_future;
+            return R.string.message_no_transaction_found_other_wallets_and_future
         } else if (otherWallets) {
-            return R.string.message_no_transaction_found_other_wallets;
+            return R.string.message_no_transaction_found_other_wallets
         } else if (future) {
-            return R.string.message_no_transaction_found_future;
+            return R.string.message_no_transaction_found_future
         }
-        return R.string.message_no_transaction_found;
+        return R.string.message_no_transaction_found
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_transaction;
+    override fun getTitleRes(): Int {
+        return R.string.menu_transaction
     }
 
-    @Override
-    protected boolean showsCurrentWallet() {
-        return filtersByCurrentWallet();
+    override fun showsCurrentWallet(): Boolean {
+        return filtersByCurrentWallet()
     }
 
     /**
@@ -359,67 +332,52 @@ public class TransactionMultiPanelFragment extends MultiPanelCursorListItemFragm
      * whose list already holds only the wallets it covers. Each counts all of those rows toward
      * its progress, so hiding the ones outside the selected wallet would contradict it.
      */
-    private boolean filtersByCurrentWallet() {
-        Bundle arguments = getArguments();
-        Object type = arguments != null ? arguments.getSerializable(FILTER_TYPE) : null;
-        return type != FilterType.DEBT && type != FilterType.BUDGET;
+    private fun filtersByCurrentWallet(): Boolean {
+        val arguments: Bundle? = arguments
+        val type: Any? = if (arguments != null) arguments.getSerializable(FILTER_TYPE) else null
+        return type !== FilterType.DEBT && type !== FilterType.BUDGET
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    @Override
-    public void onHeaderClick(Date startDate, Date endDate) {
+    override fun onHeaderClick(startDate: Date, endDate: Date) {
 
     }
 
-    @Override
-    public void onTransactionClick(long id) {
-        showItemId(id);
-        showSecondaryPanel();
+    override fun onTransactionClick(id: Long) {
+        showItemId(id)
+        showSecondaryPanel()
     }
 
-    @Override
-    public void onSelectionChanged(int count) {
-        mSelectionMode.onSelectionChanged(count);
+    override fun onSelectionChanged(count: Int) {
+        mSelectionMode!!.onSelectionChanged(count)
     }
 
-    @Override
-    public void onWalletChanged(String tag, Wallet wallet) {
-        mSelectionMode.onWalletPicked(wallet);
+    override fun onWalletChanged(tag: String?, wallet: Wallet?) {
+        mSelectionMode!!.onWalletPicked(wallet)
     }
 
-    @Override
-    public void onCategoryChanged(String tag, Category category) {
-        mSelectionMode.onCategoryPicked(category);
+    override fun onCategoryChanged(tag: String?, category: Category?) {
+        mSelectionMode!!.onCategoryPicked(category)
     }
 
-    @Override
-    public void onCurrentWalletChanged(long walletId) {
-        mSelectionMode.finish();
-        recreateLoader();
+    override fun onCurrentWalletChanged(walletId: Long) {
+        mSelectionMode!!.finish()
+        recreateLoader()
     }
 
-    private static class WrappedCursorLoader extends CursorLoader {
+    private class WrappedCursorLoader(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
+                                      selectionArgs: Array<String>?, sortOrder: String?, group: Group?, startDate: Date?, endDate: Date?) : CursorLoader(context, uri, projection, selection, selectionArgs, sortOrder) {
 
-        private final Group mGroup;
-        private final Date mStartDate;
-        private final Date mEndDate;
+        private val mGroup: Group? = group
+        private val mStartDate: Date? = startDate
+        private val mEndDate: Date? = endDate
 
-        private WrappedCursorLoader(@NonNull Context context, @NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
-                                    @Nullable String[] selectionArgs, @Nullable String sortOrder, Group group, Date startDate, Date endDate) {
-            super(context, uri, projection, selection, selectionArgs, sortOrder);
-            mGroup = group;
-            mStartDate = startDate;
-            mEndDate = endDate;
-        }
-
-        @Override
-        public Cursor loadInBackground() {
-            Cursor cursor = super.loadInBackground();
-            return new TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate);
+        override fun loadInBackground(): Cursor? {
+            val cursor = super.loadInBackground()
+            return TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate)
         }
     }
 }
