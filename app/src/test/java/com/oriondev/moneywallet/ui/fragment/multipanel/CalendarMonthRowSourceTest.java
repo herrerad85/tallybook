@@ -51,33 +51,33 @@ public class CalendarMonthRowSourceTest {
     private static final Pattern COMMENTS = Pattern.compile("//.*?$|/[*].*?[*]/", Pattern.DOTALL | Pattern.MULTILINE);
 
     private static final String CALENDAR =
-            "src/main/java/com/oriondev/moneywallet/ui/fragment/multipanel/CalendarMultiPanelFragment.java";
+            "src/main/java/com/oriondev/moneywallet/ui/fragment/multipanel/CalendarMultiPanelFragment.kt";
 
     /**
      * What tells the strip where to report, with the two lines around it, because the statement
      * on its own reads the same sitting in a method nothing calls.
      */
     private static final String WIRING =
-            "mTimelineView.setSelectedDate(year, month, day); "
-            + "mTimelineView.setOnDateSelectedListener(this); "
-            + "mTimelineView.setOnMonthScrolledListener(this); "
-            + "onDateSelected(year, month, day, mTimelineView.getSelectedPosition());";
+            "mTimelineView!!.setSelectedDate(year, month, day) "
+            + "mTimelineView!!.setOnDateSelectedListener(this) "
+            + "mTimelineView!!.setOnMonthScrolledListener(this) "
+            + "onDateSelected(year, month, day, mTimelineView!!.getSelectedPosition())";
 
     /**
      * The whole method, because the guard's condition without its return re centers the row on
      * every scrolled pixel, which is the slide under the finger the guard is there to stop.
      */
     private static final String THE_ROW_FOLLOWS =
-            "public void onMonthScrolled(int year, int month) { if (year == "
-            + "mMonthView.getSelectedYear() && month == mMonthView.getSelectedMonth()) { return; } "
-            + "mMonthView.setSelectedMonth(year, month, false, true); }";
+            "override fun onMonthScrolled(year: Int, month: Int) { if (year == "
+            + "mMonthView!!.getSelectedYear() && month == mMonthView!!.getSelectedMonth()) { return } "
+            + "mMonthView!!.setSelectedMonth(year, month, false, true) }";
 
     /** Every call that moves the row, whatever arguments it carries. */
-    private static final String ANY_MOVE = "mMonthView.setSelectedMonth(";
+    private static final String ANY_MOVE = "setSelectedMonth(";
 
     /** Moving the row with the listening form turned off. */
     private static final String MOVE_THE_ROW =
-            "mMonthView.setSelectedMonth(year, month, false, true);";
+            "mMonthView!!.setSelectedMonth(year, month, false, true)";
 
     @Test
     public void theStripIsToldWhereToReportTo() {
