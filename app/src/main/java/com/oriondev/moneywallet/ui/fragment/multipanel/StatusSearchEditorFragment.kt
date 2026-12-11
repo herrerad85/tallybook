@@ -17,43 +17,38 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.RadioGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.RadioGroup
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.SearchFilter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.SearchFilter;
+class StatusSearchEditorFragment : SearchEditorFragment() {
 
-public class StatusSearchEditorFragment extends SearchEditorFragment {
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_search_editor_status, container, false);
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        return inflater.inflate(R.layout.fragment_search_editor_status, container, false)
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        RadioGroup radioGroup = view.findViewById(R.id.search_status_radio_group);
-        SearchFilter.Status status = getFilter().getStatus();
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val radioGroup = view.findViewById<RadioGroup>(R.id.search_status_radio_group)
+        val status = getFilter()!!.getStatus()
         if (status != null) {
-            radioGroup.check(status == SearchFilter.Status.UNCONFIRMED
-                    ? R.id.search_status_unconfirmed_radio_button
-                    : R.id.search_status_confirmed_radio_button);
+            radioGroup.check(if (status === SearchFilter.Status.UNCONFIRMED)
+                    R.id.search_status_unconfirmed_radio_button
+            else
+                    R.id.search_status_confirmed_radio_button)
         }
-        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            getFilter().setStatus(checkedId == R.id.search_status_unconfirmed_radio_button
-                    ? SearchFilter.Status.UNCONFIRMED : SearchFilter.Status.CONFIRMED);
-            onFilterChanged();
-        });
-        bindClear(view, () -> getFilter().setStatus(null));
+        radioGroup.setOnCheckedChangeListener { group, checkedId ->
+            getFilter()!!.setStatus(if (checkedId == R.id.search_status_unconfirmed_radio_button)
+                    SearchFilter.Status.UNCONFIRMED else SearchFilter.Status.CONFIRMED)
+            onFilterChanged()
+        }
+        bindClear(view, { getFilter()!!.setStatus(null) })
     }
 }
