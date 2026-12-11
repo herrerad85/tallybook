@@ -17,77 +17,73 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import android.app.Activity
+import android.content.Intent
+import android.database.Cursor
+import android.os.Bundle
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditPersonActivity;
-import com.oriondev.moneywallet.ui.activity.TransactionListActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.PersonCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.PersonItemFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditPersonActivity
+import com.oriondev.moneywallet.ui.activity.TransactionListActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.PersonCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.PersonItemFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class PersonMultiPanelFragment extends MultiPanelCursorListItemFragment implements PersonCursorAdapter.ActionListener {
+class PersonMultiPanelFragment : MultiPanelCursorListItemFragment(), PersonCursorAdapter.ActionListener {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "PersonMultiPanelFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_person_found);
+        private const val SECONDARY_FRAGMENT_TAG = "PersonMultiPanelFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new PersonCursorAdapter(this);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView?) {
+        recyclerView!!.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_person_found)
     }
 
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Activity activity = getActivity();
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return PersonCursorAdapter(this)
+    }
+
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val activity: Activity? = activity
         if (activity != null) {
-            Uri uri = DataContentProvider.CONTENT_PEOPLE;
-            String[] projection = new String[] {
+            val uri = DataContentProvider.CONTENT_PEOPLE
+            val projection = arrayOf(
                     Contract.Person.ID,
                     Contract.Person.NAME,
                     Contract.Person.ICON
-            };
-            String sortOrder = Contract.Person.NAME + " COLLATE LOCALIZED ASC";
-            return new CursorLoader(activity, uri, projection, null, null, sortOrder);
+            )
+            val sortOrder = Contract.Person.NAME + " COLLATE LOCALIZED ASC"
+            return CursorLoader(activity, uri, projection, null, null, sortOrder)
         }
-        return null;
+        throw IllegalStateException("Activity is null")
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new PersonItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return PersonItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_people;
+    override fun getTitleRes(): Int {
+        return R.string.menu_people
     }
 
     /**
@@ -99,14 +95,13 @@ public class PersonMultiPanelFragment extends MultiPanelCursorListItemFragment i
      * and showing it is a no op, so there a tap has to keep feeding it instead. Otherwise it
      * would sit beside the list holding the empty state, or a person chosen earlier.
      */
-    @Override
-    public void onPersonClick(long id) {
+    override fun onPersonClick(id: Long) {
         if (isExtendedLayout()) {
-            showPersonPanel(id);
+            showPersonPanel(id)
         } else {
-            Intent intent = new Intent(getActivity(), TransactionListActivity.class);
-            intent.putExtra(TransactionListActivity.PERSON_ID, id);
-            startActivity(intent);
+            val intent = Intent(activity, TransactionListActivity::class.java)
+            intent.putExtra(TransactionListActivity.PERSON_ID, id)
+            startActivity(intent)
         }
     }
 
@@ -114,20 +109,18 @@ public class PersonMultiPanelFragment extends MultiPanelCursorListItemFragment i
      * Long press reaches the detail panel, which is the only place in the app that can edit or
      * delete a person.
      */
-    @Override
-    public void onPersonLongClick(long id) {
-        showPersonPanel(id);
+    override fun onPersonLongClick(id: Long) {
+        showPersonPanel(id)
     }
 
-    private void showPersonPanel(long id) {
-        showItemId(id);
-        showSecondaryPanel();
+    private fun showPersonPanel(id: Long) {
+        showItemId(id)
+        showSecondaryPanel()
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditPersonActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditPersonActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 }
