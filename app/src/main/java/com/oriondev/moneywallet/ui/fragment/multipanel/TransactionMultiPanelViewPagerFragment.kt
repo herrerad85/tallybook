@@ -17,170 +17,146 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.MenuItem;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.annotation.MenuRes
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
+import android.view.MenuItem
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.CalendarActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditTransferActivity;
-import com.oriondev.moneywallet.ui.activity.SearchActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.TransactionViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerMultiItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.TransferItemFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.CalendarActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
+import com.oriondev.moneywallet.ui.activity.NewEditTransferActivity
+import com.oriondev.moneywallet.ui.activity.SearchActivity
+import com.oriondev.moneywallet.ui.adapter.pager.TransactionViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerMultiItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.TransferItemFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class TransactionMultiPanelViewPagerFragment extends MultiPanelViewPagerMultiItemFragment {
+class TransactionMultiPanelViewPagerFragment : MultiPanelViewPagerMultiItemFragment() {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "TransactionMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    private static final int TYPE_TRANSACTION = 0;
-    private static final int TYPE_TRANSFER = 1;
+        private const val SECONDARY_FRAGMENT_TAG = "TransactionMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new TransactionViewPagerAdapter(fragmentManager, getActivity());
+        private const val TYPE_TRANSACTION = 0
+        private const val TYPE_TRANSFER = 1
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_transaction;
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        return TransactionViewPagerAdapter(fragmentManager, activity)
     }
 
-    @Override
-    protected boolean showsCurrentWallet() {
-        return true;
+    override fun getTitleRes(): Int {
+        return R.string.menu_transaction
+    }
+
+    override fun showsCurrentWallet(): Boolean {
+        return true
     }
 
     @MenuRes
-    protected int onInflateMenu() {
-        return R.menu.menu_transaction_multipanel_fragment;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_transaction_multipanel_fragment
     }
 
-    @Override
-    protected void setupPrimaryToolbar(Toolbar toolbar) {
-        super.setupPrimaryToolbar(toolbar);
-        boolean hidden = PreferenceManager.isHideAmountsEnabled();
-        MenuItem hideItem = toolbar.getMenu().findItem(R.id.action_hide_amounts);
+    override fun setupPrimaryToolbar(toolbar: Toolbar?) {
+        super.setupPrimaryToolbar(toolbar)
+        val hidden = PreferenceManager.isHideAmountsEnabled()
+        val hideItem: MenuItem? = toolbar!!.menu.findItem(R.id.action_hide_amounts)
         if (hideItem != null) {
-            hideItem.setVisible(!hidden);
+            hideItem.setVisible(!hidden)
         }
-        MenuItem showItem = toolbar.getMenu().findItem(R.id.action_show_amounts);
+        val showItem: MenuItem? = toolbar.menu.findItem(R.id.action_show_amounts)
         if (showItem != null) {
-            showItem.setVisible(hidden);
+            showItem.setVisible(hidden)
         }
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_search_item) {
-            startActivity(new Intent(getActivity(), SearchActivity.class));
+            startActivity(Intent(activity, SearchActivity::class.java))
         } else if (itemId == R.id.action_open_calendar) {
-            startActivity(new Intent(getActivity(), CalendarActivity.class));
+            startActivity(Intent(activity, CalendarActivity::class.java))
         } else if (itemId == R.id.action_hide_amounts || itemId == R.id.action_show_amounts) {
-            PreferenceManager.setHideAmountsEnabled(!PreferenceManager.isHideAmountsEnabled());
-            requireActivity().recreate();
+            PreferenceManager.setHideAmountsEnabled(!PreferenceManager.isHideAmountsEnabled())
+            requireActivity().recreate()
         }
-        return false;
+        return false
     }
 
-    @Override
-    public void onPageSelected(int position) {
+    override fun onPageSelected(position: Int) {
         // the transactions page draws its selection on this toolbar, which the transfers page shares
-        finishSelectionMode();
+        finishSelectionMode()
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel(int type) {
-        switch (type) {
-            case TYPE_TRANSACTION:
-                return new TransactionItemFragment();
-            case TYPE_TRANSFER:
-                return new TransferItemFragment();
-            default:
-                throw new IllegalArgumentException("Unknown item type: " + type);
+    override fun onCreateSecondaryPanel(type: Int): SecondaryPanelFragment {
+        when (type) {
+            TYPE_TRANSACTION -> return TransactionItemFragment()
+            TYPE_TRANSFER -> return TransferItemFragment()
+            else -> throw IllegalArgumentException("Unknown item type: " + type)
         }
     }
 
-    @Override
-    protected String getSecondaryFragmentTag(int type) {
-        return SECONDARY_FRAGMENT_TAG + "::Type" + type;
+    override fun getSecondaryFragmentTag(type: Int): String {
+        return SECONDARY_FRAGMENT_TAG + "::Type" + type
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent;
-        switch (getViewPagerPosition()) {
-            case 0:
-                intent = new Intent(getActivity(), NewEditTransactionActivity.class);
-                break;
-            case 1:
-                intent = new Intent(getActivity(), NewEditTransferActivity.class);
-                break;
-            default:
-                return;
+    override fun onFloatingActionButtonClick() {
+        val intent: Intent
+        when (getViewPagerPosition()) {
+            0 -> intent = Intent(activity, NewEditTransactionActivity::class.java)
+            1 -> intent = Intent(activity, NewEditTransferActivity::class.java)
+            else -> return
         }
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_ITEM_CLICK);
-        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        val filter = IntentFilter(LocalAction.ACTION_ITEM_CLICK)
+        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter)
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        Activity activity = getActivity();
+    override fun onDetach() {
+        super.onDetach()
+        val activity: Activity? = activity
         if (activity != null) {
-            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver);
+            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver)
         }
     }
 
-    private BroadcastReceiver mItemClickReceiver = new BroadcastReceiver() {
+    private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null) {
-                long id = intent.getLongExtra(Message.ITEM_ID, 0L);
-                switch (intent.getIntExtra(Message.ITEM_TYPE, 0)) {
-                    case Message.TYPE_TRANSACTION:
-                        showItemId(TYPE_TRANSACTION, id);
-                        break;
-                    case Message.TYPE_TRANSFER:
-                        showItemId(TYPE_TRANSFER, id);
-                        break;
-                    default:
-                        return;
+                val id = intent.getLongExtra(Message.ITEM_ID, 0L)
+                when (intent.getIntExtra(Message.ITEM_TYPE, 0)) {
+                    Message.TYPE_TRANSACTION -> showItemId(TYPE_TRANSACTION, id)
+                    Message.TYPE_TRANSFER -> showItemId(TYPE_TRANSFER, id)
+                    else -> return
                 }
-                showSecondaryPanel();
+                showSecondaryPanel()
             }
         }
 
-    };
+    }
 }
