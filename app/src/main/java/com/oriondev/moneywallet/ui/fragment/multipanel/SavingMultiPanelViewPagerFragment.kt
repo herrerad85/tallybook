@@ -17,93 +17,85 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.viewpager.widget.PagerAdapter;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditSavingActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.SavingViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.SavingItemFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditSavingActivity
+import com.oriondev.moneywallet.ui.adapter.pager.SavingViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.SavingItemFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class SavingMultiPanelViewPagerFragment extends MultiPanelViewPagerItemFragment {
+class SavingMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "SavingMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new SavingViewPagerAdapter(fragmentManager, getActivity());
+        private const val SECONDARY_FRAGMENT_TAG = "SavingMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_saving;
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        return SavingViewPagerAdapter(fragmentManager, activity)
     }
 
-    @Override
-    protected boolean showsCurrentWallet() {
-        return true;
+    override fun getTitleRes(): Int {
+        return R.string.menu_saving
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditSavingActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+    override fun showsCurrentWallet(): Boolean {
+        return true
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new SavingItemFragment();
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditSavingActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return SavingItemFragment()
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_ITEM_CLICK);
-        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter);
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        Activity activity = getActivity();
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        val filter = IntentFilter(LocalAction.ACTION_ITEM_CLICK)
+        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter)
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        val activity: Activity? = activity
         if (activity != null) {
-            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver);
+            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver)
         }
     }
 
-    private BroadcastReceiver mItemClickReceiver = new BroadcastReceiver() {
+    private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_SAVING) {
-                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L));
-                showSecondaryPanel();
+                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L))
+                showSecondaryPanel()
             }
         }
 
-    };
+    }
 }
