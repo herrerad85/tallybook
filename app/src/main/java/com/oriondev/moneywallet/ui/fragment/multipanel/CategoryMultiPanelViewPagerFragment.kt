@@ -17,136 +17,115 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.MenuItem;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.annotation.MenuRes
+import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
+import android.view.MenuItem
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.ui.activity.CategorySortActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditCategoryActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.CategoryViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.CategoryItemFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.ui.activity.CategorySortActivity
+import com.oriondev.moneywallet.ui.activity.NewEditCategoryActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.adapter.pager.CategoryViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.CategoryItemFragment
 
 /**
  * Created by andrea on 10/02/18.
  */
-public class CategoryMultiPanelViewPagerFragment extends MultiPanelViewPagerItemFragment {
+class CategoryMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "CategoryMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new CategoryViewPagerAdapter(fragmentManager, getActivity(), true, true, null, true);
+        private const val SECONDARY_FRAGMENT_TAG = "CategoryMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected int getDefaultViewPagerPosition() {
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        return CategoryViewPagerAdapter(fragmentManager, activity, true, true, null, true)
+    }
+
+    override fun getDefaultViewPagerPosition(): Int {
         // most people record far more expenses than income, so open on the expense tab. The
         // category picker reached from a new transaction already does this; this is the standalone
         // Categories screen catching up rather than a new idea.
-        return 1;
+        return 1
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_category;
+    override fun getTitleRes(): Int {
+        return R.string.menu_category
     }
 
     @MenuRes
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_category_multipanel_fragment;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_category_multipanel_fragment
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_sort_items) {
-            Intent intent = new Intent(getActivity(), CategorySortActivity.class);
-            switch (getViewPagerPosition()) {
-                case 0:
-                    intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.INCOME);
-                    break;
-                case 1:
-                    intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.EXPENSE);
-                    break;
-                case 2:
-                    intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.SYSTEM);
-                    break;
+            val intent = Intent(activity, CategorySortActivity::class.java)
+            when (getViewPagerPosition()) {
+                0 -> intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.INCOME)
+                1 -> intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.EXPENSE)
+                2 -> intent.putExtra(CategorySortActivity.TYPE, Contract.CategoryType.SYSTEM)
             }
-            startActivity(intent);
+            startActivity(intent)
         }
-        return false;
+        return false
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditCategoryActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        switch (getViewPagerPosition()) {
-            case 0:
-            case 2:
-                intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.INCOME);
-                break;
-            case 1:
-                intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.EXPENSE);
-                break;
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditCategoryActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        when (getViewPagerPosition()) {
+            0, 2 -> intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.INCOME)
+            1 -> intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.EXPENSE)
         }
-        startActivity(intent);
+        startActivity(intent)
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new CategoryItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return CategoryItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_ITEM_CLICK);
-        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        val filter = IntentFilter(LocalAction.ACTION_ITEM_CLICK)
+        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter)
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        Activity activity = getActivity();
+    override fun onDetach() {
+        super.onDetach()
+        val activity: Activity? = activity
         if (activity != null) {
-            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver);
+            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver)
         }
     }
 
-    private BroadcastReceiver mItemClickReceiver = new BroadcastReceiver() {
+    private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_CATEGORY) {
-                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L));
-                showSecondaryPanel();
+                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L))
+                showSecondaryPanel()
             }
         }
 
-    };
+    }
 }
