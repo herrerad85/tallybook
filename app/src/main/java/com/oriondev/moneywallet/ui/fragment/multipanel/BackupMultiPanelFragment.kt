@@ -17,120 +17,114 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.BackupService;
-import com.oriondev.moneywallet.ui.adapter.recycler.BackupServiceAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.BackupHandlerFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.BackupService
+import com.oriondev.moneywallet.ui.adapter.recycler.BackupServiceAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.BackupHandlerFragment
 
 /**
  * Created by andre on 21/03/2018.
  */
-public class BackupMultiPanelFragment extends MultiPanelFragment implements BackupServiceAdapter.Controller {
+class BackupMultiPanelFragment : MultiPanelFragment(), BackupServiceAdapter.Controller {
 
-    private static final String ARG_ALLOW_BACKUP = "BackupMultiPanelFragment::Arguments::AllowBackup";
-    private static final String ARG_ALLOW_RESTORE = "BackupMultiPanelFragment::Arguments::AllowRestore";
-    private static final String SS_SHOW_COVER_LAYOUT = "BackupMultiPanelFragment::Arguments::ShowCoverLayout";
+    companion object {
 
-    public static BackupMultiPanelFragment newInstance(boolean allowBackup, boolean allowRestore) {
-        BackupMultiPanelFragment fragment = new BackupMultiPanelFragment();
-        Bundle arguments = new Bundle();
-        arguments.putBoolean(ARG_ALLOW_BACKUP, allowBackup);
-        arguments.putBoolean(ARG_ALLOW_RESTORE, allowRestore);
-        fragment.setArguments(arguments);
-        return fragment;
+        private const val ARG_ALLOW_BACKUP = "BackupMultiPanelFragment::Arguments::AllowBackup"
+        private const val ARG_ALLOW_RESTORE = "BackupMultiPanelFragment::Arguments::AllowRestore"
+        private const val SS_SHOW_COVER_LAYOUT = "BackupMultiPanelFragment::Arguments::ShowCoverLayout"
+
+        @JvmStatic
+        fun newInstance(allowBackup: Boolean, allowRestore: Boolean): BackupMultiPanelFragment {
+            val fragment = BackupMultiPanelFragment()
+            val arguments = Bundle()
+            arguments.putBoolean(ARG_ALLOW_BACKUP, allowBackup)
+            arguments.putBoolean(ARG_ALLOW_RESTORE, allowRestore)
+            fragment.setArguments(arguments)
+            return fragment
+        }
     }
 
-    private ViewGroup mSecondaryPanelCoverLayout;
-    private ViewGroup mSecondaryPanelFragmentContainer;
+    private var mSecondaryPanelCoverLayout: ViewGroup? = null
+    private var mSecondaryPanelFragmentContainer: ViewGroup? = null
 
-    private boolean mAllowBackup;
-    private boolean mAllowRestore;
+    private var mAllowBackup: Boolean = false
+    private var mAllowRestore: Boolean = false
 
-    private boolean mShowCoverLayout;
+    private var mShowCoverLayout: Boolean = false
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Bundle arguments = getArguments();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val arguments: Bundle? = arguments
         if (arguments != null) {
-            mAllowBackup = arguments.getBoolean(ARG_ALLOW_BACKUP, true);
-            mAllowRestore = arguments.getBoolean(ARG_ALLOW_RESTORE, true);
+            mAllowBackup = arguments.getBoolean(ARG_ALLOW_BACKUP, true)
+            mAllowRestore = arguments.getBoolean(ARG_ALLOW_RESTORE, true)
         } else {
-            throw new IllegalStateException("Arguments bundle is null, please instantiate the fragment using the newInstance() method instead.");
+            throw IllegalStateException("Arguments bundle is null, please instantiate the fragment using the newInstance() method instead.")
         }
     }
 
-    @Override
-    protected void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_recycler_view, primaryPanel, true);
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setAdapter(new BackupServiceAdapter(this));
+    override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_recycler_view, primaryPanel, true)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.recycler_view)
+        recyclerView.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setAdapter(BackupServiceAdapter(this))
     }
 
-    @Override
-    protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_secondary_panel_fragment_container, secondaryPanel, true);
-        mSecondaryPanelCoverLayout = view.findViewById(R.id.secondary_panel_cover_layout);
-        mSecondaryPanelFragmentContainer = view.findViewById(R.id.secondary_panel_fragment_container);
+    override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_secondary_panel_fragment_container, secondaryPanel, true)
+        mSecondaryPanelCoverLayout = view.findViewById(R.id.secondary_panel_cover_layout)
+        mSecondaryPanelFragmentContainer = view.findViewById(R.id.secondary_panel_fragment_container)
         // show the cover layout as default panel
-        mShowCoverLayout = savedInstanceState == null || savedInstanceState.getBoolean(SS_SHOW_COVER_LAYOUT);
-        showCoverLayout(mShowCoverLayout);
+        mShowCoverLayout = savedInstanceState == null || savedInstanceState.getBoolean(SS_SHOW_COVER_LAYOUT)
+        showCoverLayout(mShowCoverLayout)
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean(SS_SHOW_COVER_LAYOUT, mShowCoverLayout);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SS_SHOW_COVER_LAYOUT, mShowCoverLayout)
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.title_activity_backup_services;
+    override fun getTitleRes(): Int {
+        return R.string.title_activity_backup_services
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    private void showCoverLayout(boolean show) {
-        mSecondaryPanelCoverLayout.setVisibility(show ? View.VISIBLE : View.GONE);
-        mSecondaryPanelFragmentContainer.setVisibility(show ? View.GONE : View.VISIBLE);
+    private fun showCoverLayout(show: Boolean) {
+        mSecondaryPanelCoverLayout!!.visibility = if (show) View.VISIBLE else View.GONE
+        mSecondaryPanelFragmentContainer!!.visibility = if (show) View.GONE else View.VISIBLE
     }
 
-    @Override
-    public void onBackupServiceClick(BackupService service) {
-        FragmentManager fragmentManager = getChildFragmentManager();
-        String tag = getBackupServiceTag(service);
-        Fragment fragment = fragmentManager.findFragmentByTag(tag);
+    override fun onBackupServiceClick(service: BackupService) {
+        val fragmentManager = childFragmentManager
+        val tag = getBackupServiceTag(service)
+        var fragment: Fragment? = fragmentManager.findFragmentByTag(tag)
         if (fragment != null) {
-            fragmentManager.beginTransaction().show(fragment).commit();
-        } else if (service != null) {
-            int containerId = mSecondaryPanelFragmentContainer.getId();
-            fragment = BackupHandlerFragment.newInstance(service.getIdentifier(), mAllowBackup, mAllowRestore);
-            fragmentManager.beginTransaction().replace(containerId, fragment, tag).commit();
+            fragmentManager.beginTransaction().show(fragment).commit()
+        } else {
+            val containerId = mSecondaryPanelFragmentContainer!!.id
+            fragment = BackupHandlerFragment.newInstance(service.getIdentifier(), mAllowBackup, mAllowRestore)
+            fragmentManager.beginTransaction().replace(containerId, fragment, tag).commit()
         }
-        mShowCoverLayout = service == null;
-        showCoverLayout(mShowCoverLayout);
-        showSecondaryPanel();
+        mShowCoverLayout = false
+        showCoverLayout(mShowCoverLayout)
+        showSecondaryPanel()
     }
 
-    private String getBackupServiceTag(BackupService service) {
-        return service != null ? "BackupMultiPanelFragment::Fragment::" + service.getIdentifier() : null;
+    private fun getBackupServiceTag(service: BackupService): String {
+        return "BackupMultiPanelFragment::Fragment::" + service.getIdentifier()
     }
 }
