@@ -17,153 +17,138 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.view.MenuItem;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.view.MenuItem
 
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.viewpager.widget.PagerAdapter;
+import androidx.annotation.MenuRes
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.NewEditDebtActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.DebtViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.primary.DebtListFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.DebtItemFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.NewEditDebtActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.adapter.pager.DebtViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.primary.DebtListFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.DebtItemFragment
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class DebtMultiPanelViewPagerFragment extends MultiPanelViewPagerItemFragment {
+class DebtMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "DebtMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new DebtViewPagerAdapter(fragmentManager, getActivity());
+        private const val SECONDARY_FRAGMENT_TAG = "DebtMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_debt;
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        return DebtViewPagerAdapter(fragmentManager, activity)
     }
 
-    @Override
-    protected boolean showsCurrentWallet() {
-        return true;
+    override fun getTitleRes(): Int {
+        return R.string.menu_debt
+    }
+
+    override fun showsCurrentWallet(): Boolean {
+        return true
     }
 
     @MenuRes
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_debt_multipanel_fragment;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_debt_multipanel_fragment
     }
 
-    @Override
-    protected void setupPrimaryToolbar(Toolbar toolbar) {
-        super.setupPrimaryToolbar(toolbar);
+    override fun setupPrimaryToolbar(toolbar: Toolbar?) {
+        super.setupPrimaryToolbar(toolbar)
         // the menu is inflated fresh each time the toolbar is set up, so the tick has to be read
         // back from the stored value rather than left at whatever the resource declares
-        MenuItem item = toolbar.getMenu().findItem(R.id.action_show_finished_debts_only);
+        val item: MenuItem? = toolbar!!.menu.findItem(R.id.action_show_finished_debts_only)
         if (item != null) {
-            item.setChecked(PreferenceManager.isDebtFinishedOnlyEnabled());
+            item.setChecked(PreferenceManager.isDebtFinishedOnlyEnabled())
         }
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() == R.id.action_show_finished_debts_only) {
-            boolean enabled = !item.isChecked();
-            item.setChecked(enabled);
-            PreferenceManager.setDebtFinishedOnlyEnabled(enabled);
-            reloadDebtLists();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_show_finished_debts_only) {
+            val enabled = !item.isChecked
+            item.setChecked(enabled)
+            PreferenceManager.setDebtFinishedOnlyEnabled(enabled)
+            reloadDebtLists()
         }
-        return false;
+        return false
     }
 
     /**
      * Both tabs filter on the same stored value, and the pager keeps both alive, so the one that
      * is not on screen has to be told as well.
      */
-    private void reloadDebtLists() {
-        for (Fragment fragment : getChildFragmentManager().getFragments()) {
-            if (fragment instanceof DebtListFragment) {
-                ((DebtListFragment) fragment).reloadList();
+    private fun reloadDebtLists() {
+        for (fragment in childFragmentManager.fragments) {
+            if (fragment is DebtListFragment) {
+                fragment.reloadList()
             }
         }
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditDebtActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        intent.putExtra(NewEditDebtActivity.TYPE, getCurrentDebtType());
-        startActivity(intent);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditDebtActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        intent.putExtra(NewEditDebtActivity.TYPE, getCurrentDebtType())
+        startActivity(intent)
     }
 
-    private Contract.DebtType getCurrentDebtType() {
-        switch (getViewPagerPosition()) {
-            case 0:
-                return Contract.DebtType.DEBT;
-            case 1:
-                return Contract.DebtType.CREDIT;
-            default:
-                return null;
+    private fun getCurrentDebtType(): Contract.DebtType? {
+        when (getViewPagerPosition()) {
+            0 -> return Contract.DebtType.DEBT
+            1 -> return Contract.DebtType.CREDIT
+            else -> return null
         }
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new DebtItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return DebtItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_ITEM_CLICK);
-        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        val filter = IntentFilter(LocalAction.ACTION_ITEM_CLICK)
+        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter)
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        Activity activity = getActivity();
+    override fun onDetach() {
+        super.onDetach()
+        val activity: Activity? = activity
         if (activity != null) {
-            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver);
+            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver)
         }
     }
 
-    private BroadcastReceiver mItemClickReceiver = new BroadcastReceiver() {
+    private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_DEBT) {
-                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L));
-                showSecondaryPanel();
+                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L))
+                showSecondaryPanel()
             }
         }
 
-    };
+    }
 }
