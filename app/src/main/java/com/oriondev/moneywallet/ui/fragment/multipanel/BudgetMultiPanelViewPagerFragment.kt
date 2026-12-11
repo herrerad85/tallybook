@@ -17,158 +17,145 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.view.Menu;
-import android.view.MenuItem;
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.viewpager.widget.PagerAdapter;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.view.Menu
+import android.view.MenuItem
+import androidx.annotation.MenuRes
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewpager.widget.PagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.broadcast.Message;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.NewEditBudgetActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.BudgetViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.primary.BudgetListFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.BudgetItemFragment;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.broadcast.Message
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.NewEditBudgetActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.adapter.pager.BudgetViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelViewPagerItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.primary.BudgetListFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.BudgetItemFragment
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class BudgetMultiPanelViewPagerFragment extends MultiPanelViewPagerItemFragment {
+class BudgetMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
 
-    private static final String SECONDARY_FRAGMENT_TAG = "BudgetMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment";
+    companion object {
 
-    private Menu mMenu;
-
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        return new BudgetViewPagerAdapter(fragmentManager, getActivity());
+        private const val SECONDARY_FRAGMENT_TAG = "BudgetMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_budget;
+    private var mMenu: Menu? = null
+
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        return BudgetViewPagerAdapter(fragmentManager, activity)
     }
 
-    @Override
-    protected boolean showsCurrentWallet() {
-        return true;
+    override fun getTitleRes(): Int {
+        return R.string.menu_budget
+    }
+
+    override fun showsCurrentWallet(): Boolean {
+        return true
     }
 
     @MenuRes
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_budget_multipanel_fragment;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_budget_multipanel_fragment
     }
 
-    @Override
-    protected void setupPrimaryToolbar(Toolbar toolbar) {
-        super.setupPrimaryToolbar(toolbar);
-        mMenu = toolbar.getMenu();
-        mMenu.findItem(R.id.action_show_previous_periods).setChecked(PreferenceManager.isBudgetPreviousPeriodsEnabled());
+    override fun setupPrimaryToolbar(toolbar: Toolbar?) {
+        super.setupPrimaryToolbar(toolbar)
+        mMenu = toolbar!!.menu
+        mMenu!!.findItem(R.id.action_show_previous_periods).setChecked(PreferenceManager.isBudgetPreviousPeriodsEnabled())
     }
 
-    @Override
-    public void onPageSelected(int position) {
-        mMenu.findItem(R.id.action_sort_items).setVisible(position == 0);
-        mMenu.findItem(R.id.action_show_previous_periods).setVisible(position == 0);
+    override fun onPageSelected(position: Int) {
+        mMenu!!.findItem(R.id.action_sort_items).setVisible(position == 0)
+        mMenu!!.findItem(R.id.action_show_previous_periods).setVisible(position == 0)
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() == R.id.action_sort_items) {
-            showSorts();
-        } else if (item.getItemId() == R.id.action_show_previous_periods) {
-            boolean enabled = !item.isChecked();
-            item.setChecked(enabled);
-            PreferenceManager.setBudgetPreviousPeriodsEnabled(enabled);
-            reloadBudgetLists();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_sort_items) {
+            showSorts()
+        } else if (item.itemId == R.id.action_show_previous_periods) {
+            val enabled = !item.isChecked
+            item.setChecked(enabled)
+            PreferenceManager.setBudgetPreviousPeriodsEnabled(enabled)
+            reloadBudgetLists()
         }
-        return false;
+        return false
     }
 
-    private void showSorts() {
-        String[] names = new String[] {
+    private fun showSorts() {
+        val names = arrayOf(
                 getString(R.string.budget_sort_most_used),
                 getString(R.string.budget_sort_end_date)
-        };
+        )
         ThemedDialog.buildMaterialDialog(requireContext())
                 .setTitle(R.string.dialog_budget_sort_title)
-                .setSingleChoiceItems(names, PreferenceManager.isBudgetSortEndDateEnabled() ? 1 : 0, (dialog, which) -> {
-                    dialog.dismiss();
-                    PreferenceManager.setBudgetSortEndDateEnabled(which == 1);
-                    reloadBudgetLists();
-                })
-                .show();
+                .setSingleChoiceItems(names, if (PreferenceManager.isBudgetSortEndDateEnabled()) 1 else 0) { dialog, which ->
+                    dialog.dismiss()
+                    PreferenceManager.setBudgetSortEndDateEnabled(which == 1)
+                    reloadBudgetLists()
+                }
+                .show()
     }
 
-    private void reloadBudgetLists() {
-        for (Fragment fragment : getChildFragmentManager().getFragments()) {
-            if (fragment instanceof BudgetListFragment) {
-                ((BudgetListFragment) fragment).reloadList();
+    private fun reloadBudgetLists() {
+        for (fragment in childFragmentManager.fragments) {
+            if (fragment is BudgetListFragment) {
+                fragment.reloadList()
             }
         }
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(getActivity(), NewEditBudgetActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(activity, NewEditBudgetActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new BudgetItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return BudgetItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_FRAGMENT_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_FRAGMENT_TAG
     }
 
-    @Override
-    public void onAttach(Context context) {
-        super.onAttach(context);
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_ITEM_CLICK);
-        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter);
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        val filter = IntentFilter(LocalAction.ACTION_ITEM_CLICK)
+        LocalBroadcastManager.getInstance(context).registerReceiver(mItemClickReceiver, filter)
     }
 
-    @Override
-    public void onDetach() {
-        super.onDetach();
-        Activity activity = getActivity();
+    override fun onDetach() {
+        super.onDetach()
+        val activity: Activity? = activity
         if (activity != null) {
-            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver);
+            LocalBroadcastManager.getInstance(activity).unregisterReceiver(mItemClickReceiver)
         }
     }
 
-    private BroadcastReceiver mItemClickReceiver = new BroadcastReceiver() {
+    private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_BUDGET) {
-                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L));
-                showSecondaryPanel();
+                showItemId(intent.getLongExtra(Message.ITEM_ID, 0L))
+                showSecondaryPanel()
             }
         }
 
-    };
+    }
 }
