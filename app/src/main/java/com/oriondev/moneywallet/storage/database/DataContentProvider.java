@@ -93,6 +93,11 @@ public class DataContentProvider extends ContentProvider {
      */
     public static final Uri CONTENT_BUDGET_CATEGORY_SUM = Uri.parse("content://" + AUTHORITY + "/budgets/category_sum");
     public static final Uri CONTENT_BUDGET_PERIOD_PROGRESS = Uri.parse("content://" + AUTHORITY + "/budgets/period_progress");
+    /**
+     * What {@link SQLDatabase#getTransactionDaySums} returns for the wallet id the first selection
+     * argument holds. Projection, selection and sort order are ignored.
+     */
+    public static final Uri CONTENT_TRANSACTION_DAY_SUMS = Uri.parse("content://" + AUTHORITY + "/transactions/day_sums");
 
     /**
      * Every uri above sits under this one. An observer registered here with descendants included
@@ -190,6 +195,7 @@ public class DataContentProvider extends ContentProvider {
     private static final int TRANSACTION_DELETED_ITEM = 63;
     private static final int TRANSFER_DELETED_ITEM = 64;
     private static final int TRANSACTION_DESCRIPTION_LIST = 65;
+    private static final int TRANSACTION_DAY_SUMS = 66;
 
     private static final UriMatcher mUriMatcher = createUriMatcher();
 
@@ -222,6 +228,7 @@ public class DataContentProvider extends ContentProvider {
         matcher.addURI(AUTHORITY, "budgets/#/transactions", BUDGET_TRANSACTION_LIST);
         matcher.addURI(AUTHORITY, "budgets/category_sum", BUDGET_CATEGORY_SUM);
         matcher.addURI(AUTHORITY, "budgets/period_progress", BUDGET_PERIOD_PROGRESS);
+        matcher.addURI(AUTHORITY, "transactions/day_sums", TRANSACTION_DAY_SUMS);
         matcher.addURI(AUTHORITY, "savings", SAVING_LIST);
         matcher.addURI(AUTHORITY, "savings/#", SAVING_ITEM);
         matcher.addURI(AUTHORITY, "savings/#/transactions", SAVING_TRANSACTION_LIST);
@@ -383,6 +390,9 @@ public class DataContentProvider extends ContentProvider {
             case BUDGET_PERIOD_PROGRESS:
                 cursor = new MultiUriCursorWrapper(db().getBudgetPeriodProgress(Integer.parseInt(selectionArgs[0]),
                         selectionArgs[1], selectionArgs[2], Arrays.copyOfRange(selectionArgs, 3, selectionArgs.length)));
+                break;
+            case TRANSACTION_DAY_SUMS:
+                cursor = new MultiUriCursorWrapper(db().getTransactionDaySums(Long.parseLong(selectionArgs[0])));
                 break;
             case BUDGET_TRANSACTION_LIST:
                 cursor = new MultiUriCursorWrapper(db().getBudgetTransactions(parseIdAtIndex(uri, 1), projection, selection, selectionArgs, sortOrder));

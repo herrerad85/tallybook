@@ -62,7 +62,7 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
 
     companion object {
 
-        private val COLOR_PALETTE = intArrayOf(
+        internal val COLOR_PALETTE = intArrayOf(
                 Color.parseColor("#D32F2F"),
                 Color.parseColor("#FF5722"),
                 Color.parseColor("#FDD835"),
@@ -168,6 +168,7 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
             }
             cursor.close()
         }
+        val balanceData = OverviewBalanceHistory(context, currentWallet, periodMoneyList).load()
         // generate chart data
         val barDataSets: MutableList<IBarDataSet> = ArrayList()
         val lineDataSets: MutableList<ILineDataSet> = ArrayList()
@@ -235,7 +236,7 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
             radarData = RadarData(radarDataSets)
         }
         // return generated data
-        return OverviewData(barData, lineData, radarData, periodMoneyList)
+        return OverviewData(barData, lineData, radarData, periodMoneyList, balanceData)
     }
 
     private fun appendSelectionArgs(oldArgs: Array<String?>?, vararg newArgs: String?): Array<String?> {

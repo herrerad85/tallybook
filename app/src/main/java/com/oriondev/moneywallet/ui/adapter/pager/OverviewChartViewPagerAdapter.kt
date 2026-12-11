@@ -42,11 +42,12 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
 
     companion object {
 
-        private const val CHART_COUNT = 3
+        private const val CHART_COUNT = 4
 
         private const val POSITION_BAR_CHART = 0
         private const val POSITION_LINE_CHART = 1
         private const val POSITION_RADAR_CHART = 2
+        private const val POSITION_BALANCE_CHART = 3
 
         private val PERIOD_NUMBER_FORMATTER: ValueFormatter = object : ValueFormatter() {
 
@@ -118,13 +119,13 @@ class OverviewChartViewPagerAdapter : PagerAdapter() {
                     }
                 }
             }
-            POSITION_LINE_CHART -> {
+            POSITION_LINE_CHART, POSITION_BALANCE_CHART -> {
                 view = inflater.inflate(R.layout.adapter_line_chart_item, container, false)
                 val lineChart = view.findViewById<LineChart>(R.id.line_chart_view)
                 lineChart.description.isEnabled = false
 
                 if (overviewData != null) {
-                    val lineData = overviewData.getLineData()
+                    val lineData = if (position == POSITION_LINE_CHART) overviewData.getLineData() else overviewData.getBalanceData()
                     lineChart.data = lineData
                     if (lineData != null) {
                         lineData.isHighlightEnabled = false
