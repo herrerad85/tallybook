@@ -17,502 +17,522 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.content.res.ColorStateList;
-import android.database.Cursor;
-import android.graphics.Color;
-import android.graphics.Rect;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.RippleDrawable;
-import android.os.Bundle;
-import android.text.SpannableStringBuilder;
-import android.text.TextUtils;
-import android.view.ContextThemeWrapper;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.HorizontalScrollView;
-import android.widget.TextView;
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.res.ColorStateList
+import android.database.Cursor
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.TextUtils
+import android.view.ContextThemeWrapper
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.HorizontalScrollView
+import android.widget.TextView
 
-import androidx.annotation.DrawableRes;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import androidx.core.content.ContextCompat;
-import androidx.core.os.BundleCompat;
-import androidx.core.view.OneShotPreDrawListener;
-import androidx.core.widget.TextViewCompat;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
+import androidx.core.view.OneShotPreDrawListener
+import androidx.core.widget.TextViewCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.SearchCategoryLoader;
-import com.oriondev.moneywallet.background.SearchCursorLoader;
-import com.oriondev.moneywallet.background.SearchRailLoader;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.model.SearchFilter;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.picker.CategoryPicker;
-import com.oriondev.moneywallet.picker.WalletPicker;
-import com.oriondev.moneywallet.ui.activity.SearchActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode;
-import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback;
-import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
-import com.oriondev.moneywallet.utils.SystemBars;
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.SearchCategoryLoader
+import com.oriondev.moneywallet.background.SearchCursorLoader
+import com.oriondev.moneywallet.background.SearchRailLoader
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.model.SearchFilter
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.picker.CategoryPicker
+import com.oriondev.moneywallet.picker.WalletPicker
+import com.oriondev.moneywallet.ui.activity.SearchActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode
+import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback
+import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
+import com.oriondev.moneywallet.utils.SystemBars
 
-import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.ArrayList
+import java.util.Arrays
+import java.util.Date
 
 /**
  * The search screen. A result opens in the same transaction panel the transaction list and the
  * calendar open, so a result can be duplicated and deleted and not only edited.
  */
-public class SearchMultiPanelFragment extends MultiPanelCursorListItemFragment implements TransactionCursorAdapter.ActionListener, WalletPicker.SingleWalletController, CategoryPicker.Controller {
+class SearchMultiPanelFragment : MultiPanelCursorListItemFragment(), TransactionCursorAdapter.ActionListener, WalletPicker.SingleWalletController, CategoryPicker.Controller {
 
-    private static final String SS_FILTER = "SearchMultiPanelFragment::SavedState::Filter";
+    companion object {
 
-    private static final String SECONDARY_PANEL_TAG = "SearchMultiPanelFragment::Tag::SecondaryPanel";
+        private const val SS_FILTER = "SearchMultiPanelFragment::SavedState::Filter"
 
-    private static final String SUMMARY_SEPARATOR = "  \u00B7  ";
+        private const val SECONDARY_PANEL_TAG = "SearchMultiPanelFragment::Tag::SecondaryPanel"
 
-    private static final float CHIP_ICON_SIZE_DP = 18f;
+        private const val SUMMARY_SEPARATOR = "  \u00B7  "
 
-    // in the order of SearchFilter.Sort
-    private static final int[] SORT_NAMES = new int[] {R.string.search_sort_newest,
-            R.string.search_sort_oldest, R.string.search_sort_category,
-            R.string.search_sort_largest, R.string.search_sort_smallest};
+        private const val CHIP_ICON_SIZE_DP = 18f
 
-    // 24 and 60001 are taken by the list and the current wallet
-    private static final int RAIL_LOADER_ID = 60002;
+        // in the order of SearchFilter.Sort
+        private val SORT_NAMES = intArrayOf(R.string.search_sort_newest,
+                R.string.search_sort_oldest, R.string.search_sort_category,
+                R.string.search_sort_largest, R.string.search_sort_smallest)
+
+        // 24 and 60001 are taken by the list and the current wallet
+        private const val RAIL_LOADER_ID = 60002
+
+        /**
+         * Brings the chip into view on the scroll view's next layout with a width. A posted scroll
+         * would move nothing while a result keeps the rail in a hidden panel, never laid out.
+         */
+        private fun showChipOnNextLayout(scrollView: HorizontalScrollView?, chip: Chip?) {
+            scrollView!!.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+
+                override fun onLayoutChange(view: View?, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+                    if (right - left <= 0) {
+                        return
+                    }
+                    view!!.removeOnLayoutChangeListener(this)
+                    val bounds = Rect(chip!!.left, chip.top, chip.right, chip.bottom)
+                    scrollView.requestChildRectangleOnScreen(chip.parent as View, bounds, true)
+                }
+
+            })
+        }
+
+        private fun formatAmount(amount: BigDecimal?): String {
+            val format = NumberFormat.getNumberInstance()
+            format.setMaximumFractionDigits(Math.max(0, amount!!.scale()))
+            return format.format(amount)
+        }
+
+        /**
+         * The names of the ids in list order, or the type's title until the names load.
+         */
+        private fun joinNames(fragment: Fragment, names: Map<Long, String?>?, ids: Set<Long>, @StringRes title: Int): String {
+            val picked: MutableList<String?> = ArrayList()
+            if (names != null) {
+                for (entry in names.entries) {
+                    if (ids.contains(entry.key)) {
+                        picked.add(entry.value)
+                    }
+                }
+            }
+            return if (picked.isEmpty()) fragment.getString(title) else TextUtils.join(", ", picked)
+        }
+
+        private fun contains(view: View?, rawX: Float, rawY: Float): Boolean {
+            val location = IntArray(2)
+            view!!.getLocationOnScreen(location)
+            return rawX >= location[0] && rawX < location[0] + view.width
+                    && rawY >= location[1] && rawY < location[1] + view.height
+        }
+    }
 
     /**
      * A chip on the rail after the All and Any toggle, which opens its type's editor.
      */
-    private abstract static class Slot {
+    private abstract class Slot(@StringRes title: Int, @DrawableRes icon: Int, editor: Class<out SearchEditorFragment>) {
 
-        private final @StringRes int mTitle;
-        private final @DrawableRes int mIcon;
-        private final Class<? extends SearchEditorFragment> mEditor;
-        private Chip mChip;
-
-        private Slot(@StringRes int title, @DrawableRes int icon, Class<? extends SearchEditorFragment> editor) {
-            mTitle = title;
-            mIcon = icon;
-            mEditor = editor;
-        }
+        @StringRes val mTitle: Int = title
+        @DrawableRes val mIcon: Int = icon
+        val mEditor: Class<out SearchEditorFragment> = editor
+        var mChip: Chip? = null
 
         /**
          * @return the chip text when the type is set, or null when it is not.
          */
-        @Nullable
-        abstract CharSequence getValue(Fragment fragment, SearchFilter filter);
+        abstract fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence?
 
         /**
          * @return the icon of the set value, or null for the type's own symbol.
          */
-        @Nullable
-        Drawable getValueIcon(Fragment fragment, SearchFilter filter) {
-            return null;
+        open fun getValueIcon(fragment: Fragment, filter: SearchFilter?): Drawable? {
+            return null
         }
 
-        boolean isRuledOut(SearchRailLoader.Result result) {
-            return false;
+        open fun isRuledOut(result: SearchRailLoader.Result): Boolean {
+            return false
         }
     }
 
-    private final List<Slot> mSlots = Arrays.asList(
-            new Slot(R.string.search_type_category, R.drawable.ic_table_large_24dp, CategorySearchEditorFragment.class) {
+    private val mSlots: List<Slot> = Arrays.asList<Slot>(
+            object : Slot(R.string.search_type_category, R.drawable.ic_table_large_24dp, CategorySearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    if (filter.getCategoryIds().isEmpty()) {
-                        return null;
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    if (filter!!.getCategoryIds().isEmpty()) {
+                        return null
                     }
-                    List<String> names = new ArrayList<>();
-                    for (SearchCategoryLoader.Entry category : getTickedCategories(filter.getCategoryIds())) {
-                        names.add(category.getName());
+                    val names: MutableList<String?> = ArrayList()
+                    for (category in getTickedCategories(filter.getCategoryIds())) {
+                        names.add(category.getName())
                     }
-                    return names.isEmpty() ? fragment.getString(R.string.search_type_category) : TextUtils.join(", ", names);
+                    return if (names.isEmpty()) fragment.getString(R.string.search_type_category) else TextUtils.join(", ", names)
                 }
 
-                @Override
-                Drawable getValueIcon(Fragment fragment, SearchFilter filter) {
-                    List<SearchCategoryLoader.Entry> ticked = getTickedCategories(filter.getCategoryIds());
-                    Icon icon = ticked.isEmpty() ? null : IconLoader.parse(ticked.get(0).getIcon());
-                    return icon != null ? icon.getDrawable(fragment.requireContext()) : null;
-                }
-
-            },
-            new Slot(R.string.search_type_text, R.drawable.ic_search_black_24dp, TextSearchEditorFragment.class) {
-
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    String text = filter.getText();
-                    return text != null ? fragment.getString(R.string.search_value_text, text) : null;
+                override fun getValueIcon(fragment: Fragment, filter: SearchFilter?): Drawable? {
+                    val ticked: List<SearchCategoryLoader.Entry> = getTickedCategories(filter!!.getCategoryIds())
+                    val icon: Icon? = if (ticked.isEmpty()) null else IconLoader.parse(ticked[0].getIcon())
+                    return if (icon != null) icon.getDrawable(fragment.requireContext()) else null
                 }
 
             },
-            new Slot(R.string.search_type_people, R.drawable.ic_people_black_24dp, PeopleSearchEditorFragment.class) {
+            object : Slot(R.string.search_type_text, R.drawable.ic_search_black_24dp, TextSearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    Set<Long> ids = filter.getPeopleIds();
-                    return ids.isEmpty() ? null : joinNames(fragment, mRailResult != null ? mRailResult.getPeople() : null, ids, R.string.search_type_people);
-                }
-
-                @Override
-                boolean isRuledOut(SearchRailLoader.Result result) {
-                    return !result.hasPersonLinks();
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    val text = filter!!.getText()
+                    return if (text != null) fragment.getString(R.string.search_value_text, text) else null
                 }
 
             },
-            new Slot(R.string.search_type_status, R.drawable.ic_check_black_24dp, StatusSearchEditorFragment.class) {
+            object : Slot(R.string.search_type_people, R.drawable.ic_people_black_24dp, PeopleSearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    SearchFilter.Status status = filter.getStatus();
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    val ids: Set<Long> = filter!!.getPeopleIds()
+                    return if (ids.isEmpty()) null else joinNames(fragment, if (mRailResult != null) mRailResult!!.getPeople() else null, ids, R.string.search_type_people)
+                }
+
+                override fun isRuledOut(result: SearchRailLoader.Result): Boolean {
+                    return !result.hasPersonLinks()
+                }
+
+            },
+            object : Slot(R.string.search_type_status, R.drawable.ic_check_black_24dp, StatusSearchEditorFragment::class.java) {
+
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    val status = filter!!.getStatus()
                     if (status == null) {
-                        return null;
+                        return null
                     }
-                    return fragment.getString(status == SearchFilter.Status.UNCONFIRMED
-                            ? R.string.search_value_unconfirmed : R.string.search_value_confirmed);
+                    return fragment.getString(if (status === SearchFilter.Status.UNCONFIRMED)
+                        R.string.search_value_unconfirmed else R.string.search_value_confirmed)
                 }
 
-                @Override
-                boolean isRuledOut(SearchRailLoader.Result result) {
-                    return !result.hasUnconfirmed();
+                override fun isRuledOut(result: SearchRailLoader.Result): Boolean {
+                    return !result.hasUnconfirmed()
                 }
 
             },
-            new Slot(R.string.search_type_wallet, R.drawable.ic_cash_multiple_24dp, WalletSearchEditorFragment.class) {
+            object : Slot(R.string.search_type_wallet, R.drawable.ic_cash_multiple_24dp, WalletSearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    Set<Long> ids = filter.getWalletIds();
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    val ids: Set<Long> = filter!!.getWalletIds()
                     if (ids.isEmpty()) {
-                        return filter.isTransfersOnly() ? fragment.getString(R.string.search_value_transfers) : null;
+                        return if (filter.isTransfersOnly()) fragment.getString(R.string.search_value_transfers) else null
                     }
-                    String names = joinNames(fragment, mRailResult != null ? mRailResult.getWallets() : null, ids, R.string.search_type_wallet);
-                    return filter.isTransfersOnly() ? fragment.getString(R.string.search_value_wallet_transfers, names) : names;
+                    val names = joinNames(fragment, if (mRailResult != null) mRailResult!!.getWallets() else null, ids, R.string.search_type_wallet)
+                    return if (filter.isTransfersOnly()) fragment.getString(R.string.search_value_wallet_transfers, names) else names
                 }
 
-                @Override
-                boolean isRuledOut(SearchRailLoader.Result result) {
-                    return !result.hasWalletChoice();
+                override fun isRuledOut(result: SearchRailLoader.Result): Boolean {
+                    return !result.hasWalletChoice()
                 }
 
             },
-            new Slot(R.string.search_type_amount, R.drawable.ic_coin_24dp, AmountSearchEditorFragment.class) {
+            object : Slot(R.string.search_type_amount, R.drawable.ic_coin_24dp, AmountSearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    if (!filter.isAmountSet()) {
-                        return null;
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    if (!filter!!.isAmountSet()) {
+                        return null
                     }
-                    BigDecimal amount = filter.getAmount();
-                    String value;
-                    switch (filter.getAmountOp()) {
-                        case EXACTLY:
-                            value = fragment.getString(R.string.search_value_amount_exactly, formatAmount(amount));
-                            break;
-                        case AT_LEAST:
-                            value = fragment.getString(R.string.search_value_amount_at_least, formatAmount(amount));
-                            break;
-                        case AT_MOST:
-                            value = fragment.getString(R.string.search_value_amount_at_most, formatAmount(amount));
-                            break;
-                        default:
-                            BigDecimal to = filter.getAmountTo();
+                    val amount = filter.getAmount()
+                    val value: String
+                    when (filter.getAmountOp()!!) {
+                        SearchFilter.AmountOp.EXACTLY -> {
+                            value = fragment.getString(R.string.search_value_amount_exactly, formatAmount(amount))
+                        }
+                        SearchFilter.AmountOp.AT_LEAST -> {
+                            value = fragment.getString(R.string.search_value_amount_at_least, formatAmount(amount))
+                        }
+                        SearchFilter.AmountOp.AT_MOST -> {
+                            value = fragment.getString(R.string.search_value_amount_at_most, formatAmount(amount))
+                        }
+                        else -> {
+                            val to = filter.getAmountTo()
                             value = fragment.getString(R.string.search_value_amount_between,
-                                    formatAmount(amount.min(to)), formatAmount(amount.max(to)));
-                            break;
+                                    formatAmount(amount!!.min(to)), formatAmount(amount.max(to)))
+                        }
                     }
-                    if (filter.getAmountSide() == SearchFilter.AmountSide.OUT) {
-                        return fragment.getString(R.string.search_value_amount_out, value);
+                    if (filter.getAmountSide() === SearchFilter.AmountSide.OUT) {
+                        return fragment.getString(R.string.search_value_amount_out, value)
                     }
-                    if (filter.getAmountSide() == SearchFilter.AmountSide.IN) {
-                        return fragment.getString(R.string.search_value_amount_in, value);
+                    if (filter.getAmountSide() === SearchFilter.AmountSide.IN) {
+                        return fragment.getString(R.string.search_value_amount_in, value)
                     }
-                    return value;
+                    return value
                 }
 
             },
-            new Slot(R.string.search_type_date, R.drawable.ic_date_range_black_24dp, DateSearchEditorFragment.class) {
+            object : Slot(R.string.search_type_date, R.drawable.ic_date_range_black_24dp, DateSearchEditorFragment::class.java) {
 
-                @Override
-                CharSequence getValue(Fragment fragment, SearchFilter filter) {
-                    return DateSearchEditorFragment.getValue(fragment.requireContext(), filter.getDateFrom(), filter.getDateTo());
+                override fun getValue(fragment: Fragment, filter: SearchFilter?): CharSequence? {
+                    return DateSearchEditorFragment.getValue(fragment.requireContext(), filter!!.getDateFrom(), filter.getDateTo())
                 }
 
             }
-    );
+    )
 
-    private final LoaderManager.LoaderCallbacks<SearchRailLoader.Result> mRailCallbacks = new LoaderManager.LoaderCallbacks<SearchRailLoader.Result>() {
+    private val mRailCallbacks: LoaderManager.LoaderCallbacks<SearchRailLoader.Result> = object : LoaderManager.LoaderCallbacks<SearchRailLoader.Result> {
 
-        @NonNull
-        @Override
-        public Loader<SearchRailLoader.Result> onCreateLoader(int id, @Nullable Bundle args) {
-            return new SearchRailLoader(requireContext());
+        override fun onCreateLoader(id: Int, args: Bundle?): Loader<SearchRailLoader.Result> {
+            return SearchRailLoader(requireContext())
         }
 
-        @Override
-        public void onLoadFinished(@NonNull Loader<SearchRailLoader.Result> loader, SearchRailLoader.Result result) {
-            mRailResult = result;
-            bindRail();
+        override fun onLoadFinished(loader: Loader<SearchRailLoader.Result>, result: SearchRailLoader.Result?) {
+            mRailResult = result
+            bindRail()
             // with an editor open the rule waits for the close, so no chip goes away under a
             // finger, and no finger can be on a rail not laid out yet
-            if (getEditor() == null || !mRail.isLaidOut()) {
-                applyRailVisibility();
+            if (getEditor() == null || !mRail!!.isLaidOut) {
+                applyRailVisibility()
             }
             // names landing after the layout change the width of the chips ahead of the open one
             if (!mRailDelivered) {
-                mRailDelivered = true;
-                if (mRail.isLaidOut()) {
-                    showOpenChip();
+                mRailDelivered = true
+                if (mRail!!.isLaidOut) {
+                    showOpenChip()
                 }
             }
         }
 
-        @Override
-        public void onLoaderReset(@NonNull Loader<SearchRailLoader.Result> loader) {
+        override fun onLoaderReset(loader: Loader<SearchRailLoader.Result>) {
         }
 
-    };
+    }
 
-    private SearchFilter mFilter;
+    private var mFilter: SearchFilter? = null
 
     /**
      * What the database holds for the rail, or null until its first load lands.
      */
-    private SearchRailLoader.Result mRailResult;
+    private var mRailResult: SearchRailLoader.Result? = null
 
     /**
      * Whether the rail's load has landed since this view was built.
      */
-    private boolean mRailDelivered;
+    private var mRailDelivered: Boolean = false
 
-    private HorizontalScrollView mRailScrollView;
-    private ChipGroup mRail;
-    private Chip mMatchChip;
-    private TextView mSummaryTextView;
-    private TextView mSortTextView;
-    private AdvancedRecyclerView mResultsView;
-    private RecyclerView mRecyclerView;
-    private View mEditorPanel;
-    private TransactionSelectionMode mSelectionMode;
+    private var mRailScrollView: HorizontalScrollView? = null
+    private var mRail: ChipGroup? = null
+    private var mMatchChip: Chip? = null
+    private var mSummaryTextView: TextView? = null
+    private var mSortTextView: TextView? = null
+    private var mResultsView: AdvancedRecyclerView? = null
+    private var mRecyclerView: RecyclerView? = null
+    private var mEditorPanel: View? = null
+    private var mSelectionMode: TransactionSelectionMode? = null
 
     /**
      * What the primary panel's descendant focusability was before a result blocked it, or null
      * while it is not blocked.
      */
-    private Integer mSavedFocusability;
+    private var mSavedFocusability: Int? = null
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        SearchFilter filter = savedInstanceState != null ? BundleCompat.getParcelable(savedInstanceState, SS_FILTER, SearchFilter.class) : null;
-        mFilter = filter != null ? filter : new SearchFilter();
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val filter: SearchFilter? = if (savedInstanceState != null) BundleCompat.getParcelable(savedInstanceState, SS_FILTER, SearchFilter::class.java) else null
+        mFilter = if (filter != null) filter else SearchFilter()
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    @Override
-    protected void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState) {
-        inflater.inflate(R.layout.layout_search_primary_panel, primaryPanel, true);
-        boolean sides = getResources().getBoolean(R.bool.panel_fills_window);
-        mRailScrollView = primaryPanel.findViewById(R.id.search_rail_scroll_view);
-        mRailScrollView.setSaveEnabled(false);
-        mRail = primaryPanel.findViewById(R.id.search_rail_chip_group);
-        SystemBars.pad(mRail, false, sides, false);
-        SystemBars.pad(primaryPanel.findViewById(R.id.search_strip), false, sides, false);
-        mSummaryTextView = primaryPanel.findViewById(R.id.search_summary_text_view);
-        mSortTextView = primaryPanel.findViewById(R.id.search_sort_text_view);
-        styleSortLabel();
-        bindSort();
-        mSortTextView.setOnClickListener(v -> showSorts());
-        ViewGroup body = primaryPanel.findViewById(R.id.search_body_frame_layout);
-        super.onCreatePrimaryPanel(inflater, body, savedInstanceState);
-        mEditorPanel = inflater.inflate(R.layout.layout_search_editor_panel, body, false);
-        body.addView(mEditorPanel);
-        SystemBars.pad(mEditorPanel, false, sides, true);
+    override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        inflater.inflate(R.layout.layout_search_primary_panel, primaryPanel, true)
+        val sides = resources.getBoolean(R.bool.panel_fills_window)
+        mRailScrollView = primaryPanel.findViewById<HorizontalScrollView>(R.id.search_rail_scroll_view)
+        mRailScrollView!!.setSaveEnabled(false)
+        mRail = primaryPanel.findViewById<ChipGroup>(R.id.search_rail_chip_group)
+        SystemBars.pad(mRail, false, sides, false)
+        SystemBars.pad(primaryPanel.findViewById<View>(R.id.search_strip), false, sides, false)
+        mSummaryTextView = primaryPanel.findViewById<TextView>(R.id.search_summary_text_view)
+        mSortTextView = primaryPanel.findViewById<TextView>(R.id.search_sort_text_view)
+        styleSortLabel()
+        bindSort()
+        mSortTextView!!.setOnClickListener { v -> showSorts() }
+        val body = primaryPanel.findViewById<ViewGroup>(R.id.search_body_frame_layout)
+        super.onCreatePrimaryPanel(inflater, body, savedInstanceState)
+        mEditorPanel = inflater.inflate(R.layout.layout_search_editor_panel, body, false)
+        body.addView(mEditorPanel)
+        SystemBars.pad(mEditorPanel, false, sides, true)
         // a touch no child takes would otherwise reach the list row under the panel
-        mEditorPanel.setOnTouchListener((v, event) -> true);
-        mRailDelivered = false;
-        buildRail();
-        LoaderManager.getInstance(this).initLoader(RAIL_LOADER_ID, null, mRailCallbacks);
+        mEditorPanel!!.setOnTouchListener { v, event -> true }
+        mRailDelivered = false
+        buildRail()
+        LoaderManager.getInstance(this).initLoader(RAIL_LOADER_ID, null, mRailCallbacks)
     }
 
-    private void buildRail() {
-        mMatchChip = addChip();
-        styleChip(mMatchChip, false);
-        mMatchChip.setOnClickListener(v -> {
-            boolean all = mFilter.getMatch() == SearchFilter.Match.ALL;
-            mFilter.setMatch(all ? SearchFilter.Match.ANY : SearchFilter.Match.ALL);
-            onFilterChanged();
-        });
-        for (Slot slot : mSlots) {
-            slot.mChip = addChip();
-            slot.mChip.setOnClickListener(v -> onSlotClick(slot));
+    private fun buildRail() {
+        mMatchChip = addChip()
+        styleChip(mMatchChip!!, false)
+        mMatchChip!!.setOnClickListener { v ->
+            val all = mFilter!!.getMatch() === SearchFilter.Match.ALL
+            mFilter!!.setMatch(if (all) SearchFilter.Match.ANY else SearchFilter.Match.ALL)
+            onFilterChanged()
         }
-        mRail.setOnClickListener(v -> closeEditor(true));
-        mRail.setFocusable(false);
-        bindRail();
-        reorderRail();
+        for (slot in mSlots) {
+            slot.mChip = addChip()
+            slot.mChip!!.setOnClickListener { v -> onSlotClick(slot) }
+        }
+        mRail!!.setOnClickListener { v -> closeEditor(true) }
+        mRail!!.setFocusable(false)
+        bindRail()
+        reorderRail()
     }
 
-    private Chip addChip() {
-        Chip chip = new Chip(new ContextThemeWrapper(mRail.getContext(), R.style.ThemeOverlay_SearchRailChip));
-        chip.setChipIconSize(CHIP_ICON_SIZE_DP * getResources().getDisplayMetrics().density);
-        mRail.addView(chip);
-        return chip;
+    private fun addChip(): Chip {
+        val chip = Chip(ContextThemeWrapper(mRail!!.context, R.style.ThemeOverlay_SearchRailChip))
+        chip.setChipIconSize(CHIP_ICON_SIZE_DP * resources.displayMetrics.density)
+        mRail!!.addView(chip)
+        return chip
     }
 
-    private void bindRail() {
-        boolean any = mFilter.getMatch() == SearchFilter.Match.ANY;
-        mMatchChip.setText(any ? R.string.search_match_any : R.string.search_match_all);
-        mMatchChip.setContentDescription(getString(any ? R.string.search_match_any_description : R.string.search_match_all_description));
-        for (Slot slot : mSlots) {
-            CharSequence value = slot.getValue(this, mFilter);
-            String title = getString(slot.mTitle);
-            slot.mChip.setText(value != null ? value : title);
-            slot.mChip.setContentDescription(value != null ? title + ", " + value : null);
-            styleChip(slot.mChip, value != null);
-            Drawable icon = slot.getValueIcon(this, mFilter);
+    private fun bindRail() {
+        val any = mFilter!!.getMatch() === SearchFilter.Match.ANY
+        mMatchChip!!.setText(if (any) R.string.search_match_any else R.string.search_match_all)
+        mMatchChip!!.setContentDescription(getString(if (any) R.string.search_match_any_description else R.string.search_match_all_description))
+        for (slot in mSlots) {
+            val value = slot.getValue(this, mFilter)
+            val title = getString(slot.mTitle)
+            slot.mChip!!.setText(if (value != null) value else title)
+            slot.mChip!!.setContentDescription(if (value != null) title + ", " + value else null)
+            styleChip(slot.mChip!!, value != null)
+            val icon = slot.getValueIcon(this, mFilter)
             if (icon != null) {
-                slot.mChip.setChipIcon(icon);
+                slot.mChip!!.setChipIcon(icon)
                 // keeps the category's own colors
-                slot.mChip.setChipIconTint(null);
+                slot.mChip!!.setChipIconTint(null)
             } else {
-                slot.mChip.setChipIconResource(slot.mIcon);
+                slot.mChip!!.setChipIconResource(slot.mIcon)
             }
         }
     }
 
-    private void styleChip(Chip chip, boolean set) {
-        ITheme theme = ThemeEngine.getTheme();
-        int foreground;
+    private fun styleChip(chip: Chip, set: Boolean) {
+        val theme: ITheme = ThemeEngine.getTheme()
+        val foreground: Int
         if (set) {
-            int accent = theme.getColorAccent();
-            foreground = theme.getBestTextColor(accent);
-            chip.setChipBackgroundColor(ColorStateList.valueOf(accent));
-            chip.setChipStrokeWidth(0f);
+            val accent = theme.colorAccent
+            foreground = theme.getBestTextColor(accent)
+            chip.setChipBackgroundColor(ColorStateList.valueOf(accent))
+            chip.setChipStrokeWidth(0f)
         } else {
-            foreground = theme.getTextColorSecondary();
-            chip.setChipBackgroundColor(ColorStateList.valueOf(Color.TRANSPARENT));
-            chip.setChipStrokeColor(ColorStateList.valueOf(theme.getBestHintColor(theme.getColorWindowForeground())));
-            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            foreground = theme.textColorSecondary
+            chip.setChipBackgroundColor(ColorStateList.valueOf(Color.TRANSPARENT))
+            chip.setChipStrokeColor(ColorStateList.valueOf(theme.getBestHintColor(theme.colorWindowForeground)))
+            chip.setChipStrokeWidth(resources.displayMetrics.density)
         }
-        chip.setTextColor(foreground);
-        chip.setChipIconTint(ColorStateList.valueOf(foreground));
-        chip.setRippleColor(ColorStateList.valueOf(theme.getColorRipple()));
+        chip.setTextColor(foreground)
+        chip.setChipIconTint(ColorStateList.valueOf(foreground))
+        chip.setRippleColor(ColorStateList.valueOf(theme.colorRipple))
     }
 
     /**
      * The arrow and the ripple take the theme engine's colors, as the text does.
      */
-    private void styleSortLabel() {
-        ITheme theme = ThemeEngine.getTheme();
-        TextViewCompat.setCompoundDrawableTintList(mSortTextView, ColorStateList.valueOf(theme.getTextColorSecondary()));
-        mSortTextView.setBackground(new RippleDrawable(ColorStateList.valueOf(theme.getColorRipple()), null, new ColorDrawable(Color.WHITE)));
+    private fun styleSortLabel() {
+        val theme: ITheme = ThemeEngine.getTheme()
+        TextViewCompat.setCompoundDrawableTintList(mSortTextView!!, ColorStateList.valueOf(theme.textColorSecondary))
+        mSortTextView!!.setBackground(RippleDrawable(ColorStateList.valueOf(theme.colorRipple), null, ColorDrawable(Color.WHITE)))
     }
 
-    private void bindSort() {
-        String name = getString(SORT_NAMES[mFilter.getSort().ordinal()]);
-        mSortTextView.setText(name);
-        mSortTextView.setContentDescription(getString(R.string.search_sort_description, name));
+    private fun bindSort() {
+        val name = getString(SORT_NAMES[mFilter!!.getSort()!!.ordinal])
+        mSortTextView!!.setText(name)
+        mSortTextView!!.setContentDescription(getString(R.string.search_sort_description, name))
     }
 
-    private void showSorts() {
-        String[] names = new String[SORT_NAMES.length];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = getString(SORT_NAMES[i]);
+    private fun showSorts() {
+        val names = arrayOfNulls<String>(SORT_NAMES.size)
+        for (i in 0 until names.size) {
+            names[i] = getString(SORT_NAMES[i])
         }
         ThemedDialog.buildMaterialDialog(requireContext())
-                .setSingleChoiceItems(names, mFilter.getSort().ordinal(), (dialog, which) -> {
-                    dialog.dismiss();
-                    mFilter.setSort(SearchFilter.Sort.values()[which]);
-                    bindSort();
-                    mRecyclerView.scrollToPosition(0);
-                    restartLoader();
-                })
-                .show();
+                .setSingleChoiceItems(names, mFilter!!.getSort()!!.ordinal) { dialog, which ->
+                    dialog.dismiss()
+                    mFilter!!.setSort(SearchFilter.Sort.values()[which])
+                    bindSort()
+                    mRecyclerView!!.scrollToPosition(0)
+                    restartLoader()
+                }
+                .show()
     }
 
-    private void onSlotClick(Slot slot) {
-        SearchEditorFragment editor = getEditor();
-        if (editor != null && editor.getClass() == slot.mEditor) {
-            closeEditor(true);
+    private fun onSlotClick(slot: Slot) {
+        val editor = getEditor()
+        if (editor != null && editor.javaClass === slot.mEditor) {
+            closeEditor(true)
         } else {
-            openEditor(slot);
+            openEditor(slot)
         }
     }
 
-    private void openEditor(Slot slot) {
-        FragmentManager fragmentManager = getChildFragmentManager();
-        SearchEditorFragment editor = (SearchEditorFragment) fragmentManager.getFragmentFactory()
-                .instantiate(requireContext().getClassLoader(), slot.mEditor.getName());
-        if (!editor.showsKeyboardOnOpen((SearchActivity) requireActivity())) {
-            hideKeyboard();
+    private fun openEditor(slot: Slot) {
+        val fragmentManager: FragmentManager = childFragmentManager
+        val editor = fragmentManager.fragmentFactory
+                .instantiate(requireContext().classLoader, slot.mEditor.name) as SearchEditorFragment
+        if (!editor.showsKeyboardOnOpen(requireActivity() as SearchActivity)) {
+            hideKeyboard()
         }
-        fragmentManager.beginTransaction().replace(R.id.search_editor_container, editor).commitNow();
-        applyEditorState();
+        fragmentManager.beginTransaction().replace(R.id.search_editor_container, editor).commitNow()
+        applyEditorState()
         // a chip hidden under a finger still gets its click on the lift
-        slot.mChip.setVisibility(View.VISIBLE);
+        slot.mChip!!.setVisibility(View.VISIBLE)
         // a tapped chip part off the edge comes into view, as a focused one already does
-        showChipOnNextLayout(mRailScrollView, slot.mChip);
-        mRailScrollView.requestLayout();
-        editor.onOpenedFromChip();
+        showChipOnNextLayout(mRailScrollView, slot.mChip)
+        mRailScrollView!!.requestLayout()
+        editor.onOpenedFromChip()
     }
 
-    public void closeEditor() {
-        closeEditor(false);
+    fun closeEditor() {
+        closeEditor(false)
     }
 
     /**
      * @param fromRail true for a tap on a chip or on the rail, which leaves the chips where they
      *                 are, so none moves out from under the finger.
      */
-    private void closeEditor(boolean fromRail) {
-        SearchEditorFragment editor = getEditor();
+    private fun closeEditor(fromRail: Boolean) {
+        val editor = getEditor()
         if (editor == null) {
-            return;
+            return
         }
-        hideKeyboard();
-        getChildFragmentManager().beginTransaction().remove(editor).commitNow();
-        applyEditorState();
+        hideKeyboard()
+        childFragmentManager.beginTransaction().remove(editor).commitNow()
+        applyEditorState()
         if (!fromRail) {
-            applyRailVisibility();
+            applyRailVisibility()
             if (reorderRail()) {
-                scrollRailToStart();
+                scrollRailToStart()
             }
         }
     }
@@ -521,15 +541,15 @@ public class SearchMultiPanelFragment extends MultiPanelCursorListItemFragment i
      * Every type shows until the rail's load lands. After that a type is hidden when the database
      * rules it out, unless it is set or its editor is open.
      */
-    private void applyRailVisibility() {
+    private fun applyRailVisibility() {
         if (mRailResult == null) {
-            return;
+            return
         }
-        SearchEditorFragment editor = getEditor();
-        for (Slot slot : mSlots) {
-            boolean hidden = slot.isRuledOut(mRailResult) && slot.getValue(this, mFilter) == null
-                    && (editor == null || editor.getClass() != slot.mEditor);
-            slot.mChip.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        val editor = getEditor()
+        for (slot in mSlots) {
+            val hidden = slot.isRuledOut(mRailResult!!) && slot.getValue(this, mFilter) == null
+                    && (editor == null || editor.javaClass !== slot.mEditor)
+            slot.mChip!!.setVisibility(if (hidden) View.GONE else View.VISIBLE)
         }
     }
 
@@ -537,333 +557,264 @@ public class SearchMultiPanelFragment extends MultiPanelCursorListItemFragment i
      * Moves the set chips, in type order, right after the All and Any toggle, each by a remove and
      * an add, which cancels a touch resting on it. Returns true when a chip moved.
      */
-    private boolean reorderRail() {
-        List<Chip> order = new ArrayList<>();
-        for (Slot slot : mSlots) {
+    private fun reorderRail(): Boolean {
+        val order: MutableList<Chip?> = ArrayList()
+        for (slot in mSlots) {
             if (slot.getValue(this, mFilter) != null) {
-                order.add(slot.mChip);
+                order.add(slot.mChip)
             }
         }
-        for (Slot slot : mSlots) {
+        for (slot in mSlots) {
             if (slot.getValue(this, mFilter) == null) {
-                order.add(slot.mChip);
+                order.add(slot.mChip)
             }
         }
-        boolean moved = false;
-        for (int i = 0; i < order.size(); i++) {
-            Chip chip = order.get(i);
-            if (mRail.getChildAt(i + 1) == chip) {
-                continue;
+        var moved = false
+        for (i in 0 until order.size) {
+            val chip = order[i]
+            if (mRail!!.getChildAt(i + 1) === chip) {
+                continue
             }
-            boolean focused = chip.isFocused();
-            boolean accessibilityFocused = chip.createAccessibilityNodeInfo().isAccessibilityFocused();
-            mRail.removeView(chip);
-            mRail.addView(chip, i + 1);
+            val focused = chip!!.isFocused
+            val accessibilityFocused = chip.createAccessibilityNodeInfo().isAccessibilityFocused
+            mRail!!.removeView(chip)
+            mRail!!.addView(chip, i + 1)
             // the remove cleared both
             if (focused) {
-                chip.requestFocus();
+                chip.requestFocus()
             }
             if (accessibilityFocused) {
-                chip.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                chip.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
             }
-            moved = true;
+            moved = true
         }
-        return moved;
+        return moved
     }
 
     /**
      * After the next layout, and over a fling still running. Under a right to left layout the start
      * is the right edge, which the scroll clamps the rail's width to.
      */
-    private void scrollRailToStart() {
-        HorizontalScrollView scrollView = mRailScrollView;
-        View rail = mRail;
-        OneShotPreDrawListener.add(scrollView, () -> scrollView.smoothScrollTo(
-                scrollView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? rail.getWidth() : 0, 0));
-    }
-
-    /**
-     * Brings the chip into view on the scroll view's next layout with a width. A posted scroll
-     * would move nothing while a result keeps the rail in a hidden panel, never laid out.
-     */
-    private static void showChipOnNextLayout(HorizontalScrollView scrollView, Chip chip) {
-        scrollView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-
-            @Override
-            public void onLayoutChange(View view, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom) {
-                if (right - left <= 0) {
-                    return;
-                }
-                view.removeOnLayoutChangeListener(this);
-                Rect bounds = new Rect(chip.getLeft(), chip.getTop(), chip.getRight(), chip.getBottom());
-                scrollView.requestChildRectangleOnScreen((View) chip.getParent(), bounds, true);
-            }
-
-        });
+    private fun scrollRailToStart() {
+        val scrollView: HorizontalScrollView? = mRailScrollView
+        val rail: View? = mRail
+        OneShotPreDrawListener.add(scrollView!!) { scrollView.smoothScrollTo(
+                if (scrollView.layoutDirection == View.LAYOUT_DIRECTION_RTL) rail!!.width else 0, 0) }
     }
 
     /**
      * The ticked categories in the editor's order, a parent ticked with every child standing in
      * for them all. Empty until the names load.
      */
-    private List<SearchCategoryLoader.Entry> getTickedCategories(Set<Long> ids) {
-        List<SearchCategoryLoader.Entry> ticked = new ArrayList<>();
+    private fun getTickedCategories(ids: Set<Long>): List<SearchCategoryLoader.Entry> {
+        val ticked: MutableList<SearchCategoryLoader.Entry> = ArrayList()
         if (mRailResult == null) {
-            return ticked;
+            return ticked
         }
-        for (SearchCategoryLoader.Entry parent : mRailResult.getCategories()) {
+        for (parent in mRailResult!!.getCategories()) {
             if (ids.containsAll(parent.getIds())) {
-                ticked.add(parent);
-                continue;
+                ticked.add(parent)
+                continue
             }
             if (ids.contains(parent.getId())) {
-                ticked.add(parent);
+                ticked.add(parent)
             }
-            for (SearchCategoryLoader.Entry child : parent.getChildren()) {
+            for (child in parent.getChildren()) {
                 if (ids.contains(child.getId())) {
-                    ticked.add(child);
+                    ticked.add(child)
                 }
             }
         }
-        return ticked;
+        return ticked
     }
 
-    private static String formatAmount(BigDecimal amount) {
-        NumberFormat format = NumberFormat.getNumberInstance();
-        format.setMaximumFractionDigits(Math.max(0, amount.scale()));
-        return format.format(amount);
-    }
-
-    /**
-     * The names of the ids in list order, or the type's title until the names load.
-     */
-    private static String joinNames(Fragment fragment, @Nullable Map<Long, String> names, Set<Long> ids, @StringRes int title) {
-        List<String> picked = new ArrayList<>();
-        if (names != null) {
-            for (Map.Entry<Long, String> entry : names.entrySet()) {
-                if (ids.contains(entry.getKey())) {
-                    picked.add(entry.getValue());
-                }
-            }
-        }
-        return picked.isEmpty() ? fragment.getString(title) : TextUtils.join(", ", picked);
-    }
-
-    @Nullable
-    private SearchEditorFragment getEditor() {
-        return (SearchEditorFragment) getChildFragmentManager().findFragmentById(R.id.search_editor_container);
+    private fun getEditor(): SearchEditorFragment? {
+        return childFragmentManager.findFragmentById(R.id.search_editor_container) as SearchEditorFragment?
     }
 
     /**
      * An editor left in a hidden panel, by a rotation or by TalkBack opening a result, does not
      * count as open until the panel shows again.
      */
-    public boolean isEditorShown() {
-        return getEditor() != null && mEditorPanel != null && mEditorPanel.isShown();
+    fun isEditorShown(): Boolean {
+        return getEditor() != null && mEditorPanel != null && mEditorPanel!!.isShown
     }
 
     /**
      * @return true when the point, in screen coordinates, falls on the editor panel or the rail.
      */
-    public boolean isOnEditorOrRail(float rawX, float rawY) {
-        return contains(mEditorPanel, rawX, rawY) || contains(mRailScrollView, rawX, rawY);
+    fun isOnEditorOrRail(rawX: Float, rawY: Float): Boolean {
+        return contains(mEditorPanel, rawX, rawY) || contains(mRailScrollView, rawX, rawY)
     }
 
-    private static boolean contains(View view, float rawX, float rawY) {
-        int[] location = new int[2];
-        view.getLocationOnScreen(location);
-        return rawX >= location[0] && rawX < location[0] + view.getWidth()
-                && rawY >= location[1] && rawY < location[1] + view.getHeight();
-    }
-
-    private void applyEditorState() {
-        boolean open = getEditor() != null;
-        mEditorPanel.setVisibility(open ? View.VISIBLE : View.GONE);
-        mRail.setClickable(open);
-        mRail.setContentDescription(open ? getString(R.string.search_close_editor) : null);
+    private fun applyEditorState() {
+        val open = getEditor() != null
+        mEditorPanel!!.setVisibility(if (open) View.VISIBLE else View.GONE)
+        mRail!!.setClickable(open)
+        mRail!!.setContentDescription(if (open) getString(R.string.search_close_editor) else null)
         // a tap on a result row only closes an open editor, so the rows take no keyboard focus either
-        mResultsView.setDescendantFocusability(open ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        mResultsView!!.setDescendantFocusability(if (open) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_BEFORE_DESCENDANTS)
     }
 
-    private void hideKeyboard() {
-        Activity activity = requireActivity();
-        InputMethodManager manager = ContextCompat.getSystemService(activity, InputMethodManager.class);
+    private fun hideKeyboard() {
+        val activity: Activity = requireActivity()
+        val manager = ContextCompat.getSystemService(activity, InputMethodManager::class.java)
         if (manager != null) {
-            manager.hideSoftInputFromWindow(activity.getWindow().getDecorView().getWindowToken(), 0);
+            manager.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
         }
     }
 
-    /*package-local*/ SearchFilter getFilter() {
-        return mFilter;
+    /*package-local*/ fun getFilter(): SearchFilter? {
+        return mFilter
     }
 
-    @Nullable
-    /*package-local*/ SearchRailLoader.Result getRailResult() {
-        return mRailResult;
+    /*package-local*/ fun getRailResult(): SearchRailLoader.Result? {
+        return mRailResult
     }
 
-    /*package-local*/ void onFilterChanged() {
-        bindRail();
-        restartLoader();
+    /*package-local*/ fun onFilterChanged() {
+        bindRail()
+        restartLoader()
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
-        recyclerView.setEmptyText(R.string.message_no_transaction_found);
-        mResultsView = recyclerView;
-        mRecyclerView = recyclerView.getRecyclerView();
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView?) {
+        recyclerView!!.setLayoutManager(LinearLayoutManager(activity))
+        recyclerView.setEmptyText(R.string.message_no_transaction_found)
+        mResultsView = recyclerView
+        mRecyclerView = recyclerView.getRecyclerView()
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        TransactionCursorAdapter adapter = new TransactionCursorAdapter(this);
-        mSelectionMode = new TransactionSelectionMode(this, this, adapter);
-        TransactionSwipeCallback.attach(mRecyclerView, adapter, mSelectionMode);
-        return adapter;
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        val adapter = TransactionCursorAdapter(this)
+        mSelectionMode = TransactionSelectionMode(this, this, adapter)
+        TransactionSwipeCallback.attach(mRecyclerView!!, adapter, mSelectionMode!!)
+        return adapter
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mSelectionMode.onRestoreInstanceState(savedInstanceState);
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mSelectionMode!!.onRestoreInstanceState(savedInstanceState)
         // after the rail's click listener, which makes it clickable again
-        applyEditorState();
-        showOpenChip();
+        applyEditorState()
+        showOpenChip()
     }
 
     /**
      * Brings the open editor's chip, if any, into view.
      */
-    private void showOpenChip() {
-        SearchEditorFragment editor = getEditor();
+    private fun showOpenChip() {
+        val editor = getEditor()
         if (editor != null) {
-            for (Slot slot : mSlots) {
-                if (slot.mEditor == editor.getClass()) {
-                    showChipOnNextLayout(mRailScrollView, slot.mChip);
+            for (slot in mSlots) {
+                if (slot.mEditor === editor.javaClass) {
+                    showChipOnNextLayout(mRailScrollView, slot.mChip)
                 }
             }
         }
     }
 
-    @Override
-    public boolean navigateBack() {
+    override fun navigateBack(): Boolean {
         if (isEditorShown()) {
-            closeEditor();
-            return true;
+            closeEditor()
+            return true
         }
-        return super.navigateBack();
+        return super.navigateBack()
     }
 
     /**
      * Below the wide layout a result hides the primary panel, where a field could still take the
      * focus a rotation restores, and the typing after it.
      */
-    @Override
-    protected void showSecondaryPanel() {
+    override fun showSecondaryPanel() {
         if (!isExtendedLayout()) {
-            hideKeyboard();
-            ViewGroup primaryPanel = getPrimaryPanel();
-            if (primaryPanel.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) {
-                mSavedFocusability = primaryPanel.getDescendantFocusability();
-                primaryPanel.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            hideKeyboard()
+            val primaryPanel: ViewGroup = primaryPanel
+            if (primaryPanel.descendantFocusability != ViewGroup.FOCUS_BLOCK_DESCENDANTS) {
+                mSavedFocusability = primaryPanel.descendantFocusability
+                primaryPanel.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS)
             }
         }
-        super.showSecondaryPanel();
+        super.showSecondaryPanel()
     }
 
-    @Override
-    protected void hideSecondaryPanel() {
-        super.hideSecondaryPanel();
+    override fun hideSecondaryPanel() {
+        super.hideSecondaryPanel()
         if (mSavedFocusability != null) {
-            getPrimaryPanel().setDescendantFocusability(mSavedFocusability);
-            mSavedFocusability = null;
+            primaryPanel.setDescendantFocusability(mSavedFocusability!!)
+            mSavedFocusability = null
         }
     }
 
-    @Override
-    protected SecondaryPanelFragment onCreateSecondaryPanel() {
-        return new TransactionItemFragment();
+    override fun onCreateSecondaryPanel(): SecondaryPanelFragment {
+        return TransactionItemFragment()
     }
 
-    @Override
-    protected String getSecondaryFragmentTag() {
-        return SECONDARY_PANEL_TAG;
+    override fun getSecondaryFragmentTag(): String {
+        return SECONDARY_PANEL_TAG
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.title_activity_search_transaction;
+    override fun getTitleRes(): Int {
+        return R.string.title_activity_search_transaction
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        return new SearchCursorLoader(requireActivity(), mFilter);
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        return SearchCursorLoader(requireActivity(), mFilter!!)
     }
 
-    @Override
-    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
-        super.onLoadFinished(loader, cursor);
-        bindSummary(cursor instanceof SearchCursorLoader.Summary ? (SearchCursorLoader.Summary) cursor : null);
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
+        super.onLoadFinished(loader, cursor)
+        bindSummary(if (cursor is SearchCursorLoader.Summary) cursor else null)
     }
 
-    private void bindSummary(@Nullable SearchCursorLoader.Summary summary) {
+    private fun bindSummary(summary: SearchCursorLoader.Summary?) {
         if (summary == null) {
-            mSummaryTextView.setText(null);
-            return;
+            mSummaryTextView!!.setText(null)
+            return
         }
-        int count = summary.getMatchCount();
-        SpannableStringBuilder text = new SpannableStringBuilder(getResources().getQuantityString(R.plurals.search_result_count, count, count));
-        MoneyFormatter formatter = MoneyFormatter.getInstance();
-        Long out = summary.getOut();
+        val count = summary.getMatchCount()
+        val text = SpannableStringBuilder(resources.getQuantityString(R.plurals.search_result_count, count, count))
+        val formatter = MoneyFormatter.getInstance()
+        val out: Long? = summary.getOut()
         if (out != null) {
-            text.append(SUMMARY_SEPARATOR).append(formatter.getTintedString(new Money(summary.getCurrency(), out), MoneyFormatter.TintMode.EXPENSE));
+            text.append(SUMMARY_SEPARATOR).append(formatter.getTintedString(Money(summary.getCurrency(), out), MoneyFormatter.TintMode.EXPENSE))
         }
-        Long in = summary.getIn();
-        if (in != null) {
-            text.append(SUMMARY_SEPARATOR).append(formatter.getTintedString(new Money(summary.getCurrency(), in), MoneyFormatter.TintMode.INCOME));
+        val `in`: Long? = summary.getIn()
+        if (`in` != null) {
+            text.append(SUMMARY_SEPARATOR).append(formatter.getTintedString(Money(summary.getCurrency(), `in`), MoneyFormatter.TintMode.INCOME))
         }
-        mSummaryTextView.setText(text);
+        mSummaryTextView!!.setText(text)
     }
 
-    @Override
-    public void onHeaderClick(Date startDate, Date endDate) {
+    override fun onHeaderClick(startDate: Date, endDate: Date) {
         // this method will never be called by the adapter!
     }
 
-    @Override
-    public void onTransactionClick(long id) {
-        showItemId(id);
-        showSecondaryPanel();
+    override fun onTransactionClick(id: Long) {
+        showItemId(id)
+        showSecondaryPanel()
     }
 
-    @Override
-    public void onSelectionChanged(int count) {
-        mSelectionMode.onSelectionChanged(count);
+    override fun onSelectionChanged(count: Int) {
+        mSelectionMode!!.onSelectionChanged(count)
     }
 
-    @Override
-    public void onWalletChanged(String tag, Wallet wallet) {
-        mSelectionMode.onWalletPicked(wallet);
+    override fun onWalletChanged(tag: String?, wallet: Wallet?) {
+        mSelectionMode!!.onWalletPicked(wallet)
     }
 
-    @Override
-    public void onCategoryChanged(String tag, Category category) {
-        mSelectionMode.onCategoryPicked(category);
+    override fun onCategoryChanged(tag: String?, category: Category?) {
+        mSelectionMode!!.onCategoryPicked(category)
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putParcelable(SS_FILTER, mFilter);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(SS_FILTER, mFilter)
         if (mSelectionMode != null) {
-            mSelectionMode.onSaveInstanceState(outState);
+            mSelectionMode!!.onSaveInstanceState(outState)
         }
     }
 }
