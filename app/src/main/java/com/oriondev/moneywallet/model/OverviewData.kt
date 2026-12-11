@@ -32,12 +32,14 @@ class OverviewData {
     private val mLineData: LineData?
     private val mRadarData: RadarData?
     private val mPeriodMoneyList: MutableList<PeriodMoney>
+    private val mBalanceData: LineData?
 
-    constructor(barData: BarData?, lineData: LineData?, radarData: RadarData?, periodMoneyList: MutableList<PeriodMoney>) {
+    constructor(barData: BarData?, lineData: LineData?, radarData: RadarData?, periodMoneyList: MutableList<PeriodMoney>, balanceData: LineData? = null) {
         mBarData = barData
         mLineData = lineData
         mRadarData = radarData
         mPeriodMoneyList = periodMoneyList
+        mBalanceData = balanceData
     }
 
     fun getBarData(): BarData? {
@@ -50,6 +52,10 @@ class OverviewData {
 
     fun getRadarData(): RadarData? {
         return mRadarData
+    }
+
+    fun getBalanceData(): LineData? {
+        return mBalanceData
     }
 
     fun getPeriodMoney(index: Int): PeriodMoney {

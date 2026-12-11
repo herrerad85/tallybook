@@ -38,6 +38,7 @@ import com.oriondev.moneywallet.model.ColorIcon;
 import com.oriondev.moneywallet.model.CurrencyUnit;
 import com.oriondev.moneywallet.model.Icon;
 import com.oriondev.moneywallet.model.RecurrenceSetting;
+import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateUtils;
 import com.oriondev.moneywallet.utils.IconLoader;
@@ -843,6 +844,39 @@ import java.util.function.Supplier;
                 ") <= DATETIME('now', 'localtime') GROUP BY _wallet) ON " + Schema.Wallet.ID +
                 " = _wallet WHERE " + Schema.Wallet.DELETED + " = 0";
         return queryFrom(subQuery, projection, selection, selectionArgs, sortOrder);
+    }
+
+    /**
+     * The money the rows the drawer counts move on each local day, one row per day and wallet
+     * currency, oldest day first. The day is the date part of the stored date, so a caller can
+     * only split these sums at a day boundary.
+     *
+     * @param walletId the wallet, or {@link PreferenceManager#TOTAL_WALLET_ID} for every wallet
+     *                 counted in the total, archived ones included.
+     * @return a cursor with {@link Contract.Transaction#DATE} as yyyy-MM-dd,
+     *         {@link Contract.Transaction#WALLET_CURRENCY} and {@link Contract.Transaction#MONEY}.
+     */
+    /*package-local*/ Cursor getTransactionDaySums(long walletId) {
+        String scope;
+        String[] args;
+        if (walletId == PreferenceManager.TOTAL_WALLET_ID) {
+            scope = "w." + Schema.Wallet.COUNT_IN_TOTAL + " = 1";
+            args = null;
+        } else {
+            scope = "w." + Schema.Wallet.ID + " = ?";
+            args = new String[] {String.valueOf(walletId)};
+        }
+        String day = "DATE(t." + Schema.Transaction.DATE + ")";
+        String query = "SELECT " + day + " AS " + Contract.Transaction.DATE + ", w." + Schema.Wallet.CURRENCY +
+                " AS " + Contract.Transaction.WALLET_CURRENCY + ", SUM(((t." + Schema.Transaction.DIRECTION +
+                " * 2) - 1) * t." + Schema.Transaction.MONEY + ") AS " + Contract.Transaction.MONEY + " FROM " +
+                Schema.Transaction.TABLE + " AS t JOIN " + Schema.Wallet.TABLE + " AS w ON t." +
+                Schema.Transaction.WALLET + " = w." + Schema.Wallet.ID + " WHERE t." +
+                Schema.Transaction.DELETED + " = 0 AND t." + Schema.Transaction.CONFIRMED + " = 1 AND t." +
+                Schema.Transaction.COUNT_IN_TOTAL + " = 1 AND DATETIME(t." + Schema.Transaction.DATE +
+                ") <= DATETIME('now', 'localtime') AND w." + Schema.Wallet.DELETED + " = 0 AND " + scope +
+                " GROUP BY " + day + ", w." + Schema.Wallet.CURRENCY + " ORDER BY " + day + " ASC";
+        return getReadableDatabase().rawQuery(query, args);
     }
 
     /**

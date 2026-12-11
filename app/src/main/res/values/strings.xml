@@ -163,6 +163,7 @@
     <string name="hint_expenses">"Expenses"</string>
     <string name="hint_transfers">"Transfers"</string>
     <string name="hint_net_incomes">"Net incomes"</string>
+    <string name="hint_balance_currency">"Balance, %1$s"</string>
     <string name="hint_summary">"Summary"</string>
     <string name="hint_address">"Address"</string>
     <string name="hint_size_unknown">"Unknown size"</string>
