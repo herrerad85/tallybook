@@ -17,142 +17,131 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.appcompat.widget.Toolbar;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.content.Intent
+import android.os.Bundle
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.appcompat.widget.Toolbar
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.AboutActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.SettingCategoryAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.DatabaseSettingFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.UserInterfaceSettingFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.UtilitySettingFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.AboutActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.SettingCategoryAdapter
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.DatabaseSettingFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.UserInterfaceSettingFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.UtilitySettingFragment
 
 /**
  * Created by andrea on 03/03/18.
  */
-public class SettingMultiPanelFragment extends MultiPanelFragment implements SettingCategoryAdapter.ActionListener {
+class SettingMultiPanelFragment : MultiPanelFragment(), SettingCategoryAdapter.ActionListener {
 
-    private static final String SS_CURRENT_ID = "SettingMultiPanelFragment::SavedState::CurrentId";
+    companion object {
 
-    private static final int ID_USER_INTERFACE = 0;
-    private static final int ID_UTILITY = 1;
-    private static final int ID_DATABASE = 2;
-    private static final int ID_ABOUT = 3;
+        private const val SS_CURRENT_ID = "SettingMultiPanelFragment::SavedState::CurrentId"
 
-    private static final int[] FRAGMENT_TITLES = new int[] {
-            R.string.setting_title_user_interface,
-            R.string.setting_title_utility,
-            R.string.setting_title_database
-    };
+        private const val ID_USER_INTERFACE = 0
+        private const val ID_UTILITY = 1
+        private const val ID_DATABASE = 2
+        private const val ID_ABOUT = 3
 
-    private Toolbar mSecondaryToolbar;
-
-    private int mCurrentId;
-
-    @Override
-    protected void onCreatePrimaryPanel(LayoutInflater inflater, @NonNull ViewGroup primaryPanel, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_setting_primary_panel, primaryPanel, true);
-        RecyclerView recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(inflater.getContext()));
-        SettingCategoryAdapter adapter = new SettingCategoryAdapter(this);
-        adapter.addCategory(ID_USER_INTERFACE, R.drawable.ic_color_lens_black_24dp, R.string.setting_title_user_interface, R.string.setting_subtitle_user_interface);
-        adapter.addCategory(ID_UTILITY, R.drawable.ic_vpn_key_black_24dp, R.string.setting_title_utility, R.string.setting_subtitle_utility);
-        adapter.addCategory(ID_DATABASE, R.drawable.ic_storage_black_24dp, R.string.setting_title_database, R.string.setting_subtitle_database);
-        adapter.addCategory(ID_ABOUT, R.drawable.ic_info_outline_24dp, R.string.setting_title_about, R.string.setting_subtitle_about);
-        recyclerView.setAdapter(adapter);
+        private val FRAGMENT_TITLES = intArrayOf(
+                R.string.setting_title_user_interface,
+                R.string.setting_title_utility,
+                R.string.setting_title_database
+        )
     }
 
-    @Override
-    protected void onCreateSecondaryPanel(LayoutInflater inflater, @NonNull ViewGroup secondaryPanel, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_setting_secondary_panel, secondaryPanel, true);
-        mSecondaryToolbar = view.findViewById(R.id.secondary_toolbar);
-        if (!isExtendedLayout()) {
-            mSecondaryToolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
-            mSecondaryToolbar.setNavigationContentDescription(R.string.hint_navigate_up);
-            mSecondaryToolbar.setNavigationOnClickListener(new View.OnClickListener() {
+    private var mSecondaryToolbar: Toolbar? = null
 
-                @Override
-                public void onClick(View view) {
-                    hideSecondaryPanel();
+    private var mCurrentId: Int = 0
+
+    override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_setting_primary_panel, primaryPanel, true)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.recycler_view)
+        recyclerView.setLayoutManager(LinearLayoutManager(inflater.context))
+        val adapter = SettingCategoryAdapter(this)
+        adapter.addCategory(ID_USER_INTERFACE, R.drawable.ic_color_lens_black_24dp, R.string.setting_title_user_interface, R.string.setting_subtitle_user_interface)
+        adapter.addCategory(ID_UTILITY, R.drawable.ic_vpn_key_black_24dp, R.string.setting_title_utility, R.string.setting_subtitle_utility)
+        adapter.addCategory(ID_DATABASE, R.drawable.ic_storage_black_24dp, R.string.setting_title_database, R.string.setting_subtitle_database)
+        adapter.addCategory(ID_ABOUT, R.drawable.ic_info_outline_24dp, R.string.setting_title_about, R.string.setting_subtitle_about)
+        recyclerView.setAdapter(adapter)
+    }
+
+    override fun onCreateSecondaryPanel(inflater: LayoutInflater, secondaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val view = inflater.inflate(R.layout.layout_setting_secondary_panel, secondaryPanel, true)
+        mSecondaryToolbar = view.findViewById(R.id.secondary_toolbar)
+        if (!isExtendedLayout()) {
+            mSecondaryToolbar!!.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
+            mSecondaryToolbar!!.setNavigationContentDescription(R.string.hint_navigate_up)
+            mSecondaryToolbar!!.setNavigationOnClickListener(object : View.OnClickListener {
+
+                override fun onClick(view: View) {
+                    hideSecondaryPanel()
                 }
 
-            });
+            })
         }
         if (savedInstanceState != null) {
-            mCurrentId = savedInstanceState.getInt(SS_CURRENT_ID, ID_USER_INTERFACE);
+            mCurrentId = savedInstanceState.getInt(SS_CURRENT_ID, ID_USER_INTERFACE)
         }
-        loadSecondaryFragment(mCurrentId);
+        loadSecondaryFragment(mCurrentId)
     }
 
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(SS_CURRENT_ID, mCurrentId);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(SS_CURRENT_ID, mCurrentId)
     }
 
-    @Override
-    protected int getTitleRes() {
-        return R.string.menu_setting;
+    override fun getTitleRes(): Int {
+        return R.string.menu_setting
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    @Override
-    public void onSettingCategoryClick(int id) {
-        if (id < FRAGMENT_TITLES.length) {
-            loadSecondaryFragment(id);
-            showSecondaryPanel();
+    override fun onSettingCategoryClick(id: Int) {
+        if (id < FRAGMENT_TITLES.size) {
+            loadSecondaryFragment(id)
+            showSecondaryPanel()
         } else {
-            startActivity(new Intent(getActivity(), AboutActivity.class));
+            startActivity(Intent(activity, AboutActivity::class.java))
         }
     }
 
-    private void loadSecondaryFragment(int identifier) {
-        FragmentManager fragmentManager = getChildFragmentManager();
-        String fragmentTag = getSecondaryFragmentTag(identifier);
-        Fragment fragment = fragmentManager.findFragmentByTag(fragmentTag);
+    private fun loadSecondaryFragment(identifier: Int) {
+        val fragmentManager = childFragmentManager
+        val fragmentTag = getSecondaryFragmentTag(identifier)
+        var fragment: Fragment? = fragmentManager.findFragmentByTag(fragmentTag)
         if (fragment == null) {
-            fragment = onCreateFragment(identifier);
+            fragment = onCreateFragment(identifier)
             fragmentManager.beginTransaction()
                     .replace(R.id.secondary_panel_fragment_container, fragment, fragmentTag)
-                    .commitNow();
+                    .commitNow()
         } else {
-            fragmentManager.beginTransaction().show(fragment).commit();
+            fragmentManager.beginTransaction().show(fragment).commit()
         }
-        mSecondaryToolbar.setTitle(FRAGMENT_TITLES[identifier]);
-        mCurrentId = identifier;
+        mSecondaryToolbar!!.setTitle(FRAGMENT_TITLES[identifier])
+        mCurrentId = identifier
     }
 
-    private String getSecondaryFragmentTag(int identifier) {
-        return "SettingMultiPanelFragment::Tag::SecondaryFragment" + identifier;
+    private fun getSecondaryFragmentTag(identifier: Int): String {
+        return "SettingMultiPanelFragment::Tag::SecondaryFragment" + identifier
     }
 
-    private Fragment onCreateFragment(int identifier) {
-        switch (identifier) {
-            case ID_USER_INTERFACE:
-                return new UserInterfaceSettingFragment();
-            case ID_UTILITY:
-                return new UtilitySettingFragment();
-            case ID_DATABASE:
-                return new DatabaseSettingFragment();
-            default:
-                throw new IllegalArgumentException("Invalid fragment id: " + identifier);
+    private fun onCreateFragment(identifier: Int): Fragment {
+        when (identifier) {
+            ID_USER_INTERFACE -> return UserInterfaceSettingFragment()
+            ID_UTILITY -> return UtilitySettingFragment()
+            ID_DATABASE -> return DatabaseSettingFragment()
+            else -> throw IllegalArgumentException("Invalid fragment id: " + identifier)
         }
     }
 }
