@@ -511,13 +511,13 @@ public class NewEditDebtActivity extends NewEditItemActivity implements IconPick
         contentValues.put(Contract.Debt.NOTE, mNoteEditText.getTextAsString());
         contentValues.put(Contract.Debt.PLACE_ID, mPlacePicker.isSelected() ? mPlacePicker.getCurrentPlace().getId() : null);
         contentValues.put(Contract.Debt.MONEY, mMoneyPicker.getCurrentMoney());
-        contentValues.put(Contract.Debt.ARCHIVED, false);
         contentValues.put(Contract.Debt.PEOPLE_IDS, Contract.getObjectIds(mPersonPicker.getCurrentPeople()));
         contentValues.put(Contract.Debt.INSERT_MASTER_TRANSACTION, addMasterTransaction);
         ContentResolver contentResolver = getContentResolver();
         try {
             switch (mode) {
                 case NEW_ITEM:
+                    contentValues.put(Contract.Debt.ARCHIVED, false);
                     contentResolver.insert(DataContentProvider.CONTENT_DEBTS, contentValues);
                     break;
                 case EDIT_ITEM:

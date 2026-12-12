@@ -137,6 +137,42 @@ public class NewEditDebtActivityTest {
         assertEquals("0", storedColumn(debt, Contract.Debt.MONEY));
     }
 
+    @Test
+    public void anArchivedDebtSavedWithoutChangesStaysArchived() {
+        long debt = insertDebt(20000L);
+        archive(debt);
+        assertEquals("1", storedColumn(debt, Contract.Debt.ARCHIVED));
+        try (ActivityScenario<NewEditDebtActivity> scenario = ActivityScenario.launch(editIntent(debt))) {
+            scenario.onActivity(activity -> {
+                save(activity);
+                assertTrue(activity.isFinishing());
+            });
+        }
+        assertEquals("1", storedColumn(debt, Contract.Debt.ARCHIVED));
+    }
+
+    @Test
+    public void aNewDebtIsSavedNotArchived() {
+        try (ActivityScenario<NewEditDebtActivity> scenario =
+                     ActivityScenario.launch(newItemIntent(Contract.DebtType.DEBT))) {
+            scenario.onActivity(activity -> {
+                description(activity).setText("Loan");
+                moneyPicker(activity).setMoney(5000L);
+                save(activity);
+                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+                shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(activity.isFinishing());
+            });
+        }
+        try (Cursor cursor = mResolver.query(DataContentProvider.CONTENT_DEBTS,
+                new String[] {Contract.Debt.ARCHIVED}, null, null, null)) {
+            assertEquals(1, cursor.getCount());
+            assertTrue(cursor.moveToFirst());
+            assertEquals(0, cursor.getInt(cursor.getColumnIndexOrThrow(Contract.Debt.ARCHIVED)));
+        }
+    }
+
     private void assertNewItemAtNothingRefused(Contract.DebtType type) {
         try (ActivityScenario<NewEditDebtActivity> scenario = ActivityScenario.launch(newItemIntent(type))) {
             scenario.onActivity(activity -> {
@@ -208,6 +244,13 @@ public class NewEditDebtActivityTest {
             assertTrue(cursor.moveToFirst());
             return cursor.getString(cursor.getColumnIndexOrThrow(column));
         }
+    }
+
+    private void archive(long debt) {
+        ContentValues values = new ContentValues();
+        values.put(Contract.Debt.ARCHIVED, true);
+        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, debt);
+        assertEquals(1, mResolver.update(uri, values, null, null));
     }
 
     private long insertWallet() {
