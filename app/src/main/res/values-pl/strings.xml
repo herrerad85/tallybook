@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (c) 2018.
   ~
@@ -15,9 +16,7 @@
   ~
   ~ You should have received a copy of the GNU General Public License
   ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+  --><resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="menu_transaction">"Transakcje"</string>
     <string name="menu_category">"Kategorie"</string>
     <string name="menu_overview">"Podgląd"</string>
@@ -33,36 +32,28 @@
     <string name="menu_calculator">"Kalkulator"</string>
     <string name="menu_setting">"Ustawienia"</string>
     <string name="menu_about">"O aplikacji"</string>
-
     <!-- Transactions -->
     <string name="menu_transaction_tab_transactions">"Transakcje"</string>
     <string name="menu_transaction_tab_transfers">"Przelewy"</string>
-
     <!-- Categories -->
     <string name="menu_category_tab_income">"Dochody"</string>
     <string name="menu_category_tab_expense">"Wydatki"</string>
     <string name="menu_category_tab_system">"System"</string>
-
     <!-- Debts -->
     <string name="menu_debt_tab_debt">"Dług"</string>
     <string name="menu_debt_tab_credit">"Kredyt"</string>
-
     <!-- Budgets -->
     <string name="menu_budget_tab_running">"Trwające"</string>
     <string name="menu_budget_tab_expired">"Przeterminowane"</string>
-
     <!-- Savings -->
     <string name="menu_saving_tab_running">"Trwające"</string>
     <string name="menu_saving_tab_completed">"Ukończone"</string>
-
     <!-- Events -->
     <string name="menu_event_tab_running">"Trwające"</string>
     <string name="menu_event_tab_completed">"Ukończone"</string>
-
     <!-- Models -->
     <string name="menu_model_tab_transactions">"Transakcje"</string>
     <string name="menu_model_tab_transfers">"Przelewy"</string>
-
     <string name="action_new_wallet">"Nowy portfel"</string>
     <string name="action_manage_wallets">"Zarządzaj portfelami"</string>
     <string name="action_pay_debt">"Zapłać"</string>
@@ -78,12 +69,9 @@
     <string name="action_open">"Otwórz"</string>
     <string name="action_undo">"Cofnij"</string>
     <string name="action_skip">"Pomiń"</string>
-
     <string name="msg_no_wallet_found">"Nie znaleziono portfela"</string>
     <string name="msg_add_one_wallet">"Proszę dodać portfel"</string>
-
     <string name="hint_total_sum">"Suma"</string>
-
     <string name="hint_name">"Nazwa"</string>
     <string name="hint_description">"Opis"</string>
     <string name="hint_currency">"Waluta"</string>
@@ -146,7 +134,6 @@
     <string name="hint_iso_code">"kod ISO"</string>
     <string name="hint_symbol">"Symbol"</string>
     <string name="hint_decimals">"Liczba cyfr"</string>
-
     <string name="hint_show_currency_symbol">"Pokaż symbol waluty"</string>
     <string name="hint_group_digits">"Grupuj cyfry"</string>
     <string name="hint_round_decimals">"Zaokrągl ułamki"</string>
@@ -156,9 +143,7 @@
     <string name="hint_auto_backup_only_if_data_changed">"Tylko gdy zmieniono dane"</string>
     <string name="hint_auto_backup_every_n_hours">"Co %d godzin"</string>
     <string name="hint_auto_backup_folder">"Folder"</string>
-
     <string name="total_wallet_name">"W całości"</string>
-
     <string name="title_activity_new_currency">"Nowa waluta"</string>
     <string name="title_activity_edit_currency">"Edytuj walutę"</string>
     <string name="title_activity_new_wallet">"Nowy portfel"</string>
@@ -200,7 +185,6 @@
     <string name="title_activity_backend_folder_picker">"Wybierz filder"</string>
     <string name="title_activity_import_data">"Importuj dane"</string>
     <string name="title_activity_export_data">"Eksportuj dane"</string>
-
     <string name="title_fragment_item_wallet">"Portfel"</string>
     <string name="title_fragment_item_transaction">"Transakcja"</string>
     <string name="title_fragment_item_transfer">"Przelew"</string>
@@ -213,7 +197,6 @@
     <string name="title_fragment_item_model">"Model"</string>
     <string name="title_fragment_item_place">"Miejsce"</string>
     <string name="title_fragment_item_person">"Osoba"</string>
-
     <string name="menu_action_attach_file">"Dodaj plik"</string>
     <string name="menu_action_save_changes">"Zapisz zmiany"</string>
     <string name="menu_refresh_currency_rate">"Odświrz kursy walut"</string>
@@ -232,10 +215,8 @@
     <string name="menu_action_select_folder">"Wybierz folder"</string>
     <string name="menu_action_import_data">"Importuj dane"</string>
     <string name="menu_action_export_data">"Eksportuj dane"</string>
-
     <string name="bottom_sheet_icon_picker_action_remove_icon">"Usuń ikonę"</string>
     <string name="bottom_sheet_icon_picker_action_change_bg_color">"Zmień kolor tła"</string>
-
     <string name="dialog_color_picker_title_icon_picker_background_color">"Wybierz kolor"</string>
     <string name="dialog_color_picker_title">"Wybierz kolor"</string>
     <string name="dialog_wallet_picker_title">"Portfele"</string>
@@ -250,7 +231,6 @@
     <string name="dialog_auto_backup_title">"Automatyczna kopia zapasowa"</string>
     <string name="dialog_data_format_picker_title">"format danych"</string>
     <string name="dialog_export_optional_columns_title">"Opcjonalne kolumny"</string>
-
     <string name="error_input_name_not_valid">"Niepoprawne imię"</string>
     <string name="error_input_iso_not_valid">"Niepoprawny kod ISO"</string>
     <string name="error_input_decimals_not_valid">"To musi być wartośc od 0 do 8"</string>
@@ -269,7 +249,6 @@
     <string name="error_input_missing_format">"Wybierz format pliku"</string>
     <string name="error_input_missing_input_file">"Wybierz plik wejściowy"</string>
     <string name="error_input_missing_output_folder">"Wybierz plik wyjściowy"</string>
-
     <string name="system_category_transfer">Przelew</string>
     <string name="system_category_transfer_tax">Przelew podatkowy</string>
     <string name="system_category_debt">Dług</string>
@@ -279,7 +258,6 @@
     <string name="system_category_generic_tax">Podatek</string>
     <string name="system_category_saving_in">Depozyt</string>
     <string name="system_category_saving_out">Pobranie</string>
-
     <string name="default_category_tip">"Napiwek"</string>
     <string name="default_category_prize">"Nagroda"</string>
     <string name="default_category_salary">"Pęsja"</string>
@@ -291,7 +269,6 @@
     <string name="default_category_technology">"Technologia"</string>
     <string name="default_category_food_drinks">"Jedzenie i napoje"</string>
     <string name="default_category_hobby">"Hobby"</string>
-
     <string name="relative_string_ended_on">"Zakończono: %s"</string>
     <string name="relative_string_will_end_on">"Zakończy się: %s"</string>
     <string name="relative_string_money_to_settle_debt">"Pozostało %s do spłąty długu"</string>
@@ -299,17 +276,14 @@
     <string name="relative_string_expired_on">"Przeterminowano: %s"</string>
     <string name="relative_string_will_expire_on">"Przeterminuje się: %s"</string>
     <string name="relative_string_version_name">"Wersja %s"</string>
-
     <string name="adapter_current_money">"Obecnie:"</string>
     <string name="adapter_needed_money">"Potrzebne:"</string>
     <string name="adapter_used_money">"Urzyte:"</string>
     <string name="adapter_available_money">"Dostępne:"</string>
     <string name="adapter_tax_money">"Podatek:"</string>
-
     <string name="header_debts_to_pay">"Do zapłaty:"</string>
     <string name="header_debts_to_receive">"Do otrzymania:"</string>
     <string name="header_debts_archived">"Archiwowany"</string>
-
     <string name="message_no_currency_found">"Nie znaleziono waluty"</string>
     <string name="message_no_wallet_found">"Nie znaleziono portfela"</string>
     <string name="message_no_transaction_found">"Nie znaleziono transakcji"</string>
@@ -326,13 +300,10 @@
     <string name="message_no_icon_found">"Nie znaleziono ikony"</string>
     <string name="message_no_file_found">"Nie znaleziono pliku"</string>
     <string name="message_error_backend_recoverable">"Problem z połączeniem. Spróbuj ponownie."</string>
-
     <string name="cover_message_backup_external_memory_title">"Aplikacja może tworzyć i przywracać kopie zapasowe bezpośrednio z zewnętrznej pamięci urządzenia"</string>
     <string name="cover_message_backup_external_memory_button">"Kontunuuj"</string>
-
     <string name="empty_message_secondary_panel">"Wybierz jeden element z lewego panelu, aby zobaczyć szczegóły"</string>
     <string name="empty_message_backup_cover">"Wybierz usługę, której chcesz używać do przechowywania i odzyskiwania osobistych kopii zapasowych"</string>
-
     <string name="title_warning">"Osrzeżenie"</string>
     <string name="title_request_permission">"Pozwolenie wymagane"</string>
     <string name="title_backup_create">"Utwórz kopię zapasową"</string>
@@ -365,9 +336,7 @@
     <string name="message_backup_creation_success">"Kopia zapasowa utworzona poprawnie."</string>
     <string name="message_backup_restoring_success">"Kopia zapasowa została przywrócona poprawnie."</string>
     <string name="message_backup_creation_failed">"Błąd podczas tworzenia kopii zapasowej. Wiadomość: %s"</string>
-    <string name="message_backup_restoring_failed">"Błąd podczas przywracania kopii zapasowej. Wiadomość
- 
-: %s"</string>
+    <string name="message_backup_restoring_failed">Błąd podczas przywracania kopii zapasowej. Wiadomość: %s</string>
     <string name="message_action_archive_wallet">"Czy na pewno chcesz zarchiwizować ten portfel? Nie będzie już widoczny w menu."</string>
     <string name="message_action_unarchive_wallet">"Czy na pewno chcesz rozpakować ten portfel? Będzie ponownie widoczny w menu."</string>
     <string name="message_action_archive_debt">"Czy na pewno chcesz zarchiwizować ten dług?"</string>
@@ -407,14 +376,11 @@
     <string name="message_data_export_failed">"Błąd podczas procedury eksportu. Wiadomość: %s"</string>
     <string name="message_data_import_success">"Dane zaimportowane poprawnie."</string>
     <string name="message_data_export_success">"Dane wyeksportowane poprawnie. Czy chcesz otworzyć utworzony plik?"</string>
-
     <string name="message_async_init">"Inicjalizacja…"</string>
-
     <string name="snackbar_message_model_transaction_added">"Transakcja dodana"</string>
     <string name="snackbar_message_model_transfer_added">"Dodano przelew"</string>
     <string name="snackbar_message_model_transaction_removed">"Transakcja usunięta"</string>
     <string name="snackbar_message_model_transfer_removed">"Transfer został usunięty"</string>
-
     <string name="spinner_item_group_type_daily">"Grupuj wedle dni"</string>
     <string name="spinner_item_group_type_weekly">"Grupuj wedle tygodni"</string>
     <string name="spinner_item_group_type_monthly">"Grupuj wedle miesięcy"</string>
@@ -424,17 +390,13 @@
     <string name="spinner_item_cash_flow_incomes">"Tylko dochody"</string>
     <string name="spinner_item_cash_flow_expenses">"Tylko wydatki"</string>
     <string name="spinner_item_cash_flow_net_incomes">"Dochody netto"</string>
-
     <string name="spinner_item_start_date">"Od:   %s"</string>
     <string name="spinner_item_end_date">"Do:   %s"</string>
-
     <string name="service_backup_external_memory">"Pamięć zewnętrzna"</string>
-
     <string name="setting_title_user_interface">"Interfejs użytkownika"</string>
     <string name="setting_title_utility">"Narzędzia"</string>
     <string name="setting_title_database">"Baza danych"</string>
     <string name="setting_title_about">"Na temat"</string>
-
     <string name="setting_category_ui_appearance">"Wygląd"</string>
     <string name="setting_category_ui_theme">"Motyw"</string>
     <string name="setting_title_ui_income_color">"Kolor dochodu"</string>
@@ -447,7 +409,6 @@
     <string name="setting_title_ui_group_type">"Grupowanie"</string>
     <string name="setting_title_ui_theme_color_primary">"Kolor podstawowy"</string>
     <string name="setting_title_ui_theme_color_accent">"Akcent kolorystyczny"</string>
-
     <string name="setting_category_utility_notification">"Powiadomienie"</string>
     <string name="setting_category_utility_security">"Bezpieczeństwo"</string>
     <string name="setting_category_utility_exchange_rates">"Kurs wymiany"</string>
@@ -483,7 +444,6 @@
     <string name="setting_item_utility_exchange_rates_custom_api_key_hint">"Podaj klucz API"</string>
     <string name="setting_item_utility_exchange_rates_service_oer" translatable="false">"OpenExchangeRates.org"</string>
     <string name="setting_item_utility_exchange_rates_service_oer_custom_api_key_message">"Ta usługa wymaga prawidłowego klucza API do działania. Oznacza to, że ta wersja aplikacji została skompilowana bez domyślnego klucza, prawdopodobnie z powodu problemów z licencjonowaniem. Aby móc komunikować się z tym zewnętrznym dostawcą, musisz wejść na https://openexchangerates.org i zarejestrować się: otrzymasz bezpłatny klucz."</string>
-
     <string name="setting_category_database_backup">"Kopia zapasowa"</string>
     <string name="setting_title_database_backup_services">"Usługi kopii zapasowej"</string>
     <string name="setting_summary_database_backup_services">"Utwórz i przywróć bazę danych"</string>
@@ -492,7 +452,6 @@
     <string name="setting_summary_import_data">"Odczytaj dane z zewnętrznego pliku"</string>
     <string name="setting_title_export_data">"Eksportuj dane"</string>
     <string name="setting_summary_export_data">"Zapisz dane w pliku zewnętrznym"</string>
-
     <string name="notification_title_daily_reminder_title">"Jakaś transakcja dzisiaj?"</string>
     <string name="notification_title_daily_reminder_text">"Stuknij tutaj, aby dodać ją natychmiast"</string>
     <string name="notification_title_download_exchange_rates">"Zaktualizuj kursy walut"</string>
@@ -515,7 +474,6 @@
     <string name="message_error_network_connection">"połączenie internetowe"</string>
     <string name="message_error_invalid_response">"nieprawidłowa odpowiedź"</string>
     <string name="message_error_missing_api_key">"brakujący lub nieprawidłowy klucz API, zaktualizuj klucz API w ustawieniach, aby móc korzystać z tej usługi"</string>
-
     <string name="about_hint_version">"Wersja kompilacji"</string>
     <string name="about_hint_changelog">"Dziennik zmian"</string>
     <string name="about_hint_rate_app">"Oceń tę aplikację"</string>
@@ -532,19 +490,16 @@
     <string name="about_hint_md_icons">"Ikony projektowania materiałów"</string>
     <string name="about_hint_icon_pack">"Pakiet ikon"</string>
     <string name="about_hint_translators">"Tłumacze"</string>
-
     <string name="activity_launcher_legacy_edition_upgrade_title">"Aktualizacja…"</string>
     <string name="activity_launcher_first_start_title">"Witamy w Tallybook"</string>
     <string name="activity_launcher_first_start_button_first_time">"Pierwszy raz"</string>
     <string name="activity_launcher_first_start_button_restore_backup">"Przywróc kopię zapasową"</string>
-
     <string name="activity_intro_title_slide_1">"Żadnych przykrych niespodzianek"</string>
     <string name="activity_intro_title_slide_2">"Odkrywaj i planuj"</string>
     <string name="activity_intro_title_slide_3">"Open source"</string>
     <string name="activity_intro_title_slide_5">"Dobra robota"</string>
     <string name="activity_intro_description_slide_2">"Możęsz analizować gdzye wydajesz dużo i planować budżet"</string>
     <string name="activity_intro_description_slide_5">"Będziesz teraz przekierowany by utworzyć swoj pierwszy portlef"</string>
-
     <string name="help_create_new_pin_code">"Utwórz nowy kod PIN"</string>
     <string name="help_verify_created_pin_code">"Podaj ponownie kod PIN"</string>
     <string name="help_verify_created_pin_code_failed">"Niezgodność kodu, utwórz nowy kod PIN"</string>
@@ -561,7 +516,6 @@
     <string name="help_insert_fingerprint">"Użyj odcisku palca, aby odblokować"</string>
     <string name="help_insert_fingerprint_failed">"Weryfikacja nie powiodła się, spróbuj ponownie"</string>
     <string name="help_fingerprint_not_initialized">"Brak zarejestrowanego odcisku palca na tym urządzeniu"</string>
-
     <string name="icon_category_clothes">"Ubrania"</string>
     <string name="icon_category_people">"Ludzie"</string>
     <string name="icon_category_toys">"Zabawki"</string>
@@ -577,7 +531,6 @@
     <string name="icon_category_beauty_and_wellness">"Zdrowie i uroda"</string>
     <string name="icon_category_technology">"Technologia"</string>
     <string name="icon_category_finance">"Finanse"</string>
-
     <string name="keyboard_9">9</string>
     <string name="keyboard_8">8</string>
     <string name="keyboard_7">7</string>
@@ -596,13 +549,11 @@
     <string name="keyboard_addition">"+"</string>
     <string name="keyboard_subtraction">"−"</string>
     <string name="keyboard_equal">"="</string>
-    <string name="keyboard_commit">">"</string>
-
+    <string name="keyboard_commit">"&gt;"</string>
     <string name="recurrence_type_daily">"Codziennie"</string>
     <string name="recurrence_type_weekly">"Co tydzień"</string>
     <string name="recurrence_type_monthly">"Co miesiąc"</string>
     <string name="recurrence_type_yearly">"Co rok"</string>
-
     <string name="recurrence_hint_from">"Od"</string>
     <string name="recurrence_hint_every">"Wszystki"</string>
     <string name="recurrence_hint_days">"dni"</string>
@@ -610,7 +561,6 @@
     <string name="recurrence_hint_months">"miesiące"</string>
     <string name="recurrence_hint_years">"lata"</string>
     <string name="recurrence_hint_times">"razy"</string>
-
     <string name="recurrence_type_weekly_sunday">"w niedzielę"</string>
     <string name="recurrence_type_weekly_monday">"w poniedziałek"</string>
     <string name="recurrence_type_weekly_tuesday">"we wtorek"</string>
@@ -619,11 +569,9 @@
     <string name="recurrence_type_weekly_friday">"w piątek"</string>
     <string name="recurrence_type_weekly_saturday">"w sobotę"</string>
     <string name="recurrence_type_monthly_repeat_same_day">"tego samego dnia każdego miesiąca"</string>
-
     <string name="recurrence_end_type_forever">"Zawsze"</string>
     <string name="recurrence_end_type_until">"Póki"</string>
     <string name="recurrence_end_type_for">"dla"</string>
-
     <string name="recurrence_hint_repeat_every_day">"Powtórz każdego dnia, "</string>
     <string name="recurrence_hint_repeat_every_n_days">"Powtórz co %d dni, "</string>
     <string name="recurrence_hint_repeat_every_week">"Powtórz co tydzień, "</string>
@@ -644,11 +592,8 @@
     <string name="recurrence_hint_repeat_until">"póki %s"</string>
     <string name="recurrence_hint_repeat_for_one_occurrence">"jednokrotnie"</string>
     <string name="recurrence_hint_repeat_for_n_occurrence">"%d-krotnie"</string>
-
     <string name="notification_channel_name_backup">"Kopia zapasowa"</string>
     <string name="notification_channel_name_reminder">"Przypominajka"</string>
     <string name="notification_channel_name_exchange_rate">"Kurs wymiany"</string>
     <string name="notification_channel_name_error">"Błąd"</string>
-
-
 </resources>
