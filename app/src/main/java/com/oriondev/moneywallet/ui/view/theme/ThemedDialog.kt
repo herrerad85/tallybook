@@ -47,6 +47,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -207,6 +209,22 @@ object ThemedDialog {
         val theme = ThemeEngine.getTheme()
         editText.setTextColor(theme.getBestTextColor(theme.colorCardBackground))
         editText.setHintTextColor(idle)
+    }
+
+    @JvmStatic
+    fun tintChoiceChips(group: ChipGroup, density: Float) {
+        val theme = ThemeEngine.getTheme()
+        val accent = getAccentColor()
+        val idle = theme.getBestHintColor(theme.colorWindowForeground)
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        for (i in 0 until group.childCount) {
+            val chip = group.getChildAt(i) as Chip
+            chip.chipBackgroundColor = ColorStateList(states, intArrayOf(accent, Color.TRANSPARENT))
+            chip.chipStrokeColor = ColorStateList(states, intArrayOf(accent, idle))
+            chip.chipStrokeWidth = density
+            chip.setTextColor(ColorStateList(states, intArrayOf(theme.getBestTextColor(accent), theme.textColorSecondary)))
+            chip.rippleColor = ColorStateList.valueOf(theme.colorRipple)
+        }
     }
 
     /**

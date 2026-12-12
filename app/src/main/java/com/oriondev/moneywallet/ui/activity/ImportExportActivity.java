@@ -10,6 +10,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -115,6 +116,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
     // storage and then copied into the picked folder through a content uri.
     private ActivityResultLauncher<String[]> mImportFileLauncher;
     private ActivityResultLauncher<Uri> mExportFolderLauncher;
+    private ActivityResultLauncher<Intent> mImportReviewLauncher;
     private File mImportFile;
     private Uri mExportFolderUri;
 
@@ -151,6 +153,19 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
                     public void onActivityResult(Uri uri) {
                         if (uri != null) {
                             onExportFolderSelected(uri);
+                        }
+                    }
+
+                });
+        mImportReviewLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+
+                    @Override
+                    public void onActivityResult(ActivityResult result) {
+                        Intent data = result.getData();
+                        if (result.getResultCode() == RESULT_OK && data != null) {
+                            importData(data.getBooleanExtra(ImportReviewActivity.WITHOUT_REVIEW, false)
+                                    ? null : data.getIntArrayExtra(ImportReviewActivity.SKIPPED_ROWS));
                         }
                     }
 
@@ -533,19 +548,13 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         int itemId = item.getItemId();
         if (itemId == R.id.action_import_data) {
             if (mImportFormatEditText.validate() && mImportFileEditText.validate() && (!isImportMappingShown() || validateImportMapping())) {
-                ThemedDialog.buildMaterialDialog(this)
-                        .setTitle(R.string.title_warning)
-                        .setMessage(R.string.message_data_import_without_backup)
-                        .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                importData();
-                            }
-
-                        })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+                Intent intent = new Intent(this, ImportReviewActivity.class);
+                intent.putExtra(ImportReviewActivity.FILE, mImportFile.getAbsolutePath());
+                if (isImportMappingShown()) {
+                    completeImportMapping();
+                    intent.putExtra(ImportReviewActivity.MAPPING, mImportMapping);
+                }
+                mImportReviewLauncher.launch(intent);
             }
         } else if (itemId == R.id.action_export_data) {
             if (mExportFormatEditText.validate() && mWalletsEditText.validate() && mExportFolderEditText.validate()) {
@@ -556,22 +565,33 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
     }
 
     void importData() {
+        importData(null);
+    }
+
+    private void importData(@Nullable int[] skippedRows) {
         Intent intent = new Intent(this, ImportExportIntentService.class);
         intent.putExtra(ImportExportIntentService.MODE, ImportExportIntentService.MODE_IMPORT);
         intent.putExtra(ImportExportIntentService.FORMAT, mDataFormatPicker.getCurrentFormat());
         intent.putExtra(ImportExportIntentService.FILE, mImportFile);
         if (isImportMappingShown()) {
-            mImportMapping.separator = mImportHeader.separator;
-            mImportMapping.spendingPositive = mSpendingPositiveCheckbox.isChecked();
-            PreferenceManager.setCsvImportMapping(CsvImportMapping.signature(mImportHeader.cells), mImportMapping.encode());
-            Wallet wallet = mImportWalletPicker.getCurrentWallet();
-            mImportMapping.walletId = wallet.getId();
+            completeImportMapping();
             intent.putExtra(ImportExportIntentService.MAPPING, mImportMapping);
+        }
+        if (skippedRows != null) {
+            intent.putExtra(ImportExportIntentService.SKIPPED_ROWS, skippedRows);
         }
         String token = UUID.randomUUID().toString();
         mTokens.add(token);
         intent.putExtra(ImportExportIntentService.TOKEN, token);
         startService(intent);
+    }
+
+    private void completeImportMapping() {
+        mImportMapping.separator = mImportHeader.separator;
+        mImportMapping.spendingPositive = mSpendingPositiveCheckbox.isChecked();
+        PreferenceManager.setCsvImportMapping(CsvImportMapping.signature(mImportHeader.cells), mImportMapping.encode());
+        Wallet wallet = mImportWalletPicker.getCurrentWallet();
+        mImportMapping.walletId = wallet.getId();
     }
 
     void exportData() {

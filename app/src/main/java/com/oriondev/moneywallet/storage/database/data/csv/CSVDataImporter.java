@@ -26,6 +26,7 @@ import java.io.InputStreamReader;
 import java.io.PushbackReader;
 import java.io.Reader;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Map;
 import java.util.TreeSet;
@@ -43,6 +44,12 @@ public class CSVDataImporter extends AbstractDataImporter {
 
     private static final int MAPPED_HEADER_LINES = 1;
 
+    private enum Pass {
+        CHECK,
+        MATCH,
+        SAVE
+    }
+
     private final File mFile;
 
     private final CsvImportMapping mMapping;
@@ -50,6 +57,8 @@ public class CSVDataImporter extends AbstractDataImporter {
     private final CSVReader mReader;
 
     private final int mHeaderCells;
+
+    private final int[] mSkippedRows;
 
     private CurrencyUnit mMappedCurrency;
 
@@ -64,11 +73,26 @@ public class CSVDataImporter extends AbstractDataImporter {
      *                is then read exactly as the two argument constructor has always read it.
      */
     public CSVDataImporter(Context context, File file, CsvImportMapping mapping) throws IOException {
+        this(context, file, mapping, null);
+    }
+
+    /**
+     * @param skippedRows the data rows to leave out, by the index {@link #review()} gives them, or
+     *                    null to read every row exactly as the three argument constructor does.
+     *                    A row left out is never parsed, counted, matched or saved.
+     */
+    public CSVDataImporter(Context context, File file, CsvImportMapping mapping, int[] skippedRows) throws IOException {
         super(context, file);
         mFile = file;
         mMapping = mapping;
         // read the way the mapping screen read it, so the count is of the columns that were mapped
         mHeaderCells = mapping == null ? 0 : CsvImportMapping.readHeader(file).cells.length;
+        if (skippedRows == null) {
+            mSkippedRows = null;
+        } else {
+            mSkippedRows = skippedRows.clone();
+            Arrays.sort(mSkippedRows);
+        }
         mReader = openReader();
     }
 
@@ -166,14 +190,14 @@ public class CSVDataImporter extends AbstractDataImporter {
             mMappedCurrency = requireMappedWallet();
         }
         try (CSVReader check = openReader()) {
-            readRows(check, false);
+            readRows(check, Pass.CHECK, null);
         }
         // only the saving pass. The transaction holds the one database connection the whole app
         // has, so reading the file inside it would hold that connection across a full parse for
         // nothing, twice over on a file that is fine
         try {
             DataContentProvider.runInOneTransaction(getContext(), () -> {
-                readRows(mReader, true);
+                readRows(mReader, Pass.SAVE, null);
                 return null;
             });
         } catch (IOException | RuntimeException e) {
@@ -184,21 +208,59 @@ public class CSVDataImporter extends AbstractDataImporter {
     }
 
     /**
-     * Reads every row and throws on the first bad one. Saves a row when write is true. Otherwise
+     * Reads the rows a person would see in the file and saves nothing. Each row is listed with
+     * the index the save skips it by. A row the checking pass of {@link #importData} would refuse
+     * is listed as one that cannot be read, with the refusal that pass would give. The file is
+     * then read a second time, and a row the save would skip as already saved is marked so, by
+     * the same count and the same matches in the same order as the save. What is not one row's
+     * fault is thrown, as the import throws it. The matches this uses up are gone, so the
+     * importer is not one to save with afterwards.
+     */
+    public ImportReview review() throws IOException {
+        if (mMapping != null) {
+            mMappedCurrency = requireMappedWallet();
+        }
+        ImportReview review = new ImportReview();
+        readRows(mReader, Pass.CHECK, review);
+        if (!review.isTooLarge()) {
+            try (CSVReader match = openReader()) {
+                readRows(match, Pass.MATCH, review);
+            }
+        }
+        return review;
+    }
+
+    /**
+     * Reads every row and throws on the first bad one. Saves a row in the save pass. Otherwise
      * a row read without a mapping is counted, which reads the wallet it names but creates
      * nothing, and a row read through one is only checked.
-     * {@link #importData} calls this twice, with write off and then on. The first pass is what
+     * {@link #importData} calls this twice, checking and then saving. The first pass is what
      * names the line a bad row is on, and it keeps a file that was never going to work from
      * opening a write transaction at all. A row the database itself refuses reaches only the
      * second pass, and the transaction that pass runs in takes the rows before it back out.
+     *
+     * With a review, a bad row is listed in it instead of thrown, and the reading goes on. A row
+     * is numbered once per record the reader hands back or refuses, so a row whose quotes hold a
+     * line break is one index, and the rows in {@link #mSkippedRows} are passed over by that
+     * number before any check of what they hold.
      */
-    private void readRows(CSVReader reader, boolean write) throws IOException {
-        while (true) {
+    private void readRows(CSVReader reader, Pass pass, ImportReview review) throws IOException {
+        for (int index = 0; ; index++) {
             Map<String, String> lineMap = null;
             String[] cells = null;
+            Exception unreadable = null;
+            boolean last = false;
             if (mMapping == null) {
-                lineMap = readMap((CSVReaderHeaderAware) reader);
-                if (lineMap == null) {
+                long records = reader.getRecordsRead();
+                try {
+                    lineMap = readMap((CSVReaderHeaderAware) reader);
+                } catch (IOException e) {
+                    if (reader.getRecordsRead() == records) {
+                        throw e;
+                    }
+                    unreadable = e;
+                }
+                if (lineMap == null && unreadable == null) {
                     return;
                 }
             } else {
@@ -211,30 +273,52 @@ public class CSVDataImporter extends AbstractDataImporter {
                 } catch (CsvMalformedLineException quoteNeverClosed) {
                     // the quote stays open to the end of the file, so there is no row handed back
                     // for the check below to refuse
-                    throw rowSpansLines(start);
+                    unreadable = rowSpansLines(start);
+                    last = true;
                 }
-                if (cells == null) {
+                if (cells == null && unreadable == null) {
                     return;
                 }
-                if (reader.getLinesRead() > start) {
-                    throw rowSpansLines(start);
+                if (cells != null && reader.getLinesRead() > start) {
+                    unreadable = rowSpansLines(start);
                 }
             }
-            try {
-                if (mMapping == null) {
-                    readRow(lineMap, write);
-                } else {
-                    readMappedRow(cells, write);
+            if (review != null && index == ImportReview.ROW_LIMIT) {
+                review.setTooLarge();
+                return;
+            }
+            boolean skipped = mSkippedRows != null && Arrays.binarySearch(mSkippedRows, index) >= 0;
+            if (!skipped && unreadable == null) {
+                try {
+                    if (mMapping == null) {
+                        readRow(lineMap, pass, review, index);
+                    } else {
+                        readMappedRow(cells, pass, review, index);
+                    }
+                } catch (RuntimeException e) {
+                    // Only the checking pass blames a line, and never for a database failure. The
+                    // saving pass is where insertTransaction runs, and "Line 37: Failed to create the
+                    // new wallet" would send the user to look at a row that is fine, as would a query
+                    // failing while checking.
+                    if (pass == Pass.SAVE || e instanceof SQLException) {
+                        throw e;
+                    }
+                    unreadable = new RuntimeException("Line " + reader.getLinesRead() + ": " + e.getMessage(), e);
                 }
-            } catch (RuntimeException e) {
-                // Only the checking pass blames a line, and never for a database failure. The
-                // saving pass is where insertTransaction runs, and "Line 37: Failed to create the
-                // new wallet" would send the user to look at a row that is fine, as would a query
-                // failing while checking.
-                if (write || e instanceof SQLException) {
-                    throw e;
+            }
+            if (!skipped && unreadable != null) {
+                if (review == null) {
+                    if (unreadable instanceof IOException) {
+                        throw (IOException) unreadable;
+                    }
+                    throw (RuntimeException) unreadable;
                 }
-                throw new RuntimeException("Line " + reader.getLinesRead() + ": " + e.getMessage(), e);
+                if (pass == Pass.CHECK) {
+                    review.addUnreadable(index, unreadable.getMessage());
+                }
+            }
+            if (last) {
+                return;
             }
         }
     }
@@ -266,7 +350,7 @@ public class CSVDataImporter extends AbstractDataImporter {
         }
     }
 
-    private void readRow(Map<String, String> lineMap, boolean write) {
+    private void readRow(Map<String, String> lineMap, Pass pass, ImportReview review, int index) {
         // extract required information from the csv file
         String wallet = required(lineMap, Constants.COLUMN_WALLET);
         String currency = required(lineMap, Constants.COLUMN_CURRENCY);
@@ -290,8 +374,15 @@ public class CSVDataImporter extends AbstractDataImporter {
         long money = toMinorUnits(moneyDecimal, moneyString, currencyUnit.getDecimals());
         int direction = directionOf(money);
         Date datetime = parseDatetime(datetimeString);
-        if (!write) {
+        if (pass == Pass.CHECK) {
             countRow(wallet, currencyUnit, datetime, Math.abs(money), direction, description);
+            if (review != null) {
+                review.addRow(index, datetime, money, currencyUnit.getIso(), description, wallet, category);
+            }
+        } else if (pass == Pass.MATCH) {
+            if (isAlreadySaved(wallet, currencyUnit, datetime, Math.abs(money), direction, description)) {
+                review.setAlreadySaved(index);
+            }
         } else if (insertTransaction(wallet, currencyUnit, category, datetime, Math.abs(money), direction, description, event, place, people, note)) {
             countIfRounded(money, currencyUnit.getDecimals(), moneyDecimal);
         }
@@ -301,7 +392,7 @@ public class CSVDataImporter extends AbstractDataImporter {
      * A row of a file this app did not write. Every row goes to the one wallet picked for the
      * import, in that wallet's currency, and a row with no category goes under the fallback one.
      */
-    private void readMappedRow(String[] cells, boolean write) {
+    private void readMappedRow(String[] cells, Pass pass, ImportReview review, int index) {
         if (cells.length != mHeaderCells) {
             throw new RuntimeException("the row has " + cells.length + (cells.length == 1 ? " cell" : " cells")
                     + " and the header has " + mHeaderCells + ", and every row needs as many as the header");
@@ -320,7 +411,13 @@ public class CSVDataImporter extends AbstractDataImporter {
         int direction = directionOf(money);
         // not counted while checking, since a file read through a mapping never holds this app's
         // category lines, so each split transaction is matched by its total
-        if (write) {
+        if (pass == Pass.CHECK && review != null) {
+            review.addRow(index, datetime, money, mMappedCurrency.getIso(), description, null, category);
+        } else if (pass == Pass.MATCH) {
+            if (isAlreadySaved(mMapping.walletId, datetime, Math.abs(money), direction, description)) {
+                review.setAlreadySaved(index);
+            }
+        } else if (pass == Pass.SAVE) {
             // read only when saving, so checking a row never reads a string resource
             if (category == null) {
                 category = getContext().getString(R.string.csv_import_default_category);
