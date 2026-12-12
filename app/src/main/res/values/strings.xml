@@ -203,6 +203,33 @@
     <string name="csv_import_error_missing_date_column">"Select the date column"</string>
     <string name="csv_import_error_missing_amount_column">"Select the amount column"</string>
     <string name="csv_import_error_missing_date_format">"Select a date format"</string>
+    <string name="title_activity_import_review">"Review import"</string>
+    <string name="menu_action_save_import">"Save"</string>
+    <plurals name="import_review_to_import">
+        <item quantity="one">"%d row to import"</item>
+        <item quantity="other">"%d rows to import"</item>
+    </plurals>
+    <plurals name="import_review_unreadable">
+        <item quantity="one">"%d row cannot be read"</item>
+        <item quantity="other">"%d rows cannot be read"</item>
+    </plurals>
+    <plurals name="import_review_already_saved">
+        <item quantity="one">"%d row already in the wallet"</item>
+        <item quantity="other">"%d rows already in the wallet"</item>
+    </plurals>
+    <string name="import_review_net_total">"Net total of the rows to import"</string>
+    <string name="import_review_show_rows">"Show rows"</string>
+    <string name="import_review_hide_rows">"Hide rows"</string>
+    <string name="import_review_select_all">"Select all"</string>
+    <string name="import_review_select_none">"Select none"</string>
+    <string name="import_review_filter_all">"All"</string>
+    <string name="import_review_filter_new">"New"</string>
+    <string name="import_review_filter_unreadable">"Cannot be read"</string>
+    <string name="import_review_filter_already_saved">"Already in the wallet"</string>
+    <string name="import_review_row_already_saved">"Already in the wallet"</string>
+    <string name="import_review_too_large">"This file is too large to review, since the limit is %d. It can still be imported without review, and then one row that cannot be read stops the whole import."</string>
+    <string name="import_review_import_without_review">"Import without review"</string>
+    <string name="import_review_wallet_category">"%1$s · %2$s"</string>
     <string name="hint_data_format_csv" translatable="false">"CSV"</string>
     <string name="hint_data_format_xls" translatable="false">"XLS"</string>
     <string name="hint_data_format_pdf" translatable="false">"PDF"</string>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026.
+  ~
+  ~ This file is part of MoneyWallet.
+  ~
+  ~ MoneyWallet is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ MoneyWallet is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/import_review_filter_chip_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/material_activity_body_check_box_start_end_margin"
+        android:paddingRight="@dimen/material_activity_body_check_box_start_end_margin"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/import_review_filter_all_chip"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="@string/import_review_filter_all"
+            app:chipSurfaceColor="@android:color/transparent" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/import_review_filter_new_chip"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="@string/import_review_filter_new"
+            app:chipSurfaceColor="@android:color/transparent" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/import_review_filter_unreadable_chip"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="@string/import_review_filter_unreadable"
+            app:chipSurfaceColor="@android:color/transparent" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/import_review_filter_already_saved_chip"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="@string/import_review_filter_already_saved"
+            app:chipSurfaceColor="@android:color/transparent" />
+
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingLeft="@dimen/material_activity_body_check_box_start_end_margin"
+        android:paddingRight="@dimen/material_activity_body_check_box_start_end_margin">
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedButton
+            android:id="@+id/import_review_select_all_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/import_review_select_all" />
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedButton
+            android:id="@+id/import_review_select_none_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/material_activity_body_check_box_top_bottom_margin"
+            android:text="@string/import_review_select_none" />
+
+    </LinearLayout>
+
+</LinearLayout>

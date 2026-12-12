@@ -45,6 +45,7 @@ class ImportExportIntentService : IntentService {
         const val UNIQUE_WALLET = "ImportExportIntentService::Arguments::UniqueWallet"
         const val OPTIONAL_COLUMNS = "ImportExportIntentService::Arguments::OptionalColumns"
         const val MAPPING = "ImportExportIntentService::Arguments::Mapping"
+        const val SKIPPED_ROWS = "ImportExportIntentService::Arguments::SkippedRows"
         const val TOKEN = "ImportExportIntentService::Arguments::Token"
 
         const val RESULT_FILE_URI = "ImportExportIntentService::Results::FileUri"
@@ -194,6 +195,7 @@ class ImportExportIntentService : IntentService {
             val dataFormat = intent.getSerializableExtra(FORMAT) as DataFormat?
             val file = intent.getSerializableExtra(FILE) as File?
             val mapping = intent.getSerializableExtra(MAPPING) as CsvImportMapping?
+            val skippedRows: IntArray? = intent.getIntArrayExtra(SKIPPED_ROWS)
             if (dataFormat == null) {
                 throw IllegalArgumentException("parameter is null [FORMAT]")
             }
@@ -201,7 +203,7 @@ class ImportExportIntentService : IntentService {
                 throw IllegalArgumentException("parameter is null or not a file [FILE]")
             }
             // initialize the correct data importer
-            val dataImporter = getDataImporter(dataFormat, file, mapping)
+            val dataImporter = getDataImporter(dataFormat, file, mapping, skippedRows)
             val roundedAmounts: Int
             val alreadySavedRows: Int
             try {
@@ -292,10 +294,10 @@ class ImportExportIntentService : IntentService {
     }
 
     @Throws(IOException::class)
-    private fun getDataImporter(dataFormat: DataFormat, file: File, mapping: CsvImportMapping?): AbstractDataImporter {
+    private fun getDataImporter(dataFormat: DataFormat, file: File, mapping: CsvImportMapping?, skippedRows: IntArray?): AbstractDataImporter {
         when (dataFormat) {
             DataFormat.CSV -> {
-                return CSVDataImporter(this, file, mapping)
+                return CSVDataImporter(this, file, mapping, skippedRows)
             }
             else -> {
                 throw RuntimeException("DataFormat not supported")
