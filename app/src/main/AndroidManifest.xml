@@ -115,6 +115,7 @@
         <activity android:name=".ui.activity.LockActivity" />
         <activity android:name=".ui.activity.BackendExplorerActivity" />
         <activity android:name=".ui.activity.ImportExportActivity" />
+        <activity android:name=".ui.activity.ImportReviewActivity" />
         <!--
           ~ Exported because the launcher is a different app and starts this itself on every
           ~ version this app runs on. Only Android 12 and later can start a configuration screen

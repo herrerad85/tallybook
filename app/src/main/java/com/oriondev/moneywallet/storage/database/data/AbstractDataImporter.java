@@ -179,6 +179,23 @@ public abstract class AbstractDataImporter {
         return savedRows(contentResolver, walletId).use(rowKey(date, direction, money, description));
     }
 
+    /**
+     * Whether the save would skip this row as one the wallet it names already holds, using up the
+     * match just as the save does. Creates nothing.
+     */
+    protected boolean isAlreadySaved(String wallet, CurrencyUnit currencyUnit, Date datetime, long money,
+                                     int direction, String description) {
+        ContentResolver contentResolver = getContext().getContentResolver();
+        Long walletId = findWallet(contentResolver, wallet, currencyUnit);
+        return walletId != null && isAlreadySaved(walletId, datetime, money, direction, description);
+    }
+
+    protected boolean isAlreadySaved(long walletId, Date datetime, long money, int direction,
+                                     String description) {
+        return isAlreadySaved(getContext().getContentResolver(), walletId,
+                DateUtils.getSQLDateTimeString(datetime), direction, money, description);
+    }
+
     private SavedRows savedRows(ContentResolver contentResolver, long walletId) {
         SavedRows saved = mSavedRows.get(walletId);
         if (saved == null) {
