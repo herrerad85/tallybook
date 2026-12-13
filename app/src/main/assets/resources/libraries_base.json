@@ -84,13 +84,6 @@
     "copyright":"Copyright (c) Alex Lynch",
     "license":"GPL2"
   },{
-    "name":"itextpdf",
-    "author":"itext",
-    "website":"https://github.com/itext/itextpdf",
-    "version":"5.5.13",
-    "copyright":"Copyright (c) iText",
-    "license":"AGPL"
-  },{
     "name":"Phosphor Icons",
     "author":"phosphor-icons",
     "website":"https://github.com/phosphor-icons/core",
