@@ -23,8 +23,6 @@ import android.content.Context
 
 import androidx.test.core.app.ApplicationProvider
 
-import com.itextpdf.text.pdf.PdfReader
-import com.itextpdf.text.pdf.parser.PdfTextExtractor
 import com.opencsv.CSVReader
 import com.oriondev.moneywallet.model.DataFormat
 import com.oriondev.moneywallet.storage.database.SplitLedger
@@ -95,20 +93,5 @@ class HiddenAmountsExportTest {
         }
         assertTrue(cells.toString(), cells.contains("€ 300.00"))
         assertTrue(cells.toString(), cells.contains("€ -50.00"))
-    }
-
-    @Test
-    fun aPdfExportWritesTheRealDigitsWhileAmountsAreHidden() {
-        val text = StringBuilder()
-        val reader = PdfReader(export(DataFormat.PDF, "hidden_pdf").path)
-        try {
-            for (page in 1..reader.numberOfPages) {
-                text.append(PdfTextExtractor.getTextFromPage(reader, page))
-            }
-        } finally {
-            reader.close()
-        }
-        assertTrue(text.toString(), text.contains("300.00"))
-        assertTrue(text.toString(), text.contains("-50.00"))
     }
 }

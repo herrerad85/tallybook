@@ -132,7 +132,6 @@ dependencies {
     implementation libs.appintro
     implementation libs.commons.io
     implementation libs.glide
-    implementation libs.itextpdf
     implementation libs.jxl
     implementation libs.lib.recur
     implementation libs.material
@@ -163,4 +162,5 @@ dependencies {
     // android test dependencies (on-device tests)
     androidTestImplementation libs.junit
     androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.itextpdf
 }
