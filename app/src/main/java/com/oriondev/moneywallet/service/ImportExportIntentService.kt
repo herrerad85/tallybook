@@ -70,7 +70,7 @@ class ImportExportIntentService : IntentService {
                                folder: File, startDate: Date?,
                                endDate: Date?, wallets: Array<Wallet?>?,
                                uniqueWallet: Boolean, optionalColumns: Array<String>?,
-                               pdfParts: PdfReportParts = PdfReportParts.SUMMARY_AND_TRANSACTIONS): AbstractDataExporter {
+                               pdfParts: PdfReportParts = PdfReportParts(true, true, true)): AbstractDataExporter {
             val fixedEndDate = getFixedEndDate(endDate)
             // initialize the correct data exporter
             val dataExporter = getDataExporter(context, dataFormat, folder, startDate, fixedEndDate, pdfParts)
@@ -235,7 +235,7 @@ class ImportExportIntentService : IntentService {
             val folder = intent.getSerializableExtra(FOLDER) as File?
             val uniqueWallet = intent.getBooleanExtra(UNIQUE_WALLET, false)
             val optionalColumns: Array<String>? = intent.getStringArrayExtra(OPTIONAL_COLUMNS)
-            val pdfParts = intent.getSerializableExtra(PDF_PARTS) as PdfReportParts? ?: PdfReportParts.SUMMARY_AND_TRANSACTIONS
+            val pdfParts = intent.getSerializableExtra(PDF_PARTS) as PdfReportParts? ?: PdfReportParts(true, true, true)
             // check necessary parameters
             if (dataFormat == null) {
                 throw IllegalArgumentException("parameter is null [FORMAT]")

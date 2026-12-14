@@ -17,6 +17,7 @@ import com.oriondev.moneywallet.utils.CurrencyManager
 import com.oriondev.moneywallet.utils.DateFormatter
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,6 +30,8 @@ class PDFDataExporterTest {
 
     private val alphaMarkers = listOf("qxalpha one", "qxalpha two")
     private val betaMarkers = listOf("qxbeta one", "qxbeta two")
+    private val categoryNames = listOf("qxgroceries", "qxtravel", "qxbakery")
+    private val categoryMarkers = listOf("qxrow one", "qxrow two", "qxrow three")
 
     private fun englishContext(): Context {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -42,12 +45,33 @@ class PDFDataExporterTest {
                 Contract.Transaction.MONEY, Contract.Transaction.WALLET_CURRENCY, Contract.Transaction.DIRECTION,
                 Contract.Transaction.WALLET_NAME, Contract.Transaction.DESCRIPTION, Contract.Transaction.CONFIRMED,
                 Contract.Transaction.COUNT_IN_TOTAL, Contract.Transaction.CATEGORY_SHOW_REPORT,
-                Contract.Transaction.CATEGORY_PARENT_SHOW_REPORT, Contract.Transaction.CATEGORY_TAG))
+                Contract.Transaction.CATEGORY_PARENT_SHOW_REPORT, Contract.Transaction.CATEGORY_TAG,
+                Contract.Transaction.CATEGORY_ID, Contract.Transaction.CATEGORY_PARENT_ID))
         markers.forEachIndexed { index, marker ->
             val confirmed = if (marker == leftOut) 0 else 1
             cursor.addRow(arrayOf<Any?>("2026-01-15 12:00:00", "Food", 1000L * (index + 1), "EUR",
                     if (index % 2 == 0) Contract.Direction.INCOME else Contract.Direction.EXPENSE, "Wallet",
-                    marker, confirmed, 1, 1, null, null))
+                    marker, confirmed, 1, 1, null, null, Long.MAX_VALUE - 100, null))
+        }
+        return cursor
+    }
+
+    private fun categoryCursor(): MatrixCursor {
+        val cursor = MatrixCursor(arrayOf(Contract.Transaction.DATE, Contract.Transaction.CATEGORY_NAME,
+                Contract.Transaction.MONEY, Contract.Transaction.WALLET_CURRENCY, Contract.Transaction.DIRECTION,
+                Contract.Transaction.WALLET_NAME, Contract.Transaction.DESCRIPTION, Contract.Transaction.CONFIRMED,
+                Contract.Transaction.COUNT_IN_TOTAL, Contract.Transaction.CATEGORY_SHOW_REPORT,
+                Contract.Transaction.CATEGORY_PARENT_SHOW_REPORT, Contract.Transaction.CATEGORY_TAG,
+                Contract.Transaction.CATEGORY_ID, Contract.Transaction.CATEGORY_PARENT_ID))
+        val first = Long.MAX_VALUE - 10
+        val second = Long.MAX_VALUE - 11
+        val child = Long.MAX_VALUE - 12
+        val rows = listOf(Triple(categoryNames[0], first, null), Triple(categoryNames[1], second, null),
+                Triple(categoryNames[2], child, first))
+        rows.forEachIndexed { index, (name, id, parent) ->
+            cursor.addRow(arrayOf<Any?>("2026-01-15 12:00:00", name, 1000L * (index + 1), "EUR", Contract.Direction.EXPENSE,
+                    "Wallet", categoryMarkers[index], 1, 1, 1, if (parent == null) null else 1,
+                    null, id, parent))
         }
         return cursor
     }
@@ -97,7 +121,7 @@ class PDFDataExporterTest {
         val context = englishContext()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
         val before = Date()
-        val pages = exportThroughTheService(context, PdfReportParts.SUMMARY_AND_TRANSACTIONS, start)
+        val pages = exportThroughTheService(context, PdfReportParts(true, false, true), start)
         val periods = periods(context, start, listOf(before, Date()))
 
         assertEquals(pages.toString(), 2, countOf(context.getString(R.string.message_no_transaction_found), pages))
@@ -109,7 +133,7 @@ class PDFDataExporterTest {
         val context = englishContext()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
         val before = Date()
-        val pages = exportThroughTheService(context, PdfReportParts.SUMMARY, start)
+        val pages = exportThroughTheService(context, PdfReportParts(true, false, false), start)
         val periods = periods(context, start, listOf(before, Date()))
 
         assertEquals(pages.toString(), 1, countOf(context.getString(R.string.message_no_transaction_found), pages))
@@ -121,7 +145,7 @@ class PDFDataExporterTest {
         val context = englishContext()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
         val before = Date()
-        val pages = exportThroughTheService(context, PdfReportParts.TRANSACTIONS, start)
+        val pages = exportThroughTheService(context, PdfReportParts(false, false, true), start)
         val periods = periods(context, start, listOf(before, Date()))
 
         assertEquals(pages.toString(), 1, countOf(context.getString(R.string.message_no_transaction_found), pages))
@@ -134,7 +158,7 @@ class PDFDataExporterTest {
         val folder = File(context.cacheDir, "pdf_report_test")
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
-        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts.SUMMARY_AND_TRANSACTIONS)
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, false, true))
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.exportData(cursor(betaMarkers, betaMarkers[1]), columns, wallet(Long.MAX_VALUE - 2, "Beta"))
@@ -171,7 +195,7 @@ class PDFDataExporterTest {
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
         val end = Date()
-        val exporter = PDFDataExporter(context, folder, start, end, PdfReportParts.TRANSACTIONS)
+        val exporter = PDFDataExporter(context, folder, start, end, PdfReportParts(false, false, true))
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.exportData(cursor(betaMarkers, null), columns, wallet(Long.MAX_VALUE - 2, "Beta"))
@@ -202,7 +226,7 @@ class PDFDataExporterTest {
         val folder = File(context.cacheDir, "pdf_report_test")
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
-        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts.TRANSACTIONS)
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(false, false, true))
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.close()
@@ -213,5 +237,48 @@ class PDFDataExporterTest {
         for (marker in alphaMarkers) {
             assertTrue(pages[0], pages[0].contains(marker))
         }
+    }
+
+    @Test
+    fun theCategoriesPartFollowsTheSummaryOnItsOwnPageAndNamesEachCategory() {
+        val context = englishContext()
+        val folder = File(context.cacheDir, "pdf_report_test")
+        folder.mkdirs()
+        val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, true, true))
+        val columns = exporter.getColumns(false, null)
+        exporter.exportData(categoryCursor(), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
+        exporter.close()
+
+        val pages = readPages(exporter.outputFile)
+
+        assertTrue(pages[0], pages[0].lines().first().contains("Alpha"))
+        for (label in listOf(R.string.hint_incomes, R.string.hint_expenses, R.string.hint_transfers, R.string.hint_net_incomes)) {
+            assertTrue(pages[0], pages[0].contains(context.getString(label)))
+        }
+        val categoriesPage = pages[1]
+        assertTrue(categoriesPage, categoriesPage.contains(context.getString(R.string.hint_export_categories)))
+        for (name in categoryNames) {
+            assertTrue(categoriesPage, categoriesPage.contains(name))
+            assertFalse(pages[0], pages[0].contains(name))
+        }
+        val document = pages.joinToString("\n")
+        for (marker in categoryMarkers) {
+            assertEquals(marker, 1, Regex(Regex.escape(marker)).findAll(document).count())
+        }
+    }
+
+    @Test
+    fun theServiceGivesTheStartDateAndTheCategoriesAloneToThePdfExport() {
+        val context = englishContext()
+        val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
+        val before = Date()
+        val pages = exportThroughTheService(context, PdfReportParts(false, true, false), start)
+        val periods = periods(context, start, listOf(before, Date()))
+
+        assertEquals(pages.toString(), 1, pages.size)
+        assertEquals(pages.toString(), 1, countOf(context.getString(R.string.message_no_transaction_found), pages))
+        assertTrue(pages[0], periods.any { pages[0].contains(it) })
+        assertTrue(pages[0], pages[0].contains(context.getString(R.string.hint_export_categories)))
     }
 }

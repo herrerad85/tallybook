@@ -136,4 +136,35 @@ class PaginationTest {
             assertTrue(used.toString(), used <= height - headerHeight)
         }
     }
+
+    @Test
+    fun aHeadingMovesToTheNextPageWithTheRowAfterIt() {
+        val heights = List(11) { 10f }
+        val headings = List(11) { it == 9 }
+
+        val pages = Pagination.wholeRows(heights, headings, 100f, 100f)
+        val noHeading = Pagination.wholeRows(heights, List(11) { false }, 100f, 100f)
+
+        assertEquals(listOf((0..8).toList(), listOf(9, 10)), pages)
+        assertEquals(listOf((0..9).toList(), listOf(10)), noHeading)
+    }
+
+    @Test
+    fun twoHeadingsInARowStayWithTheFirstRowAfterThem() {
+        val pages = Pagination.wholeRows(List(5) { 25f }, listOf(false, false, true, true, false), 100f, 100f)
+
+        assertEquals(listOf(listOf(0, 1), listOf(2, 3, 4)), pages)
+    }
+
+    @Test
+    fun aWholeRowIsNeverSplitAndTheFirstPageCanHoldLess() {
+        assertEquals(listOf(listOf(0), listOf(1)), Pagination.wholeRows(listOf(60f, 60f), listOf(false, false), 100f, 100f))
+        assertEquals(listOf(listOf(0), listOf(1, 2)), Pagination.wholeRows(listOf(20f, 20f, 20f), List(3) { false }, 100f, 30f))
+        assertEquals(listOf(emptyList(), listOf(0)), Pagination.wholeRows(listOf(50f), listOf(false), 100f, 10f))
+    }
+
+    @Test
+    fun noRowsStillMakeOnePage() {
+        assertEquals(listOf(emptyList<Int>()), Pagination.wholeRows(emptyList(), emptyList(), 100f, 100f))
+    }
 }

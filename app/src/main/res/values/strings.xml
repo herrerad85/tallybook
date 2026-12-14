@@ -192,6 +192,8 @@
     <string name="hint_export_balance_start">"Balance at the start"</string>
     <string name="hint_export_balance_end">"Balance at the end"</string>
     <string name="hint_export_gray_amounts">"Amounts in gray are left out of the totals"</string>
+    <string name="hint_export_categories">"Categories"</string>
+    <string name="hint_export_categories_gray_amounts">"Amounts in gray are left out of the totals"</string>
     <string name="csv_import_mapping_intro">"This file was not written by Tallybook. Pick the column that holds each field."</string>
     <string name="csv_import_date_column">"Date column"</string>
     <string name="csv_import_amount_column">"Amount column"</string>
@@ -406,7 +408,7 @@
     <string name="error_input_missing_format">"Select a file format"</string>
     <string name="error_input_missing_input_file">"Select an input file"</string>
     <string name="error_input_missing_output_folder">"Select an output folder"</string>
-    <string name="error_input_missing_export_parts">"Check Summary, Transactions or both"</string>
+    <string name="error_input_missing_export_parts">"Check Summary, Categories or Transactions"</string>
 
     <string name="system_category_transfer">Transfer</string>
     <string name="system_category_transfer_tax">Transfer tax</string>

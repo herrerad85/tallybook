@@ -6,7 +6,7 @@ import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.utils.DateUtils
 
 class TransactionAmount(val currency: String, val money: Long, val incoming: Boolean, val transfer: Boolean,
-                        val counted: Boolean) {
+                        val counted: Boolean, val categoryId: Long, val parentCategoryId: Long?, val categoryName: String) {
 
     companion object {
 
@@ -15,12 +15,16 @@ class TransactionAmount(val currency: String, val money: Long, val incoming: Boo
             val amounts = ArrayList<TransactionAmount>(cursor.count)
             for (position in 0 until cursor.count) {
                 cursor.moveToPosition(position)
+                val parentCategory = column(cursor, Contract.Transaction.CATEGORY_PARENT_ID)
                 amounts.add(TransactionAmount(
                         cursor.getString(column(cursor, Contract.Transaction.WALLET_CURRENCY)),
                         cursor.getLong(column(cursor, Contract.Transaction.MONEY)),
                         cursor.getInt(column(cursor, Contract.Transaction.DIRECTION)) == Contract.Direction.INCOME,
                         Contract.CategoryTag.TRANSFER == cursor.getString(column(cursor, Contract.Transaction.CATEGORY_TAG)),
-                        isCounted(cursor, now)))
+                        isCounted(cursor, now),
+                        cursor.getLong(column(cursor, Contract.Transaction.CATEGORY_ID)),
+                        if (cursor.isNull(parentCategory)) null else cursor.getLong(parentCategory),
+                        cursor.getString(column(cursor, Contract.Transaction.CATEGORY_NAME)).orEmpty()))
             }
             return amounts
         }

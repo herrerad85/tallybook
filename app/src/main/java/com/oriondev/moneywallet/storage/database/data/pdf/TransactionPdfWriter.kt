@@ -41,6 +41,8 @@ class TransactionPdfWriter(context: Context) {
         style = Paint.Style.FILL
         color = Color.LTGRAY
     }
+    private val incomeBarPaint = barPaint(incomePaint.color)
+    private val expenseBarPaint = barPaint(expensePaint.color)
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = Color.GRAY
@@ -49,9 +51,14 @@ class TransactionPdfWriter(context: Context) {
     private var pageCount = 0
 
     fun writeReport(report: PdfReport, file: File) {
-        val headerOverFirstSection = report.summary.isEmpty() && report.sections.isNotEmpty()
-        if (!headerOverFirstSection) {
+        val categories = report.categories
+        val headerOverCategories = report.summary.isEmpty() && categories != null
+        val headerOverFirstSection = report.summary.isEmpty() && categories == null && report.sections.isNotEmpty()
+        if (!headerOverFirstSection && !headerOverCategories) {
             writeSummary(report)
+        }
+        if (categories != null) {
+            writeCategories(categories, if (headerOverCategories) report else null)
         }
         report.sections.forEachIndexed { index, section ->
             val reportOnFirstPage = if (headerOverFirstSection && index == 0) report else null
@@ -158,6 +165,82 @@ class TransactionPdfWriter(context: Context) {
         document.finishPage(page)
     }
 
+    private fun writeCategories(part: CategoryPart, reportOnFirstPage: PdfReport?) {
+        val contentWidth = PAGE_WIDTH - 2 * MARGIN
+        val titleLayout = layout(part.title, titlePaint, contentWidth.toInt(), Layout.Alignment.ALIGN_NORMAL, textDirection)
+        val ranges = ColumnLayout.ranges(PAGE_WIDTH, MARGIN,
+                ColumnLayout.widths(contentWidth, listOf(null, BAR_WIDTH, SHARE_WIDTH, AMOUNT_WIDTH)), rightToLeft)
+        val layouts = part.rows.map { categoryRowLayout(it, ranges) }
+        val heights = part.rows.mapIndexed { index, row -> spacingAbove(row) + layouts[index].height }
+        val firstPage = startPage()
+        var firstRowsTop = if (reportOnFirstPage != null) drawReportHeader(firstPage.canvas, reportOnFirstPage) + TITLE_SPACING else MARGIN
+        drawLayout(firstPage.canvas, titleLayout, MARGIN, firstRowsTop)
+        firstRowsTop += titleLayout.height + TITLE_SPACING
+        val rowsTop = MARGIN + titleLayout.height + TITLE_SPACING
+        val keepWithNext = part.rows.mapIndexed { index, row ->
+            isHeading(row) || row.kind == CategoryRowKind.PARENT && part.rows.getOrNull(index + 1)?.kind == CategoryRowKind.CHILD
+        }
+        val pages = Pagination.wholeRows(heights, keepWithNext, PAGE_HEIGHT - MARGIN - rowsTop,
+                PAGE_HEIGHT - MARGIN - firstRowsTop)
+        for ((index, rows) in pages.withIndex()) {
+            val page = if (index == 0) firstPage else startPage().also {
+                drawLayout(it.canvas, titleLayout, MARGIN, MARGIN)
+            }
+            var top = if (index == 0) firstRowsTop else rowsTop
+            for (row in rows) {
+                top += spacingAbove(part.rows[row])
+                drawCategoryRow(page.canvas, part.rows[row], layouts[row], ranges[1], top)
+                top += layouts[row].height
+            }
+            document.finishPage(page)
+        }
+    }
+
+    private fun categoryRowLayout(row: CategoryRow, ranges: List<ColumnRange>): CategoryRowLayout {
+        val fullWidth = ColumnRange(MARGIN, PAGE_WIDTH - MARGIN)
+        val labelRange = when (row.kind) {
+            CategoryRowKind.CURRENCY, CategoryRowKind.MESSAGE -> fullWidth
+            CategoryRowKind.SECTION -> ColumnRange(minOf(ranges[0].left, ranges[2].left), maxOf(ranges[0].right, ranges[2].right))
+            CategoryRowKind.PARENT -> ranges[0]
+            CategoryRowKind.CHILD -> if (textDirection.isRtl(row.text, 0, row.text.length)) ColumnRange(ranges[0].left, ranges[0].right - CHILD_INDENT)
+                    else ColumnRange(ranges[0].left + CHILD_INDENT, ranges[0].right)
+        }
+        val label = layout(row.text, if (isHeading(row)) headerPaint else bodyPaint, textWidth(labelRange),
+                Layout.Alignment.ALIGN_NORMAL, textDirection)
+        val share = row.share?.let {
+            PlacedLayout(layout(it, bodyPaint, textWidth(ranges[2]), Layout.Alignment.ALIGN_OPPOSITE, textDirection), ranges[2].left)
+        }
+        val amount = row.amount?.let {
+            PlacedLayout(layout(it.text, paintFor(it, true), textWidth(ranges[3]), Layout.Alignment.ALIGN_OPPOSITE, textDirection),
+                    ranges[3].left)
+        }
+        val values = listOfNotNull(share, amount)
+        val height = maxOf(label.height, values.maxOfOrNull { it.layout.height } ?: 0) + 2 * CELL_PADDING
+        return CategoryRowLayout(PlacedLayout(label, labelRange.left), values, height)
+    }
+
+    private fun drawCategoryRow(canvas: Canvas, row: CategoryRow, layout: CategoryRowLayout, barRange: ColumnRange, top: Float) {
+        for (placed in listOf(layout.label) + layout.values) {
+            drawLayout(canvas, placed.layout, placed.left + CELL_PADDING, top + CELL_PADDING)
+        }
+        val amount = row.amount
+        if (row.barFraction > 0f && amount != null) {
+            val length = row.barFraction * (barRange.right - barRange.left - 2 * CELL_PADDING)
+            val left = if (rightToLeft) barRange.right - CELL_PADDING - length else barRange.left + CELL_PADDING
+            val barTop = top + CELL_PADDING + (layout.label.layout.getLineBottom(0) - BAR_HEIGHT) / 2
+            canvas.drawRect(left, barTop, left + length, barTop + BAR_HEIGHT,
+                    if (amount.amountDirection == AmountDirection.INCOME) incomeBarPaint else expenseBarPaint)
+        }
+    }
+
+    private fun isHeading(row: CategoryRow): Boolean {
+        return row.kind == CategoryRowKind.CURRENCY || row.kind == CategoryRowKind.SECTION
+    }
+
+    private fun spacingAbove(row: CategoryRow): Float {
+        return if (isHeading(row)) TITLE_SPACING else 0f
+    }
+
     private fun drawReportHeader(canvas: Canvas, report: PdfReport): Float {
         val contentWidth = (PAGE_WIDTH - 2 * MARGIN).toInt()
         val titleLayout = layout(report.title, titlePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, textDirection)
@@ -261,6 +344,13 @@ class TransactionPdfWriter(context: Context) {
         }
     }
 
+    private fun barPaint(barColor: Int): Paint {
+        return Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = barColor
+        }
+    }
+
     private fun textPaint(size: Float, typeface: Typeface, color: Int): TextPaint {
         return TextPaint(Paint.ANTI_ALIAS_FLAG).also {
             it.textSize = size
@@ -280,6 +370,14 @@ class TransactionPdfWriter(context: Context) {
         private const val CELL_PADDING = 4f
         private const val BORDER_WIDTH = 0.5f
         private const val AMOUNT_WIDTH = 160f
+        private const val BAR_WIDTH = 120f
+        private const val SHARE_WIDTH = 48f
+        private const val BAR_HEIGHT = 7f
+        private const val CHILD_INDENT = 16f
         private val LEFT_OUT_COLOR = Color.rgb(0x75, 0x75, 0x75)
     }
 }
+
+private class PlacedLayout(val layout: StaticLayout, val left: Float)
+
+private class CategoryRowLayout(val label: PlacedLayout, val values: List<PlacedLayout>, val height: Float)
