@@ -95,6 +95,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
     private MaterialEditText mExportColumnsEditText;
     private CheckBox mUniqueWalletCheckbox;
     private CheckBox mPdfSummaryCheckbox;
+    private CheckBox mPdfCategoriesCheckbox;
     private CheckBox mPdfTransactionsCheckbox;
     private View mImportMappingLayout;
     private MaterialEditText mImportWalletEditText;
@@ -245,6 +246,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mExportColumnsEditText = view.findViewById(R.id.export_optional_columns_edit_text);
         mUniqueWalletCheckbox = view.findViewById(R.id.export_unique_wallet_checkbox);
         mPdfSummaryCheckbox = view.findViewById(R.id.export_pdf_summary_checkbox);
+        mPdfCategoriesCheckbox = view.findViewById(R.id.export_pdf_categories_checkbox);
         mPdfTransactionsCheckbox = view.findViewById(R.id.export_pdf_transactions_checkbox);
         mImportMappingLayout = view.findViewById(R.id.import_mapping_layout);
         mImportWalletEditText = view.findViewById(R.id.import_wallet_edit_text);
@@ -268,6 +270,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mExportColumnsEditText.setVisibility(mMode == MODE_EXPORT ? View.VISIBLE : View.GONE);
         mUniqueWalletCheckbox.setVisibility(mMode == MODE_EXPORT ? View.VISIBLE : View.GONE);
         mPdfSummaryCheckbox.setChecked(PreferenceManager.isExportPdfSummaryEnabled());
+        mPdfCategoriesCheckbox.setChecked(PreferenceManager.isExportPdfCategoriesEnabled());
         mPdfTransactionsCheckbox.setChecked(PreferenceManager.isExportPdfTransactionsEnabled());
         // attach listeners to views
         mPdfSummaryCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -275,6 +278,17 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 PreferenceManager.setExportPdfSummaryEnabled(isChecked);
+                if (isChecked) {
+                    mExportFormatEditText.validate();
+                }
+            }
+
+        });
+        mPdfCategoriesCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                PreferenceManager.setExportPdfCategoriesEnabled(isChecked);
                 if (isChecked) {
                     mExportFormatEditText.validate();
                 }
@@ -469,7 +483,8 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
             @Override
             public boolean isValid(@NonNull CharSequence charSequence) {
                 return mDataFormatPicker.getCurrentFormat() != DataFormat.PDF
-                        || mPdfSummaryCheckbox.isChecked() || mPdfTransactionsCheckbox.isChecked();
+                        || mPdfSummaryCheckbox.isChecked() || mPdfCategoriesCheckbox.isChecked()
+                        || mPdfTransactionsCheckbox.isChecked();
             }
 
             @Override
@@ -656,8 +671,8 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         intent.putExtra(ImportExportIntentService.FOLDER, getExportCacheDir());
         intent.putExtra(ImportExportIntentService.UNIQUE_WALLET, mUniqueWalletCheckbox.isChecked());
         intent.putExtra(ImportExportIntentService.OPTIONAL_COLUMNS, mExportColumnsPicker.getCurrentServiceColumns());
-        intent.putExtra(ImportExportIntentService.PDF_PARTS, !mPdfTransactionsCheckbox.isChecked() ? PdfReportParts.SUMMARY
-                : mPdfSummaryCheckbox.isChecked() ? PdfReportParts.SUMMARY_AND_TRANSACTIONS : PdfReportParts.TRANSACTIONS);
+        intent.putExtra(ImportExportIntentService.PDF_PARTS, new PdfReportParts(mPdfSummaryCheckbox.isChecked(),
+                mPdfCategoriesCheckbox.isChecked(), mPdfTransactionsCheckbox.isChecked()));
         String token = UUID.randomUUID().toString();
         mTokens.add(token);
         intent.putExtra(ImportExportIntentService.TOKEN, token);
@@ -936,6 +951,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
 
     private void setPdfPartsVisibility(int visibility) {
         mPdfSummaryCheckbox.setVisibility(visibility);
+        mPdfCategoriesCheckbox.setVisibility(visibility);
         mPdfTransactionsCheckbox.setVisibility(visibility);
     }
 

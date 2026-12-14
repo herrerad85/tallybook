@@ -41,4 +41,33 @@ object Pagination {
         }
         return pages
     }
+
+    fun wholeRows(rowHeights: List<Float>, keepWithNext: List<Boolean>, pageHeight: Float,
+                  firstPageHeight: Float): List<List<Int>> {
+        val pages = ArrayList<List<Int>>()
+        var page = ArrayList<Int>()
+        var used = 0f
+        var pageCapacity = firstPageHeight
+        var start = 0
+        while (start < rowHeights.size) {
+            var end = start
+            while (end < rowHeights.size - 1 && keepWithNext[end]) {
+                end++
+            }
+            val height = (start..end).sumOf { rowHeights[it].toDouble() }.toFloat()
+            if (used + height > pageCapacity && (page.isNotEmpty() || height <= pageHeight)) {
+                pages.add(page)
+                page = ArrayList()
+                used = 0f
+                pageCapacity = pageHeight
+            }
+            page.addAll(start..end)
+            used += height
+            start = end + 1
+        }
+        if (page.isNotEmpty() || pages.isEmpty()) {
+            pages.add(page)
+        }
+        return pages
+    }
 }

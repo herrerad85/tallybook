@@ -58,7 +58,7 @@ class ReportLedger(private val context: Context) {
             return calendar.time
         }
 
-        private fun noon(daysAgo: Int): String {
+        fun noon(daysAgo: Int): String {
             val calendar = Calendar.getInstance()
             calendar.time = dayStart(daysAgo)
             calendar.set(Calendar.HOUR_OF_DAY, 12)
@@ -109,7 +109,7 @@ class ReportLedger(private val context: Context) {
         return ContentUris.parseId(resolver.insert(DataContentProvider.CONTENT_WALLETS, values)!!)
     }
 
-    private fun insertCategory(name: String, type: Contract.CategoryType, showReport: Boolean, parent: Long?): Long {
+    fun insertCategory(name: String, type: Contract.CategoryType, showReport: Boolean, parent: Long?): Long {
         val values = ContentValues()
         values.put(Contract.Category.NAME, name)
         values.put(Contract.Category.ICON, SplitLedger.ICON)
@@ -121,7 +121,7 @@ class ReportLedger(private val context: Context) {
         return ContentUris.parseId(resolver.insert(DataContentProvider.CONTENT_CATEGORIES, values)!!)
     }
 
-    private fun insertTransaction(wallet: Long, category: Long, direction: Int, money: Long, date: String,
+    fun insertTransaction(wallet: Long, category: Long, direction: Int, money: Long, date: String,
                                   description: String, confirmed: Boolean, countInTotal: Boolean): Long {
         val values = ContentValues()
         values.put(Contract.Transaction.MONEY, money)

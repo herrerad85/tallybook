@@ -68,6 +68,7 @@ public class PreferenceManager {
     private static final String BUDGET_SORT_END_DATE = "budget_sort_end_date";
     private static final String BUDGET_PREVIOUS_PERIODS = "budget_previous_periods";
     private static final String EXPORT_PDF_SUMMARY = "export_pdf_summary";
+    private static final String EXPORT_PDF_CATEGORIES = "export_pdf_categories";
     private static final String EXPORT_PDF_TRANSACTIONS = "export_pdf_transactions";
     private static final String AUTO_OPEN_CALCULATOR = "auto_open_calculator";
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
@@ -482,6 +483,14 @@ public class PreferenceManager {
 
     public static void setExportPdfSummaryEnabled(boolean enabled) {
         mPreferences.edit().putBoolean(EXPORT_PDF_SUMMARY, enabled).apply();
+    }
+
+    public static boolean isExportPdfCategoriesEnabled() {
+        return mPreferences.getBoolean(EXPORT_PDF_CATEGORIES, true);
+    }
+
+    public static void setExportPdfCategoriesEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(EXPORT_PDF_CATEGORIES, enabled).apply();
     }
 
     public static boolean isExportPdfTransactionsEnabled() {

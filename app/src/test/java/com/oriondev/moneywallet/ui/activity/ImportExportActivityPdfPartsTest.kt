@@ -175,6 +175,7 @@ class ImportExportActivityPdfPartsTest {
     @Test
     fun aPdfExportWithNeitherPartCheckedIsRefused() {
         val activity = readyExport()
+        categories(activity).performClick()
         summary(activity).performClick()
         transactions(activity).performClick()
 
@@ -186,6 +187,7 @@ class ImportExportActivityPdfPartsTest {
     @Test
     fun tickingEitherPartAfterARefusedExportClearsTheError() {
         val activity = readyExport()
+        categories(activity).performClick()
         summary(activity).performClick()
         transactions(activity).performClick()
         tapExport(activity)
@@ -218,24 +220,26 @@ class ImportExportActivityPdfPartsTest {
     @Test
     fun theCheckedPartsTravelWithTheExport() {
         val activity = readyExport()
+        categories(activity).performClick()
         tapExport(activity)
-        assertEquals(PdfReportParts.SUMMARY_AND_TRANSACTIONS, nextExport()!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
+        assertEquals(PdfReportParts(true, false, true), nextExport()!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
 
         summary(activity).performClick()
         tapExport(activity)
-        assertEquals(PdfReportParts.TRANSACTIONS, nextExport()!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
+        assertEquals(PdfReportParts(false, false, true), nextExport()!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
 
         summary(activity).performClick()
         transactions(activity).performClick()
         tapExport(activity)
         val export = nextExport()
         assertNotNull(export)
-        assertEquals(PdfReportParts.SUMMARY, export!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
+        assertEquals(PdfReportParts(true, false, false), export!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
     }
 
     @Test
     fun aCsvExportIgnoresTheTwoCheckboxes() {
         val activity = readyExport()
+        categories(activity).performClick()
         summary(activity).performClick()
         transactions(activity).performClick()
         pickFormat(activity, DataFormat.CSV)
@@ -243,5 +247,92 @@ class ImportExportActivityPdfPartsTest {
         tapExport(activity)
 
         assertNotNull(nextExport())
+    }
+
+    private fun categories(activity: ImportExportActivity): CheckBox {
+        return activity.findViewById(R.id.export_pdf_categories_checkbox)
+    }
+
+    private fun shownBoxes(activity: ImportExportActivity): List<Boolean> {
+        return listOf(summary(activity), categories(activity), transactions(activity)).map { it.visibility == View.VISIBLE }
+    }
+
+    private fun checkedBoxes(activity: ImportExportActivity): List<Boolean> {
+        return listOf(summary(activity), categories(activity), transactions(activity)).map { it.isChecked }
+    }
+
+    @Test
+    fun theThreeCheckboxesShowOnlyForAPdfExport() {
+        val activity = launch(ImportExportActivity.MODE_EXPORT).get()
+        assertEquals(listOf(false, false, false), shownBoxes(activity))
+
+        pickFormat(activity, DataFormat.PDF)
+        assertEquals(listOf(true, true, true), shownBoxes(activity))
+        pickFormat(activity, DataFormat.CSV)
+        assertEquals(listOf(false, false, false), shownBoxes(activity))
+        pickFormat(activity, DataFormat.XLS)
+        assertEquals(listOf(false, false, false), shownBoxes(activity))
+
+        val importer = launch(ImportExportActivity.MODE_IMPORT).get()
+        pickFormat(importer, DataFormat.PDF)
+        assertEquals(listOf(false, false, false), shownBoxes(importer))
+    }
+
+    @Test
+    fun allThreeAreCheckedTheFirstTimeAndTheLastChoiceOfEachIsRestoredOnAFreshLaunch() {
+        val first = launch(ImportExportActivity.MODE_EXPORT)
+        assertEquals(listOf(true, true, true), checkedBoxes(first.get()))
+        categories(first.get()).performClick()
+        first.pause().stop().destroy()
+
+        val second = launch(ImportExportActivity.MODE_EXPORT)
+        assertEquals(listOf(true, false, true), checkedBoxes(second.get()))
+        categories(second.get()).performClick()
+        summary(second.get()).performClick()
+        second.pause().stop().destroy()
+
+        val third = launch(ImportExportActivity.MODE_EXPORT).get()
+        assertEquals(listOf(false, true, true), checkedBoxes(third))
+    }
+
+    @Test
+    fun aPdfExportWithNoneOfTheThreeCheckedIsRefused() {
+        val activity = readyExport()
+        summary(activity).performClick()
+        categories(activity).performClick()
+        transactions(activity).performClick()
+
+        tapExport(activity)
+
+        assertNull(nextExport())
+        assertTrue(formatFieldShowsAnError(activity))
+    }
+
+    @Test
+    fun tickingCategoriesAfterARefusedExportClearsTheError() {
+        val activity = readyExport()
+        summary(activity).performClick()
+        categories(activity).performClick()
+        transactions(activity).performClick()
+        tapExport(activity)
+        assertTrue(formatFieldShowsAnError(activity))
+
+        categories(activity).performClick()
+
+        assertFalse(formatFieldShowsAnError(activity))
+    }
+
+    @Test
+    fun theCheckedPartsOfAllThreeTravelWithTheExport() {
+        val activity = readyExport()
+        tapExport(activity)
+        assertEquals(PdfReportParts(true, true, true), nextExport()!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
+
+        summary(activity).performClick()
+        transactions(activity).performClick()
+        tapExport(activity)
+        val export = nextExport()
+        assertNotNull(export)
+        assertEquals(PdfReportParts(false, true, false), export!!.getSerializableExtra(ImportExportIntentService.PDF_PARTS))
     }
 }

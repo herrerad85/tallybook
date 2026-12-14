@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created by andrea on 22/12/18.
@@ -78,8 +79,10 @@ public class PDFDataExporter extends AbstractDataExporter {
 
     PdfReport planReport() {
         List<WalletBalance> balances = WalletBalanceQuery.read(getContext().getContentResolver(), mWallets, mStartDate, mEndDate);
+        Map<Long, String> parentNames = mParts.getCategories()
+                ? TopCategoryNameQuery.read(getContext().getContentResolver()) : Collections.<Long, String>emptyMap();
         return new ReportPlanner(getContext(), mMoneyFormatter).plan(mParts, getTitle(mWallets.toArray(new Wallet[0])),
-                mStartDate, mEndDate, new Date(), mSections, balances);
+                mStartDate, mEndDate, new Date(), mSections, balances, parentNames);
     }
 
     private String getTitle(Wallet... wallets) {
