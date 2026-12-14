@@ -27,6 +27,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.broadcast.LocalAction;
@@ -38,6 +39,7 @@ import com.oriondev.moneywallet.picker.ImportExportFormatPicker;
 import com.oriondev.moneywallet.picker.WalletPicker;
 import com.oriondev.moneywallet.service.ImportExportIntentService;
 import com.oriondev.moneywallet.storage.database.data.csv.CsvImportMapping;
+import com.oriondev.moneywallet.storage.database.data.pdf.PdfReportParts;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity;
 import com.oriondev.moneywallet.ui.fragment.dialog.GenericProgressDialog;
@@ -92,6 +94,8 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
     private MaterialEditText mExportFolderEditText;
     private MaterialEditText mExportColumnsEditText;
     private CheckBox mUniqueWalletCheckbox;
+    private CheckBox mPdfSummaryCheckbox;
+    private CheckBox mPdfTransactionsCheckbox;
     private View mImportMappingLayout;
     private MaterialEditText mImportWalletEditText;
     private MaterialEditText mDateColumnEditText;
@@ -240,6 +244,8 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mExportFolderEditText = view.findViewById(R.id.export_folder_edit_text);
         mExportColumnsEditText = view.findViewById(R.id.export_optional_columns_edit_text);
         mUniqueWalletCheckbox = view.findViewById(R.id.export_unique_wallet_checkbox);
+        mPdfSummaryCheckbox = view.findViewById(R.id.export_pdf_summary_checkbox);
+        mPdfTransactionsCheckbox = view.findViewById(R.id.export_pdf_transactions_checkbox);
         mImportMappingLayout = view.findViewById(R.id.import_mapping_layout);
         mImportWalletEditText = view.findViewById(R.id.import_wallet_edit_text);
         mDateColumnEditText = view.findViewById(R.id.import_date_column_edit_text);
@@ -261,7 +267,31 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mExportFolderEditText.setVisibility(mMode == MODE_EXPORT ? View.VISIBLE : View.GONE);
         mExportColumnsEditText.setVisibility(mMode == MODE_EXPORT ? View.VISIBLE : View.GONE);
         mUniqueWalletCheckbox.setVisibility(mMode == MODE_EXPORT ? View.VISIBLE : View.GONE);
+        mPdfSummaryCheckbox.setChecked(PreferenceManager.isExportPdfSummaryEnabled());
+        mPdfTransactionsCheckbox.setChecked(PreferenceManager.isExportPdfTransactionsEnabled());
         // attach listeners to views
+        mPdfSummaryCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                PreferenceManager.setExportPdfSummaryEnabled(isChecked);
+                if (isChecked) {
+                    mExportFormatEditText.validate();
+                }
+            }
+
+        });
+        mPdfTransactionsCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                PreferenceManager.setExportPdfTransactionsEnabled(isChecked);
+                if (isChecked) {
+                    mExportFormatEditText.validate();
+                }
+            }
+
+        });
         mImportFormatEditText.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -420,6 +450,26 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
             @Override
             public boolean isValid(@NonNull CharSequence charSequence) {
                 return mDataFormatPicker.isSelected();
+            }
+
+            @Override
+            public boolean autoValidate() {
+                return false;
+            }
+
+        });
+        mExportFormatEditText.addValidator(new Validator() {
+
+            @NonNull
+            @Override
+            public String getErrorMessage() {
+                return getString(R.string.error_input_missing_export_parts);
+            }
+
+            @Override
+            public boolean isValid(@NonNull CharSequence charSequence) {
+                return mDataFormatPicker.getCurrentFormat() != DataFormat.PDF
+                        || mPdfSummaryCheckbox.isChecked() || mPdfTransactionsCheckbox.isChecked();
             }
 
             @Override
@@ -606,6 +656,8 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         intent.putExtra(ImportExportIntentService.FOLDER, getExportCacheDir());
         intent.putExtra(ImportExportIntentService.UNIQUE_WALLET, mUniqueWalletCheckbox.isChecked());
         intent.putExtra(ImportExportIntentService.OPTIONAL_COLUMNS, mExportColumnsPicker.getCurrentServiceColumns());
+        intent.putExtra(ImportExportIntentService.PDF_PARTS, !mPdfTransactionsCheckbox.isChecked() ? PdfReportParts.SUMMARY
+                : mPdfSummaryCheckbox.isChecked() ? PdfReportParts.SUMMARY_AND_TRANSACTIONS : PdfReportParts.TRANSACTIONS);
         String token = UUID.randomUUID().toString();
         mTokens.add(token);
         intent.putExtra(ImportExportIntentService.TOKEN, token);
@@ -850,6 +902,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
                     if (mMode == MODE_EXPORT) {
                         mExportColumnsEditText.setVisibility(View.VISIBLE);
                         mExportCsvNoTransfersTextView.setVisibility(View.VISIBLE);
+                        setPdfPartsVisibility(View.GONE);
                     }
                     break;
                 case XLS:
@@ -858,6 +911,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
                     if (mMode == MODE_EXPORT) {
                         mExportColumnsEditText.setVisibility(View.VISIBLE);
                         mExportCsvNoTransfersTextView.setVisibility(View.GONE);
+                        setPdfPartsVisibility(View.GONE);
                     }
                     break;
                 case PDF:
@@ -866,6 +920,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
                     if (mMode == MODE_EXPORT) {
                         mExportColumnsEditText.setVisibility(View.VISIBLE);
                         mExportCsvNoTransfersTextView.setVisibility(View.GONE);
+                        setPdfPartsVisibility(View.VISIBLE);
                     }
                     break;
             }
@@ -874,8 +929,14 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
             mExportFormatEditText.setText(null);
             mExportColumnsEditText.setVisibility(View.GONE);
             mExportCsvNoTransfersTextView.setVisibility(View.GONE);
+            setPdfPartsVisibility(View.GONE);
         }
         onFormatOrWalletChanged();
+    }
+
+    private void setPdfPartsVisibility(int visibility) {
+        mPdfSummaryCheckbox.setVisibility(visibility);
+        mPdfTransactionsCheckbox.setVisibility(visibility);
     }
 
     @Override

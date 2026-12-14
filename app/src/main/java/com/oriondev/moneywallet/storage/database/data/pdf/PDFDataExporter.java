@@ -7,11 +7,14 @@ import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.model.Wallet;
 import com.oriondev.moneywallet.storage.database.data.AbstractDataExporter;
 import com.oriondev.moneywallet.storage.database.data.Constants;
+import com.oriondev.moneywallet.utils.DateUtils;
 import com.oriondev.moneywallet.utils.MoneyFormatter;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -22,15 +25,21 @@ public class PDFDataExporter extends AbstractDataExporter {
     private static final String PEOPLE_SEPARATOR = ", ";
 
     private final File mOutputFile;
-    private final TransactionPdfWriter mWriter;
     private final MoneyFormatter mMoneyFormatter;
+    private final Date mStartDate;
+    private final Date mEndDate;
+    private final PdfReportParts mParts;
+    private final List<WalletSection> mSections = new ArrayList<>();
+    private final List<Wallet> mWallets = new ArrayList<>();
 
-    public PDFDataExporter(Context context, File folder) throws IOException {
+    public PDFDataExporter(Context context, File folder, Date startDate, Date endDate, PdfReportParts parts) throws IOException {
         super(context, folder);
         mOutputFile = new File(folder, getDefaultFileName(".pdf"));
         mMoneyFormatter = MoneyFormatter.getInstance();
         mMoneyFormatter.setHideAmountsEnabled(false);
-        mWriter = new TransactionPdfWriter(context);
+        mStartDate = startDate;
+        mEndDate = endDate;
+        mParts = parts;
     }
 
     @Override
@@ -54,13 +63,23 @@ public class PDFDataExporter extends AbstractDataExporter {
 
     @Override
     public void exportData(Cursor cursor, String[] columns, Wallet... wallets) throws IOException {
-        mWriter.writeTable(getTitle(wallets), readTable(cursor, columns));
+        mSections.add(new WalletSection(getTitle(wallets), readTable(cursor, columns),
+                TransactionAmount.readAll(cursor, DateUtils.getSQLDateTimeString(new Date()))));
+        if (wallets != null) {
+            Collections.addAll(mWallets, wallets);
+        }
     }
 
     TransactionTable readTable(Cursor cursor, String[] columns) {
         return TransactionTable.read(cursor, columns,
                 (row, column) -> getColumnValue(row, column, mMoneyFormatter, PEOPLE_SEPARATOR),
                 this::getColumnHeader);
+    }
+
+    PdfReport planReport() {
+        List<WalletBalance> balances = WalletBalanceQuery.read(getContext().getContentResolver(), mWallets, mStartDate, mEndDate);
+        return new ReportPlanner(getContext(), mMoneyFormatter).plan(mParts, getTitle(mWallets.toArray(new Wallet[0])),
+                mStartDate, mEndDate, new Date(), mSections, balances);
     }
 
     private String getTitle(Wallet... wallets) {
@@ -80,7 +99,7 @@ public class PDFDataExporter extends AbstractDataExporter {
 
     @Override
     public void close() throws IOException {
-        mWriter.writeAndClose(mOutputFile);
+        new TransactionPdfWriter(getContext()).writeReport(planReport(), mOutputFile);
     }
 
     @Override

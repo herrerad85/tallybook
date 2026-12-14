@@ -186,6 +186,12 @@
     <string name="hint_export_optional_columns">"Optional columns"</string>
     <string name="hint_export_unique_wallet">"Join transactions from different wallets"</string>
     <string name="hint_export_csv_no_transfers">"The two sides of a transfer are left out of a CSV file, because nothing in it marks which two rows were one transfer. A transfer fee is still written, and the other formats include transfers in full."</string>
+    <string name="hint_export_period_range">"%1$s to %2$s"</string>
+    <string name="hint_export_period_up_to">"Up to %1$s"</string>
+    <string name="hint_export_generated_on">"Generated on %1$s"</string>
+    <string name="hint_export_balance_start">"Balance at the start"</string>
+    <string name="hint_export_balance_end">"Balance at the end"</string>
+    <string name="hint_export_gray_amounts">"Amounts in gray are left out of the totals"</string>
     <string name="csv_import_mapping_intro">"This file was not written by Tallybook. Pick the column that holds each field."</string>
     <string name="csv_import_date_column">"Date column"</string>
     <string name="csv_import_amount_column">"Amount column"</string>
@@ -400,6 +406,7 @@
     <string name="error_input_missing_format">"Select a file format"</string>
     <string name="error_input_missing_input_file">"Select an input file"</string>
     <string name="error_input_missing_output_folder">"Select an output folder"</string>
+    <string name="error_input_missing_export_parts">"Check Summary, Transactions or both"</string>
 
     <string name="system_category_transfer">Transfer</string>
     <string name="system_category_transfer_tax">Transfer tax</string>

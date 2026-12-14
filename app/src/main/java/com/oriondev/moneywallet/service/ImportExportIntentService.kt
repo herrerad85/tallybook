@@ -21,6 +21,7 @@ import com.oriondev.moneywallet.storage.database.data.csv.CSVDataExporter
 import com.oriondev.moneywallet.storage.database.data.csv.CSVDataImporter
 import com.oriondev.moneywallet.storage.database.data.csv.CsvImportMapping
 import com.oriondev.moneywallet.storage.database.data.pdf.PDFDataExporter
+import com.oriondev.moneywallet.storage.database.data.pdf.PdfReportParts
 import com.oriondev.moneywallet.storage.database.data.xls.XLSDataExporter
 import com.oriondev.moneywallet.utils.DateUtils
 
@@ -44,6 +45,7 @@ class ImportExportIntentService : IntentService {
         const val FILE = "ImportExportIntentService::Arguments::File"
         const val UNIQUE_WALLET = "ImportExportIntentService::Arguments::UniqueWallet"
         const val OPTIONAL_COLUMNS = "ImportExportIntentService::Arguments::OptionalColumns"
+        const val PDF_PARTS = "ImportExportIntentService::Arguments::PdfParts"
         const val MAPPING = "ImportExportIntentService::Arguments::Mapping"
         const val SKIPPED_ROWS = "ImportExportIntentService::Arguments::SkippedRows"
         const val TOKEN = "ImportExportIntentService::Arguments::Token"
@@ -67,9 +69,11 @@ class ImportExportIntentService : IntentService {
         internal fun exportTransactions(context: Context, dataFormat: DataFormat,
                                folder: File, startDate: Date?,
                                endDate: Date?, wallets: Array<Wallet?>?,
-                               uniqueWallet: Boolean, optionalColumns: Array<String>?): AbstractDataExporter {
+                               uniqueWallet: Boolean, optionalColumns: Array<String>?,
+                               pdfParts: PdfReportParts = PdfReportParts.SUMMARY_AND_TRANSACTIONS): AbstractDataExporter {
+            val fixedEndDate = getFixedEndDate(endDate)
             // initialize the correct data exporter
-            val dataExporter = getDataExporter(context, dataFormat, folder)
+            val dataExporter = getDataExporter(context, dataFormat, folder, startDate, fixedEndDate, pdfParts)
             val contentResolver: ContentResolver = context.contentResolver
             val uri: Uri = DataContentProvider.CONTENT_CATEGORY_LINES
             // initialize the selection builder with common variables
@@ -77,7 +81,7 @@ class ImportExportIntentService : IntentService {
             val selectionArguments: ArrayList<String> = ArrayList()
             // append rule to limit to the end date or to the current date
             selectionBuilder.append("DATE (" + Contract.Transaction.DATE + ") <= DATE(?)")
-            selectionArguments.add(DateUtils.getSQLDateString(getFixedEndDate(endDate)))
+            selectionArguments.add(DateUtils.getSQLDateString(fixedEndDate))
             // if provided, apply a rule to the start date
             if (startDate != null) {
                 selectionBuilder.append(" AND DATE (" + Contract.Transaction.DATE + ") >= DATE(?)")
@@ -140,7 +144,8 @@ class ImportExportIntentService : IntentService {
         }
 
         @Throws(IOException::class)
-        private fun getDataExporter(context: Context, dataFormat: DataFormat, folder: File): AbstractDataExporter {
+        private fun getDataExporter(context: Context, dataFormat: DataFormat, folder: File, startDate: Date?,
+                                    fixedEndDate: Date, pdfParts: PdfReportParts): AbstractDataExporter {
             when (dataFormat) {
                 DataFormat.CSV -> {
                     return CSVDataExporter(context, folder)
@@ -149,7 +154,7 @@ class ImportExportIntentService : IntentService {
                     return XLSDataExporter(context, folder)
                 }
                 DataFormat.PDF -> {
-                    return PDFDataExporter(context, folder)
+                    return PDFDataExporter(context, folder, startDate, fixedEndDate, pdfParts)
                 }
                 else -> {
                     throw RuntimeException("DataFormat not supported")
@@ -230,6 +235,7 @@ class ImportExportIntentService : IntentService {
             val folder = intent.getSerializableExtra(FOLDER) as File?
             val uniqueWallet = intent.getBooleanExtra(UNIQUE_WALLET, false)
             val optionalColumns: Array<String>? = intent.getStringArrayExtra(OPTIONAL_COLUMNS)
+            val pdfParts = intent.getSerializableExtra(PDF_PARTS) as PdfReportParts? ?: PdfReportParts.SUMMARY_AND_TRANSACTIONS
             // check necessary parameters
             if (dataFormat == null) {
                 throw IllegalArgumentException("parameter is null [FORMAT]")
@@ -240,7 +246,7 @@ class ImportExportIntentService : IntentService {
             if (folder == null || !folder.isDirectory()) {
                 throw IllegalArgumentException("parameter is null or not a directory [FOLDER]")
             }
-            val dataExporter = exportTransactions(this, dataFormat, folder, startDate, endDate, wallets, uniqueWallet, optionalColumns)
+            val dataExporter = exportTransactions(this, dataFormat, folder, startDate, endDate, wallets, uniqueWallet, optionalColumns, pdfParts)
             // if no exception has been thrown so far, we can ask the exporter
             // for the output file: we can pass the uri of this file inside the intent
             // Uri resultUri = Uri.fromFile(dataExporter.getOutputFile());

@@ -67,6 +67,8 @@ public class PreferenceManager {
     private static final String DEBT_FINISHED_ONLY = "debt_finished_only";
     private static final String BUDGET_SORT_END_DATE = "budget_sort_end_date";
     private static final String BUDGET_PREVIOUS_PERIODS = "budget_previous_periods";
+    private static final String EXPORT_PDF_SUMMARY = "export_pdf_summary";
+    private static final String EXPORT_PDF_TRANSACTIONS = "export_pdf_transactions";
     private static final String AUTO_OPEN_CALCULATOR = "auto_open_calculator";
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
     private static final String DATE_FORMAT = "date_format";
@@ -472,6 +474,22 @@ public class PreferenceManager {
 
     public static void setBudgetPreviousPeriodsEnabled(boolean enabled) {
         mPreferences.edit().putBoolean(BUDGET_PREVIOUS_PERIODS, enabled).apply();
+    }
+
+    public static boolean isExportPdfSummaryEnabled() {
+        return mPreferences.getBoolean(EXPORT_PDF_SUMMARY, true);
+    }
+
+    public static void setExportPdfSummaryEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(EXPORT_PDF_SUMMARY, enabled).apply();
+    }
+
+    public static boolean isExportPdfTransactionsEnabled() {
+        return mPreferences.getBoolean(EXPORT_PDF_TRANSACTIONS, true);
+    }
+
+    public static void setExportPdfTransactionsEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(EXPORT_PDF_TRANSACTIONS, enabled).apply();
     }
 
     public static int getCurrentDateFormatIndex() {
