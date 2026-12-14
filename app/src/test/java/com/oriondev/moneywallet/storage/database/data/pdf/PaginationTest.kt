@@ -69,14 +69,52 @@ class PaginationTest {
     }
 
     @Test
+    fun aShorterFirstPageHoldsFewerRowsAndLaterPagesUseTheFullHeight() {
+        val rows = List(20) { listOf(10f) }
+
+        val pages = Pagination.paginate(20f, rows, 0f, 100f, 60f)
+
+        assertEquals(listOf((0..3).toList(), (4..11).toList(), (12..19).toList()), rowsOnEachPage(pages))
+    }
+
+    @Test
+    fun aRowThatFitsAFullPageButNotTheFirstPageMovesWholeToTheSecondPage() {
+        val rows = listOf(listOf(30f, 60f), listOf(10f))
+
+        val pages = Pagination.paginate(10f, rows, 0f, 100f, 50f)
+
+        assertEquals(listOf(emptyList(), listOf(0, 1)), rowsOnEachPage(pages))
+        assertEquals(listOf(0f to 60f), partsOf(pages, 0))
+    }
+
+    @Test
+    fun aRowTallerThanAFullPageStartsSplittingOnTheShorterFirstPage() {
+        val rows = listOf(listOf(30f, 60f, 90f, 120f, 150f), listOf(10f))
+
+        val pages = Pagination.paginate(10f, rows, 0f, 100f, 50f)
+
+        assertEquals(listOf(listOf(0), listOf(0), listOf(0, 1)), rowsOnEachPage(pages))
+        assertEquals(listOf(0f to 30f, 30f to 120f, 120f to 150f), partsOf(pages, 0))
+    }
+
+    @Test
     fun everyRowIsPlacedOnceAndWholeAcrossPageBoundaries() {
+        assertEveryRowIsPlacedOnceAndWhole(200f)
+    }
+
+    @Test
+    fun everyRowIsPlacedOnceAndWholeWhenTheFirstPageIsShorter() {
+        assertEveryRowIsPlacedOnceAndWhole(80f)
+    }
+
+    private fun assertEveryRowIsPlacedOnceAndWhole(firstPageHeight: Float) {
         val lineHeight = 12f
         val rows = List(300) { index -> List(1 + (index * 7) % 23) { line -> (line + 1) * lineHeight } }
         val headerHeight = 24f
         val padding = 8f
         val pageHeight = 200f
 
-        val pages = Pagination.paginate(headerHeight, rows, padding, pageHeight)
+        val pages = Pagination.paginate(headerHeight, rows, padding, pageHeight, firstPageHeight)
 
         val placed = pages.flatten()
         assertEquals(rows.indices.toList(), placed.map { it.row }.distinct())
@@ -92,9 +130,10 @@ class PaginationTest {
                 assertEquals(1, parts.size)
             }
         }
-        for (page in pages) {
+        pages.forEachIndexed { index, page ->
+            val height = if (index == 0) firstPageHeight else pageHeight
             val used = page.sumOf { (it.bottom - it.top + padding).toDouble() }
-            assertTrue(used.toString(), used <= pageHeight - headerHeight)
+            assertTrue(used.toString(), used <= height - headerHeight)
         }
     }
 }

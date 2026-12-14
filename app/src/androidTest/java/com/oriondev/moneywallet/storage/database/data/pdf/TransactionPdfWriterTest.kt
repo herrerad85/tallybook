@@ -56,7 +56,7 @@ class TransactionPdfWriterTest {
                 R.string.hint_description, R.string.hint_note).map { context.getString(it) }
         val file = File(context.cacheDir, "transaction_table.pdf")
         val writer = TransactionPdfWriter(context)
-        writer.writeTable(context.getString(R.string.hint_unknown), buildTable(headers))
+        writer.writeTable(context.getString(R.string.hint_unknown), buildTable(headers), List(rowCount) { true })
         writer.writeAndClose(file)
 
         val pages = ArrayList<String>()

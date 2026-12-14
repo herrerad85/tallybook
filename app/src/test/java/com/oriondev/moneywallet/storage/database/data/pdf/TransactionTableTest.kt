@@ -21,6 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+import java.util.Date
+
 @RunWith(RobolectricTestRunner::class)
 class TransactionTableTest {
 
@@ -34,7 +36,7 @@ class TransactionTableTest {
     }
 
     private fun readLedger(): Pair<Array<String>, TransactionTable> {
-        val exporter = PDFDataExporter(mContext, mContext.cacheDir)
+        val exporter = PDFDataExporter(mContext, mContext.cacheDir, null, Date(), PdfReportParts.SUMMARY_AND_TRANSACTIONS)
         val columns = exporter.getColumns(true, null)
         mContext.contentResolver.query(DataContentProvider.CONTENT_CATEGORY_LINES, null, null, null,
                 Contract.Transaction.DATE + " DESC")!!.use { cursor ->
@@ -64,7 +66,7 @@ class TransactionTableTest {
         val cursor = MatrixCursor(arrayOf(Contract.Transaction.DATE))
         cursor.addRow(arrayOf<Any>("15 January"))
 
-        val table = PDFDataExporter(mContext, mContext.cacheDir).readTable(cursor, arrayOf(Constants.COLUMN_DATETIME))
+        val table = PDFDataExporter(mContext, mContext.cacheDir, null, Date(), PdfReportParts.SUMMARY_AND_TRANSACTIONS).readTable(cursor, arrayOf(Constants.COLUMN_DATETIME))
 
         assertEquals("15 January", table.rows.single().single().text)
     }
