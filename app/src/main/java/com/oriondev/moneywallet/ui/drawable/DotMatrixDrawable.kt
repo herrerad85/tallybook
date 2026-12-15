@@ -144,15 +144,16 @@ class DotMatrixDrawable : Drawable {
                 "?", ".###. #...# ....# ...#. ..#.. ..... ..#..")
 
         /**
-         * @return the drawable for this icon resource, or null when it has no grid.
+         * @return the drawable for this icon resource, on a tile tinted by the given disc color
+         * when there is one, or null when it has no grid.
          */
         @JvmStatic
-        fun forResource(context: Context?, resourceName: String?): DotMatrixDrawable? {
+        fun forResource(context: Context?, resourceName: String?, discColor: Int?): DotMatrixDrawable? {
             if (resourceName == null || !resourceName.startsWith(RESOURCE_PREFIX)) {
                 return null
             }
             val grid: Array<String?>? = getGrids(context)[resourceName.substring(RESOURCE_PREFIX.length)]
-            return if (grid != null) DotMatrixDrawable(grid) else null
+            return if (grid != null) DotMatrixDrawable(grid, discColor) else null
         }
 
         /**
@@ -308,8 +309,6 @@ class DotMatrixDrawable : Drawable {
     private val mInkPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val mDiscColor: Int?
     private var mAlpha = 255
-
-    private constructor(grid: Array<String?>) : this(grid, null)
 
     private constructor(grid: Array<String?>, discColor: Int?) : super() {
         mGrid = grid

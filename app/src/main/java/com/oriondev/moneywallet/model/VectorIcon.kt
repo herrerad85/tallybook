@@ -20,17 +20,22 @@
 package com.oriondev.moneywallet.model
 
 import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.Drawable
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.toColorInt
 import android.widget.ImageView
 
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.drawable.DotMatrixDrawable
+import com.oriondev.moneywallet.utils.IconRecolor
+import com.oriondev.moneywallet.utils.Utils
 
 import org.json.JSONException
 import org.json.JSONObject
@@ -41,14 +46,23 @@ import org.json.JSONObject
 class VectorIcon : Icon {
 
     private val mResourceName: String?
+    private val mColor: String?
 
     @Throws(JSONException::class)
     constructor(jsonObject: JSONObject?) {
         mResourceName = jsonObject!!.getString(RESOURCE)
+        val color = jsonObject.optString(COLOR)
+        mColor = if (color.isEmpty()) null else color
+    }
+
+    constructor(icon: VectorIcon, color: String?) {
+        mResourceName = icon.mResourceName
+        mColor = color
     }
 
     protected constructor(source: Parcel) {
         mResourceName = source.readString()
+        mColor = source.readString()
     }
 
     override fun getType(): Type {
@@ -58,6 +72,9 @@ class VectorIcon : Icon {
     @Throws(JSONException::class)
     override fun writeJSON(jsonObject: JSONObject) {
         jsonObject.put(RESOURCE, mResourceName)
+        if (mColor != null) {
+            jsonObject.put(COLOR, mColor)
+        }
     }
 
     override fun getDrawable(context: Context?): Drawable? {
@@ -67,7 +84,14 @@ class VectorIcon : Icon {
         }
         val drawableId = getDrawableId(context, mResourceName)
         if (drawableId > 0) {
-            return ContextCompat.getDrawable(context!!, drawableId)
+            val drawable = ContextCompat.getDrawable(context!!, drawableId)
+            val colorFilter = getColorFilter(context)
+            if (drawable != null && colorFilter != null) {
+                val recolored = drawable.mutate()
+                recolored.colorFilter = colorFilter
+                return recolored
+            }
+            return drawable
         }
         return null
     }
@@ -79,6 +103,12 @@ class VectorIcon : Icon {
             Glide.with(imageView).clear(imageView)
             imageView.setImageDrawable(dotMatrix)
             return true
+        }
+        if (mColor != null) {
+            Glide.with(imageView).clear(imageView)
+            val drawable = getDrawable(imageView.context)
+            imageView.setImageDrawable(drawable)
+            return drawable != null
         }
         val resourceId = getResource(imageView.context)
         if (resourceId > 0) {
@@ -93,7 +123,20 @@ class VectorIcon : Icon {
     }
 
     private fun getDotMatrix(context: Context?): Drawable? {
-        return if (PreferenceManager.isDotMatrixIconsEnabled()) DotMatrixDrawable.forResource(context, mResourceName) else null
+        return if (PreferenceManager.isDotMatrixIconsEnabled()) DotMatrixDrawable.forResource(context, mResourceName, getColorInt()) else null
+    }
+
+    private fun getColorFilter(context: Context): ColorMatrixColorFilter? {
+        val color = getColorInt() ?: return null
+        val discColor = IconRecolor.getDiscColor(context, mResourceName)
+        if (discColor == 0) {
+            return null
+        }
+        return ColorMatrixColorFilter(ColorMatrix(IconRecolor.matrix(discColor, color, Utils.getBestColor(color))))
+    }
+
+    private fun getColorInt(): Int? {
+        return mColor?.toColorInt()
     }
 
     @DrawableRes
@@ -105,13 +148,19 @@ class VectorIcon : Icon {
         return mResourceName
     }
 
+    fun getColor(): String? {
+        return mColor
+    }
+
     override fun writeToParcel(dest: Parcel, flags: Int) {
         dest.writeString(mResourceName)
+        dest.writeString(mColor)
     }
 
     companion object {
 
         private const val RESOURCE = "resource"
+        private const val COLOR = "color"
 
         @JvmField
         val CREATOR: Parcelable.Creator<VectorIcon> = object : Parcelable.Creator<VectorIcon> {
