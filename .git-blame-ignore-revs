@@ -750,3 +750,121 @@ b94ea65cf3428ae112aa61f14f7d06d7f5f5aeb1
 c721d2ab39deb561d44460cf302fe4672d5ceea8
 # Convert OverviewSinglePanelFragment to Kotlin
 0aac4311a76e9feb066dee160346bc60c0be321e
+# Convert LandscapePhonePanelTest to Kotlin
+996071e2c200b1c6160cfd437f7cabaedc6af9d7
+# Convert MultiPanelRotationTest to Kotlin
+09983269662ead8fea6cfaa2ef5bd5ab283dc45f
+# Convert MultiPanelSelectionTest to Kotlin
+6e9e339dbd3c8d6b4e7e6e8f82b913b637168fdb
+# Convert PanelCardBelowToolbarTest to Kotlin
+54362ea77be2b5997004d3494252f79cb0e8e47a
+# Convert PrimaryToolbarHeightTest to Kotlin
+89bdd10be4810e210fcd0ee7a42cc932f2c8a6f3
+# Convert SplitSelectionModeTest to Kotlin
+e235bd2352349710bb9ed7ea550b6be9bda1537e
+# Convert TransactionSelectionModeTest to Kotlin
+d2ecb7ccf0e66687d3dbef15e89d971922fc9b5c
+# Convert ColorChooserDialogTest to Kotlin
+3fcb0eb60a6ce3c1e16dde3750a5599d1ec19d87
+# Convert ColorChooserPreviewTest to Kotlin
+8c4416576228b81cdd1e4d0043b9f47c7bf51483
+# Convert PickerDialogNameOrderTest to Kotlin
+4d78d813ed4da906356027ffa35d35afa122accb
+# Convert RecurrencePickerDigitsTest to Kotlin
+a03127fdf9c450aaa6d6ea2d55dfdf22393f6461
+# Convert WalletPickerDialogTest to Kotlin
+08c42389ea7241b5fe5c650675de04a8aecc88b8
+# Convert BudgetListFragmentTest to Kotlin
+d3a4fdb0a6fd66c369d56e2a22933800d498c992
+# Convert CategoryListOrderTest to Kotlin
+3b55f2d0c0a98781c9bae43e33fad33ed0638627
+# Convert DateTheDatabaseCannotReadTest to Kotlin
+96537ca92f0f2748f20583927e70c18d8e913827
+# Convert DebtCardButtonBarWrapTest to Kotlin
+2dcea927e597230bb2e07b5df0c667a6813b85cd
+# Convert DebtCardButtonsTest to Kotlin
+f5349d9d2625bf57ace294a24334a2a95928e8db
+# Convert EventItemFragment to Kotlin
+030501c1733be8b7e2dacab622aa3e930d198438
+# Convert PersonItemFragment to Kotlin
+3af20940000ec5b0be327ba45326703293ab1ba2
+# Convert RecurrentTransactionItemFragment to Kotlin
+71777be59020be55635594001dc44737b141a67e
+# Convert RecurrentTransferItemFragment to Kotlin
+d401032968abc434f800c4085e2bbb2ee632c778
+# Convert TransactionModelItemFragment to Kotlin
+ebf0d7f0428b13a00b2980d45f83ca3456106dd6
+# Convert TransferModelItemFragment to Kotlin
+e0062207166c0160f85ff4f866b1257b7203e357
+# Convert SavingItemFragment to Kotlin
+d307d0dd5d51eed838f57f6cd2876f766d74473c
+# Convert DebtItemFragment to Kotlin
+31602bc3fa81c8bc46c56b9bf50c24650628400b
+# Convert WalletItemFragment to Kotlin
+d757f94d53a0d420eca9534176e756cf54d7b995
+# Convert PlaceItemFragment to Kotlin
+b352d10d82a5af948ad7ba0d212537347449edc6
+# Convert CategoryItemFragment to Kotlin
+570a85a489e0d361d82aac2bac1737da86f1edfb
+# Convert BudgetItemFragment to Kotlin
+a419346cfb2427b27d5c30c7c4cdf99e60ee2416
+# Convert TransactionItemFragment to Kotlin
+5e9a29ffcedced304709a7f9657706287cc3d0fa
+# Convert TransferItemFragment to Kotlin
+11d47d5c563237c8139c39c11590ee954923416f
+# Convert DatabaseSettingFragment to Kotlin
+1d953c6b3faa84705c40f655604463c309534696
+# Convert UserInterfaceSettingFragment to Kotlin
+7ad61fcb0224ef60f7b47887a2586eb082f31020
+# Convert UtilitySettingFragment to Kotlin
+dedf67d0dfdf4be758142bdc5f5836f01b940f75
+# Convert BackupHandlerFragment to Kotlin
+d71a1e85776e1875300ca4eabba194c3c4bc28c5
+# Convert BackupMultiPanelFragment to Kotlin
+b1ecf99e4a8a749fdfdb936ac9fc9af1c954a380
+# Convert BudgetMultiPanelViewPagerFragment to Kotlin
+68ad4978c6dc4cf32b261a59c661b4d924961886
+# Convert CategoryMultiPanelViewPagerFragment to Kotlin
+608bca280172861d78df249b5f8830841583eec0
+# Convert DebtMultiPanelViewPagerFragment to Kotlin
+8c9490418f96c7920a04b43c9e6ac612747dd38a
+# Convert EventMultiPanelViewPagerFragment to Kotlin
+4a528a8b81de12da2c107c6393383c016b790536
+# Convert ModelMultiPanelViewPagerFragment to Kotlin
+410d92ad06f7d4c074a5fd806be589dfd08d98d4
+# Convert PersonMultiPanelFragment to Kotlin
+64cb7bb427105a085ab01bed4b0e555d595626cd
+# Convert PlaceMultiPanelFragment to Kotlin
+b47c3020cf02de47ad1569f70ab8efd3a397652f
+# Convert RecurrenceMultiPanelViewPagerFragment to Kotlin
+73fc0ad232d0dd84096233d6f166d870fec49fbd
+# Convert SavingMultiPanelViewPagerFragment to Kotlin
+284fcab1e0da0764f5572780cf0050767f7ed8e5
+# Convert SettingMultiPanelFragment to Kotlin
+b198b9957e760b942052d7866a2bce19917151a4
+# Convert TransactionMultiPanelViewPagerFragment to Kotlin
+4ba0e1043801bd919a300c0dfc0ca88d9953101b
+# Convert WalletMultiPanelFragment to Kotlin
+3f32b34f4c4e29cadd43cc744dd7913c7ee35871
+# Convert CalendarMultiPanelFragment to Kotlin
+cd796fe2e2012c7ed7717efece4bfc2f1d468afe
+# Convert TransactionMultiPanelFragment to Kotlin
+95ea2c22eecd412a3e09633a994d269f356a09d0
+# Convert AmountSearchEditorFragment to Kotlin
+6160a0dcd80c4123260c197c13be846fc5eaeda6
+# Convert CategorySearchEditorFragment to Kotlin
+50430400c60cf5e952f3ca3461a544870d81fd1e
+# Convert DateSearchEditorFragment to Kotlin
+8613598440f77b6d69ff1b4010423ffb676a7645
+# Convert PeopleSearchEditorFragment to Kotlin
+dd67e3f19165723a5179d34120573837ac831f84
+# Convert SearchEditorFragment to Kotlin
+d04588a76037e8a71692ef23b963ad5fdf05ff5d
+# Convert SearchMultiPanelFragment to Kotlin
+484101f5e8ea6c2838f6e8433b7adc7ea39dc2f8
+# Convert StatusSearchEditorFragment to Kotlin
+63c9750571113361de1e2a4089347ef864598461
+# Convert TextSearchEditorFragment to Kotlin
+abce4ec2bb2e4f2491d2a4d2095062f1d6299528
+# Convert WalletSearchEditorFragment to Kotlin
+b5aa6502eb9159a99be24ff7356dc1f540e230a0
