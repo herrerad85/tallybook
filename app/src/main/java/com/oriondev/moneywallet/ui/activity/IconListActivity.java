@@ -184,7 +184,7 @@ public class IconListActivity extends SinglePanelActivity implements SwipeRefres
     @Override
     protected void onMenuCreated(Menu menu) {
         Icon.Type type = (Icon.Type) getIntent().getSerializableExtra(CURRENT_ICON_TYPE);
-        menu.findItem(R.id.action_change_bg_color).setVisible(type == Icon.Type.COLOR);
+        menu.findItem(R.id.action_change_bg_color).setVisible(type == Icon.Type.COLOR || type == Icon.Type.RESOURCE);
         menu.findItem(R.id.action_remove_icon).setVisible(type == Icon.Type.RESOURCE);
     }
 

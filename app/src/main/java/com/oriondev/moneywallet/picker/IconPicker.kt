@@ -24,6 +24,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import android.text.Editable
@@ -37,6 +38,7 @@ import com.oriondev.moneywallet.model.VectorIcon
 import com.oriondev.moneywallet.ui.activity.IconListActivity
 import com.oriondev.moneywallet.ui.fragment.dialog.ColorChooserDialog
 import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.IconRecolor
 import com.oriondev.moneywallet.utils.Utils
 
 /**
@@ -102,7 +104,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
                     if (mCurrentIcon is ColorIcon) {
                         mLastBackgroundColor = Utils.getHexColor((mCurrentIcon as ColorIcon).getColor())
                     } else {
-                        mLastBackgroundColor = DEFAULT_BACKGROUND_COLOR
+                        mLastBackgroundColor = (mCurrentIcon as? VectorIcon)?.getColor() ?: DEFAULT_BACKGROUND_COLOR
                     }
                 } else {
                     mCurrentIcon = ColorIcon(DEFAULT_BACKGROUND_COLOR, "?")
@@ -168,8 +170,8 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
     }
 
     /**
-     * Opens the icon list. Its menu offers to change the background color of a [ColorIcon]
-     * or to remove a [VectorIcon].
+     * Opens the icon list. Its menu offers to change the background color of the current icon
+     * and to remove a [VectorIcon].
      */
     fun showPicker() {
         val activity: Activity? = activity
@@ -191,9 +193,24 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
         // showNow adds the dialog before it returns, so a second tap in the same frame finds it.
         if (fragmentManager.findFragmentByTag(TAG_COLOR_CHOOSER) == null) {
             ColorChooserDialog.newInstance(R.string.dialog_color_picker_title_icon_picker_background_color,
-                            true, Color.parseColor(mLastBackgroundColor))
+                            true, getStartColor())
                     .showNow(fragmentManager, TAG_COLOR_CHOOSER)
         }
+    }
+
+    private fun getStartColor(): Int {
+        val currentIcon = mCurrentIcon
+        if (currentIcon is VectorIcon) {
+            val color = currentIcon.getColor()
+            if (color != null) {
+                return color.toColorInt()
+            }
+            val discColor = IconRecolor.getDiscColor(requireContext(), currentIcon.getResourceName())
+            if (discColor != 0) {
+                return discColor
+            }
+        }
+        return Color.parseColor(mLastBackgroundColor)
     }
 
     private fun restoreColorIcon() {
@@ -218,6 +235,9 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
             val text = IconLoader.getColorIconString(if (bindEditText != null) bindEditText.text.toString() else null)
             mCurrentIcon = ColorIcon(mLastBackgroundColor, text)
             fireCallbackSafely()
+        } else if (mCurrentIcon is VectorIcon) {
+            mCurrentIcon = VectorIcon(mCurrentIcon as VectorIcon, mLastBackgroundColor)
+            fireCallbackSafely()
         }
     }
 
@@ -236,7 +256,10 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
                 } else if (IconListActivity.ACTION_REMOVE_ICON == action) {
                     restoreColorIcon()
                 } else {
-                    mCurrentIcon = intent.getParcelableExtra(IconListActivity.RESULT_ICON)
+                    val pickedIcon: Icon? = intent.getParcelableExtra(IconListActivity.RESULT_ICON)
+                    val currentIcon = mCurrentIcon
+                    val currentColor = if (currentIcon is VectorIcon) currentIcon.getColor() else null
+                    mCurrentIcon = if (currentColor != null && pickedIcon is VectorIcon) VectorIcon(pickedIcon, currentColor) else pickedIcon
                     fireCallbackSafely()
                 }
             }
