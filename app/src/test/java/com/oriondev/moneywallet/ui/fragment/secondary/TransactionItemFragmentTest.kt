@@ -1,60 +1,55 @@
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.content.Context;
-import android.content.Intent;
-import android.database.Cursor;
-import android.os.Looper;
-import android.text.TextUtils;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.database.Cursor
+import android.os.Looper
+import android.text.TextUtils
+import android.view.View
+import android.widget.TextView
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentActivity;
-import androidx.lifecycle.Lifecycle;
-import androidx.test.core.app.ActivityScenario;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SplitLedger;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
-import com.oriondev.moneywallet.storage.database.TransferContentValuesBuilder;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditItemActivity;
-import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity;
-import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SplitLedger
+import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.storage.database.TransferContentValuesBuilder
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
+import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
+import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
+import com.oriondev.moneywallet.ui.fragment.base.DeletedItemScreen
+import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.shadows.ShadowActivity;
-import org.robolectric.shadows.ShadowDialog;
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowActivity
+import org.robolectric.shadows.ShadowDialog
 
-import java.lang.reflect.Field;
-import java.util.Date;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.TimeUnit;
+import java.util.Date
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The delete behind the panel's trash menu item runs on a worker thread. Every case parks that
@@ -80,274 +75,219 @@ import static org.robolectric.Shadows.shadowOf;
  * The fragment has no MultiPanelController parent here, so navigateBackSafely does nothing and no
  * panel is closed in any of these cases.
  */
-@RunWith(RobolectricTestRunner.class)
-public class TransactionItemFragmentTest {
+@RunWith(RobolectricTestRunner::class)
+class TransactionItemFragmentTest {
 
-    private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}";
-    private static final String TAG_FRAGMENT = "TransactionItemFragmentTest::Fragment";
+    companion object {
 
-    private static final long MARKER_TIMEOUT_SECONDS = 5L;
+        private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
+        private const val TAG_FRAGMENT = "TransactionItemFragmentTest::Fragment"
+    }
 
-    private ContentResolver mResolver;
-    private long mWalletId;
-    private long mCategoryId;
-    private long mTransactionId;
-    private long mSecondTransactionId;
+    private lateinit var mResolver: ContentResolver
+    private var mWalletId = 0L
+    private var mCategoryId = 0L
+    private var mTransactionId = 0L
+    private var mSecondTransactionId = 0L
 
     @Before
-    public void setUp() {
-        Context context = ApplicationProvider.getApplicationContext();
-        TestDatabases.useFreshDatabase(context);
-        mResolver = context.getContentResolver();
-        mWalletId = insertWallet("Cash");
-        mCategoryId = insertCategory();
-        mTransactionId = insertTransaction(mWalletId, mCategoryId, "Bread");
-        mSecondTransactionId = insertTransaction(mWalletId, mCategoryId, "Milk");
+    fun setUp() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        TestDatabases.useFreshDatabase(context)
+        mResolver = context.contentResolver
+        mWalletId = insertWallet("Cash")
+        mCategoryId = insertCategory()
+        mTransactionId = insertTransaction(mWalletId, mCategoryId, "Bread")
+        mSecondTransactionId = insertTransaction(mWalletId, mCategoryId, "Milk")
     }
 
     @Test
-    public void theRowGoesAwayOffTheMainThreadAndThePanelBlanksWhenTheCallbackRuns() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                View fragmentView = fragment.requireView();
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    assertTrue("the row went away inside the click", rowExists(mTransactionId));
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+    fun theRowGoesAwayOffTheMainThreadAndThePanelBlanksWhenTheCallbackRuns() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val fragmentView = fragment.requireView()
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    assertTrue("the row went away inside the click", rowExists(mTransactionId))
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertFalse("the row was still stored after the callback", rowExists(mTransactionId));
-                assertEquals(0L, fragment.getItemId());
+                assertFalse("the row was still stored after the callback", rowExists(mTransactionId))
+                assertEquals(0L, fragment.itemId)
                 assertEquals(View.VISIBLE, fragmentView
-                        .findViewById(R.id.empty_screen_secondary_panel_layout).getVisibility());
-            });
+                        .findViewById<View>(R.id.empty_screen_secondary_panel_layout).visibility)
+            }
         }
     }
 
     @Test
-    public void aFragmentTakenOffTheScreenBeforeTheCallbackKeepsItsItem() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    activity.getSupportFragmentManager()
+    fun aFragmentTakenOffTheScreenBeforeTheCallbackKeepsItsItem() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    activity.supportFragmentManager
                             .beginTransaction()
                             .remove(fragment)
-                            .commitNow();
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+                            .commitNow()
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertEquals(mTransactionId, fragment.getItemId());
-            });
+                assertEquals(mTransactionId, fragment.itemId)
+            }
         }
     }
 
     @Test
-    public void aPanelPointedAtAnotherItemBeforeTheCallbackKeepsThatItem() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                View fragmentView = fragment.requireView();
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    fragment.showItemId(mSecondTransactionId);
-                    idleMainLooper();
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+    fun aPanelPointedAtAnotherItemBeforeTheCallbackKeepsThatItem() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val fragmentView = fragment.requireView()
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    fragment.showItemId(mSecondTransactionId)
+                    idleMainLooper()
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertEquals(mSecondTransactionId, fragment.getItemId());
-                assertTrue("the second row went away", rowExists(mSecondTransactionId));
-                assertFalse("the first row was still stored", rowExists(mTransactionId));
+                assertEquals(mSecondTransactionId, fragment.itemId)
+                assertTrue("the second row went away", rowExists(mSecondTransactionId))
+                assertFalse("the first row was still stored", rowExists(mTransactionId))
                 assertEquals(View.VISIBLE, fragmentView
-                        .findViewById(R.id.main_screen_secondary_panel_scroll_view).getVisibility());
-            });
+                        .findViewById<View>(R.id.main_screen_secondary_panel_scroll_view).visibility)
+            }
         }
     }
 
     @Test
-    public void theToolbarMenuIgnoresAnEditWhileTheDeleteIsInFlight() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-                assertNotNull(toolbar);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    toolbar.getMenu().performIdentifierAction(R.id.action_edit_item, 0);
-                    idleMainLooper();
+    fun theToolbarMenuIgnoresAnEditWhileTheDeleteIsInFlight() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+                assertNotNull(toolbar)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    toolbar.menu.performIdentifierAction(R.id.action_edit_item, 0)
+                    idleMainLooper()
                     assertNull("the edit went through while the delete was in flight",
-                            shadowOf(activity).getNextStartedActivity());
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+                            shadowOf(activity).nextStartedActivity)
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertFalse("the row was still stored after the callback", rowExists(mTransactionId));
-            });
+                assertFalse("the row was still stored after the callback", rowExists(mTransactionId))
+            }
         }
     }
 
     @Test
-    public void theSameRowSelectedAgainDuringTheDeleteKeepsTheToolbarDead() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-                assertNotNull(toolbar);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    fragment.showItemId(mTransactionId);
-                    idleMainLooper();
-                    toolbar.getMenu().performIdentifierAction(R.id.action_edit_item, 0);
-                    idleMainLooper();
+    fun theSameRowSelectedAgainDuringTheDeleteKeepsTheToolbarDead() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+                assertNotNull(toolbar)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    fragment.showItemId(mTransactionId)
+                    idleMainLooper()
+                    toolbar.menu.performIdentifierAction(R.id.action_edit_item, 0)
+                    idleMainLooper()
                     assertNull("the edit went through on the row whose delete was in flight",
-                            shadowOf(activity).getNextStartedActivity());
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+                            shadowOf(activity).nextStartedActivity)
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertFalse("the row was still stored after the callback", rowExists(mTransactionId));
-                assertEquals(0L, fragment.getItemId());
-            });
+                assertFalse("the row was still stored after the callback", rowExists(mTransactionId))
+                assertEquals(0L, fragment.itemId)
+            }
         }
     }
 
     @Test
-    public void theDoomedRowSelectedAgainAfterAnotherOneKeepsTheToolbarDead() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-                assertNotNull(toolbar);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    fragment.showItemId(mSecondTransactionId);
-                    idleMainLooper();
-                    fragment.showItemId(mTransactionId);
-                    idleMainLooper();
-                    toolbar.getMenu().performIdentifierAction(R.id.action_edit_item, 0);
-                    idleMainLooper();
+    fun theDoomedRowSelectedAgainAfterAnotherOneKeepsTheToolbarDead() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+                assertNotNull(toolbar)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    fragment.showItemId(mSecondTransactionId)
+                    idleMainLooper()
+                    fragment.showItemId(mTransactionId)
+                    idleMainLooper()
+                    toolbar.menu.performIdentifierAction(R.id.action_edit_item, 0)
+                    idleMainLooper()
                     assertNull("the edit went through on the row whose delete was in flight",
-                            shadowOf(activity).getNextStartedActivity());
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+                            shadowOf(activity).nextStartedActivity)
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertFalse("the row was still stored after the callback", rowExists(mTransactionId));
-                assertEquals(0L, fragment.getItemId());
-            });
+                assertFalse("the row was still stored after the callback", rowExists(mTransactionId))
+                assertEquals(0L, fragment.itemId)
+            }
         }
     }
 
     @Test
-    public void theToolbarMenuComesBackOnTheOtherItemOnceTheDeleteLands() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-                assertNotNull(toolbar);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    fragment.showItemId(mSecondTransactionId);
-                    idleMainLooper();
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+    fun theToolbarMenuComesBackOnTheOtherItemOnceTheDeleteLands() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+                assertNotNull(toolbar)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    fragment.showItemId(mSecondTransactionId)
+                    idleMainLooper()
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                toolbar.getMenu().performIdentifierAction(R.id.action_edit_item, 0);
-                idleMainLooper();
-                Intent started = shadowOf(activity).getNextStartedActivity();
-                assertNotNull("the edit was still ignored after the delete landed", started);
-                assertNotNull(started.getComponent());
-                assertEquals(NewEditTransactionActivity.class.getName(),
-                        started.getComponent().getClassName());
-                assertEquals(mSecondTransactionId, fragment.getItemId());
-                assertTrue("the second row went away", rowExists(mSecondTransactionId));
-            });
+                toolbar.menu.performIdentifierAction(R.id.action_edit_item, 0)
+                idleMainLooper()
+                val started = shadowOf(activity).nextStartedActivity
+                assertNotNull("the edit was still ignored after the delete landed", started)
+                assertNotNull(started.component)
+                assertEquals(NewEditTransactionActivity::class.java.name,
+                        started.component!!.className)
+                assertEquals(mSecondTransactionId, fragment.itemId)
+                assertTrue("the second row went away", rowExists(mSecondTransactionId))
+            }
         }
     }
 
     @Test
-    public void aRefusedDeleteIsReportedWhenThePanelHasMovedOn() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                long secondWalletId = insertWallet("Bank");
-                long transferId = insertTransfer(mWalletId, secondWalletId);
-                long legId = transferFromTransactionId(transferId);
-                TransactionItemFragment fragment = showTransaction(activity, legId);
-                CountDownLatch release = parkDeleteWorker();
-                boolean reached;
-                try {
-                    clickDelete(fragment);
-                    fragment.showItemId(mSecondTransactionId);
-                    idleMainLooper();
-                } finally {
-                    release.countDown();
-                    reached = awaitDeleteWorker();
+    fun aRefusedDeleteIsReportedWhenThePanelHasMovedOn() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val secondWalletId = insertWallet("Bank")
+                val transferId = insertTransfer(mWalletId, secondWalletId)
+                val legId = transferFromTransactionId(transferId)
+                val fragment = showTransaction(activity, legId)
+                DeletedItemScreen.whileParked(DeletedItemScreen.executorOf(SecondaryPanelFragment::class.java)) {
+                    clickDelete(fragment)
+                    fragment.showItemId(mSecondTransactionId)
+                    idleMainLooper()
                 }
-                assertTrue("the delete worker did not reach the marker within 5 seconds", reached);
-                idleMainLooper();
-                assertTrue("the leg of the transfer was deleted", rowExists(legId));
-                assertEquals(mSecondTransactionId, fragment.getItemId());
-                AlertDialog reported = (AlertDialog) ShadowDialog.getLatestDialog();
-                assertNotNull(reported);
-                assertEquals("a confirm dialog was put up", 1, ShadowDialog.getShownDialogs().size());
-                assertTrue("the error dialog was not showing", reported.isShowing());
-                TextView message = reported.findViewById(android.R.id.message);
-                assertNotNull(message);
+                assertTrue("the leg of the transfer was deleted", rowExists(legId))
+                assertEquals(mSecondTransactionId, fragment.itemId)
+                val reported = ShadowDialog.getLatestDialog() as AlertDialog?
+                assertNotNull(reported)
+                assertEquals("a confirm dialog was put up", 1, ShadowDialog.getShownDialogs().size)
+                assertTrue("the error dialog was not showing", reported!!.isShowing)
+                val message = reported.findViewById<TextView>(android.R.id.message)
+                assertNotNull(message)
                 assertEquals(activity.getString(R.string.message_error_delete_transaction_of_transfer),
-                        message.getText().toString());
-            });
+                        message!!.text.toString())
+            }
         }
     }
 
     @Test
-    public void theToolbarMenuOpensTheEditorWhenNoDeleteIsInFlight() {
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-                assertNotNull(toolbar);
-                toolbar.getMenu().performIdentifierAction(R.id.action_edit_item, 0);
-                idleMainLooper();
-                Intent started = shadowOf(activity).getNextStartedActivity();
-                assertNotNull("the toolbar menu never reached the fragment", started);
-                assertNotNull(started.getComponent());
-                assertEquals(NewEditTransactionActivity.class.getName(),
-                        started.getComponent().getClassName());
-            });
+    fun theToolbarMenuOpensTheEditorWhenNoDeleteIsInFlight() {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+                assertNotNull(toolbar)
+                toolbar.menu.performIdentifierAction(R.id.action_edit_item, 0)
+                idleMainLooper()
+                val started = shadowOf(activity).nextStartedActivity
+                assertNotNull("the toolbar menu never reached the fragment", started)
+                assertNotNull(started.component)
+                assertEquals(NewEditTransactionActivity::class.java.name,
+                        started.component!!.className)
+            }
         }
     }
 
@@ -356,31 +296,31 @@ public class TransactionItemFragmentTest {
      * part flagged deleted that is not listed.
      */
     @Test
-    public void aSplitRowListsItsPartsAndWhatIsLeftUnderTheMainCategory() {
-        Context context = ApplicationProvider.getApplicationContext();
-        SplitLedger.build(context);
-        SplitLedger.database(context).execSQL("UPDATE transaction_splits SET split_note = 'soap' WHERE split_id = 930");
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, SplitLedger.RECEIPT);
+    fun aSplitRowListsItsPartsAndWhatIsLeftUnderTheMainCategory() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        SplitLedger.build(context)
+        SplitLedger.database(context).execSQL("UPDATE transaction_splits SET split_note = 'soap' WHERE split_id = 930")
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, SplitLedger.RECEIPT)
                 assertEquals(activity.getString(R.string.split_part_with_note, "Household", euro(2000L), "soap") + "\n" +
                         activity.getString(R.string.split_part, "Fuel", euro(3000L)) + "\n" +
                         activity.getString(R.string.split_remainder, "Groceries", euro(10000L - 2000L - 3000L)),
-                        awaitSplitText(fragment));
-            });
+                        awaitSplitText(fragment))
+            }
         }
     }
 
     /** CROSSED holds a Salary part on an expense, which no total counts. */
     @Test
-    public void invalidPartsAreListedWithALineSayingTheyAreNotCounted() {
-        SplitLedger.build(ApplicationProvider.getApplicationContext());
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, SplitLedger.CROSSED);
+    fun invalidPartsAreListedWithALineSayingTheyAreNotCounted() {
+        SplitLedger.build(ApplicationProvider.getApplicationContext())
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, SplitLedger.CROSSED)
                 assertEquals(activity.getString(R.string.split_part, "Salary", euro(500L)) + "\n" +
-                        activity.getString(R.string.split_not_counted), awaitSplitText(fragment));
-            });
+                        activity.getString(R.string.split_not_counted), awaitSplitText(fragment))
+            }
         }
     }
 
@@ -389,299 +329,248 @@ public class TransactionItemFragmentTest {
      * already read to the end, the way it does when the user backs out of the editor.
      */
     @Test
-    public void thePartsStayListedWhenTheScreenComesBackToTheForeground() {
-        SplitLedger.build(ApplicationProvider.getApplicationContext());
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            String[] shown = new String[1];
-            scenario.onActivity(activity -> shown[0] = awaitSplitText(showTransaction(activity, SplitLedger.RECEIPT)));
-            scenario.moveToState(Lifecycle.State.CREATED);
-            scenario.moveToState(Lifecycle.State.RESUMED);
-            scenario.onActivity(activity -> {
-                idleMainLooper();
-                TransactionItemFragment fragment = (TransactionItemFragment)
-                        activity.getSupportFragmentManager().findFragmentByTag(TAG_FRAGMENT);
-                assertNotNull(fragment);
-                TextView split = fragment.requireView().findViewById(R.id.split_text_view);
-                assertEquals(View.VISIBLE, split.getVisibility());
-                assertEquals(shown[0], split.getText().toString());
-            });
+    fun thePartsStayListedWhenTheScreenComesBackToTheForeground() {
+        SplitLedger.build(ApplicationProvider.getApplicationContext())
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            val shown = arrayOfNulls<String>(1)
+            scenario.onActivity { activity -> shown[0] = awaitSplitText(showTransaction(activity, SplitLedger.RECEIPT)) }
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { activity ->
+                idleMainLooper()
+                val fragment = activity.supportFragmentManager.findFragmentByTag(TAG_FRAGMENT) as TransactionItemFragment?
+                assertNotNull(fragment)
+                val split = fragment!!.requireView().findViewById<TextView>(R.id.split_text_view)
+                assertEquals(View.VISIBLE, split.visibility)
+                assertEquals(shown[0], split.text.toString())
+            }
         }
     }
 
     @Test
-    public void aSavedCopyIsShownInThePanel() {
-        long copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3));
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                assertEquals(money(1250L), awaitMoneyText(fragment));
-                String originalDate = dateTimeText(fragment);
-                ShadowActivity.IntentForResult started = clickDuplicate(activity, fragment);
-                shadowOf(activity).receiveResult(started.intent, Activity.RESULT_OK, copyResult(copyId));
-                idleMainLooper();
-                assertEquals(copyId, fragment.getItemId());
-                assertEquals(money(4300L), awaitMoneyText(fragment));
-                assertNotEquals(originalDate, dateTimeText(fragment));
-            });
+    fun aSavedCopyIsShownInThePanel() {
+        val copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3))
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                assertEquals(money(1250L), awaitMoneyText(fragment))
+                val originalDate = dateTimeText(fragment)
+                val started = clickDuplicate(activity, fragment)
+                shadowOf(activity).receiveResult(started.intent, Activity.RESULT_OK, copyResult(copyId))
+                idleMainLooper()
+                assertEquals(copyId, fragment.itemId)
+                assertEquals(money(4300L), awaitMoneyText(fragment))
+                assertNotEquals(originalDate, dateTimeText(fragment))
+            }
         }
     }
 
     @Test
-    public void aCanceledCopyLeavesTheOriginalInThePanel() {
-        long copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3));
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                assertEquals(money(1250L), awaitMoneyText(fragment));
-                String originalDate = dateTimeText(fragment);
-                ShadowActivity.IntentForResult started = clickDuplicate(activity, fragment);
-                shadowOf(activity).receiveResult(started.intent, Activity.RESULT_CANCELED, null);
-                idleMainLooper();
-                assertEquals(mTransactionId, fragment.getItemId());
-                assertEquals(money(1250L), awaitMoneyText(fragment));
-                assertEquals(originalDate, dateTimeText(fragment));
-                assertTrue("the second row went away", rowExists(copyId));
-            });
+    fun aCanceledCopyLeavesTheOriginalInThePanel() {
+        val copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3))
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                assertEquals(money(1250L), awaitMoneyText(fragment))
+                val originalDate = dateTimeText(fragment)
+                val started = clickDuplicate(activity, fragment)
+                shadowOf(activity).receiveResult(started.intent, Activity.RESULT_CANCELED, null)
+                idleMainLooper()
+                assertEquals(mTransactionId, fragment.itemId)
+                assertEquals(money(1250L), awaitMoneyText(fragment))
+                assertEquals(originalDate, dateTimeText(fragment))
+                assertTrue("the second row went away", rowExists(copyId))
+            }
         }
     }
 
     @Test
-    public void aCopySavedWhileTheScreenIsRecreatedIsShownInThePanel() {
-        long copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3));
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            int[] requestCode = new int[1];
-            scenario.onActivity(activity -> {
-                TransactionItemFragment fragment = showTransaction(activity, mTransactionId);
-                assertEquals(money(1250L), awaitMoneyText(fragment));
-                requestCode[0] = clickDuplicate(activity, fragment).requestCode;
-            });
-            scenario.moveToState(Lifecycle.State.CREATED);
-            scenario.recreate();
-            scenario.moveToState(Lifecycle.State.STARTED);
-            scenario.onActivity(activity -> {
-                assertEquals(Lifecycle.State.STARTED, activity.getLifecycle().getCurrentState());
-                assertTrue("the result did not reach the recreated screen", activity.getActivityResultRegistry()
-                        .dispatchResult(requestCode[0], Activity.RESULT_OK, copyResult(copyId)));
-            });
-            scenario.moveToState(Lifecycle.State.RESUMED);
-            scenario.onActivity(activity -> {
-                idleMainLooper();
-                TransactionItemFragment fragment = (TransactionItemFragment)
-                        activity.getSupportFragmentManager().findFragmentByTag(TAG_FRAGMENT);
-                assertNotNull(fragment);
-                assertEquals(copyId, fragment.getItemId());
-                assertEquals(money(4300L), awaitMoneyText(fragment));
-            });
+    fun aCopySavedWhileTheScreenIsRecreatedIsShownInThePanel() {
+        val copyId = insertTransaction(mWalletId, mCategoryId, "Bread", 4300L, daysAgo(3))
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            val requestCode = IntArray(1)
+            scenario.onActivity { activity ->
+                val fragment = showTransaction(activity, mTransactionId)
+                assertEquals(money(1250L), awaitMoneyText(fragment))
+                requestCode[0] = clickDuplicate(activity, fragment).requestCode
+            }
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.recreate()
+            scenario.moveToState(Lifecycle.State.STARTED)
+            scenario.onActivity { activity ->
+                assertEquals(Lifecycle.State.STARTED, activity.lifecycle.currentState)
+                assertTrue("the result did not reach the recreated screen", activity.activityResultRegistry
+                        .dispatchResult(requestCode[0], Activity.RESULT_OK, copyResult(copyId)))
+            }
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            scenario.onActivity { activity ->
+                idleMainLooper()
+                val fragment = activity.supportFragmentManager.findFragmentByTag(TAG_FRAGMENT) as TransactionItemFragment?
+                assertNotNull(fragment)
+                assertEquals(copyId, fragment!!.itemId)
+                assertEquals(money(4300L), awaitMoneyText(fragment))
+            }
         }
     }
 
     @Test
-    public void eachLegOfATransferNamesTheWalletOnItsOtherSide() {
-        long bankId = insertWallet("Bank");
-        long transferId = insertTransfer(mWalletId, bankId);
-        long fromId = transferLegId(transferId, Contract.Transfer.TRANSACTION_FROM_ID);
-        long toId = transferLegId(transferId, Contract.Transfer.TRANSACTION_TO_ID);
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment from = showTransaction(activity, fromId);
-                awaitMoneyText(from);
-                assertEquals("Transfer to Bank", categoryText(from));
-                TransactionItemFragment to = showTransaction(activity, toId);
-                awaitMoneyText(to);
-                assertEquals("Transfer from Cash", categoryText(to));
-                TransactionItemFragment plain = showTransaction(activity, mTransactionId);
-                awaitMoneyText(plain);
-                assertEquals("Groceries", categoryText(plain));
-            });
+    fun eachLegOfATransferNamesTheWalletOnItsOtherSide() {
+        val bankId = insertWallet("Bank")
+        val transferId = insertTransfer(mWalletId, bankId)
+        val fromId = transferLegId(transferId, Contract.Transfer.TRANSACTION_FROM_ID)
+        val toId = transferLegId(transferId, Contract.Transfer.TRANSACTION_TO_ID)
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val from = showTransaction(activity, fromId)
+                awaitMoneyText(from)
+                assertEquals("Transfer to Bank", categoryText(from))
+                val to = showTransaction(activity, toId)
+                awaitMoneyText(to)
+                assertEquals("Transfer from Cash", categoryText(to))
+                val plain = showTransaction(activity, mTransactionId)
+                awaitMoneyText(plain)
+                assertEquals("Groceries", categoryText(plain))
+            }
         }
     }
 
     @Test
-    public void aLegNamesItsSideInTheTransferAndNotTheDirectionItStores() {
-        long bankId = insertWallet("Bank");
-        long transferId = insertTransfer(mWalletId, bankId);
-        long fromId = transferLegId(transferId, Contract.Transfer.TRANSACTION_FROM_ID);
-        long toId = transferLegId(transferId, Contract.Transfer.TRANSACTION_TO_ID);
-        Context context = ApplicationProvider.getApplicationContext();
+    fun aLegNamesItsSideInTheTransferAndNotTheDirectionItStores() {
+        val bankId = insertWallet("Bank")
+        val transferId = insertTransfer(mWalletId, bankId)
+        val fromId = transferLegId(transferId, Contract.Transfer.TRANSACTION_FROM_ID)
+        val toId = transferLegId(transferId, Contract.Transfer.TRANSACTION_TO_ID)
+        val context: Context = ApplicationProvider.getApplicationContext()
         SplitLedger.database(context).execSQL("UPDATE transactions SET transaction_direction = " +
-                Contract.Direction.INCOME + " WHERE transaction_id = " + fromId);
+                Contract.Direction.INCOME + " WHERE transaction_id = " + fromId)
         SplitLedger.database(context).execSQL("UPDATE transactions SET transaction_direction = " +
-                Contract.Direction.EXPENSE + " WHERE transaction_id = " + toId);
-        try (ActivityScenario<BackupListActivity> scenario = ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                TransactionItemFragment from = showTransaction(activity, fromId);
-                awaitMoneyText(from);
-                assertEquals("Transfer to Bank", categoryText(from));
-                TransactionItemFragment to = showTransaction(activity, toId);
-                awaitMoneyText(to);
-                assertEquals("Transfer from Cash", categoryText(to));
-            });
+                Contract.Direction.EXPENSE + " WHERE transaction_id = " + toId)
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val from = showTransaction(activity, fromId)
+                awaitMoneyText(from)
+                assertEquals("Transfer to Bank", categoryText(from))
+                val to = showTransaction(activity, toId)
+                awaitMoneyText(to)
+                assertEquals("Transfer from Cash", categoryText(to))
+            }
         }
     }
 
     /** The parts and the row come back through two loaders, so this waits for the line to fill. */
-    private String awaitSplitText(TransactionItemFragment fragment) {
-        TextView split = fragment.requireView().findViewById(R.id.split_text_view);
-        for (int i = 0; i < 200 && split.getVisibility() != View.VISIBLE; i++) {
-            idleMainLooper();
+    private fun awaitSplitText(fragment: TransactionItemFragment): String {
+        val split = fragment.requireView().findViewById<TextView>(R.id.split_text_view)
+        var i = 0
+        while (i < 200 && split.visibility != View.VISIBLE) {
+            idleMainLooper()
             try {
-                Thread.sleep(25);
-            } catch (InterruptedException e) {
-                throw new AssertionError(e);
+                Thread.sleep(25)
+            } catch (e: InterruptedException) {
+                throw AssertionError(e)
             }
+            i++
         }
-        assertEquals("the parts never showed", View.VISIBLE, split.getVisibility());
-        return split.getText().toString();
+        assertEquals("the parts never showed", View.VISIBLE, split.visibility)
+        return split.text.toString()
     }
 
-    private static String euro(long money) {
-        return MoneyFormatter.getInstance().getNotTintedString(CurrencyManager.getCurrency("EUR"), money);
+    private fun euro(money: Long): String {
+        return MoneyFormatter.getInstance().getNotTintedString(CurrencyManager.getCurrency("EUR"), money)
     }
 
-    /**
-     * Holds the one worker thread the panel deletes on, so work handed to it after this call sits
-     * in its queue until the returned latch is counted down. The executor is a private static
-     * field shared by every test in the run, so each caller has to release it in a finally block
-     * or the next delete waits forever.
-     */
-    private CountDownLatch parkDeleteWorker() {
-        CountDownLatch release = new CountDownLatch(1);
-        submitToDeleteWorker(() -> {
+    private fun awaitMoneyText(fragment: TransactionItemFragment): String {
+        val money = fragment.requireView().findViewById<TextView>(R.id.money_text_view)
+        var i = 0
+        while (i < 200 && TextUtils.isEmpty(money.text)) {
+            idleMainLooper()
             try {
-                release.await();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                Thread.sleep(25)
+            } catch (e: InterruptedException) {
+                throw AssertionError(e)
             }
-        });
-        return release;
-    }
-
-    /**
-     * Waits until a marker handed to the delete worker has run. The worker is one thread serving
-     * a queue in order, so a marker submitted after a delete only runs once that delete has
-     * returned, and the delete posts its callback to the main handler before it returns. So when
-     * this call comes back the callback is already sitting in the main queue and one idle round
-     * dispatches it. It sits in the same finally block as the release, so a case that fails an
-     * assertion cannot leave its delete running into the next case.
-     *
-     * It reports the timeout as a returned false and never fails from inside that finally block,
-     * since an AssertionError thrown there would replace the one the try block was already
-     * carrying and hide the assertion the case actually failed. Each case stores the returned
-     * value and asserts on it right after the block.
-     */
-    private boolean awaitDeleteWorker() {
-        CountDownLatch reached = new CountDownLatch(1);
-        submitToDeleteWorker(reached::countDown);
-        try {
-            return reached.await(MARKER_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
+            i++
         }
+        assertFalse("the row never showed", TextUtils.isEmpty(money.text))
+        return money.text.toString()
     }
 
-    private void submitToDeleteWorker(Runnable runnable) {
-        try {
-            Field field = SecondaryPanelFragment.class.getDeclaredField("sDeleteExecutor");
-            field.setAccessible(true);
-            Executor executor = (Executor) field.get(null);
-            executor.execute(runnable);
-        } catch (ReflectiveOperationException e) {
-            fail("the delete executor could not be reached, " + e);
-        }
+    private fun categoryText(fragment: TransactionItemFragment): String {
+        val category = fragment.requireView().findViewById<TextView>(R.id.category_text_view)
+        return category.text.toString()
     }
 
-    private String awaitMoneyText(TransactionItemFragment fragment) {
-        TextView money = fragment.requireView().findViewById(R.id.money_text_view);
-        for (int i = 0; i < 200 && TextUtils.isEmpty(money.getText()); i++) {
-            idleMainLooper();
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException e) {
-                throw new AssertionError(e);
-            }
-        }
-        assertFalse("the row never showed", TextUtils.isEmpty(money.getText()));
-        return money.getText().toString();
+    private fun dateTimeText(fragment: TransactionItemFragment): String {
+        val dateTime = fragment.requireView().findViewById<TextView>(R.id.date_time_text_view)
+        return dateTime.text.toString()
     }
 
-    private String categoryText(TransactionItemFragment fragment) {
-        TextView category = fragment.requireView().findViewById(R.id.category_text_view);
-        return category.getText().toString();
+    private fun clickDuplicate(activity: FragmentActivity, fragment: TransactionItemFragment): ShadowActivity.IntentForResult {
+        val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+        assertNotNull(toolbar)
+        val duplicate = toolbar.menu.findItem(R.id.action_duplicate_item)
+        assertNotNull(duplicate)
+        assertTrue("the copy was not offered", duplicate.isVisible)
+        fragment.onMenuItemClick(duplicate)
+        idleMainLooper()
+        val started = shadowOf(activity).nextStartedActivityForResult
+        assertNotNull("the editor was not started", started)
+        assertTrue("the editor was not started for a result", started.requestCode >= 0)
+        assertNotNull(started.intent.component)
+        assertEquals(NewEditTransactionActivity::class.java.name, started.intent.component!!.className)
+        assertEquals(NewEditItemActivity.Mode.NEW_ITEM, started.intent.getSerializableExtra(NewEditItemActivity.MODE))
+        assertEquals(mTransactionId, started.intent.getLongExtra(NewEditTransactionActivity.DUPLICATE_ID, 0L))
+        return started
     }
 
-    private String dateTimeText(TransactionItemFragment fragment) {
-        TextView dateTime = fragment.requireView().findViewById(R.id.date_time_text_view);
-        return dateTime.getText().toString();
+    private fun copyResult(copyId: Long): Intent {
+        val data = Intent()
+        data.putExtra(NewEditItemActivity.ID, copyId)
+        return data
     }
 
-    private ShadowActivity.IntentForResult clickDuplicate(FragmentActivity activity, TransactionItemFragment fragment) {
-        Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-        assertNotNull(toolbar);
-        MenuItem duplicate = toolbar.getMenu().findItem(R.id.action_duplicate_item);
-        assertNotNull(duplicate);
-        assertTrue("the copy was not offered", duplicate.isVisible());
-        fragment.onMenuItemClick(duplicate);
-        idleMainLooper();
-        ShadowActivity.IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
-        assertNotNull("the editor was not started", started);
-        assertTrue("the editor was not started for a result", started.requestCode >= 0);
-        assertNotNull(started.intent.getComponent());
-        assertEquals(NewEditTransactionActivity.class.getName(), started.intent.getComponent().getClassName());
-        assertEquals(NewEditItemActivity.Mode.NEW_ITEM, started.intent.getSerializableExtra(NewEditItemActivity.MODE));
-        assertEquals(mTransactionId, started.intent.getLongExtra(NewEditTransactionActivity.DUPLICATE_ID, 0L));
-        return started;
-    }
-
-    private static Intent copyResult(long copyId) {
-        Intent data = new Intent();
-        data.putExtra(NewEditItemActivity.ID, copyId);
-        return data;
-    }
-
-    private static String money(long money) {
+    private fun money(money: Long): String {
         return MoneyFormatter.getInstance().getNotTintedString(CurrencyManager.getCurrency("EUR"), money,
-                MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN);
+                MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN)
     }
 
-    private static Date daysAgo(int days) {
-        return new Date(System.currentTimeMillis() - days * 24L * 60L * 60L * 1000L);
+    private fun daysAgo(days: Int): Date {
+        return Date(System.currentTimeMillis() - days * 24L * 60L * 60L * 1000L)
     }
 
-    private void idleMainLooper() {
-        shadowOf(Looper.getMainLooper()).idle();
+    private fun idleMainLooper() {
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private TransactionItemFragment showTransaction(FragmentActivity activity, long transactionId) {
-        TransactionItemFragment fragment = new TransactionItemFragment();
-        activity.getSupportFragmentManager()
+    private fun showTransaction(activity: FragmentActivity, transactionId: Long): TransactionItemFragment {
+        val fragment = TransactionItemFragment()
+        activity.supportFragmentManager
                 .beginTransaction()
                 .add(android.R.id.content, fragment, TAG_FRAGMENT)
-                .commitNow();
-        fragment.showItemId(transactionId);
-        idleMainLooper();
-        return fragment;
+                .commitNow()
+        fragment.showItemId(transactionId)
+        idleMainLooper()
+        return fragment
     }
 
-    private void clickDelete(TransactionItemFragment fragment) {
-        Toolbar toolbar = fragment.requireView().findViewById(R.id.secondary_toolbar);
-        assertNotNull(toolbar);
-        MenuItem delete = toolbar.getMenu().findItem(R.id.action_delete_item);
-        assertNotNull(delete);
-        fragment.onMenuItemClick(delete);
-        idleMainLooper();
+    private fun clickDelete(fragment: TransactionItemFragment) {
+        val toolbar = fragment.requireView().findViewById<Toolbar>(R.id.secondary_toolbar)
+        assertNotNull(toolbar)
+        val delete = toolbar.menu.findItem(R.id.action_delete_item)
+        assertNotNull(delete)
+        fragment.onMenuItemClick(delete)
+        idleMainLooper()
     }
 
-    private boolean rowExists(long transactionId) {
-        Cursor cursor = mResolver.query(
+    private fun rowExists(transactionId: Long): Boolean {
+        val cursor: Cursor? = mResolver.query(
                 ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSACTIONS, transactionId),
-                new String[] {"*"}, null, null, null);
+                arrayOf("*"), null, null, null)
         if (cursor == null) {
-            return false;
+            return false
         }
-        boolean exists = cursor.moveToFirst();
-        cursor.close();
-        return exists;
+        val exists = cursor.moveToFirst()
+        cursor.close()
+        return exists
     }
 
     /**
@@ -689,65 +578,65 @@ public class TransactionItemFragmentTest {
      * exposes it as Contract.Transfer.TRANSACTION_FROM_ID, so no guess about which of the
      * transfer type transactions belongs to this transfer is needed.
      */
-    private long transferFromTransactionId(long transferId) {
-        Cursor cursor = mResolver.query(
+    private fun transferFromTransactionId(transferId: Long): Long {
+        val cursor: Cursor? = mResolver.query(
                 ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, transferId),
-                new String[] {Contract.Transfer.TRANSACTION_FROM_ID}, null, null, null);
-        assertNotNull(cursor);
-        assertTrue("the transfer row was not stored", cursor.moveToFirst());
-        long transactionId = cursor.getLong(
-                cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_ID));
-        cursor.close();
-        return transactionId;
+                arrayOf(Contract.Transfer.TRANSACTION_FROM_ID), null, null, null)
+        assertNotNull(cursor)
+        assertTrue("the transfer row was not stored", cursor!!.moveToFirst())
+        val transactionId = cursor.getLong(
+                cursor.getColumnIndex(Contract.Transfer.TRANSACTION_FROM_ID))
+        cursor.close()
+        return transactionId
     }
 
-    private long transferLegId(long transferId, String column) {
-        Cursor cursor = mResolver.query(
+    private fun transferLegId(transferId: Long, column: String): Long {
+        val cursor: Cursor? = mResolver.query(
                 ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSFERS, transferId),
-                new String[] {column}, null, null, null);
-        assertNotNull(cursor);
-        assertTrue("the transfer row was not stored", cursor.moveToFirst());
-        long transactionId = cursor.getLong(0);
-        cursor.close();
-        return transactionId;
+                arrayOf(column), null, null, null)
+        assertNotNull(cursor)
+        assertTrue("the transfer row was not stored", cursor!!.moveToFirst())
+        val transactionId = cursor.getLong(0)
+        cursor.close()
+        return transactionId
     }
 
-    private long insertWallet(String name) {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Wallet.NAME, name);
-        values.put(Contract.Wallet.ICON, ICON);
-        values.put(Contract.Wallet.CURRENCY, "EUR");
-        values.put(Contract.Wallet.START_MONEY, 0L);
-        values.put(Contract.Wallet.COUNT_IN_TOTAL, true);
-        values.put(Contract.Wallet.ARCHIVED, false);
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_WALLETS, values));
+    private fun insertWallet(name: String): Long {
+        val values = ContentValues()
+        values.put(Contract.Wallet.NAME, name)
+        values.put(Contract.Wallet.ICON, ICON)
+        values.put(Contract.Wallet.CURRENCY, "EUR")
+        values.put(Contract.Wallet.START_MONEY, 0L)
+        values.put(Contract.Wallet.COUNT_IN_TOTAL, true)
+        values.put(Contract.Wallet.ARCHIVED, false)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_WALLETS, values)!!)
     }
 
-    private long insertCategory() {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Category.NAME, "Groceries");
-        values.put(Contract.Category.ICON, ICON);
-        values.put(Contract.Category.TYPE, Contract.CategoryType.EXPENSE.getValue());
-        values.put(Contract.Category.SHOW_REPORT, true);
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_CATEGORIES, values));
+    private fun insertCategory(): Long {
+        val values = ContentValues()
+        values.put(Contract.Category.NAME, "Groceries")
+        values.put(Contract.Category.ICON, ICON)
+        values.put(Contract.Category.TYPE, Contract.CategoryType.EXPENSE.value)
+        values.put(Contract.Category.SHOW_REPORT, true)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_CATEGORIES, values)!!)
     }
 
-    private long insertTransaction(long walletId, long categoryId, String description) {
-        return insertTransaction(walletId, categoryId, description, 1250L, new Date());
+    private fun insertTransaction(walletId: Long, categoryId: Long, description: String): Long {
+        return insertTransaction(walletId, categoryId, description, 1250L, Date())
     }
 
-    private long insertTransaction(long walletId, long categoryId, String description, long money, Date date) {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Transaction.MONEY, money);
-        values.put(Contract.Transaction.DATE, DateUtils.getSQLDateTimeString(date));
-        values.put(Contract.Transaction.DESCRIPTION, description);
-        values.put(Contract.Transaction.CATEGORY_ID, categoryId);
-        values.put(Contract.Transaction.DIRECTION, Contract.Direction.EXPENSE);
-        values.put(Contract.Transaction.TYPE, NewEditTransactionActivity.TYPE_STANDARD);
-        values.put(Contract.Transaction.WALLET_ID, walletId);
-        values.put(Contract.Transaction.CONFIRMED, true);
-        values.put(Contract.Transaction.COUNT_IN_TOTAL, true);
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, values));
+    private fun insertTransaction(walletId: Long, categoryId: Long, description: String, money: Long, date: Date): Long {
+        val values = ContentValues()
+        values.put(Contract.Transaction.MONEY, money)
+        values.put(Contract.Transaction.DATE, DateUtils.getSQLDateTimeString(date))
+        values.put(Contract.Transaction.DESCRIPTION, description)
+        values.put(Contract.Transaction.CATEGORY_ID, categoryId)
+        values.put(Contract.Transaction.DIRECTION, Contract.Direction.EXPENSE)
+        values.put(Contract.Transaction.TYPE, NewEditTransactionActivity.TYPE_STANDARD)
+        values.put(Contract.Transaction.WALLET_ID, walletId)
+        values.put(Contract.Transaction.CONFIRMED, true)
+        values.put(Contract.Transaction.COUNT_IN_TOTAL, true)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, values)!!)
     }
 
     /**
@@ -755,10 +644,10 @@ public class TransactionItemFragmentTest {
      * set. The tax amount has to be written even when it is zero, since insertTransfer reads it
      * as a long to decide whether a tax transaction is needed.
      */
-    private long insertTransfer(long fromWalletId, long toWalletId) {
-        ContentValues values = new TransferContentValuesBuilder()
+    private fun insertTransfer(fromWalletId: Long, toWalletId: Long): Long {
+        val values = TransferContentValuesBuilder()
                 .description("Move")
-                .date(DateUtils.getSQLDateTimeString(new Date()))
+                .date(DateUtils.getSQLDateTimeString(Date()))
                 .fromWalletId(fromWalletId)
                 .toWalletId(toWalletId)
                 .taxWalletId(fromWalletId)
@@ -768,7 +657,7 @@ public class TransactionItemFragmentTest {
                 .note("")
                 .confirmed(true)
                 .countInTotal(true)
-                .build();
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_TRANSFERS, values));
+                .build()
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_TRANSFERS, values)!!)
     }
 }
