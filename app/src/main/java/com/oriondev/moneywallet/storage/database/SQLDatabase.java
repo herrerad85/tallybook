@@ -4159,8 +4159,8 @@ import java.util.function.Supplier;
      *
      * SystemCategoryLocalizer.relocalizedIcon does this same thing for a renamed system category
      * and this follows it, including what it leaves alone. An icon the user picked out of the
-     * gallery is a VectorIcon with no letters in it and is untouched, and so is anything
-     * IconLoader cannot read.
+     * gallery is a VectorIcon with no letters in it and is untouched, and so are an emoji icon
+     * and anything IconLoader cannot read.
      *
      * @return the icon to store, or null to leave the stored one as it is.
      */
@@ -4187,7 +4187,7 @@ import java.util.function.Supplier;
         }
         try {
             Icon icon = IconLoader.parse(stored);
-            if (!(icon instanceof ColorIcon)) {
+            if (!(icon instanceof ColorIcon) || ((ColorIcon) icon).isEmoji()) {
                 return null;
             }
             return new ColorIcon((ColorIcon) icon, IconLoader.getColorIconString(description)).toString();

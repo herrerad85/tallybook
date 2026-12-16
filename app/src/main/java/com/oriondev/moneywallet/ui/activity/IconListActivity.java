@@ -54,11 +54,13 @@ import java.util.List;
 public class IconListActivity extends SinglePanelActivity implements SwipeRefreshLayout.OnRefreshListener, LoaderManager.LoaderCallbacks<List<IconGroup>>, IconAdapter.Controller {
 
     public static final String CURRENT_ICON_TYPE = "IconListActivity::Arguments::CurrentIconType";
+    public static final String CURRENT_ICON_EMOJI = "IconListActivity::Arguments::CurrentIconEmoji";
     public static final String RESULT_ICON = "IconListActivity::Result::SelectedIcon";
     public static final String RESULT_ACTION = "IconListActivity::Result::Action";
 
     public static final String ACTION_CHANGE_BG_COLOR = "IconListActivity::Action::ChangeBackgroundColor";
     public static final String ACTION_REMOVE_ICON = "IconListActivity::Action::RemoveIcon";
+    public static final String ACTION_USE_EMOJI = "IconListActivity::Action::UseEmoji";
 
     private static final int ICON_LOADER_ID = 46;
 
@@ -185,7 +187,8 @@ public class IconListActivity extends SinglePanelActivity implements SwipeRefres
     protected void onMenuCreated(Menu menu) {
         Icon.Type type = (Icon.Type) getIntent().getSerializableExtra(CURRENT_ICON_TYPE);
         menu.findItem(R.id.action_change_bg_color).setVisible(type == Icon.Type.COLOR || type == Icon.Type.RESOURCE);
-        menu.findItem(R.id.action_remove_icon).setVisible(type == Icon.Type.RESOURCE);
+        boolean emoji = getIntent().getBooleanExtra(CURRENT_ICON_EMOJI, false);
+        menu.findItem(R.id.action_remove_icon).setVisible(type == Icon.Type.RESOURCE || emoji);
     }
 
     @Override
@@ -193,6 +196,9 @@ public class IconListActivity extends SinglePanelActivity implements SwipeRefres
         int itemId = item.getItemId();
         if (itemId == R.id.action_change_bg_color) {
             finishWithAction(ACTION_CHANGE_BG_COLOR);
+            return true;
+        } else if (itemId == R.id.action_use_emoji) {
+            finishWithAction(ACTION_USE_EMOJI);
             return true;
         } else if (itemId == R.id.action_remove_icon) {
             finishWithAction(ACTION_REMOVE_ICON);
