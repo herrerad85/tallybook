@@ -107,5 +107,10 @@
     "website":"https://github.com/twbs/icons",
     "copyright":"Copyright (c) 2019-2024 The Bootstrap Authors",
     "license":"MIT"
+  },{
+    "name":"Material Symbols",
+    "author":"Google",
+    "website":"https://github.com/google/material-design-icons",
+    "license":"APACHE"
   }
 ]

@@ -47,6 +47,10 @@
           "title": "Bootstrap Icons",
           "subtitle": "Category glyphs, MIT License",
           "link": "https://icons.getbootstrap.com"
+        },{
+          "title": "Material Symbols",
+          "subtitle": "Category glyphs, Apache License 2.0",
+          "link": "https://github.com/google/material-design-icons"
         }
       ]
     },{
