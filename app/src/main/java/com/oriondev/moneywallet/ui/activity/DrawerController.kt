@@ -17,12 +17,12 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
 /**
  * Created by andrea on 17/01/18.
  */
-public interface DrawerController extends ToolbarController {
+interface DrawerController : ToolbarController {
 
-    void setDrawerLockMode(int lockMode);
+    fun setDrawerLockMode(lockMode: Int)
 }
