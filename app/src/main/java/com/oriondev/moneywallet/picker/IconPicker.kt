@@ -37,6 +37,7 @@ import com.oriondev.moneywallet.model.Icon
 import com.oriondev.moneywallet.model.VectorIcon
 import com.oriondev.moneywallet.ui.activity.IconListActivity
 import com.oriondev.moneywallet.ui.fragment.dialog.ColorChooserDialog
+import com.oriondev.moneywallet.ui.fragment.dialog.EmojiInputDialog
 import com.oriondev.moneywallet.utils.IconLoader
 import com.oriondev.moneywallet.utils.IconRecolor
 import com.oriondev.moneywallet.utils.Utils
@@ -44,7 +45,7 @@ import com.oriondev.moneywallet.utils.Utils
 /**
  * Created by andrea on 01/02/18.
  */
-class IconPicker : Fragment(), ColorChooserDialog.Callback {
+class IconPicker : Fragment(), ColorChooserDialog.Callback, EmojiInputDialog.Callback {
 
     companion object {
 
@@ -57,6 +58,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
         const val DEFAULT_BACKGROUND_COLOR = "#000000"
 
         private const val TAG_COLOR_CHOOSER = "IconPicker::Tag::ColorChooserDialog"
+        private const val TAG_EMOJI_INPUT = "IconPicker::Tag::EmojiInputDialog"
 
         @JvmStatic
         fun createPicker(fragmentManager: FragmentManager, tag: String?): IconPicker {
@@ -141,9 +143,10 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
             }
 
             override fun onTextChanged(sequence: CharSequence?, i: Int, i1: Int, i2: Int) {
-                if (mCurrentIcon is ColorIcon) {
+                val currentIcon = mCurrentIcon
+                if (currentIcon is ColorIcon && !currentIcon.isEmoji()) {
                     val text = IconLoader.getColorIconString(sequence!!.toString())
-                    mCurrentIcon = ColorIcon(mCurrentIcon as ColorIcon, text)
+                    mCurrentIcon = ColorIcon(currentIcon, text)
                     fireCallbackSafely()
                 }
             }
@@ -161,7 +164,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
 
     fun getCurrentIconWithoutLetters(): Icon? {
         val currentIcon = mCurrentIcon
-        return if (currentIcon is ColorIcon) ColorIcon(currentIcon, null) else currentIcon
+        return if (currentIcon is ColorIcon && !currentIcon.isEmoji()) ColorIcon(currentIcon, null) else currentIcon
     }
 
     fun setCurrentIcon(icon: Icon?) {
@@ -171,7 +174,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
 
     /**
      * Opens the icon list. Its menu offers to change the background color of the current icon
-     * and to remove a [VectorIcon].
+     * and to remove a [VectorIcon] or an emoji.
      */
     fun showPicker() {
         val activity: Activity? = activity
@@ -180,6 +183,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
             val currentIcon = mCurrentIcon
             if (currentIcon != null) {
                 intent.putExtra(IconListActivity.CURRENT_ICON_TYPE, currentIcon.getType())
+                intent.putExtra(IconListActivity.CURRENT_ICON_EMOJI, currentIcon is ColorIcon && currentIcon.isEmoji())
             }
             startActivityForResult(intent, REQUEST_ICON_PICKER)
         }
@@ -195,6 +199,18 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
             ColorChooserDialog.newInstance(R.string.dialog_color_picker_title_icon_picker_background_color,
                             true, getStartColor())
                     .showNow(fragmentManager, TAG_COLOR_CHOOSER)
+        }
+    }
+
+    private fun openEmojiInput() {
+        if (!isAdded) {
+            return
+        }
+        val fragmentManager = childFragmentManager
+        if (fragmentManager.findFragmentByTag(TAG_EMOJI_INPUT) == null) {
+            val currentIcon = mCurrentIcon
+            val currentEmoji = if (currentIcon is ColorIcon && currentIcon.isEmoji()) currentIcon.getName() else null
+            EmojiInputDialog.newInstance(currentEmoji).showNow(fragmentManager, TAG_EMOJI_INPUT)
         }
     }
 
@@ -214,7 +230,8 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
     }
 
     private fun restoreColorIcon() {
-        if (mCurrentIcon !is ColorIcon) {
+        val currentIcon = mCurrentIcon
+        if (currentIcon !is ColorIcon || currentIcon.isEmoji()) {
             val bindEditText = mBindEditText
             var text = if (bindEditText != null) bindEditText.text.toString() else "?"
             text = if (text.isEmpty()) "?" else text
@@ -230,15 +247,25 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
 
     override fun onColorSelection(dialog: ColorChooserDialog?, selectedColor: Int) {
         mLastBackgroundColor = Utils.getHexColor(selectedColor)
-        if (mCurrentIcon is ColorIcon) {
+        val currentIcon = mCurrentIcon
+        if (currentIcon is ColorIcon && currentIcon.isEmoji()) {
+            mCurrentIcon = ColorIcon(mLastBackgroundColor, currentIcon.getName(), true)
+            fireCallbackSafely()
+        } else if (currentIcon is ColorIcon) {
             val bindEditText = mBindEditText
             val text = IconLoader.getColorIconString(if (bindEditText != null) bindEditText.text.toString() else null)
             mCurrentIcon = ColorIcon(mLastBackgroundColor, text)
             fireCallbackSafely()
-        } else if (mCurrentIcon is VectorIcon) {
-            mCurrentIcon = VectorIcon(mCurrentIcon as VectorIcon, mLastBackgroundColor)
+        } else if (currentIcon is VectorIcon) {
+            mCurrentIcon = VectorIcon(currentIcon, mLastBackgroundColor)
             fireCallbackSafely()
         }
+    }
+
+    override fun onEmojiSelection(dialog: EmojiInputDialog?, emoji: String) {
+        mLastBackgroundColor = Utils.getHexColor(getStartColor())
+        mCurrentIcon = ColorIcon(mLastBackgroundColor, emoji, true)
+        fireCallbackSafely()
     }
 
     override fun onColorChooserDismissed(dialog: ColorChooserDialog?) {
@@ -253,6 +280,8 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback {
                 if (IconListActivity.ACTION_CHANGE_BG_COLOR == action) {
                     // The dialog lives here because it calls back the fragment that hosts it.
                     openColorPicker()
+                } else if (IconListActivity.ACTION_USE_EMOJI == action) {
+                    openEmojiInput()
                 } else if (IconListActivity.ACTION_REMOVE_ICON == action) {
                     restoreColorIcon()
                 } else {

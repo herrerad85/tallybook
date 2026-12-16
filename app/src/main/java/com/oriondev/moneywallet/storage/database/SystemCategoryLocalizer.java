@@ -259,12 +259,12 @@ public class SystemCategoryLocalizer {
      * hence the catch.
      *
      * @return the updated icon, or null to leave the stored one alone, which happens for a vector
-     *          icon and for anything unreadable. The name is corrected either way.
+     *          icon, an emoji icon and anything unreadable. The name is corrected either way.
      */
     private static String relocalizedIcon(String storedIcon, String currentName) {
         try {
             Icon icon = IconLoader.parse(storedIcon);
-            if (!(icon instanceof ColorIcon)) {
+            if (!(icon instanceof ColorIcon) || ((ColorIcon) icon).isEmoji()) {
                 return null;
             }
             return new ColorIcon((ColorIcon) icon, IconLoader.getColorIconString(currentName)).toString();

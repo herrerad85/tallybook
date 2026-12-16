@@ -376,10 +376,42 @@ class DebtLinkedTransactionTest {
         assertEquals(0L, ledger.rows("transactions", "transaction_id = $binned").single()["deleted"])
     }
 
-    private fun insertDebt(type: Contract.DebtType, money: Long, master: Boolean = true): Long =
+    @Test
+    fun aDebtRenamedFromItsMasterTransactionKeepsItsEmojiIcon() {
+        val emoji = "{\"type\":\"color\",\"color\":\"#E91E63\",\"name\":\"\uD83D\uDE97\",\"emoji\":true}"
+        val debt = insertDebt(Contract.DebtType.DEBT, 100L, icon = emoji)
+
+        renameFromMasterTransaction(debt, "Car repair")
+
+        val row = ledger.rows("debts", "debt_id = $debt").single()
+        assertEquals("Car repair", row["debt_description"])
+        assertEquals(emoji, row["debt_icon"])
+    }
+
+    @Test
+    fun aDebtRenamedFromItsMasterTransactionGetsTheNewLettersOnItsLetterIcon() {
+        val letters = "{\"type\":\"color\",\"color\":\"#E91E63\",\"name\":\"L\"}"
+        val debt = insertDebt(Contract.DebtType.DEBT, 100L, icon = letters)
+
+        renameFromMasterTransaction(debt, "Car repair")
+
+        val row = ledger.rows("debts", "debt_id = $debt").single()
+        assertEquals("Car repair", row["debt_description"])
+        assertEquals("{\"type\":\"color\",\"color\":\"#E91E63\",\"name\":\"CR\"}", row["debt_icon"])
+    }
+
+    private fun renameFromMasterTransaction(debt: Long, description: String) {
+        val master = ledger.rows("transactions", "transaction_debt = $debt").single()["transaction_id"] as Long
+        assertEquals(1, ledger.resolver.update(ledger.transactionUri(master), ContentValues().apply {
+            put(Contract.Transaction.DESCRIPTION, description)
+        }, null, null))
+    }
+
+    private fun insertDebt(type: Contract.DebtType, money: Long, master: Boolean = true,
+                           icon: String = DeletedLedger.ICON): Long =
             ContentUris.parseId(ledger.resolver.insert(DataContentProvider.CONTENT_DEBTS, ContentValues().apply {
                 put(Contract.Debt.TYPE, type.value)
-                put(Contract.Debt.ICON, DeletedLedger.ICON)
+                put(Contract.Debt.ICON, icon)
                 put(Contract.Debt.DESCRIPTION, "Loan")
                 put(Contract.Debt.DATE, OPENED)
                 put(Contract.Debt.WALLET_ID, cash)

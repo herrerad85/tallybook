@@ -365,6 +365,7 @@
 
     <string name="bottom_sheet_icon_picker_action_remove_icon">"Remove the icon"</string>
     <string name="bottom_sheet_icon_picker_action_change_bg_color">"Change background color"</string>
+    <string name="bottom_sheet_icon_picker_action_use_emoji">"Use an emoji"</string>
 
     <string name="dialog_color_picker_title_icon_picker_background_color">"Select the color"</string>
     <string name="dialog_color_picker_title">"Pick a color"</string>

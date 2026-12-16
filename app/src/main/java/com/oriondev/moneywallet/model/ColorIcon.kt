@@ -42,32 +42,40 @@ class ColorIcon : Icon {
 
     private val mColor: String?
     private val mName: String?
+    private val mEmoji: Boolean
 
     @Throws(JSONException::class)
     constructor(jsonObject: JSONObject?) {
         mColor = jsonObject!!.getString(COLOR)
         mName = jsonObject.optString(NAME)
+        mEmoji = jsonObject.optBoolean(EMOJI)
     }
 
     constructor(color: Int, name: String?) {
         mColor = Utils.getHexColor(color)
         mName = name
+        mEmoji = false
     }
 
-    constructor(color: String?, name: String?) {
+    constructor(color: String?, name: String?) : this(color, name, false)
+
+    constructor(color: String?, name: String?, emoji: Boolean) {
         mColor = color
         mName = name
+        mEmoji = emoji
     }
 
     constructor(icon: ColorIcon, name: String?) {
         mColor = icon.mColor
         mName = name
+        mEmoji = false
     }
 
     @Suppress("WeakerAccess")
     protected constructor(source: Parcel) {
         mColor = source.readString()
         mName = source.readString()
+        mEmoji = source.readInt() != 0
     }
 
     override fun getType(): Type {
@@ -78,6 +86,9 @@ class ColorIcon : Icon {
     override fun writeJSON(jsonObject: JSONObject) {
         jsonObject.put(COLOR, mColor)
         jsonObject.put(NAME, mName)
+        if (mEmoji) {
+            jsonObject.put(EMOJI, true)
+        }
     }
 
     override fun apply(imageView: ImageView?): Boolean {
@@ -89,6 +100,15 @@ class ColorIcon : Icon {
     override fun writeToParcel(dest: Parcel, flags: Int) {
         dest.writeString(mColor)
         dest.writeString(mName)
+        dest.writeInt(if (mEmoji) 1 else 0)
+    }
+
+    fun isEmoji(): Boolean {
+        return mEmoji
+    }
+
+    fun getName(): String? {
+        return mName
     }
 
     @ColorInt
@@ -121,6 +141,7 @@ class ColorIcon : Icon {
 
         private const val COLOR = "color"
         private const val NAME = "name"
+        private const val EMOJI = "emoji"
 
         @JvmField
         val CREATOR: Parcelable.Creator<ColorIcon> = object : Parcelable.Creator<ColorIcon> {
