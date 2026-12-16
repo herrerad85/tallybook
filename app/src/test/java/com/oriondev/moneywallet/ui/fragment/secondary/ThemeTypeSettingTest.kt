@@ -17,157 +17,159 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.os.Looper;
-import android.widget.ListAdapter;
+import android.os.Looper
+import android.widget.ListAdapter
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.test.core.app.ActivityScenario;
+import androidx.appcompat.app.AlertDialog
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
-import com.oriondev.moneywallet.ui.preference.ThemedListPreference;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
+import com.oriondev.moneywallet.ui.preference.ThemedListPreference
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.shadows.ShadowDialog;
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowDialog
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
 
-@RunWith(RobolectricTestRunner.class)
-public class ThemeTypeSettingTest {
+@RunWith(RobolectricTestRunner::class)
+class ThemeTypeSettingTest {
 
-    private static final String TAG_FRAGMENT = "ThemeTypeSettingTest::Fragment";
+    companion object {
 
-    private static final int POSITION_LIGHT = 0;
-    private static final int POSITION_DARK = 1;
-    private static final int POSITION_DEEP_DARK = 2;
-    private static final int POSITION_SYSTEM = 3;
+        private const val TAG_FRAGMENT = "ThemeTypeSettingTest::Fragment"
 
-    private interface Check {
-
-        void run(BackupListActivity activity, ThemedListPreference preference);
+        private const val POSITION_LIGHT = 0
+        private const val POSITION_DARK = 1
+        private const val POSITION_DEEP_DARK = 2
+        private const val POSITION_SYSTEM = 3
     }
 
-    private boolean mOriginalFollowSystem;
-    private ThemeEngine.Mode mOriginalMode;
+    private fun interface Check {
+
+        fun run(activity: BackupListActivity, preference: ThemedListPreference)
+    }
+
+    private var mOriginalFollowSystem = false
+    private lateinit var mOriginalMode: ThemeEngine.Mode
 
     @Before
-    public void saveTheMode() {
-        mOriginalFollowSystem = ThemeEngine.isFollowingSystem();
-        mOriginalMode = ThemeEngine.getTheme().getMode();
+    fun saveTheMode() {
+        mOriginalFollowSystem = ThemeEngine.isFollowingSystem()
+        mOriginalMode = ThemeEngine.getTheme().mode
     }
 
     @After
-    public void restoreTheMode() {
+    fun restoreTheMode() {
         if (mOriginalFollowSystem) {
-            ThemeEngine.setFollowSystem();
+            ThemeEngine.setFollowSystem()
         } else {
-            ThemeEngine.setMode(mOriginalMode);
+            ThemeEngine.setMode(mOriginalMode)
         }
     }
 
-    private static void onSetting(Check check) {
-        try (ActivityScenario<BackupListActivity> scenario =
-                     ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                UserInterfaceSettingFragment fragment = new UserInterfaceSettingFragment();
-                activity.getSupportFragmentManager()
+    private fun onSetting(check: Check) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = UserInterfaceSettingFragment()
+                activity.supportFragmentManager
                         .beginTransaction()
                         .add(android.R.id.content, fragment, TAG_FRAGMENT)
-                        .commitNow();
-                ThemedListPreference preference = fragment.findPreference("theme_type");
-                assertNotNull("the settings screen has no theme row", preference);
-                check.run(activity, preference);
-            });
+                        .commitNow()
+                val preference = fragment.findPreference<ThemedListPreference>("theme_type")
+                assertNotNull("the settings screen has no theme row", preference)
+                check.run(activity, preference!!)
+            }
         }
     }
 
-    private static AlertDialog open(ThemedListPreference preference) {
-        preference.performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
-        assertNotNull("tapping the row opened no dialog", dialog);
-        return dialog;
+    private fun open(preference: ThemedListPreference): AlertDialog {
+        preference.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog?
+        assertNotNull("tapping the row opened no dialog", dialog)
+        return dialog!!
     }
 
-    private static void choose(ThemedListPreference preference, int position) {
-        AlertDialog dialog = open(preference);
-        dialog.getListView().performItemClick(null, position, position);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+    private fun choose(preference: ThemedListPreference, position: Int) {
+        val dialog = open(preference)
+        dialog.listView.performItemClick(null, position, position.toLong())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
-    public void followSystemIsOfferedLast() {
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        onSetting((activity, preference) -> {
-            ListAdapter list = open(preference).getListView().getAdapter();
-            assertEquals(4, list.getCount());
+    fun followSystemIsOfferedLast() {
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        onSetting { activity, preference ->
+            val list: ListAdapter = open(preference).listView.adapter
+            assertEquals(4L, list.count.toLong())
             assertEquals(activity.getString(R.string.setting_item_ui_theme_type_system),
-                    String.valueOf(list.getItem(POSITION_SYSTEM)));
-        });
+                    java.lang.String.valueOf(list.getItem(POSITION_SYSTEM)))
+        }
     }
 
     @Test
-    public void theRowShowsFollowSystemWhenItIsSaved() {
-        ThemeEngine.setFollowSystem();
-        onSetting((activity, preference) -> {
-            assertEquals("system", preference.getValue());
+    fun theRowShowsFollowSystemWhenItIsSaved() {
+        ThemeEngine.setFollowSystem()
+        onSetting { activity, preference ->
+            assertEquals("system", preference.getValue())
             assertEquals(activity.getString(R.string.setting_item_ui_theme_type_system),
-                    String.valueOf(preference.getSummary()));
-        });
+                    java.lang.String.valueOf(preference.summary))
+        }
     }
 
     @Test
-    public void choosingFollowSystemStoresItAndShowsIt() {
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        onSetting((activity, preference) -> {
-            choose(preference, POSITION_SYSTEM);
-            assertTrue(ThemeEngine.isFollowingSystem());
-            assertEquals("system", preference.getValue());
+    fun choosingFollowSystemStoresItAndShowsIt() {
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        onSetting { activity, preference ->
+            choose(preference, POSITION_SYSTEM)
+            assertTrue(ThemeEngine.isFollowingSystem())
+            assertEquals("system", preference.getValue())
             assertEquals(activity.getString(R.string.setting_item_ui_theme_type_system),
-                    String.valueOf(preference.getSummary()));
-        });
+                    java.lang.String.valueOf(preference.summary))
+        }
     }
 
     @Test
-    public void choosingLightWhileFollowingTheSystemStoresLight() {
-        ThemeEngine.setFollowSystem();
-        onSetting((activity, preference) -> {
-            choose(preference, POSITION_LIGHT);
-            assertFalse(ThemeEngine.isFollowingSystem());
-            assertEquals(ThemeEngine.Mode.LIGHT, ThemeEngine.getTheme().getMode());
-            assertEquals("light", preference.getValue());
-        });
+    fun choosingLightWhileFollowingTheSystemStoresLight() {
+        ThemeEngine.setFollowSystem()
+        onSetting { _, preference ->
+            choose(preference, POSITION_LIGHT)
+            assertFalse(ThemeEngine.isFollowingSystem())
+            assertEquals(ThemeEngine.Mode.LIGHT, ThemeEngine.getTheme().mode)
+            assertEquals("light", preference.getValue())
+        }
     }
 
     @Test
-    public void choosingDarkStoresDark() {
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        onSetting((activity, preference) -> {
-            choose(preference, POSITION_DARK);
-            assertFalse(ThemeEngine.isFollowingSystem());
-            assertEquals(ThemeEngine.Mode.DARK, ThemeEngine.getTheme().getMode());
-        });
+    fun choosingDarkStoresDark() {
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        onSetting { _, preference ->
+            choose(preference, POSITION_DARK)
+            assertFalse(ThemeEngine.isFollowingSystem())
+            assertEquals(ThemeEngine.Mode.DARK, ThemeEngine.getTheme().mode)
+        }
     }
 
     @Test
-    public void choosingDeepDarkStoresDeepDark() {
-        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT);
-        onSetting((activity, preference) -> {
-            choose(preference, POSITION_DEEP_DARK);
-            assertFalse(ThemeEngine.isFollowingSystem());
-            assertEquals(ThemeEngine.Mode.DEEP_DARK, ThemeEngine.getTheme().getMode());
-        });
+    fun choosingDeepDarkStoresDeepDark() {
+        ThemeEngine.setMode(ThemeEngine.Mode.LIGHT)
+        onSetting { _, preference ->
+            choose(preference, POSITION_DEEP_DARK)
+            assertFalse(ThemeEngine.isFollowingSystem())
+            assertEquals(ThemeEngine.Mode.DEEP_DARK, ThemeEngine.getTheme().mode)
+        }
     }
 }
