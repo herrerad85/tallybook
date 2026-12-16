@@ -1,0 +1,12 @@
+New:
+* Review the rows of a CSV import before saving
+* Emoji as icons
+* Colors on picture icons
+* Balance chart in Overview
+* Overview bars split into incomes and expenses
+* Summary and categories pages in the PDF export
+
+Fixes:
+* PDF export prints every language
+* Finer dot matrix icons
+* Editing an archived debt keeps it archived

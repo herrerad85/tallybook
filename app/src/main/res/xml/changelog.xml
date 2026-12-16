@@ -20,6 +20,18 @@
 
 <changelog>
 
+    <version versionName="1.22.0" versionDate="Dec 16, 2026">
+        <change>[b]New![/b] A CSV import shows its rows for review first, with the ones it cannot read and the ones already in the wallet marked. Only the rows you leave checked are saved.</change>
+        <change>[b]New![/b] An icon can be an emoji. The smiley button in the icon list opens a box where you pick one from your keyboard.</change>
+        <change>[b]New![/b] Picture icons can take a color, the way letter icons do.</change>
+        <change>[b]New![/b] Overview has a fourth chart, the balance at the end of each period, for a wallet or the Total.</change>
+        <change>[b]New![/b] Each Overview bar is split, with incomes above the line and expenses below it, in your income and expense colors.</change>
+        <change>[b]New![/b] The PDF export starts with a summary page and a categories page. Checkboxes on the export screen turn each part on or off.</change>
+        <change>Persian, Malayalam, Chinese and Greek text no longer prints blank in the PDF export, and right to left languages get mirrored columns.</change>
+        <change>Picture icons in dot matrix mode are drawn on a finer grid of dots.</change>
+        <change>Editing an archived debt no longer unarchives it.</change>
+    </version>
+
     <version versionName="1.21.0" versionDate="Dec 9, 2026">
         <change>[b]New![/b] Settings, Utilities has a Main currency. Pick one and the Total converts every currency at its stored rate and shows one figure. It starts at None, so nothing changes until you pick one.</change>
         <change>[b]New![/b] Exchange rates download from a free source that needs no API key. Anyone with a saved OpenExchangeRates.org key stays on it.</change>
