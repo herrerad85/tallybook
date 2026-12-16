@@ -17,72 +17,67 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import android.content.ContentResolver;
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
+import android.content.ContentResolver
+import android.content.ContentValues
+import android.content.Context
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.loader.content.CursorLoader;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.app.AppCompatActivity
+import androidx.loader.content.CursorLoader
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.TestDatabases
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+@RunWith(RobolectricTestRunner::class)
+class PlaceListOrderTest {
 
-import static org.junit.Assert.assertEquals;
-
-@RunWith(RobolectricTestRunner.class)
-public class PlaceListOrderTest {
-
-    private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"P\"}";
-
-    @Test
-    public void thePlacesAreListedFromAToZ() {
-        assertEquals(Arrays.asList("Bluebell Diner", "Corner Coffee", "Terminal B"),
-                listed("Corner Coffee", "Terminal B", "Bluebell Diner"));
+    companion object {
+        private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"P\"}"
     }
 
     @Test
-    public void thePlacesAreListedInNameOrderWhateverTheCaseOrAccentOfTheirFirstLetter() {
-        assertEquals(Arrays.asList("apple", "bob", "\u00c9mile", "Zed"),
-                listed("Zed", "apple", "bob", "\u00c9mile"));
+    fun thePlacesAreListedFromAToZ() {
+        assertEquals(listOf("Bluebell Diner", "Corner Coffee", "Terminal B"),
+                listed("Corner Coffee", "Terminal B", "Bluebell Diner"))
     }
 
-    private static List<String> listed(String... names) {
-        Context context = ApplicationProvider.getApplicationContext();
-        TestDatabases.useFreshDatabase(context);
-        ContentResolver resolver = context.getContentResolver();
-        for (String name : names) {
-            ContentValues values = new ContentValues();
-            values.put(Contract.Place.NAME, name);
-            values.put(Contract.Place.ICON, ICON);
-            resolver.insert(DataContentProvider.CONTENT_PLACES, values);
+    @Test
+    fun thePlacesAreListedInNameOrderWhateverTheCaseOrAccentOfTheirFirstLetter() {
+        assertEquals(listOf("apple", "bob", "\u00c9mile", "Zed"),
+                listed("Zed", "apple", "bob", "\u00c9mile"))
+    }
+
+    private fun listed(vararg names: String): List<String> {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        TestDatabases.useFreshDatabase(context)
+        val resolver: ContentResolver = context.contentResolver
+        for (name in names) {
+            val values = ContentValues()
+            values.put(Contract.Place.NAME, name)
+            values.put(Contract.Place.ICON, ICON)
+            resolver.insert(DataContentProvider.CONTENT_PLACES, values)
         }
-        ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class).setup();
-        PlaceMultiPanelFragment fragment = new PlaceMultiPanelFragment();
-        controller.get().getSupportFragmentManager().beginTransaction()
+        val controller = Robolectric.buildActivity(AppCompatActivity::class.java).setup()
+        val fragment = PlaceMultiPanelFragment()
+        controller.get().supportFragmentManager.beginTransaction()
                 .add(android.R.id.content, fragment)
-                .commitNow();
-        List<String> listed = new ArrayList<>();
-        try (Cursor cursor = ((CursorLoader) fragment.onCreateLoader(0, null)).loadInBackground()) {
+                .commitNow()
+        val listed: MutableList<String> = ArrayList()
+        (fragment.onCreateLoader(0, null) as CursorLoader).loadInBackground()!!.use { cursor ->
             while (cursor.moveToNext()) {
-                listed.add(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Place.NAME)));
+                listed.add(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Place.NAME)))
             }
         }
-        controller.pause().stop().destroy();
-        return listed;
+        controller.pause().stop().destroy()
+        return listed
     }
 }
