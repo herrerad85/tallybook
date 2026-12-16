@@ -17,263 +17,262 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.secondary;
+package com.oriondev.moneywallet.ui.fragment.secondary
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.content.Context;
-import android.os.Looper;
-import android.widget.ListView;
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.os.Looper
+import android.widget.ListView
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.preference.Preference;
-import androidx.test.core.app.ActivityScenario;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.appcompat.app.AlertDialog
+import androidx.preference.Preference
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.BackupListActivity;
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.BackupListActivity
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.shadows.ShadowDialog;
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowDialog
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.Arrays
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The summary of the default wallet row names the stored wallet, marks it when it is archived,
  * and reads Current wallet when the stored id names no wallet. The dialog behind the row lists an
  * archived default checked, so pressing OK without a choice keeps it.
  */
-@RunWith(RobolectricTestRunner.class)
-public class DefaultWalletSettingTest {
+@RunWith(RobolectricTestRunner::class)
+class DefaultWalletSettingTest {
 
-    private static final String TAG_FRAGMENT = "DefaultWalletSettingTest::Fragment";
-    private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}";
+    companion object {
 
-    private ContentResolver mResolver;
+        private const val TAG_FRAGMENT = "DefaultWalletSettingTest::Fragment"
+        private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
+    }
 
-    private interface Check {
+    private lateinit var mResolver: ContentResolver
 
-        void run(Preference row, AlertDialog dialog);
+    private fun interface Check {
+
+        fun run(row: Preference, dialog: AlertDialog)
     }
 
     @Before
-    public void setUp() {
-        Context context = ApplicationProvider.getApplicationContext();
-        PreferenceManager.initialize(context);
-        TestDatabases.useFreshDatabase(context);
-        mResolver = context.getContentResolver();
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        PreferenceManager.initialize(context)
+        TestDatabases.useFreshDatabase(context)
+        mResolver = context.contentResolver
     }
 
-    private static String summary() {
-        String[] summary = new String[1];
-        try (ActivityScenario<BackupListActivity> scenario =
-                     ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                UserInterfaceSettingFragment fragment = new UserInterfaceSettingFragment();
-                activity.getSupportFragmentManager()
+    private fun summary(): String? {
+        val summary = arrayOfNulls<String>(1)
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = UserInterfaceSettingFragment()
+                activity.supportFragmentManager
                         .beginTransaction()
                         .add(android.R.id.content, fragment, TAG_FRAGMENT)
-                        .commitNow();
-                Preference preference = fragment.findPreference("default_wallet");
-                assertNotNull("the settings screen has no default wallet row", preference);
-                summary[0] = String.valueOf(preference.getSummary());
-            });
+                        .commitNow()
+                val preference = fragment.findPreference<Preference>("default_wallet")
+                assertNotNull("the settings screen has no default wallet row", preference)
+                summary[0] = java.lang.String.valueOf(preference!!.summary)
+            }
         }
-        return summary[0];
+        return summary[0]
     }
 
     /**
      * Opens the dialog by tapping the default wallet row and runs the check on both.
      */
-    private static void onDialog(Check check) {
-        try (ActivityScenario<BackupListActivity> scenario =
-                     ActivityScenario.launch(BackupListActivity.class)) {
-            scenario.onActivity(activity -> {
-                UserInterfaceSettingFragment fragment = new UserInterfaceSettingFragment();
-                activity.getSupportFragmentManager()
+    private fun onDialog(check: Check) {
+        ActivityScenario.launch(BackupListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = UserInterfaceSettingFragment()
+                activity.supportFragmentManager
                         .beginTransaction()
                         .add(android.R.id.content, fragment, TAG_FRAGMENT)
-                        .commitNow();
-                Preference preference = fragment.findPreference("default_wallet");
-                assertNotNull("the settings screen has no default wallet row", preference);
-                preference.performClick();
-                shadowOf(Looper.getMainLooper()).idle();
-                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
-                assertNotNull("tapping the row opened no dialog", dialog);
-                check.run(preference, dialog);
-            });
+                        .commitNow()
+                val preference = fragment.findPreference<Preference>("default_wallet")
+                assertNotNull("the settings screen has no default wallet row", preference)
+                preference!!.performClick()
+                shadowOf(Looper.getMainLooper()).idle()
+                val dialog = ShadowDialog.getLatestDialog() as AlertDialog?
+                assertNotNull("tapping the row opened no dialog", dialog)
+                check.run(preference, dialog!!)
+            }
         }
     }
 
-    private static void pressOk(AlertDialog dialog) {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    private fun pressOk(dialog: AlertDialog) {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         // AlertController hands the button click to a Handler, and the looper is paused here.
-        shadowOf(Looper.getMainLooper()).idle();
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
-    public void aUsableDefaultShowsItsName() {
-        PreferenceManager.setDefaultWallet(insertWallet("Cash", false));
-        assertEquals("Cash", summary());
+    fun aUsableDefaultShowsItsName() {
+        PreferenceManager.setDefaultWallet(insertWallet("Cash", false))
+        assertEquals("Cash", summary())
     }
 
     @Test
-    public void anArchivedDefaultShowsItsNameMarkedArchived() {
-        PreferenceManager.setDefaultWallet(insertWallet("Cash", true));
-        assertEquals("Cash (archived)", summary());
+    fun anArchivedDefaultShowsItsNameMarkedArchived() {
+        PreferenceManager.setDefaultWallet(insertWallet("Cash", true))
+        assertEquals("Cash (archived)", summary())
     }
 
     @Test
-    public void aDeletedDefaultShowsCurrentWallet() {
-        long walletId = insertWallet("Cash", false);
-        PreferenceManager.setDefaultWallet(walletId);
+    fun aDeletedDefaultShowsCurrentWallet() {
+        val walletId = insertWallet("Cash", false)
+        PreferenceManager.setDefaultWallet(walletId)
         mResolver.delete(ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, walletId),
-                null, null);
-        assertEquals("Current wallet", summary());
+                null, null)
+        assertEquals("Current wallet", summary())
     }
 
     @Test
-    public void aDefaultThatDoesNotExistShowsCurrentWallet() {
-        insertWallet("Cash", false);
-        PreferenceManager.setDefaultWallet(9999L);
-        assertEquals("Current wallet", summary());
+    fun aDefaultThatDoesNotExistShowsCurrentWallet() {
+        insertWallet("Cash", false)
+        PreferenceManager.setDefaultWallet(9999L)
+        assertEquals("Current wallet", summary())
     }
 
     @Test
-    public void noDefaultShowsCurrentWallet() {
-        insertWallet("Cash", false);
-        PreferenceManager.setDefaultWallet(PreferenceManager.NO_DEFAULT_WALLET);
-        assertEquals("Current wallet", summary());
+    fun noDefaultShowsCurrentWallet() {
+        insertWallet("Cash", false)
+        PreferenceManager.setDefaultWallet(PreferenceManager.NO_DEFAULT_WALLET)
+        assertEquals("Current wallet", summary())
     }
 
     @Test
-    public void anArchivedDefaultIsListedCheckedUnderItsArchivedName() {
-        insertWallet("Bank", false);
-        PreferenceManager.setDefaultWallet(insertWallet("Cash", true));
-        onDialog((row, dialog) -> {
-            ListView list = dialog.getListView();
-            int checked = list.getCheckedItemPosition();
-            assertEquals(3, list.getAdapter().getCount());
-            assertEquals(2, checked);
-            assertEquals("Cash (archived)", String.valueOf(list.getAdapter().getItem(checked)));
-        });
+    fun anArchivedDefaultIsListedCheckedUnderItsArchivedName() {
+        insertWallet("Bank", false)
+        PreferenceManager.setDefaultWallet(insertWallet("Cash", true))
+        onDialog { _, dialog ->
+            val list: ListView = dialog.listView
+            val checked = list.checkedItemPosition
+            assertEquals(3L, list.adapter.count.toLong())
+            assertEquals(2L, checked.toLong())
+            assertEquals("Cash (archived)", java.lang.String.valueOf(list.adapter.getItem(checked)))
+        }
     }
 
     @Test
-    public void okWithNoChoiceKeepsAnArchivedDefault() {
-        insertWallet("Bank", false);
-        long archived = insertWallet("Cash", true);
-        PreferenceManager.setDefaultWallet(archived);
-        onDialog((row, dialog) -> {
-            pressOk(dialog);
-            assertEquals(archived, PreferenceManager.getDefaultWallet());
-            assertEquals("Cash (archived)", String.valueOf(row.getSummary()));
-        });
+    fun okWithNoChoiceKeepsAnArchivedDefault() {
+        insertWallet("Bank", false)
+        val archived = insertWallet("Cash", true)
+        PreferenceManager.setDefaultWallet(archived)
+        onDialog { row, dialog ->
+            pressOk(dialog)
+            assertEquals(archived, PreferenceManager.getDefaultWallet())
+            assertEquals("Cash (archived)", java.lang.String.valueOf(row.summary))
+        }
     }
 
     @Test
-    public void choosingCurrentWalletClearsAnArchivedDefault() {
-        insertWallet("Bank", false);
-        PreferenceManager.setDefaultWallet(insertWallet("Cash", true));
-        onDialog((row, dialog) -> {
-            dialog.getListView().performItemClick(null, 0, 0);
-            pressOk(dialog);
-            assertEquals(PreferenceManager.NO_DEFAULT_WALLET, PreferenceManager.getDefaultWallet());
-            assertEquals("Current wallet", String.valueOf(row.getSummary()));
-        });
+    fun choosingCurrentWalletClearsAnArchivedDefault() {
+        insertWallet("Bank", false)
+        PreferenceManager.setDefaultWallet(insertWallet("Cash", true))
+        onDialog { row, dialog ->
+            dialog.listView.performItemClick(null, 0, 0)
+            pressOk(dialog)
+            assertEquals(PreferenceManager.NO_DEFAULT_WALLET, PreferenceManager.getDefaultWallet())
+            assertEquals("Current wallet", java.lang.String.valueOf(row.summary))
+        }
     }
 
     @Test
-    public void aUsableDefaultIsListedOnceCheckedAndKeptByOk() {
-        insertWallet("Bank", false);
-        long usable = insertWallet("Cash", false);
-        PreferenceManager.setDefaultWallet(usable);
-        onDialog((row, dialog) -> {
-            ListView list = dialog.getListView();
-            assertEquals(3, list.getAdapter().getCount());
-            int listed = 0;
-            for (int i = 0; i < list.getAdapter().getCount(); i++) {
-                if ("Cash".equals(String.valueOf(list.getAdapter().getItem(i)))) {
-                    listed++;
+    fun aUsableDefaultIsListedOnceCheckedAndKeptByOk() {
+        insertWallet("Bank", false)
+        val usable = insertWallet("Cash", false)
+        PreferenceManager.setDefaultWallet(usable)
+        onDialog { _, dialog ->
+            val list: ListView = dialog.listView
+            assertEquals(3L, list.adapter.count.toLong())
+            var listed = 0
+            for (i in 0 until list.adapter.count) {
+                if ("Cash" == java.lang.String.valueOf(list.adapter.getItem(i))) {
+                    listed++
                 }
             }
-            assertEquals(1, listed);
-            int checked = list.getCheckedItemPosition();
-            assertEquals("Cash", String.valueOf(list.getAdapter().getItem(checked)));
-            pressOk(dialog);
-            assertEquals(usable, PreferenceManager.getDefaultWallet());
-        });
+            assertEquals(1L, listed.toLong())
+            val checked = list.checkedItemPosition
+            assertEquals("Cash", java.lang.String.valueOf(list.adapter.getItem(checked)))
+            pressOk(dialog)
+            assertEquals(usable, PreferenceManager.getDefaultWallet())
+        }
     }
 
     @Test
-    public void theWalletsAreListedInNameOrderWhateverTheCaseOrAccentOfTheirFirstLetter() {
-        insertWallet("Zed", false);
-        insertWallet("apple", false);
-        insertWallet("bob", false);
-        insertWallet("\u00c9mile", false);
-        onDialog((row, dialog) -> {
-            ListView list = dialog.getListView();
-            List<String> listed = new ArrayList<>();
-            for (int i = 0; i < list.getAdapter().getCount(); i++) {
-                listed.add(String.valueOf(list.getAdapter().getItem(i)));
+    fun theWalletsAreListedInNameOrderWhateverTheCaseOrAccentOfTheirFirstLetter() {
+        insertWallet("Zed", false)
+        insertWallet("apple", false)
+        insertWallet("bob", false)
+        insertWallet("Émile", false)
+        onDialog { _, dialog ->
+            val list: ListView = dialog.listView
+            val listed: MutableList<String> = ArrayList()
+            for (i in 0 until list.adapter.count) {
+                listed.add(java.lang.String.valueOf(list.adapter.getItem(i)))
             }
-            assertEquals(Arrays.asList("Current wallet", "apple", "bob", "\u00c9mile", "Zed"), listed);
-        });
+            assertEquals(Arrays.asList("Current wallet", "apple", "bob", "Émile", "Zed"), listed)
+        }
     }
 
     @Test
-    public void choosingAWalletAndPressingOkSavesItAsTheDefault() {
-        insertWallet("Bank", false);
-        long cash = insertWallet("Cash", false);
-        onDialog((row, dialog) -> {
-            ListView list = dialog.getListView();
-            assertEquals("Cash", String.valueOf(list.getAdapter().getItem(2)));
-            list.performItemClick(null, 2, 2);
-            pressOk(dialog);
-            assertEquals(cash, PreferenceManager.getDefaultWallet());
-            assertEquals("Cash", String.valueOf(row.getSummary()));
-        });
+    fun choosingAWalletAndPressingOkSavesItAsTheDefault() {
+        insertWallet("Bank", false)
+        val cash = insertWallet("Cash", false)
+        onDialog { row, dialog ->
+            val list: ListView = dialog.listView
+            assertEquals("Cash", java.lang.String.valueOf(list.adapter.getItem(2)))
+            list.performItemClick(null, 2, 2)
+            pressOk(dialog)
+            assertEquals(cash, PreferenceManager.getDefaultWallet())
+            assertEquals("Cash", java.lang.String.valueOf(row.summary))
+        }
     }
 
     @Test
-    public void aDefaultThatDoesNotExistChecksCurrentWalletAndOkClearsIt() {
-        insertWallet("Bank", false);
-        insertWallet("Cash", false);
-        PreferenceManager.setDefaultWallet(9999L);
-        onDialog((row, dialog) -> {
-            ListView list = dialog.getListView();
-            assertEquals(3, list.getAdapter().getCount());
-            for (int i = 0; i < list.getAdapter().getCount(); i++) {
-                assertNotNull(list.getAdapter().getItem(i));
+    fun aDefaultThatDoesNotExistChecksCurrentWalletAndOkClearsIt() {
+        insertWallet("Bank", false)
+        insertWallet("Cash", false)
+        PreferenceManager.setDefaultWallet(9999L)
+        onDialog { _, dialog ->
+            val list: ListView = dialog.listView
+            assertEquals(3L, list.adapter.count.toLong())
+            for (i in 0 until list.adapter.count) {
+                assertNotNull(list.adapter.getItem(i))
             }
-            assertEquals(0, list.getCheckedItemPosition());
-            assertEquals("Current wallet", String.valueOf(list.getAdapter().getItem(0)));
-            pressOk(dialog);
-            assertEquals(PreferenceManager.NO_DEFAULT_WALLET, PreferenceManager.getDefaultWallet());
-        });
+            assertEquals(0L, list.checkedItemPosition.toLong())
+            assertEquals("Current wallet", java.lang.String.valueOf(list.adapter.getItem(0)))
+            pressOk(dialog)
+            assertEquals(PreferenceManager.NO_DEFAULT_WALLET, PreferenceManager.getDefaultWallet())
+        }
     }
 
-    private long insertWallet(String name, boolean archived) {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Wallet.NAME, name);
-        values.put(Contract.Wallet.ICON, ICON);
-        values.put(Contract.Wallet.CURRENCY, "EUR");
-        values.put(Contract.Wallet.START_MONEY, 0L);
-        values.put(Contract.Wallet.COUNT_IN_TOTAL, true);
-        values.put(Contract.Wallet.ARCHIVED, archived);
-        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_WALLETS, values));
+    private fun insertWallet(name: String, archived: Boolean): Long {
+        val values = ContentValues()
+        values.put(Contract.Wallet.NAME, name)
+        values.put(Contract.Wallet.ICON, ICON)
+        values.put(Contract.Wallet.CURRENCY, "EUR")
+        values.put(Contract.Wallet.START_MONEY, 0L)
+        values.put(Contract.Wallet.COUNT_IN_TOTAL, true)
+        values.put(Contract.Wallet.ARCHIVED, archived)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_WALLETS, values)!!)
     }
 }
