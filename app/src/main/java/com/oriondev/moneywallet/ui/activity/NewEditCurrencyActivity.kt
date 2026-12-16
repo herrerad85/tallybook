@@ -1,47 +1,44 @@
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentValues;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.CallSuper;
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import android.text.InputFilter;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
+import android.app.Activity
+import android.content.ContentValues
+import android.content.DialogInterface
+import android.net.Uri
+import android.os.Bundle
+import androidx.annotation.CallSuper
+import androidx.annotation.MenuRes
+import android.text.InputFilter
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.ViewGroup
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.MoneyScale;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SQLiteDataException;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelScrollActivity;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator;
-import com.oriondev.moneywallet.ui.view.text.Validator;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.CurrencyManager;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.MoneyScale
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelScrollActivity
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
+import com.oriondev.moneywallet.ui.view.text.Validator
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CurrencyManager
 
 /**
  * Created by andrea on 05/01/19.
  */
-public class NewEditCurrencyActivity extends SinglePanelScrollActivity {
+class NewEditCurrencyActivity : SinglePanelScrollActivity() {
 
-    public static final String MODE = "NewEditCurrencyActivity::Mode";
-    public static final String ISO = "NewEditCurrencyActivity::Iso";
+    companion object {
 
-    public enum Mode {
+        const val MODE = "NewEditCurrencyActivity::Mode"
+        const val ISO = "NewEditCurrencyActivity::Iso"
+    }
+
+    enum class Mode {
 
         /**
          * This mode indicates that a new item must be created.
@@ -55,261 +52,243 @@ public class NewEditCurrencyActivity extends SinglePanelScrollActivity {
         EDIT_ITEM
     }
 
-    private Mode mMode;
-    private String mIso;
+    private var mMode: Mode? = null
+    private var mIso: String? = null
 
-    private MaterialEditText mNameEditText;
-    private MaterialEditText mISOEditText;
-    private MaterialEditText mSymbolEditText;
-    private MaterialEditText mDecimalsEditText;
+    private var mNameEditText: MaterialEditText? = null
+    private var mISOEditText: MaterialEditText? = null
+    private var mSymbolEditText: MaterialEditText? = null
+    private var mDecimalsEditText: MaterialEditText? = null
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_header_new_edit_name_item, parent, true);
-        mNameEditText = view.findViewById(R.id.name_edit_text);
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_name_item, parent, true)
+        mNameEditText = view.findViewById(R.id.name_edit_text)
         // add validator
-        mNameEditText.addValidator(new NonEmptyTextValidator(this, R.string.error_input_name_not_valid));
+        mNameEditText!!.addValidator(NonEmptyTextValidator(this, R.string.error_input_name_not_valid))
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_currency, parent, true);
-        mISOEditText = view.findViewById(R.id.iso_edit_text);
-        mSymbolEditText = view.findViewById(R.id.symbol_edit_text);
-        mDecimalsEditText = view.findViewById(R.id.decimal_number_edit_text);
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_currency, parent, true)
+        mISOEditText = view.findViewById(R.id.iso_edit_text)
+        mSymbolEditText = view.findViewById(R.id.symbol_edit_text)
+        mDecimalsEditText = view.findViewById(R.id.decimal_number_edit_text)
         // add validators
-        mISOEditText.setFilters(new InputFilter[] {new InputFilter.AllCaps()});
-        mISOEditText.addValidator(new Validator() {
+        mISOEditText!!.filters = arrayOf<InputFilter>(InputFilter.AllCaps())
+        mISOEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_iso_not_valid);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_iso_not_valid)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return charSequence.length() == 3;
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return charSequence.length == 3
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mDecimalsEditText.addValidator(new Validator() {
+        })
+        mDecimalsEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_decimals_not_valid);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_decimals_not_valid)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
+            override fun isValid(charSequence: CharSequence): Boolean {
                 try {
-                    int decimals = Integer.parseInt(charSequence.toString());
-                    return decimals >= 0 && decimals <= 8;
-                } catch (NumberFormatException ignore) {}
-                return false;
+                    val decimals = Integer.parseInt(charSequence.toString())
+                    return decimals >= 0 && decimals <= 8
+                } catch (ignore: NumberFormatException) {}
+                return false
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
+        })
     }
 
-    @Override
     @CallSuper
-    protected void onViewCreated(Bundle savedInstanceState) {
-        Intent intent = getIntent();
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        val intent = intent
         if (intent != null) {
-            mMode = (Mode) intent.getSerializableExtra(MODE);
+            mMode = intent.getSerializableExtra(MODE) as Mode?
             if (mMode != null) {
                 if (mMode == Mode.EDIT_ITEM) {
-                    mIso = intent.getStringExtra(ISO);
+                    mIso = intent.getStringExtra(ISO)
                     if (TextUtils.isEmpty(mIso)) {
-                        throw new RuntimeException("Trying to edit a currency with an invalid iso");
+                        throw RuntimeException("Trying to edit a currency with an invalid iso")
                     }
                 } else if (mMode == Mode.NEW_ITEM) {
-                    mIso = null;
+                    mIso = null
                 }
             } else {
-                mMode = Mode.NEW_ITEM;
-                mIso = null;
+                mMode = Mode.NEW_ITEM
+                mIso = null
             }
         }
         if (savedInstanceState == null && mMode == Mode.EDIT_ITEM) {
             // always load data from the database, the currency manager can be not up-to-date
-            Uri uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso);
-            String[] projections = new String[] {
+            val uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso)
+            val projections = arrayOf(
                     Contract.Currency.NAME,
                     Contract.Currency.ISO,
                     Contract.Currency.SYMBOL,
                     Contract.Currency.DECIMALS
-            };
-            Cursor cursor = getContentResolver().query(uri, projections, null, null, null);
+            )
+            val cursor = contentResolver.query(uri, projections, null, null, null)
             if (cursor != null) {
                 if (cursor.moveToFirst()) {
-                    mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.NAME)));
-                    mISOEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.ISO)));
-                    mSymbolEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.SYMBOL)));
-                    mDecimalsEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.DECIMALS)));
+                    mNameEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.NAME)))
+                    mISOEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.ISO)))
+                    mSymbolEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.SYMBOL)))
+                    mDecimalsEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.DECIMALS)))
                 }
-                cursor.close();
+                cursor.close()
             }
         }
         // disable the iso fields in editing mode
         if (mMode == Mode.EDIT_ITEM) {
-            mISOEditText.setTextViewMode(true);
+            mISOEditText!!.setTextViewMode(true)
         }
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        switch (mMode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_currency;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_currency;
-            default:
-                return -1;
+    override fun getActivityTitleRes(): Int {
+        when (mMode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_currency
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_currency
+            else ->
+                return -1
         }
     }
 
-    @Override
     @MenuRes
-    protected int onInflateMenu() {
-        return R.menu.menu_new_edit_delete_item;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_new_edit_delete_item
     }
 
-    @Override
-    protected void onMenuCreated(Menu menu) {
+    override fun onMenuCreated(menu: Menu) {
         if (mMode == Mode.NEW_ITEM) {
-            menu.findItem(R.id.action_delete_item).setVisible(false);
+            menu.findItem(R.id.action_delete_item).isVisible = false
         }
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_save_changes) {
-            onSaveChanges();
+            onSaveChanges()
         } else if (itemId == R.id.action_delete_item) {
             ThemedDialog.buildMaterialDialog(this)
                     .setTitle(R.string.title_warning)
                     .setMessage(R.string.message_delete_currency)
-                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            onDelete();
+                        override fun onClick(dialog: DialogInterface?, which: Int) {
+                            onDelete()
                         }
 
                     })
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+                    .show()
         }
-        return false;
+        return false
     }
 
-    private boolean validate() {
-        return mNameEditText.validate() && mISOEditText.validate() && mDecimalsEditText.validate();
+    private fun validate(): Boolean {
+        return mNameEditText!!.validate() && mISOEditText!!.validate() && mDecimalsEditText!!.validate()
     }
 
-    private void onSaveChanges() {
+    private fun onSaveChanges() {
         if (validate()) {
-            int decimalCount = Integer.parseInt(mDecimalsEditText.getTextAsString());
-            final ContentResolver contentResolver = getContentResolver();
-            final ContentValues contentValues = new ContentValues();
-            contentValues.put(Contract.Currency.NAME, mNameEditText.getTextAsString().trim());
-            contentValues.put(Contract.Currency.SYMBOL, TextUtils.isEmpty(mSymbolEditText.getTextAsString().trim()) ? null : mSymbolEditText.getTextAsString().trim());
-            contentValues.put(Contract.Currency.DECIMALS, decimalCount);
-            switch (mMode) {
-                case NEW_ITEM:
-                    contentValues.put(Contract.Currency.ISO, mISOEditText.getTextAsString().trim());
-                    contentResolver.insert(DataContentProvider.CONTENT_CURRENCIES, contentValues);
-                    CurrencyManager.invalidateCache(this);
-                    break;
-                case EDIT_ITEM:
+            val decimalCount = Integer.parseInt(mDecimalsEditText!!.getTextAsString())
+            val contentResolver = contentResolver
+            val contentValues = ContentValues()
+            contentValues.put(Contract.Currency.NAME, mNameEditText!!.getTextAsString().trim { it <= ' ' })
+            contentValues.put(Contract.Currency.SYMBOL, if (TextUtils.isEmpty(mSymbolEditText!!.getTextAsString().trim { it <= ' ' })) null else mSymbolEditText!!.getTextAsString().trim { it <= ' ' })
+            contentValues.put(Contract.Currency.DECIMALS, decimalCount)
+            when (mMode!!) {
+                Mode.NEW_ITEM -> {
+                    contentValues.put(Contract.Currency.ISO, mISOEditText!!.getTextAsString().trim { it <= ' ' })
+                    contentResolver.insert(DataContentProvider.CONTENT_CURRENCIES, contentValues)
+                    CurrencyManager.invalidateCache(this)
+                }
+                Mode.EDIT_ITEM -> {
                     // check if the database should be normalized when updating the currency
-                    CurrencyUnit currencyUnit = CurrencyManager.getCurrency(mIso);
+                    val currencyUnit: CurrencyUnit? = CurrencyManager.getCurrency(mIso)
                     if (currencyUnit != null) {
-                        final Uri uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso);
-                        if (currencyUnit.getDecimals() != decimalCount) {
-                            MaterialAlertDialogBuilder builder = ThemedDialog.buildMaterialDialog(this)
+                        val uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso)
+                        if (currencyUnit.decimals != decimalCount) {
+                            val builder = ThemedDialog.buildMaterialDialog(this)
                                     .setTitle(R.string.title_warning)
-                                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                                    .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            contentValues.put(Contract.Currency.FIX_MONEY_DECIMALS, true);
-                                            contentResolver.update(uri, contentValues, null, null);
-                                            CurrencyManager.invalidateCache(NewEditCurrencyActivity.this);
-                                            setResult(Activity.RESULT_OK);
-                                            finish();
+                                        override fun onClick(dialog: DialogInterface?, which: Int) {
+                                            contentValues.put(Contract.Currency.FIX_MONEY_DECIMALS, true)
+                                            contentResolver.update(uri, contentValues, null, null)
+                                            CurrencyManager.invalidateCache(this@NewEditCurrencyActivity)
+                                            setResult(Activity.RESULT_OK)
+                                            finish()
                                         }
 
                                     })
                                     .setNegativeButton(android.R.string.cancel, null)
-                                    .setNeutralButton(R.string.action_skip, new DialogInterface.OnClickListener() {
+                                    .setNeutralButton(R.string.action_skip, object : DialogInterface.OnClickListener {
 
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            contentValues.put(Contract.Currency.FIX_MONEY_DECIMALS, false);
-                                            contentResolver.update(uri, contentValues, null, null);
-                                            CurrencyManager.invalidateCache(NewEditCurrencyActivity.this);
-                                            setResult(Activity.RESULT_OK);
-                                            finish();
+                                        override fun onClick(dialog: DialogInterface?, which: Int) {
+                                            contentValues.put(Contract.Currency.FIX_MONEY_DECIMALS, false)
+                                            contentResolver.update(uri, contentValues, null, null)
+                                            CurrencyManager.invalidateCache(this@NewEditCurrencyActivity)
+                                            setResult(Activity.RESULT_OK)
+                                            finish()
                                         }
 
-                                    });
-                            if (currencyUnit.getDecimals() < decimalCount) {
+                                    })
+                            if (currencyUnit.decimals < decimalCount) {
                                 // in this case we have to multiply the current values
-                                int exponent = decimalCount - currencyUnit.getDecimals();
-                                int multiplier = (int) MoneyScale.rescale(1L, exponent);
-                                builder.setMessage(getString(R.string.message_multiply_currency_decimals, multiplier));
+                                val exponent = decimalCount - currencyUnit.decimals
+                                val multiplier = MoneyScale.rescale(1L, exponent).toInt()
+                                builder.setMessage(getString(R.string.message_multiply_currency_decimals, multiplier))
                             } else {
                                 // in this case we have to divide the current values
-                                int exponent = currencyUnit.getDecimals() - decimalCount;
-                                int divider = (int) MoneyScale.rescale(1L, exponent);
-                                builder.setMessage(getString(R.string.message_divide_currency_decimals, divider));
+                                val exponent = currencyUnit.decimals - decimalCount
+                                val divider = MoneyScale.rescale(1L, exponent).toInt()
+                                builder.setMessage(getString(R.string.message_divide_currency_decimals, divider))
                             }
-                            builder.show();
-                            return;
+                            builder.show()
+                            return
                         } else {
                             // no normalization is needed, directly update the database
-                            contentResolver.update(uri, contentValues, null, null);
-                            CurrencyManager.invalidateCache(this);
+                            contentResolver.update(uri, contentValues, null, null)
+                            CurrencyManager.invalidateCache(this)
                         }
                     }
-                    break;
+                }
             }
-            setResult(Activity.RESULT_OK);
-            finish();
+            setResult(Activity.RESULT_OK)
+            finish()
         }
     }
 
-    private void onDelete() {
+    private fun onDelete() {
         if (mMode == Mode.EDIT_ITEM) {
-            Uri uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso);
-            ContentResolver contentResolver = getContentResolver();
+            val uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, mIso)
+            val contentResolver = contentResolver
             try {
-                contentResolver.delete(uri, null, null);
-                CurrencyManager.invalidateCache(this);
-                setResult(Activity.RESULT_OK);
-                finish();
-            } catch (SQLiteDataException e) {
-                if (e.getErrorCode() == Contract.ErrorCode.CURRENCY_IN_USE) {
+                contentResolver.delete(uri, null, null)
+                CurrencyManager.invalidateCache(this)
+                setResult(Activity.RESULT_OK)
+                finish()
+            } catch (e: SQLiteDataException) {
+                if (e.errorCode == Contract.ErrorCode.CURRENCY_IN_USE) {
                     ThemedDialog.buildMaterialDialog(this)
                             .setTitle(R.string.title_error)
                             .setMessage(R.string.message_error_delete_currency)
                             .setPositiveButton(android.R.string.ok, null)
-                            .show();
+                            .show()
                 }
             }
         }

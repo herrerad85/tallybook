@@ -1794,7 +1794,7 @@
         errorLine1="                    mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.NAME)));"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="158"
             column="60"/>
     </issue>
@@ -1805,7 +1805,7 @@
         errorLine1="                    mISOEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.ISO)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="159"
             column="59"/>
     </issue>
@@ -1816,7 +1816,7 @@
         errorLine1="                    mSymbolEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.SYMBOL)));"
         errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="160"
             column="62"/>
     </issue>
@@ -1827,7 +1827,7 @@
         errorLine1="                    mDecimalsEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.DECIMALS)));"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="161"
             column="64"/>
     </issue>
