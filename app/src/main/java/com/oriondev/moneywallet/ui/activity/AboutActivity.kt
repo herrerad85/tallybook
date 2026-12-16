@@ -17,50 +17,48 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity;
-import com.oriondev.moneywallet.ui.fragment.single.AboutFragment;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity
+import com.oriondev.moneywallet.ui.fragment.single.AboutFragment
 
 /**
  * Created by andre on 22/03/2018.
  */
-public class AboutActivity extends SinglePanelActivity {
+class AboutActivity : SinglePanelActivity() {
 
-    private static final String FRAGMENT_TAG = "AboutActivity::Tag::AboutFragment";
+    companion object {
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
+        private const val FRAGMENT_TAG = "AboutActivity::Tag::AboutFragment"
+    }
+
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
         // the panel is not the same id in every width qualifier, and a restored fragment keeps
         // the container id it was added under, so nest a container whose id never changes
-        inflater.inflate(R.layout.layout_panel_fragment_container, parent, true);
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        Fragment fragment = fragmentManager.findFragmentByTag(FRAGMENT_TAG);
+        inflater!!.inflate(R.layout.layout_panel_fragment_container, parent, true)
+        val fragmentManager = supportFragmentManager
+        val fragment = fragmentManager.findFragmentByTag(FRAGMENT_TAG)
         if (fragment == null) {
             fragmentManager.beginTransaction()
-                    .replace(R.id.panel_fragment_container, new AboutFragment(), FRAGMENT_TAG)
-                    .commit();
+                    .replace(R.id.panel_fragment_container, AboutFragment(), FRAGMENT_TAG)
+                    .commit()
         } else {
             fragmentManager.beginTransaction()
                     .show(fragment)
-                    .commit();
+                    .commit()
         }
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_about;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_about
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 }
