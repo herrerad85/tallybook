@@ -17,40 +17,40 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.os.Bundle;
-import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.CallSuper;
-import androidx.annotation.MenuRes;
-import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import android.view.MenuItem;
-import android.widget.Toast;
+import android.content.DialogInterface
+import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
+import androidx.annotation.CallSuper
+import androidx.annotation.MenuRes
+import androidx.annotation.StringRes
+import android.view.MenuItem
+import android.widget.Toast
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelScrollActivity;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelScrollActivity
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
-import java.util.Arrays;
-import java.util.Date;
+import java.util.Arrays
+import java.util.Date
 
 /**
  * This activity is an abstract implementation that act as a base for every
  * activity that is capable to insert or modify an item of the application.
  * It simplifies the development creating a much easier api to use.
  */
-public abstract class NewEditItemActivity extends SinglePanelScrollActivity {
+abstract class NewEditItemActivity : SinglePanelScrollActivity() {
 
-    public static final String MODE = "NewEditItemActivity::Mode";
-    public static final String ID = "NewEditItemActivity::Id";
+    companion object {
 
-    private static final String SS_FILLED_VALUES = "NewEditItemActivity::SavedState::FilledValues";
+        const val MODE = "NewEditItemActivity::Mode"
+        const val ID = "NewEditItemActivity::Id"
 
-    public enum Mode {
+        private const val SS_FILLED_VALUES = "NewEditItemActivity::SavedState::FilledValues"
+    }
+
+    enum class Mode {
 
         /**
          * This mode indicates that a new item must be created.
@@ -64,89 +64,83 @@ public abstract class NewEditItemActivity extends SinglePanelScrollActivity {
         EDIT_ITEM
     }
 
-    private Mode mMode;
-    private Long mId;
+    private var mMode: Mode? = null
+    private var mId: Long? = null
 
-    private String[] mFilledValues;
+    private var mFilledValues: Array<String?>? = null
 
-    @Override
     @CallSuper
-    protected void onViewCreated(Bundle savedInstanceState) {
-        Intent intent = getIntent();
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        val intent = intent
         if (intent != null) {
-            mMode = (Mode) intent.getSerializableExtra(MODE);
+            mMode = intent.getSerializableExtra(MODE) as Mode?
             if (mMode != null) {
                 if (mMode == Mode.EDIT_ITEM) {
-                    mId = intent.getLongExtra(ID, 0L);
-                    if (mId <= 0L) {
-                        throw new RuntimeException("Trying to edit an item with an invalid id");
+                    mId = intent.getLongExtra(ID, 0L)
+                    if (mId!! <= 0L) {
+                        throw RuntimeException("Trying to edit an item with an invalid id")
                     }
                 } else if (mMode == Mode.NEW_ITEM) {
-                    mId = -1L;
+                    mId = -1L
                 }
             } else {
-                mMode = Mode.NEW_ITEM;
-                mId = -1L;
+                mMode = Mode.NEW_ITEM
+                mId = -1L
             }
         }
     }
 
-    @Override
     @CallSuper
-    protected void onPostCreate(Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            onFieldsFilled();
+            onFieldsFilled()
         } else {
-            mFilledValues = savedInstanceState.getStringArray(SS_FILLED_VALUES);
+            mFilledValues = savedInstanceState.getStringArray(SS_FILLED_VALUES)
         }
         if (getFieldValues() != null) {
-            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
 
-                @Override
-                public void handleOnBackPressed() {
+                override fun handleOnBackPressed() {
                     if (!Arrays.equals(mFilledValues, getFieldValues())) {
-                        ThemedDialog.buildMaterialDialog(NewEditItemActivity.this)
+                        ThemedDialog.buildMaterialDialog(this@NewEditItemActivity)
                                 .setTitle(R.string.title_discard_changes)
-                                .setPositiveButton(R.string.action_discard, new DialogInterface.OnClickListener() {
+                                .setPositiveButton(R.string.action_discard, object : DialogInterface.OnClickListener {
 
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        onDiscardChanges();
-                                        finish();
+                                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                                        onDiscardChanges()
+                                        finish()
                                     }
 
                                 })
                                 .setNegativeButton(R.string.action_keep_editing, null)
-                                .show();
+                                .show()
                     } else {
-                        onDiscardChanges();
-                        finish();
+                        onDiscardChanges()
+                        finish()
                     }
                 }
 
-            });
+            })
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putStringArray(SS_FILLED_VALUES, mFilledValues);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArray(SS_FILLED_VALUES, mFilledValues)
     }
 
-    @Override
     @StringRes
-    protected int getActivityTitleRes() {
-        return getActivityTileRes(mMode);
+    override fun getActivityTitleRes(): Int {
+        return getActivityTileRes(mMode)
     }
 
-    protected Mode getMode() {
-        return mMode;
+    protected fun getMode(): Mode? {
+        return mMode
     }
 
-    protected long getItemId() {
-        return mId;
+    protected fun getItemId(): Long {
+        return mId!!
     }
 
     /**
@@ -156,21 +150,19 @@ public abstract class NewEditItemActivity extends SinglePanelScrollActivity {
      * @return the string to set as title.
      */
     @StringRes
-    protected abstract int getActivityTileRes(Mode mode);
+    protected abstract fun getActivityTileRes(mode: Mode?): Int
 
-    @Override
     @MenuRes
-    protected int onInflateMenu() {
-        return R.menu.menu_new_edit_item;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_new_edit_item
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_save_changes) {
-            onSaveChanges(mMode);
+            onSaveChanges(mMode)
         }
-        return false;
+        return false
     }
 
     /**
@@ -178,22 +170,22 @@ public abstract class NewEditItemActivity extends SinglePanelScrollActivity {
      * and correctness, then modify the data inside the content provider.
      * @param mode current mode of the activity.
      */
-    protected abstract void onSaveChanges(Mode mode);
+    protected abstract fun onSaveChanges(mode: Mode?)
 
     /**
      * @return the values of every field the user can change, compared on back with the ones the
      *         editor was filled with to decide whether to ask before closing, or null when the
      *         editor closes without asking.
      */
-    protected String[] getFieldValues() {
-        return null;
+    protected open fun getFieldValues(): Array<String?>? {
+        return null
     }
 
-    protected void onFieldsFilled() {
-        mFilledValues = getFieldValues();
+    protected fun onFieldsFilled() {
+        mFilledValues = getFieldValues()
     }
 
-    protected void onDiscardChanges() {
+    protected open fun onDiscardChanges() {
 
     }
 
@@ -212,10 +204,10 @@ public abstract class NewEditItemActivity extends SinglePanelScrollActivity {
      *
      * @param date the date the item was saved with.
      */
-    protected void finishSaveDatedAt(@Nullable Date date) {
-        if (date != null && date.after(new Date())) {
-            Toast.makeText(this, R.string.message_saved_dated_ahead, Toast.LENGTH_LONG).show();
+    protected fun finishSaveDatedAt(date: Date?) {
+        if (date != null && date.after(Date())) {
+            Toast.makeText(this, R.string.message_saved_dated_ahead, Toast.LENGTH_LONG).show()
         }
-        finish();
+        finish()
     }
 }
