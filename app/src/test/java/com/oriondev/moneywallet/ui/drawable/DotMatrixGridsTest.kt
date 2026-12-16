@@ -21,7 +21,8 @@ class DotMatrixGridsTest {
 
     companion object {
 
-        private lateinit var sGrids: Map<String, Array<String?>>
+        private lateinit var sGrids: Map<String, IntArray>
+        private lateinit var sLines: List<String>
 
         @BeforeClass
         @JvmStatic
@@ -31,6 +32,7 @@ class DotMatrixGridsTest {
             Files.newBufferedReader(asset.toPath(), StandardCharsets.UTF_8).use { reader ->
                 sGrids = DotMatrixDrawable.parse(reader)
             }
+            sLines = String(Files.readAllBytes(asset.toPath()), StandardCharsets.UTF_8).split("\n")
         }
     }
 
@@ -56,14 +58,58 @@ class DotMatrixGridsTest {
     }
 
     @Test
-    fun everyGridIsThirteenRowsOfThirteenDots() {
+    fun everyGridHasADrawable() {
+        val stale: MutableList<String> = ArrayList()
+        for (name in sGrids.keys) {
+            if (!File("src/main/res/drawable", DotMatrixDrawable.RESOURCE_PREFIX + name + ".xml").isFile) {
+                stale.add(name)
+            }
+        }
+        assertTrue("no drawable for " + stale, stale.isEmpty())
+    }
+
+    @Test
+    fun theAssetIsANameLineAndSeventeenRowsOfHexCoveragePerGrid() {
+        assertEquals("the asset does not end in one line feed", "", sLines.last())
+        val lines = sLines.dropLast(1)
+        assertEquals("lines", sGrids.size * (DotMatrixDrawable.ICON_GRID + 1), lines.size)
+        val row = Regex("[0-9a-f]{34}")
+        var i = 0
+        while (i < lines.size) {
+            val name = lines[i]
+            assertTrue("line " + (i + 1) + " is not a grid name: \"" + name + "\"", sGrids.containsKey(name))
+            for (r in 1..DotMatrixDrawable.ICON_GRID) {
+                if (!lines[i + r].matches(row)) {
+                    fail(name + " row " + (r - 1) + " is \"" + lines[i + r] + "\"")
+                }
+            }
+            i += DotMatrixDrawable.ICON_GRID + 1
+        }
+    }
+
+    @Test
+    fun everyGridHasALitCell() {
+        val blank: MutableList<String> = ArrayList()
         for (entry in sGrids.entries) {
-            val rows = entry.value
-            assertEquals(entry.key, DotMatrixDrawable.GRID, rows.size)
-            for (r in 0 until rows.size) {
-                val row = rows[r]
-                if (row == null || !row.matches(Regex("[#.]{" + DotMatrixDrawable.GRID + "}"))) {
-                    fail(entry.key + " row " + r + " is \"" + row + "\"")
+            if (entry.value.none { it >= 31 }) {
+                blank.add(entry.key)
+            }
+        }
+        assertTrue("no lit cell in " + blank, blank.isEmpty())
+    }
+
+    @Test
+    fun parseGivesEveryCellsCoverageFromItsHex() {
+        for (name in arrayOf("abacus", "pos")) {
+            val first = sLines.indexOf(name)
+            assertTrue("no grid named " + name, first >= 0)
+            val levels = sGrids[name] ?: throw AssertionError("parse gave no levels for " + name)
+            assertEquals(name, 289, levels.size)
+            for (r in 0 until 17) {
+                val line = sLines[first + 1 + r]
+                for (c in 0 until 17) {
+                    val hex = line.substring(2 * c, 2 * c + 2)
+                    assertEquals(name + " cell " + r + "," + c, Integer.parseInt(hex, 16), levels[r * 17 + c])
                 }
             }
         }

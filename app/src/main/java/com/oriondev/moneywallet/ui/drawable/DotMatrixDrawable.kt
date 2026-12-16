@@ -39,9 +39,10 @@ import java.util.Collections
 import java.util.HashMap
 
 /**
- * A category icon drawn as a 13 by 13 grid of dots on a round tile. The grids live in one asset,
- * each a name line followed by 13 rows of '#' for a dot and '.' for none, keyed by the icon's
- * resource name without the ic_icon_ prefix.
+ * A category icon drawn as a grid of dots on a round tile. A picture icon is a 17 by 17 grid read
+ * from one asset, keyed by the icon's resource name without the ic_icon_ prefix, where each cell
+ * holds the share of it the glyph covers and a dot grows with that share, over faint dots that
+ * fill the rest of the tile. A letter icon is a 13 by 13 grid of equal dots built from the fonts.
  * <p>
  * The colors are picked on every draw rather than when the drawable is built, so a view that is
  * redrawn after a theme change shows the new theme without being handed a new drawable.
@@ -53,6 +54,7 @@ class DotMatrixDrawable : Drawable {
         const val ASSET = "resources/dot_icons.txt"
         const val RESOURCE_PREFIX = "ic_icon_"
         const val GRID = 13
+        const val ICON_GRID = 17
 
         private const val LIGHT_TILE = 0xFFF4EDE0.toInt()
         private const val LIGHT_STROKE = 0xFFE3D8C6.toInt()
@@ -61,7 +63,7 @@ class DotMatrixDrawable : Drawable {
         private const val DARK_STROKE = 0xFF3A332C.toInt()
         private const val DARK_INK = 0xFFE8743A.toInt()
 
-        private var sGrids: Map<String, Array<String?>>? = null
+        private var sGrids: Map<String, IntArray>? = null
 
         // TALL is for a single character and SMALL for two, both as rows of '#' for a dot and '.' for none
         @JvmField
@@ -152,8 +154,8 @@ class DotMatrixDrawable : Drawable {
             if (resourceName == null || !resourceName.startsWith(RESOURCE_PREFIX)) {
                 return null
             }
-            val grid: Array<String?>? = getGrids(context)[resourceName.substring(RESOURCE_PREFIX.length)]
-            return if (grid != null) DotMatrixDrawable(grid, discColor) else null
+            val levels: IntArray? = getGrids(context)[resourceName.substring(RESOURCE_PREFIX.length)]
+            return if (levels != null) DotMatrixDrawable(ICON_GRID, levels, discColor, true) else null
         }
 
         /**
@@ -162,8 +164,16 @@ class DotMatrixDrawable : Drawable {
          */
         @JvmStatic
         fun forText(text: String?, discColor: Int): DotMatrixDrawable? {
-            val grid: Array<String?>? = letters(text)
-            return if (grid != null) DotMatrixDrawable(grid, discColor) else null
+            val rows: Array<String?> = letters(text) ?: return null
+            val levels = IntArray(GRID * GRID)
+            for (r in 0 until GRID) {
+                for (c in 0 until GRID) {
+                    if (rows[r]?.get(c) == '#') {
+                        levels[r * GRID + c] = 255
+                    }
+                }
+            }
+            return DotMatrixDrawable(GRID, levels, discColor, false)
         }
 
         @JvmStatic
@@ -262,7 +272,7 @@ class DotMatrixDrawable : Drawable {
         }
 
         // synchronized because the pie chart loader asks for its icons off the main thread
-        private fun getGrids(context: Context?): Map<String, Array<String?>> {
+        private fun getGrids(context: Context?): Map<String, IntArray> {
             synchronized(DotMatrixDrawable::class.java) {
                 var grids = sGrids
                 if (grids == null) {
@@ -281,41 +291,51 @@ class DotMatrixDrawable : Drawable {
         }
 
         /**
-         * Reads the grids without checking them. The unit test over the asset is what holds every
-         * grid to GRID rows of GRID characters.
+         * Reads the grids without checking them: each a name line followed by ICON_GRID rows of two
+         * hex digits per cell, giving the cell's coverage from 0 to 255, row by row from the top
+         * left. The unit test over the asset is what holds every grid to that shape.
          */
         @JvmStatic
         @Throws(IOException::class)
-        fun parse(reader: BufferedReader): Map<String, Array<String?>> {
-            val grids: MutableMap<String, Array<String?>> = HashMap()
+        fun parse(reader: BufferedReader): Map<String, IntArray> {
+            val grids: MutableMap<String, IntArray> = HashMap()
             while (true) {
                 val name: String = reader.readLine() ?: break
                 if (name.isEmpty()) {
                     continue
                 }
-                val rows = arrayOfNulls<String>(GRID)
-                for (i in 0 until GRID) {
-                    rows[i] = reader.readLine()
+                val levels = IntArray(ICON_GRID * ICON_GRID)
+                for (r in 0 until ICON_GRID) {
+                    val row: String = reader.readLine() ?: break
+                    for (c in 0 until Math.min(ICON_GRID, row.length / 2)) {
+                        levels[r * ICON_GRID + c] = Character.digit(row[2 * c], 16) * 16 + Character.digit(row[2 * c + 1], 16)
+                    }
                 }
-                grids.put(name, rows)
+                grids.put(name, levels)
             }
             return grids
         }
     }
 
-    private val mGrid: Array<String?>
+    private val mSize: Int
+    private val mLevels: IntArray
+    private val mPicture: Boolean
     private val mTilePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val mStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val mInkPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val mUnlitPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val mDiscColor: Int?
     private var mAlpha = 255
 
-    private constructor(grid: Array<String?>, discColor: Int?) : super() {
-        mGrid = grid
+    private constructor(size: Int, levels: IntArray, discColor: Int?, picture: Boolean) : super() {
+        mSize = size
+        mLevels = levels
+        mPicture = picture
         mDiscColor = discColor
         mTilePaint.style = Paint.Style.FILL
         mStrokePaint.style = Paint.Style.STROKE
         mInkPaint.style = Paint.Style.FILL
+        mUnlitPaint.style = Paint.Style.FILL
     }
 
     override fun draw(canvas: Canvas) {
@@ -344,26 +364,42 @@ class DotMatrixDrawable : Drawable {
         mStrokePaint.strokeWidth = stroke
         canvas.drawCircle(cx, cy, (side - stroke) / 2f, mStrokePaint)
 
-        val pitch = Math.max(2, Math.floor((side * 0.70f / GRID).toDouble()).toInt())
-        val left = b.left + Math.floor(((w - pitch * GRID) / 2f).toDouble()).toInt()
-        val top = b.top + Math.floor(((h - pitch * GRID) / 2f).toDouble()).toInt()
-        // below 4px a circle blurs into a smudge, so the dots become squares a pixel apart
-        val squares = pitch < 4
-        val dot = 0.26f * pitch
-        for (r in 0 until GRID) {
-            val row = mGrid[r]
-            for (c in 0 until GRID) {
-                if (row!![c] != '#') {
-                    continue
-                }
+        mUnlitPaint.color = mInkPaint.color
+        mUnlitPaint.alpha = Math.round(mAlpha * 0.10f)
+
+        val n = mSize
+        val fit = side * 0.70f / n
+        val soft = mPicture && fit < 2f
+        val pitch = if (soft) fit else Math.max(2, Math.floor(fit.toDouble()).toInt()).toFloat()
+        val left = b.left + if (soft) (w - pitch * n) / 2f else Math.floor(((w - pitch * n) / 2f).toDouble()).toFloat()
+        val top = b.top + if (soft) (h - pitch * n) / 2f else Math.floor(((h - pitch * n) / 2f).toDouble()).toFloat()
+        for (r in 0 until n) {
+            for (c in 0 until n) {
+                val coverage = mLevels[r * n + c] / 255f
                 val x = left + c * pitch
                 val y = top + r * pitch
-                if (squares) {
-                    canvas.drawRect(x.toFloat(), y.toFloat(), (x + pitch - 1).toFloat(), (y + pitch - 1).toFloat(), mInkPaint)
+                val px = x + pitch / 2f
+                val py = y + pitch / 2f
+                if (!mPicture) {
+                    if (coverage > 0f) {
+                        drawDot(canvas, x, y, pitch, 0.26f * pitch, mInkPaint)
+                    }
+                } else if (coverage >= 0.12f) {
+                    canvas.drawCircle(px, py, 0.42f * pitch * Math.sqrt(Math.min(1f, 1.3f * coverage).toDouble()).toFloat(), mInkPaint)
                 } else {
-                    canvas.drawCircle(x + pitch / 2f, y + pitch / 2f, dot, mInkPaint)
+                    drawDot(canvas, x, y, pitch, 0.4f * pitch, mUnlitPaint)
                 }
             }
+        }
+    }
+
+    private fun drawDot(canvas: Canvas, x: Float, y: Float, pitch: Float, radius: Float, paint: Paint) {
+        if (pitch < 4) {
+            if (pitch > 1) {
+                canvas.drawRect(x, y, x + pitch - 1, y + pitch - 1, paint)
+            }
+        } else {
+            canvas.drawCircle(x + pitch / 2f, y + pitch / 2f, radius, paint)
         }
     }
 
@@ -390,6 +426,7 @@ class DotMatrixDrawable : Drawable {
         mTilePaint.colorFilter = colorFilter
         mStrokePaint.colorFilter = colorFilter
         mInkPaint.colorFilter = colorFilter
+        mUnlitPaint.colorFilter = colorFilter
         invalidateSelf()
     }
 
