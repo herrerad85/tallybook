@@ -2168,7 +2168,7 @@
         errorLine1="                    name = cursor.getString(cursor.getColumnIndex(Contract.Event.NAME));"
         errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.kt"
             line="221"
             column="45"/>
     </issue>
@@ -2179,7 +2179,7 @@
         errorLine1="                    icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Event.ICON)));"
         errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.kt"
             line="222"
             column="62"/>
     </issue>
@@ -2190,7 +2190,7 @@
         errorLine1="                    startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.START_DATE)));"
         errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.kt"
             line="223"
             column="85"/>
     </issue>
@@ -2201,7 +2201,7 @@
         errorLine1="                    endDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Event.END_DATE)));"
         errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.kt"
             line="224"
             column="83"/>
     </issue>
@@ -2212,7 +2212,7 @@
         errorLine1="                    mNoteEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Event.NOTE)));"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditEventActivity.kt"
             line="225"
             column="60"/>
     </issue>
