@@ -2256,7 +2256,7 @@
         errorLine1="                        long id = cursor.getLong(cursor.getColumnIndex(Contract.Place.ID));"
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="127"
             column="50"/>
     </issue>
@@ -2267,7 +2267,7 @@
         errorLine1="                        String name = cursor.getString(cursor.getColumnIndex(Contract.Place.NAME));"
         errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="128"
             column="56"/>
     </issue>
@@ -2278,7 +2278,7 @@
         errorLine1="                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Place.ICON)));"
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="129"
             column="66"/>
     </issue>
@@ -2289,7 +2289,7 @@
         errorLine1="                        String address = cursor.getString(cursor.getColumnIndex(Contract.Place.ADDRESS));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="130"
             column="59"/>
     </issue>
@@ -2300,7 +2300,7 @@
         errorLine1="                        if (!cursor.isNull(cursor.getColumnIndex(Contract.Place.LATITUDE)) &amp;&amp; !cursor.isNull(cursor.getColumnIndex(Contract.Place.LONGITUDE))) {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="133"
             column="44"/>
     </issue>
@@ -2311,7 +2311,7 @@
         errorLine1="                        if (!cursor.isNull(cursor.getColumnIndex(Contract.Place.LATITUDE)) &amp;&amp; !cursor.isNull(cursor.getColumnIndex(Contract.Place.LONGITUDE))) {"
         errorLine2="                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="133"
             column="110"/>
     </issue>
@@ -2322,7 +2322,7 @@
         errorLine1="                            latitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LATITUDE));"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="134"
             column="57"/>
     </issue>
@@ -2333,7 +2333,7 @@
         errorLine1="                            longitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LONGITUDE));"
         errorLine2="                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditPlaceActivity.kt"
             line="135"
             column="58"/>
     </issue>

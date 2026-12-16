@@ -17,260 +17,239 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.fragment.app.FragmentManager;
-import androidx.cardview.widget.CardView;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.content.ContentUris
+import android.content.ContentValues
+import android.os.Bundle
+import androidx.cardview.widget.CardView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Coordinates;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.Place;
-import com.oriondev.moneywallet.picker.IconPicker;
-import com.oriondev.moneywallet.picker.MapPlacePicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.view.MapViewWrapper;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.model.Place
+import com.oriondev.moneywallet.picker.IconPicker
+import com.oriondev.moneywallet.picker.MapPlacePicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.view.MapViewWrapper
 
 /**
  * Created by andrea on 06/03/18.
  */
-public class NewEditPlaceActivity extends NewEditItemActivity implements IconPicker.Controller, MapViewWrapper.OnMapLoadedCallback, MapPlacePicker.Controller {
+class NewEditPlaceActivity : NewEditItemActivity(), IconPicker.Controller, MapViewWrapper.OnMapLoadedCallback, MapPlacePicker.Controller {
 
-    private static final String TAG_ICON_PICKER = "NewEditPlaceActivity::Tag::IconPicker";
-    private static final String TAG_PLACE_PICKER = "NewEditPlaceActivity::Tag::PlacePicker";
+    companion object {
 
-    private ImageView mIconView;
-    private MaterialEditText mNameEditText;
-    private MaterialEditText mAddressEditText;
-    private CardView mMapCardView;
-    private MapViewWrapper mMapView;
+        private const val TAG_ICON_PICKER = "NewEditPlaceActivity::Tag::IconPicker"
+        private const val TAG_PLACE_PICKER = "NewEditPlaceActivity::Tag::PlacePicker"
+    }
 
-    private IconPicker mIconPicker;
-    private MapPlacePicker mPlacePicker;
+    private var mIconView: ImageView? = null
+    private var mNameEditText: MaterialEditText? = null
+    private var mAddressEditText: MaterialEditText? = null
+    private var mMapCardView: CardView? = null
+    private var mMapView: MapViewWrapper? = null
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true);
-        mIconView = view.findViewById(R.id.icon_image_view);
-        mNameEditText = view.findViewById(R.id.name_edit_text);
-        mNameEditText.addValidator(new NonEmptyTextValidator(this, R.string.error_input_name_not_valid));
+    private var mIconPicker: IconPicker? = null
+    private var mPlacePicker: MapPlacePicker? = null
+
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true)
+        mIconView = view.findViewById(R.id.icon_image_view)
+        mNameEditText = view.findViewById(R.id.name_edit_text)
+        mNameEditText!!.addValidator(NonEmptyTextValidator(this, R.string.error_input_name_not_valid))
         // attach a listener to the views
-        mIconView.setOnClickListener(new View.OnClickListener() {
+        mIconView!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mIconPicker.showPicker();
+            override fun onClick(view: View) {
+                mIconPicker!!.showPicker()
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_place, parent, true);
-        mAddressEditText = view.findViewById(R.id.address_edit_text);
-        mMapCardView = view.findViewById(R.id.map_card_view);
-        mMapView = new MapViewWrapper(view.findViewById(R.id.map_view));
-        view.findViewById(R.id.place_picker_image_view).setOnClickListener(new View.OnClickListener() {
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_place, parent, true)
+        mAddressEditText = view.findViewById(R.id.address_edit_text)
+        mMapCardView = view.findViewById(R.id.map_card_view)
+        mMapView = MapViewWrapper(view.findViewById(R.id.map_view))
+        view.findViewById<View>(R.id.place_picker_image_view).setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mPlacePicker.showPicker();
+            override fun onClick(v: View) {
+                mPlacePicker!!.showPicker()
             }
 
-        });
-        view.findViewById(R.id.remove_button).setOnClickListener(new View.OnClickListener() {
+        })
+        view.findViewById<View>(R.id.remove_button).setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mPlacePicker.setCurrentPlace(null);
+            override fun onClick(v: View) {
+                mPlacePicker!!.setCurrentPlace(null)
             }
 
-        });
-        mMapView.onCreate(savedInstanceState);
+        })
+        mMapView!!.onCreate(savedInstanceState)
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        super.onViewCreated(savedInstanceState);
-        Icon icon = null;
-        Place place = null;
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        super.onViewCreated(savedInstanceState)
+        var icon: Icon? = null
+        var place: Place? = null
         if (savedInstanceState == null) {
             if (getMode() == Mode.EDIT_ITEM) {
-                ContentResolver contentResolver = getContentResolver();
-                Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, getItemId());
-                String[] projection = new String[] {
+                val contentResolver = contentResolver
+                val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, getItemId())
+                val projection = arrayOf(
                         Contract.Place.ID,
                         Contract.Place.NAME,
                         Contract.Place.ICON,
                         Contract.Place.ADDRESS,
                         Contract.Place.LATITUDE,
                         Contract.Place.LONGITUDE
-                };
-                Cursor cursor = contentResolver.query(uri, projection, null, null, null);
+                )
+                val cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        long id = cursor.getLong(cursor.getColumnIndex(Contract.Place.ID));
-                        String name = cursor.getString(cursor.getColumnIndex(Contract.Place.NAME));
-                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Place.ICON)));
-                        String address = cursor.getString(cursor.getColumnIndex(Contract.Place.ADDRESS));
-                        Double latitude = null;
-                        Double longitude = null;
+                        val id = cursor.getLong(cursor.getColumnIndex(Contract.Place.ID))
+                        val name = cursor.getString(cursor.getColumnIndex(Contract.Place.NAME))
+                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Place.ICON)))
+                        val address = cursor.getString(cursor.getColumnIndex(Contract.Place.ADDRESS))
+                        var latitude: Double? = null
+                        var longitude: Double? = null
                         if (!cursor.isNull(cursor.getColumnIndex(Contract.Place.LATITUDE)) && !cursor.isNull(cursor.getColumnIndex(Contract.Place.LONGITUDE))) {
-                            latitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LATITUDE));
-                            longitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LONGITUDE));
+                            latitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LATITUDE))
+                            longitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LONGITUDE))
                         }
-                        place = new Place(id, name, icon, address, latitude, longitude);
+                        place = Place(id, name, icon, address, latitude, longitude)
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             }
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon);
-        mPlacePicker = MapPlacePicker.createPicker(fragmentManager, TAG_PLACE_PICKER, place);
+        val fragmentManager = supportFragmentManager
+        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon)
+        mPlacePicker = MapPlacePicker.createPicker(fragmentManager, TAG_PLACE_PICKER, place)
         // configure pickers
-        mIconPicker.listenOn(mNameEditText);
-        mMapView.loadMapAsync(this);
+        mIconPicker!!.listenOn(mNameEditText)
+        mMapView!!.loadMapAsync(this)
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        mMapView.onStart();
+    override fun onStart() {
+        super.onStart()
+        mMapView!!.onStart()
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        mMapView.onResume();
+    override fun onResume() {
+        super.onResume()
+        mMapView!!.onResume()
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        mMapView.onPause();
+    override fun onPause() {
+        super.onPause()
+        mMapView!!.onPause()
     }
 
-    @Override
-    protected void onStop() {
-        super.onStop();
-        mMapView.onStop();
+    override fun onStop() {
+        super.onStop()
+        mMapView!!.onStop()
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        mMapView.onDestroy();
+    override fun onDestroy() {
+        super.onDestroy()
+        mMapView!!.onDestroy()
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        mMapView.onSaveInstanceState(outState);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mMapView!!.onSaveInstanceState(outState)
     }
 
-    @Override
-    public void onLowMemory() {
-        super.onLowMemory();
-        mMapView.onLowMemory();
+    override fun onLowMemory() {
+        super.onLowMemory()
+        mMapView!!.onLowMemory()
     }
 
-    @Override
-    protected int getActivityTileRes(Mode mode) {
-        switch (mode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_place;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_place;
-            default:
-                return -1;
+    override fun getActivityTileRes(mode: Mode?): Int {
+        when (mode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_place
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_place
+            else ->
+                return -1
         }
     }
 
-    @Override
-    protected String[] getFieldValues() {
-        Place place = mPlacePicker.getCurrentPlace();
-        Coordinates coordinates = place != null ? place.getCoordinates() : null;
-        return new String[] {
-                mNameEditText.getTextAsString(),
-                String.valueOf(mIconPicker.getCurrentIconWithoutLetters()),
-                mAddressEditText.getTextAsString(),
-                coordinates != null ? coordinates.getLatitude() + "," + coordinates.getLongitude() : null
-        };
+    override fun getFieldValues(): Array<String?>? {
+        val place = mPlacePicker!!.getCurrentPlace()
+        val coordinates = if (place != null) place.getCoordinates() else null
+        return arrayOf(
+                mNameEditText!!.getTextAsString(),
+                mIconPicker!!.getCurrentIconWithoutLetters().toString(),
+                mAddressEditText!!.getTextAsString(),
+                if (coordinates != null) coordinates.getLatitude().toString() + "," + coordinates.getLongitude() else null
+        )
     }
 
-    @Override
-    protected void onSaveChanges(Mode mode) {
-        if (mNameEditText.validate()) {
-            ContentResolver contentResolver = getContentResolver();
-            ContentValues contentValues = new ContentValues();
-            contentValues.put(Contract.Place.NAME, mNameEditText.getTextAsString());
-            contentValues.put(Contract.Place.ICON, mIconPicker.getCurrentIcon().toString());
-            contentValues.put(Contract.Place.ADDRESS, mAddressEditText.getTextAsString());
-            if (mPlacePicker.isSelected() && mPlacePicker.getCurrentPlace().hasCoordinates()) {
-                Coordinates coordinates = mPlacePicker.getCurrentPlace().getCoordinates();
-                contentValues.put(Contract.Place.LATITUDE, coordinates.getLatitude());
-                contentValues.put(Contract.Place.LONGITUDE, coordinates.getLongitude());
+    override fun onSaveChanges(mode: Mode?) {
+        if (mNameEditText!!.validate()) {
+            val contentResolver = contentResolver
+            val contentValues = ContentValues()
+            contentValues.put(Contract.Place.NAME, mNameEditText!!.getTextAsString())
+            contentValues.put(Contract.Place.ICON, mIconPicker!!.getCurrentIcon()!!.toString())
+            contentValues.put(Contract.Place.ADDRESS, mAddressEditText!!.getTextAsString())
+            if (mPlacePicker!!.isSelected() && mPlacePicker!!.getCurrentPlace().hasCoordinates()) {
+                val coordinates = mPlacePicker!!.getCurrentPlace().getCoordinates()
+                contentValues.put(Contract.Place.LATITUDE, coordinates!!.getLatitude())
+                contentValues.put(Contract.Place.LONGITUDE, coordinates.getLongitude())
             } else {
-                contentValues.putNull(Contract.Place.LATITUDE);
-                contentValues.putNull(Contract.Place.LONGITUDE);
+                contentValues.putNull(Contract.Place.LATITUDE)
+                contentValues.putNull(Contract.Place.LONGITUDE)
             }
-            switch (mode) {
-                case NEW_ITEM:
-                    contentResolver.insert(DataContentProvider.CONTENT_PLACES, contentValues);
-                    break;
-                case EDIT_ITEM:
-                    Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, getItemId());
-                    contentResolver.update(uri, contentValues, null, null);
-                    break;
+            when (mode!!) {
+                Mode.NEW_ITEM -> {
+                    contentResolver.insert(DataContentProvider.CONTENT_PLACES, contentValues)
+                }
+                Mode.EDIT_ITEM -> {
+                    val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PLACES, getItemId())
+                    contentResolver.update(uri, contentValues, null, null)
+                }
             }
-            setResult(RESULT_OK);
-            finish();
+            setResult(RESULT_OK)
+            finish()
         }
     }
 
-    @Override
-    public void onIconChanged(String tag, Icon icon) {
-        IconLoader.loadInto(icon, mIconView);
+    override fun onIconChanged(tag: String?, icon: Icon?) {
+        IconLoader.loadInto(icon, mIconView)
     }
 
-    @Override
-    public void onMapReady() {
-        mMapView.disableMapInteractions();
-        mPlacePicker.fireCallbackSafely();
+    override fun onMapReady() {
+        mMapView!!.disableMapInteractions()
+        mPlacePicker!!.fireCallbackSafely()
     }
 
-    @Override
-    public void onMapPlaceChanged(String tag, Place place) {
+    override fun onMapPlaceChanged(tag: String?, place: Place?) {
         if (place != null && place.getName() != null) {
-            mNameEditText.setText(place.getName());
-            mAddressEditText.setText(place.getAddress());
+            mNameEditText!!.setText(place.getName())
+            mAddressEditText!!.setText(place.getAddress())
         }
         if (place != null && place.hasCoordinates()) {
-            mMapView.addCoordinates(place.getCoordinates());
-            mMapCardView.setVisibility(View.VISIBLE);
+            mMapView!!.addCoordinates(place.getCoordinates())
+            mMapCardView!!.visibility = View.VISIBLE
         } else {
-            if (mMapView.isMapReady()) {
-                mMapView.clear();
+            if (mMapView!!.isMapReady()) {
+                mMapView!!.clear()
             }
-            mMapCardView.setVisibility(View.GONE);
+            mMapCardView!!.visibility = View.GONE
         }
     }
 }
