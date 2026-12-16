@@ -17,15 +17,15 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import androidx.appcompat.widget.Toolbar;
+import androidx.appcompat.widget.Toolbar
 
 /**
  * Created by andrea on 24/01/18.
  */
 
-public interface ToolbarController {
+interface ToolbarController {
 
-    void setToolbar(Toolbar toolbar);
+    fun setToolbar(toolbar: Toolbar?)
 }
