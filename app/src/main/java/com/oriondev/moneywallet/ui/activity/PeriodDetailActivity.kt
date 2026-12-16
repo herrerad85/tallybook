@@ -17,51 +17,48 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.Intent;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import androidx.viewpager.widget.PagerAdapter;
+import androidx.fragment.app.FragmentManager
+import androidx.viewpager.widget.PagerAdapter
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelViewPagerActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.PeriodViewPagerAdapter;
-import com.oriondev.moneywallet.utils.DateFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelViewPagerActivity
+import com.oriondev.moneywallet.ui.adapter.pager.PeriodViewPagerAdapter
+import com.oriondev.moneywallet.utils.DateFormatter
 
-import java.util.Date;
+import java.util.Date
 
 /**
  * Created by andrea on 04/04/18.
  */
-public class PeriodDetailActivity extends SinglePanelViewPagerActivity {
+class PeriodDetailActivity : SinglePanelViewPagerActivity() {
 
-    public static final String START_DATE = "PeriodDetailActivity::Arguments::StartDate";
-    public static final String END_DATE = "PeriodDetailActivity::Arguments::EndDate";
+    companion object {
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        Intent intent = getIntent();
+        const val START_DATE = "PeriodDetailActivity::Arguments::StartDate"
+        const val END_DATE = "PeriodDetailActivity::Arguments::EndDate"
+    }
+
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        val intent = intent
         if (intent != null) {
-            Date startDate = (Date) intent.getSerializableExtra(START_DATE);
-            Date endDate = (Date) intent.getSerializableExtra(END_DATE);
+            val startDate = intent.getSerializableExtra(START_DATE) as Date?
+            val endDate = intent.getSerializableExtra(END_DATE) as Date?
             if (startDate != null && endDate != null) {
-                setToolbarSubtitle(DateFormatter.getDateRange(this, startDate, endDate));
+                setToolbarSubtitle(DateFormatter.getDateRange(this, startDate, endDate))
             }
-            return new PeriodViewPagerAdapter(fragmentManager, this, startDate, endDate);
+            return PeriodViewPagerAdapter(fragmentManager, this, startDate, endDate)
         } else {
-            return new PeriodViewPagerAdapter(fragmentManager, this, null, null);
+            return PeriodViewPagerAdapter(fragmentManager, this, null, null)
         }
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        return R.string.menu_overview;
+    override fun getActivityTitleRes(): Int {
+        return R.string.menu_overview
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 }
