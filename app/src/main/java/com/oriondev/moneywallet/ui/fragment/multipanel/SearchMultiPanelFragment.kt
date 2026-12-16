@@ -664,15 +664,15 @@ class SearchMultiPanelFragment : MultiPanelCursorListItemFragment(), Transaction
         }
     }
 
-    /*package-local*/ fun getFilter(): SearchFilter? {
+    /*package-local*/ internal fun getFilter(): SearchFilter? {
         return mFilter
     }
 
-    /*package-local*/ fun getRailResult(): SearchRailLoader.Result? {
+    /*package-local*/ internal fun getRailResult(): SearchRailLoader.Result? {
         return mRailResult
     }
 
-    /*package-local*/ fun onFilterChanged() {
+    /*package-local*/ internal fun onFilterChanged() {
         bindRail()
         restartLoader()
     }
