@@ -725,7 +725,7 @@ class SearchMultiPanelFragment : MultiPanelCursorListItemFragment(), Transaction
      * Below the wide layout a result hides the primary panel, where a field could still take the
      * focus a rotation restores, and the typing after it.
      */
-    override fun showSecondaryPanel() {
+    public override fun showSecondaryPanel() {
         if (!isExtendedLayout()) {
             hideKeyboard()
             val primaryPanel: ViewGroup = primaryPanel
@@ -737,7 +737,7 @@ class SearchMultiPanelFragment : MultiPanelCursorListItemFragment(), Transaction
         super.showSecondaryPanel()
     }
 
-    override fun hideSecondaryPanel() {
+    public override fun hideSecondaryPanel() {
         super.hideSecondaryPanel()
         if (mSavedFocusability != null) {
             primaryPanel.setDescendantFocusability(mSavedFocusability!!)
