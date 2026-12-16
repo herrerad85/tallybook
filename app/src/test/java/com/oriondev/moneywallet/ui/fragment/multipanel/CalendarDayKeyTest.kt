@@ -17,51 +17,50 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.fragment.multipanel;
+package com.oriondev.moneywallet.ui.fragment.multipanel
 
-import com.oriondev.moneywallet.ui.view.calendar.TimelineView;
+import com.oriondev.moneywallet.ui.view.calendar.TimelineView
 
-import org.junit.Test;
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
-import java.util.Calendar;
-
-import static org.junit.Assert.assertEquals;
+import java.util.Calendar
 
 /**
  * The calendar strip marks a day when its own key for that cell equals a key built from a date
  * SQLite returned. The two are built by different code from different material, the cell from a
- * {@link Calendar} and the mark from a string, so the month has to be counted the same way on
+ * [Calendar] and the mark from a string, so the month has to be counted the same way on
  * both sides or every mark lands eleven months from where it belongs.
  *
  * A run of this cannot see the strip. What it pins is that the two keys agree.
  */
-public class CalendarDayKeyTest {
+class CalendarDayKeyTest {
 
     @Test
-    public void keyMatchesTheCellForTheSameDay() {
+    fun keyMatchesTheCellForTheSameDay() {
         assertEquals(TimelineView.dayKey(2026, Calendar.AUGUST, 3),
-                CalendarMultiPanelFragment.dayKey("2026-08-03"));
+                CalendarMultiPanelFragment.dayKey("2026-08-03"))
     }
 
     @Test
-    public void januaryAndDecemberAreTheMonthsAtTheEnds() {
+    fun januaryAndDecemberAreTheMonthsAtTheEnds() {
         assertEquals(TimelineView.dayKey(2027, Calendar.JANUARY, 1),
-                CalendarMultiPanelFragment.dayKey("2027-01-01"));
+                CalendarMultiPanelFragment.dayKey("2027-01-01"))
         assertEquals(TimelineView.dayKey(2026, Calendar.DECEMBER, 31),
-                CalendarMultiPanelFragment.dayKey("2026-12-31"));
+                CalendarMultiPanelFragment.dayKey("2026-12-31"))
     }
 
     @Test
-    public void twoDaysOfTheSameMonthGetDifferentKeys() {
+    fun twoDaysOfTheSameMonthGetDifferentKeys() {
         assertEquals(CalendarMultiPanelFragment.dayKey("2026-08-03") + 1,
-                CalendarMultiPanelFragment.dayKey("2026-08-04"));
+                CalendarMultiPanelFragment.dayKey("2026-08-04"))
     }
 
     @Test
-    public void aDateSqliteCouldNotReadIsNoDay() {
-        assertEquals(CalendarMultiPanelFragment.NO_DAY, CalendarMultiPanelFragment.dayKey(null));
-        assertEquals(CalendarMultiPanelFragment.NO_DAY, CalendarMultiPanelFragment.dayKey(""));
+    fun aDateSqliteCouldNotReadIsNoDay() {
+        assertEquals(CalendarMultiPanelFragment.NO_DAY, CalendarMultiPanelFragment.dayKey(null))
+        assertEquals(CalendarMultiPanelFragment.NO_DAY, CalendarMultiPanelFragment.dayKey(""))
         assertEquals(CalendarMultiPanelFragment.NO_DAY,
-                CalendarMultiPanelFragment.dayKey("2026-08-03 09:00:00"));
+                CalendarMultiPanelFragment.dayKey("2026-08-03 09:00:00"))
     }
 }
