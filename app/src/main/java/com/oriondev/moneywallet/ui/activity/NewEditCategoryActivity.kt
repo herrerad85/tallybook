@@ -17,135 +17,126 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
-import android.widget.ImageView;
-import android.widget.RadioButton;
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.ImageView
+import android.widget.RadioButton
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.ColorIcon;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.picker.CategoryPicker;
-import com.oriondev.moneywallet.picker.IconPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SQLiteDataException;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.model.ColorIcon
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.picker.CategoryPicker
+import com.oriondev.moneywallet.picker.IconPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andrea on 02/03/18.
  */
-public class NewEditCategoryActivity extends NewEditItemActivity implements IconPicker.Controller, CategoryPicker.Controller {
+class NewEditCategoryActivity : NewEditItemActivity(), IconPicker.Controller, CategoryPicker.Controller {
 
-    public static final String TYPE = "NewEditCategoryActivity::Type";
-    public static final String NAME = "NewEditCategoryActivity::Name";
-    public static final String LOCK_TYPE = "NewEditCategoryActivity::LockType";
-    public static final String RESULT_CATEGORY_ID = "NewEditCategoryActivity::Result::CategoryId";
+    companion object {
 
-    private static final String TAG_ICON_PICKER = "NewEditCategoryActivity::Tag::IconPicker";
-    private static final String TAG_CURRENCY_PICKER = "NewEditCategoryActivity::Tag::CategoryPicker";
+        const val TYPE = "NewEditCategoryActivity::Type"
+        const val NAME = "NewEditCategoryActivity::Name"
+        const val LOCK_TYPE = "NewEditCategoryActivity::LockType"
+        const val RESULT_CATEGORY_ID = "NewEditCategoryActivity::Result::CategoryId"
 
-    private static final String SS_SYSTEM_CATEGORY = "NewEditCategoryActivity::SavedState::IsSystemCategory";
+        private const val TAG_ICON_PICKER = "NewEditCategoryActivity::Tag::IconPicker"
+        private const val TAG_CURRENCY_PICKER = "NewEditCategoryActivity::Tag::CategoryPicker"
 
-    private ImageView mIconView;
-    private MaterialEditText mNameEditText;
-    private MaterialEditText mParentCategoryEditText;
-    private RadioButton mIncomeRadioButton;
-    private RadioButton mExpenseRadioButton;
-    private CheckBox mShowReportCheckBox;
-
-    private IconPicker mIconPicker;
-    private CategoryPicker mCategoryPicker;
-
-    private boolean mIsSystemCategory;
-
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true);
-        mIconView = view.findViewById(R.id.icon_image_view);
-        mNameEditText = view.findViewById(R.id.name_edit_text);
-        mNameEditText.addValidator(new NonEmptyTextValidator(this, R.string.error_input_name_not_valid));
-        // attach a listener to the views
-        mIconView.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-            public void onClick(View view) {
-                mIconPicker.showPicker();
-            }
-
-        });
+        private const val SS_SYSTEM_CATEGORY = "NewEditCategoryActivity::SavedState::IsSystemCategory"
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_category, parent, true);
-        mParentCategoryEditText = view.findViewById(R.id.parent_category_edit_text);
-        mIncomeRadioButton = view.findViewById(R.id.income_radio_button);
-        mExpenseRadioButton = view.findViewById(R.id.expense_radio_button);
-        mShowReportCheckBox = view.findViewById(R.id.show_report_check_box);
+    private var mIconView: ImageView? = null
+    private var mNameEditText: MaterialEditText? = null
+    private var mParentCategoryEditText: MaterialEditText? = null
+    private var mIncomeRadioButton: RadioButton? = null
+    private var mExpenseRadioButton: RadioButton? = null
+    private var mShowReportCheckBox: CheckBox? = null
+
+    private var mIconPicker: IconPicker? = null
+    private var mCategoryPicker: CategoryPicker? = null
+
+    private var mIsSystemCategory = false
+
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true)
+        mIconView = view.findViewById(R.id.icon_image_view)
+        mNameEditText = view.findViewById(R.id.name_edit_text)
+        mNameEditText!!.addValidator(NonEmptyTextValidator(this, R.string.error_input_name_not_valid))
+        // attach a listener to the views
+        mIconView!!.setOnClickListener(object : View.OnClickListener {
+
+            override fun onClick(view: View) {
+                mIconPicker!!.showPicker()
+            }
+
+        })
+    }
+
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_category, parent, true)
+        mParentCategoryEditText = view.findViewById(R.id.parent_category_edit_text)
+        mIncomeRadioButton = view.findViewById(R.id.income_radio_button)
+        mExpenseRadioButton = view.findViewById(R.id.expense_radio_button)
+        mShowReportCheckBox = view.findViewById(R.id.show_report_check_box)
         // disable edit text capabilities when not needed
-        mParentCategoryEditText.setTextViewMode(true);
+        mParentCategoryEditText!!.setTextViewMode(true)
         // attach a click listener to the picker views
-        mParentCategoryEditText.setOnClickListener(new View.OnClickListener() {
+        mParentCategoryEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mCategoryPicker.showParentPicker(getItemId(), getCurrentCategoryType());
+            override fun onClick(v: View) {
+                mCategoryPicker!!.showParentPicker(getItemId(), getCurrentCategoryType())
             }
 
-        });
-        mParentCategoryEditText.setOnCancelButtonClickListener(new MaterialEditText.CancelButtonListener() {
+        })
+        mParentCategoryEditText!!.setOnCancelButtonClickListener(object : MaterialEditText.CancelButtonListener {
 
-            @Override
-            public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
-                mCategoryPicker.setCategory(null);
-                return false;
+            override fun onCancelButtonClick(materialEditText: MaterialEditText): Boolean {
+                mCategoryPicker!!.setCategory(null)
+                return false
             }
 
-        });
-        mIncomeRadioButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        })
+        mIncomeRadioButton!!.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                if (mCategoryPicker.isSelected()) {
-                    Category category = mCategoryPicker.getCurrentCategory();
-                    if ((isChecked && category.getType() != Contract.CategoryType.INCOME) || (!isChecked && category.getType() != Contract.CategoryType.EXPENSE)) {
-                        mCategoryPicker.setCategory(null);
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                if (mCategoryPicker!!.isSelected()) {
+                    val category = mCategoryPicker!!.getCurrentCategory()
+                    if ((isChecked && category!!.type != Contract.CategoryType.INCOME) || (!isChecked && category!!.type != Contract.CategoryType.EXPENSE)) {
+                        mCategoryPicker!!.setCategory(null)
                     }
                 }
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        super.onViewCreated(savedInstanceState);
-        Icon icon = null;
-        Category category = null;
-        Contract.CategoryType type = null;
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        super.onViewCreated(savedInstanceState)
+        var icon: Icon? = null
+        var category: Category? = null
+        var type: Contract.CategoryType? = null
         if (savedInstanceState == null) {
             if (getMode() == Mode.EDIT_ITEM) {
-                Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, getItemId());
-                String[] projection = new String[] {
+                val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, getItemId())
+                val projection = arrayOf(
                         Contract.Category.NAME,
                         Contract.Category.ICON,
                         Contract.Category.PARENT,
@@ -154,210 +145,205 @@ public class NewEditCategoryActivity extends NewEditItemActivity implements Icon
                         Contract.Category.PARENT_TYPE,
                         Contract.Category.TYPE,
                         Contract.Category.SHOW_REPORT
-                };
-                Cursor cursor = getContentResolver().query(uri, projection, null, null, null);
+                )
+                val cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)));
-                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON)));
+                        mNameEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)))
+                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON)))
                         if (!cursor.isNull(cursor.getColumnIndex(Contract.Category.PARENT))) {
-                            category = new Category(
+                            category = Category(
                                     cursor.getLong(cursor.getColumnIndex(Contract.Category.PARENT)),
                                     cursor.getString(cursor.getColumnIndex(Contract.Category.PARENT_NAME)),
                                     IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.PARENT_ICON))),
                                     Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.PARENT_TYPE)))
-                            );
+                            )
                         }
-                        type = Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)));
-                        mShowReportCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Category.SHOW_REPORT)) == 1);
-                        mIsSystemCategory = type == Contract.CategoryType.SYSTEM;
+                        type = Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)))
+                        mShowReportCheckBox!!.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Category.SHOW_REPORT)) == 1)
+                        mIsSystemCategory = type == Contract.CategoryType.SYSTEM
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             } else if (getMode() == Mode.NEW_ITEM) {
-                Intent intent = getIntent();
-                type = (Contract.CategoryType) intent.getSerializableExtra(TYPE);
+                val intent = intent
+                type = intent.getSerializableExtra(TYPE) as Contract.CategoryType?
                 if (type == null) {
-                    type = Contract.CategoryType.INCOME;
+                    type = Contract.CategoryType.INCOME
                 }
-                String name = intent.getStringExtra(NAME);
+                val name = intent.getStringExtra(NAME)
                 if (name != null) {
-                    mNameEditText.setText(name);
-                    icon = new ColorIcon(IconPicker.DEFAULT_BACKGROUND_COLOR, IconLoader.getColorIconString(name));
+                    mNameEditText!!.setText(name)
+                    icon = ColorIcon(IconPicker.DEFAULT_BACKGROUND_COLOR, IconLoader.getColorIconString(name))
                 }
             }
         } else {
-            mIsSystemCategory = savedInstanceState.getBoolean(SS_SYSTEM_CATEGORY);
+            mIsSystemCategory = savedInstanceState.getBoolean(SS_SYSTEM_CATEGORY)
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon);
-        mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CURRENCY_PICKER, category);
-        setCurrentCategoryType(type);
-        if (getIntent().getBooleanExtra(LOCK_TYPE, false)) {
-            findViewById(R.id.category_type).setVisibility(View.GONE);
+        val fragmentManager = supportFragmentManager
+        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon)
+        mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CURRENCY_PICKER, category)
+        setCurrentCategoryType(type)
+        if (intent.getBooleanExtra(LOCK_TYPE, false)) {
+            findViewById<View>(R.id.category_type).visibility = View.GONE
         }
         // configure pickers
-        mIconPicker.listenOn(mNameEditText);
+        mIconPicker!!.listenOn(mNameEditText)
     }
 
-    @Override
-    protected int getActivityTileRes(Mode mode) {
-        switch (mode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_category;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_category;
-            default:
-                return -1;
+    override fun getActivityTileRes(mode: Mode?): Int {
+        when (mode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_category
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_category
+            else ->
+                return -1
         }
     }
 
-    @Override
-    protected String[] getFieldValues() {
-        return new String[] {
-                mNameEditText.getTextAsString(),
-                String.valueOf(mIconPicker.getCurrentIconWithoutLetters()),
-                mCategoryPicker.isSelected() ? String.valueOf(mCategoryPicker.getCurrentCategory().getId()) : null,
-                String.valueOf(getCurrentCategoryType()),
-                String.valueOf(mShowReportCheckBox.isChecked())
-        };
+    override fun getFieldValues(): Array<String?>? {
+        return arrayOf(
+                mNameEditText!!.getTextAsString(),
+                mIconPicker!!.getCurrentIconWithoutLetters().toString(),
+                if (mCategoryPicker!!.isSelected()) mCategoryPicker!!.getCurrentCategory()!!.getId().toString() else null,
+                getCurrentCategoryType().toString(),
+                mShowReportCheckBox!!.isChecked.toString()
+        )
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean(SS_SYSTEM_CATEGORY, mIsSystemCategory);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SS_SYSTEM_CATEGORY, mIsSystemCategory)
     }
 
-    private boolean validate(Mode mode) {
-        if (mNameEditText.validate()) {
-            Category category = mCategoryPicker.getCurrentCategory();
+    private fun validate(mode: Mode?): Boolean {
+        if (mNameEditText!!.validate()) {
+            val category = mCategoryPicker!!.getCurrentCategory()
             if (category != null && mode == Mode.EDIT_ITEM) {
                 // TODO check if the category is a parent that is going to be a child.
                 // TODO this MUST NOT BE ALLOWED or we could generate a hierarchy.
             }
-            return category == null || category.getType() == getCurrentCategoryType();
+            return category == null || category.type == getCurrentCategoryType()
         }
-        return false;
+        return false
     }
 
-    private void setCurrentCategoryType(Contract.CategoryType type) {
+    private fun setCurrentCategoryType(type: Contract.CategoryType?) {
         if (mIsSystemCategory) {
-            mParentCategoryEditText.setVisibility(View.GONE);
-            mIncomeRadioButton.setVisibility(View.GONE);
-            mExpenseRadioButton.setVisibility(View.GONE);
+            mParentCategoryEditText!!.visibility = View.GONE
+            mIncomeRadioButton!!.visibility = View.GONE
+            mExpenseRadioButton!!.visibility = View.GONE
         } else if (type != null) {
-            switch (type) {
-                case INCOME:
-                    mIncomeRadioButton.setChecked(true);
-                    break;
-                case EXPENSE:
-                    mExpenseRadioButton.setChecked(true);
-                    break;
+            when (type) {
+                Contract.CategoryType.INCOME -> {
+                    mIncomeRadioButton!!.isChecked = true
+                }
+                Contract.CategoryType.EXPENSE -> {
+                    mExpenseRadioButton!!.isChecked = true
+                }
+                else -> {}
             }
         }
     }
 
-    private Contract.CategoryType getCurrentCategoryType() {
-        if (mIncomeRadioButton.isChecked()) {
-            return Contract.CategoryType.INCOME;
+    private fun getCurrentCategoryType(): Contract.CategoryType {
+        if (mIncomeRadioButton!!.isChecked) {
+            return Contract.CategoryType.INCOME
         } else {
-            return Contract.CategoryType.EXPENSE;
+            return Contract.CategoryType.EXPENSE
         }
     }
 
-    @Override
-    protected void onSaveChanges(Mode mode) {
+    override fun onSaveChanges(mode: Mode?) {
         if (validate(mode)) {
-            ContentValues contentValues = new ContentValues();
-            contentValues.put(Contract.Category.NAME, mNameEditText.getTextAsString());
-            contentValues.put(Contract.Category.ICON, mIconPicker.getCurrentIcon().toString());
+            val contentValues = ContentValues()
+            contentValues.put(Contract.Category.NAME, mNameEditText!!.getTextAsString())
+            contentValues.put(Contract.Category.ICON, mIconPicker!!.getCurrentIcon()!!.toString())
             if (!mIsSystemCategory) {
-                contentValues.put(Contract.Category.PARENT, mCategoryPicker.isSelected() ? mCategoryPicker.getCurrentCategory().getId() : null);
-                contentValues.put(Contract.Category.TYPE, getCurrentCategoryType().getValue());
+                contentValues.put(Contract.Category.PARENT, if (mCategoryPicker!!.isSelected()) mCategoryPicker!!.getCurrentCategory()!!.getId() else null)
+                contentValues.put(Contract.Category.TYPE, getCurrentCategoryType().value)
             }
-            contentValues.put(Contract.Category.SHOW_REPORT, mShowReportCheckBox.isChecked());
-            ContentResolver contentResolver = getContentResolver();
-            switch (mode) {
-                case NEW_ITEM:
+            contentValues.put(Contract.Category.SHOW_REPORT, mShowReportCheckBox!!.isChecked)
+            val contentResolver = contentResolver
+            when (mode!!) {
+                Mode.NEW_ITEM -> {
                     try {
-                        Uri uri = contentResolver.insert(DataContentProvider.CONTENT_CATEGORIES, contentValues);
+                        val uri = contentResolver.insert(DataContentProvider.CONTENT_CATEGORIES, contentValues)
                         if (uri != null) {
-                            Intent data = new Intent();
-                            data.putExtra(RESULT_CATEGORY_ID, ContentUris.parseId(uri));
-                            setResult(RESULT_OK, data);
+                            val data = Intent()
+                            data.putExtra(RESULT_CATEGORY_ID, ContentUris.parseId(uri))
+                            setResult(RESULT_OK, data)
                         } else {
-                            setResult(RESULT_OK);
+                            setResult(RESULT_OK)
                         }
-                        finish();
-                    } catch (SQLiteDataException e) {
+                        finish()
+                    } catch (e: SQLiteDataException) {
                         // this should never happen because the ui will handle it but a bug may still be here
-                        int contentRes = 0;
-                        switch (e.getErrorCode()) {
-                            case Contract.ErrorCode.CATEGORY_HIERARCHY_NOT_SUPPORTED:
-                                contentRes = R.string.message_error_insert_category_deep_hierarchy;
-                                break;
-                            case Contract.ErrorCode.CATEGORY_NOT_CONSISTENT:
-                                contentRes = R.string.message_error_insert_category_not_consistent;
-                                break;
+                        var contentRes = 0
+                        when (e.errorCode) {
+                            Contract.ErrorCode.CATEGORY_HIERARCHY_NOT_SUPPORTED -> {
+                                contentRes = R.string.message_error_insert_category_deep_hierarchy
+                            }
+                            Contract.ErrorCode.CATEGORY_NOT_CONSISTENT -> {
+                                contentRes = R.string.message_error_insert_category_not_consistent
+                            }
                         }
                         if (contentRes != 0) {
                             ThemedDialog.buildMaterialDialog(this)
                                     .setTitle(R.string.title_error)
                                     .setMessage(contentRes)
                                     .setPositiveButton(android.R.string.ok, null)
-                                    .show();
+                                    .show()
                         }
                     }
-                    break;
-                case EDIT_ITEM:
+                }
+                Mode.EDIT_ITEM -> {
                     try {
-                        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, getItemId());
-                        contentResolver.update(uri, contentValues, null, null);
-                        setResult(RESULT_OK);
-                        finish();
-                    } catch (SQLiteDataException e) {
-                        int contentRes = 0;
-                        switch (e.getErrorCode()) {
-                            case Contract.ErrorCode.CATEGORY_HIERARCHY_NOT_SUPPORTED:
-                                contentRes = R.string.message_error_update_category_deep_hierarchy;
-                                break;
-                            case Contract.ErrorCode.CATEGORY_NOT_CONSISTENT:
-                                contentRes = R.string.message_error_update_category_not_consistent;
-                                break;
-                            case Contract.ErrorCode.CATEGORY_IN_USE:
-                                contentRes = R.string.message_error_update_category_type_in_split;
-                                break;
+                        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, getItemId())
+                        contentResolver.update(uri, contentValues, null, null)
+                        setResult(RESULT_OK)
+                        finish()
+                    } catch (e: SQLiteDataException) {
+                        var contentRes = 0
+                        when (e.errorCode) {
+                            Contract.ErrorCode.CATEGORY_HIERARCHY_NOT_SUPPORTED -> {
+                                contentRes = R.string.message_error_update_category_deep_hierarchy
+                            }
+                            Contract.ErrorCode.CATEGORY_NOT_CONSISTENT -> {
+                                contentRes = R.string.message_error_update_category_not_consistent
+                            }
+                            Contract.ErrorCode.CATEGORY_IN_USE -> {
+                                contentRes = R.string.message_error_update_category_type_in_split
+                            }
                         }
                         if (contentRes != 0) {
                             ThemedDialog.buildMaterialDialog(this)
                                     .setTitle(R.string.title_error)
                                     .setMessage(contentRes)
                                     .setPositiveButton(android.R.string.ok, null)
-                                    .show();
+                                    .show()
                         }
                     }
-                    break;
+                }
             }
         }
     }
 
-    @Override
-    public void onIconChanged(String tag, Icon icon) {
-        IconLoader.loadInto(icon, mIconView);
+    override fun onIconChanged(tag: String?, icon: Icon?) {
+        IconLoader.loadInto(icon, mIconView)
     }
 
-    @Override
-    public void onCategoryChanged(String tag, Category category) {
+    override fun onCategoryChanged(tag: String?, category: Category?) {
         if (category != null) {
-            mParentCategoryEditText.setText(category.getName());
-            if (category.getType() != getCurrentCategoryType()) {
-                setCurrentCategoryType(category.getType());
+            mParentCategoryEditText!!.setText(category.name)
+            if (category.type != getCurrentCategoryType()) {
+                setCurrentCategoryType(category.type)
             }
         } else {
-            mParentCategoryEditText.setText(null);
+            mParentCategoryEditText!!.setText(null)
         }
     }
 }

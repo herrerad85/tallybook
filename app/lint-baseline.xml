@@ -1695,7 +1695,7 @@
         errorLine1="                        mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)));"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="157"
             column="64"/>
     </issue>
@@ -1706,7 +1706,7 @@
         errorLine1="                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON)));"
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="158"
             column="66"/>
     </issue>
@@ -1717,7 +1717,7 @@
         errorLine1="                        if (!cursor.isNull(cursor.getColumnIndex(Contract.Category.PARENT))) {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="159"
             column="44"/>
     </issue>
@@ -1728,7 +1728,7 @@
         errorLine1="                                    cursor.getLong(cursor.getColumnIndex(Contract.Category.PARENT)),"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="161"
             column="52"/>
     </issue>
@@ -1739,7 +1739,7 @@
         errorLine1="                                    cursor.getString(cursor.getColumnIndex(Contract.Category.PARENT_NAME)),"
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="162"
             column="54"/>
     </issue>
@@ -1750,7 +1750,7 @@
         errorLine1="                                    IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.PARENT_ICON))),"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="163"
             column="71"/>
     </issue>
@@ -1761,7 +1761,7 @@
         errorLine1="                                    Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.PARENT_TYPE)))"
         errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="164"
             column="83"/>
     </issue>
@@ -1772,7 +1772,7 @@
         errorLine1="                        type = Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)));"
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="167"
             column="78"/>
     </issue>
@@ -1783,7 +1783,7 @@
         errorLine1="                        mShowReportCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Category.SHOW_REPORT)) == 1);"
         errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCategoryActivity.kt"
             line="168"
             column="70"/>
     </issue>
