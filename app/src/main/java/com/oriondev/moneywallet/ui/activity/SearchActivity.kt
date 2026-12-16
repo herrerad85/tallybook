@@ -17,86 +17,83 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.res.Configuration;
-import android.os.Bundle;
-import android.view.MotionEvent;
-import android.view.WindowManager;
+import android.content.res.Configuration
+import android.os.Bundle
+import android.view.MotionEvent
+import android.view.WindowManager
 
-import androidx.fragment.app.Fragment;
-
-import com.oriondev.moneywallet.ui.activity.base.MultiPanelActivity;
-import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.SearchMultiPanelFragment;
+import com.oriondev.moneywallet.ui.activity.base.MultiPanelActivity
+import com.oriondev.moneywallet.ui.fragment.base.MultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.SearchMultiPanelFragment
 
 /**
  * Created by andrea on 04/04/18.
  */
-public class SearchActivity extends MultiPanelActivity {
+class SearchActivity : MultiPanelActivity() {
 
-    private static final String TAG_FRAGMENT_SEARCH = "SearchActivity::SearchMultiPanelFragment";
+    companion object {
 
-    private boolean mAmountShowsKeyboardOnOpen;
+        private const val TAG_FRAGMENT_SEARCH = "SearchActivity::SearchMultiPanelFragment"
+    }
+
+    private var mAmountShowsKeyboardOnOpen = false
 
     /**
      * True from a down outside the editor panel and the rail, while an editor is open, to the end
      * of that gesture.
      */
-    private boolean mSwallowingGesture;
+    private var mSwallowingGesture = false
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         // once, since a resize that crosses no width bucket does not relaunch
-        mAmountShowsKeyboardOnOpen = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        mAmountShowsKeyboardOnOpen = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         // replaces both halves of the declared mode, so the resize flag is repeated here
-        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | (mAmountShowsKeyboardOnOpen
-                ? WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED
-                : WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN));
-        super.onCreate(savedInstanceState);
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or (if (mAmountShowsKeyboardOnOpen)
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED
+                else WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN))
+        super.onCreate(savedInstanceState)
     }
 
     /**
      * In landscape the keyboard goes full screen and would cover the amount editor's choices.
      */
-    public boolean amountShowsKeyboardOnOpen() {
-        return mAmountShowsKeyboardOnOpen;
+    fun amountShowsKeyboardOnOpen(): Boolean {
+        return mAmountShowsKeyboardOnOpen
     }
 
     /**
      * A tap outside an open editor only closes it. The close waits for the up, since a back swipe
      * sends a down and then a cancel, and the Back after it closes the editor itself.
      */
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        Fragment fragment = getSupportFragmentManager().findFragmentByTag(TAG_FRAGMENT_SEARCH);
-        SearchMultiPanelFragment search = fragment instanceof SearchMultiPanelFragment ? (SearchMultiPanelFragment) fragment : null;
-        int action = event.getActionMasked();
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val fragment = supportFragmentManager.findFragmentByTag(TAG_FRAGMENT_SEARCH)
+        val search = if (fragment is SearchMultiPanelFragment) fragment else null
+        val action = event.actionMasked
         if (action == MotionEvent.ACTION_DOWN) {
             mSwallowingGesture = search != null && search.isEditorShown()
-                    && !search.isOnEditorOrRail(event.getRawX(), event.getRawY());
+                    && !search.isOnEditorOrRail(event.rawX, event.rawY)
         }
         if (!mSwallowingGesture) {
-            return super.dispatchTouchEvent(event);
+            return super.dispatchTouchEvent(event)
         }
         if (action == MotionEvent.ACTION_UP) {
-            mSwallowingGesture = false;
+            mSwallowingGesture = false
             if (search != null) {
-                search.closeEditor();
+                search.closeEditor()
             }
         } else if (action == MotionEvent.ACTION_CANCEL) {
-            mSwallowingGesture = false;
+            mSwallowingGesture = false
         }
-        return true;
+        return true
     }
 
-    @Override
-    protected MultiPanelFragment onCreateMultiPanelFragment() {
-        return new SearchMultiPanelFragment();
+    override fun onCreateMultiPanelFragment(): MultiPanelFragment {
+        return SearchMultiPanelFragment()
     }
 
-    @Override
-    protected String getMultiPanelFragmentTag() {
-        return TAG_FRAGMENT_SEARCH;
+    override fun getMultiPanelFragmentTag(): String {
+        return TAG_FRAGMENT_SEARCH
     }
 }
