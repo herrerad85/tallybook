@@ -30,7 +30,7 @@ class IconNamesTest {
     fun everyIconHasItsName() {
         val icons = readIconKeys()
         val names = readNames()
-        assertEquals("ic_icon_ drawables", 158, icons.size)
+        assertEquals("ic_icon_ drawables", 258, icons.size)
         for (key in icons) {
             val name = names[key]
             assertNotNull("no icon_name_ string for $key", name)
@@ -57,7 +57,7 @@ class IconNamesTest {
                 loaded++
             }
         }
-        assertEquals(158, loaded)
+        assertEquals(258, loaded)
     }
 
     private fun readIconKeys(): Set<String> {
