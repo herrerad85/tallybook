@@ -17,6 +17,18 @@
         },
         {
           "resource": "ic_icon_dress"
+        },
+        {
+          "resource": "ic_icon_hoodie"
+        },
+        {
+          "resource": "ic_icon_coat_hanger"
+        },
+        {
+          "resource": "ic_icon_high_heel"
+        },
+        {
+          "resource": "ic_icon_watch"
         }
       ]
     },
@@ -93,6 +105,39 @@
         },
         {
           "resource": "ic_icon_beach_stool_parasol"
+        },
+        {
+          "resource": "ic_icon_gas_pump"
+        },
+        {
+          "resource": "ic_icon_charging_station"
+        },
+        {
+          "resource": "ic_icon_parking"
+        },
+        {
+          "resource": "ic_icon_train"
+        },
+        {
+          "resource": "ic_icon_tram"
+        },
+        {
+          "resource": "ic_icon_motorcycle"
+        },
+        {
+          "resource": "ic_icon_airplane"
+        },
+        {
+          "resource": "ic_icon_car_repair"
+        },
+        {
+          "resource": "ic_icon_tent"
+        },
+        {
+          "resource": "ic_icon_mountains"
+        },
+        {
+          "resource": "ic_icon_hotel"
         }
       ]
     },
@@ -125,6 +170,42 @@
         },
         {
           "resource": "ic_icon_desk_lamp"
+        },
+        {
+          "resource": "ic_icon_house"
+        },
+        {
+          "resource": "ic_icon_key"
+        },
+        {
+          "resource": "ic_icon_lightbulb"
+        },
+        {
+          "resource": "ic_icon_trash"
+        },
+        {
+          "resource": "ic_icon_washing_machine"
+        },
+        {
+          "resource": "ic_icon_broom"
+        },
+        {
+          "resource": "ic_icon_hammer"
+        },
+        {
+          "resource": "ic_icon_wrench"
+        },
+        {
+          "resource": "ic_icon_paint_roller"
+        },
+        {
+          "resource": "ic_icon_plant"
+        },
+        {
+          "resource": "ic_icon_television"
+        },
+        {
+          "resource": "ic_icon_fridge"
         }
       ]
     },
@@ -157,6 +238,24 @@
         },
         {
           "resource": "ic_icon_pricetag"
+        },
+        {
+          "resource": "ic_icon_shopping_cart"
+        },
+        {
+          "resource": "ic_icon_storefront"
+        },
+        {
+          "resource": "ic_icon_package"
+        },
+        {
+          "resource": "ic_icon_gift_card"
+        },
+        {
+          "resource": "ic_icon_eyeglasses"
+        },
+        {
+          "resource": "ic_icon_cigarette"
         }
       ]
     },
@@ -201,6 +300,48 @@
         },
         {
           "resource": "ic_icon_bikram_triangle_left"
+        },
+        {
+          "resource": "ic_icon_soccer_ball"
+        },
+        {
+          "resource": "ic_icon_tennis_ball"
+        },
+        {
+          "resource": "ic_icon_football"
+        },
+        {
+          "resource": "ic_icon_swimming"
+        },
+        {
+          "resource": "ic_icon_running"
+        },
+        {
+          "resource": "ic_icon_hiking"
+        },
+        {
+          "resource": "ic_icon_fishing"
+        },
+        {
+          "resource": "ic_icon_trophy"
+        },
+        {
+          "resource": "ic_icon_target"
+        },
+        {
+          "resource": "ic_icon_film"
+        },
+        {
+          "resource": "ic_icon_guitar"
+        },
+        {
+          "resource": "ic_icon_dice"
+        },
+        {
+          "resource": "ic_icon_palette"
+        },
+        {
+          "resource": "ic_icon_books"
         }
       ]
     },
@@ -257,6 +398,39 @@
         },
         {
           "resource": "ic_icon_club_sandwich"
+        },
+        {
+          "resource": "ic_icon_basket"
+        },
+        {
+          "resource": "ic_icon_chef_hat"
+        },
+        {
+          "resource": "ic_icon_apple"
+        },
+        {
+          "resource": "ic_icon_pepper"
+        },
+        {
+          "resource": "ic_icon_candy"
+        },
+        {
+          "resource": "ic_icon_donut"
+        },
+        {
+          "resource": "ic_icon_milk"
+        },
+        {
+          "resource": "ic_icon_tea"
+        },
+        {
+          "resource": "ic_icon_soda"
+        },
+        {
+          "resource": "ic_icon_shrimp"
+        },
+        {
+          "resource": "ic_icon_grill"
         }
       ]
     },
@@ -292,6 +466,39 @@
         },
         {
           "resource": "ic_icon_iphone_black"
+        },
+        {
+          "resource": "ic_icon_laptop"
+        },
+        {
+          "resource": "ic_icon_desktop"
+        },
+        {
+          "resource": "ic_icon_printer"
+        },
+        {
+          "resource": "ic_icon_headphones"
+        },
+        {
+          "resource": "ic_icon_game_controller"
+        },
+        {
+          "resource": "ic_icon_camera"
+        },
+        {
+          "resource": "ic_icon_cloud"
+        },
+        {
+          "resource": "ic_icon_battery_charging"
+        },
+        {
+          "resource": "ic_icon_sim_card"
+        },
+        {
+          "resource": "ic_icon_code"
+        },
+        {
+          "resource": "ic_icon_streaming"
         }
       ]
     },
@@ -345,6 +552,30 @@
         },
         {
           "resource": "ic_icon_cash_bag"
+        },
+        {
+          "resource": "ic_icon_bitcoin"
+        },
+        {
+          "resource": "ic_icon_euro"
+        },
+        {
+          "resource": "ic_icon_pound"
+        },
+        {
+          "resource": "ic_icon_yen"
+        },
+        {
+          "resource": "ic_icon_rupee"
+        },
+        {
+          "resource": "ic_icon_shield_check"
+        },
+        {
+          "resource": "ic_icon_scales"
+        },
+        {
+          "resource": "ic_icon_tax"
         }
       ]
     },
@@ -377,6 +608,21 @@
         },
         {
           "resource": "ic_icon_detective_man"
+        },
+        {
+          "resource": "ic_icon_family"
+        },
+        {
+          "resource": "ic_icon_church"
+        },
+        {
+          "resource": "ic_icon_heart"
+        },
+        {
+          "resource": "ic_icon_student"
+        },
+        {
+          "resource": "ic_icon_backpack"
         }
       ]
     },
@@ -412,6 +658,9 @@
         },
         {
           "resource": "ic_icon_duck"
+        },
+        {
+          "resource": "ic_icon_bone"
         }
       ]
     },
@@ -444,6 +693,24 @@
         },
         {
           "resource": "ic_icon_tip"
+        },
+        {
+          "resource": "ic_icon_repeat"
+        },
+        {
+          "resource": "ic_icon_calendar"
+        },
+        {
+          "resource": "ic_icon_envelope"
+        },
+        {
+          "resource": "ic_icon_phone"
+        },
+        {
+          "resource": "ic_icon_gavel"
+        },
+        {
+          "resource": "ic_icon_ticket"
         }
       ]
     },
@@ -485,6 +752,18 @@
         },
         {
           "resource": "ic_icon_dj"
+        },
+        {
+          "resource": "ic_icon_christmas_tree"
+        },
+        {
+          "resource": "ic_icon_ghost"
+        },
+        {
+          "resource": "ic_icon_mask"
+        },
+        {
+          "resource": "ic_icon_flower"
         }
       ]
     },
@@ -511,6 +790,9 @@
         },
         {
           "resource": "ic_icon_bandaids"
+        },
+        {
+          "resource": "ic_icon_baby_bottle"
         }
       ]
     },
@@ -546,6 +828,24 @@
         },
         {
           "resource": "ic_icon_dentist_man"
+        },
+        {
+          "resource": "ic_icon_stethoscope"
+        },
+        {
+          "resource": "ic_icon_hospital"
+        },
+        {
+          "resource": "ic_icon_syringe"
+        },
+        {
+          "resource": "ic_icon_eye"
+        },
+        {
+          "resource": "ic_icon_wheelchair"
+        },
+        {
+          "resource": "ic_icon_brain"
         }
       ]
     }
