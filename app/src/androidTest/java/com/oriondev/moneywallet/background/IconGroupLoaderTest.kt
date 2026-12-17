@@ -38,11 +38,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 
 /**
- * IconGroupLoader builds the picker's list from assets/resources/icons.json, and nothing in the
- * build checks that a name in that file resolves to anything. This runs the check through the
- * loader itself, so it sees what the picker sees.
+ * IconGroupLoader builds the picker's list from assets/resources/icons.json. This checks each name
+ * in that file through the loader itself, so it sees what the picker sees.
  *
- * Four ways the file and the resources can disagree, and the build stays green for all four.
+ * Four ways the file and the resources can disagree.
  * A syntax error makes the JSONObject constructor throw before the first group is read, so
  * loadInBackground catches JSONException, returns an empty list, and the picker shows its empty
  * state. A missing key or a wrong type inside the file throws the same JSONException partway
@@ -91,10 +90,11 @@ class IconGroupLoaderTest {
             val name = group.getGroupName()
             assertFalse("the group " + name + " has no icons", group.getGroupIcons().isEmpty())
             val seen: MutableSet<String> = HashSet()
-            for (icon in group.getGroupIcons()) {
+            for ((index, icon) in group.getGroupIcons().withIndex()) {
                 assertNotNull("an icon in " + name + " has no drawable behind it, " + icon,
                         icon.getDrawable(context))
                 assertTrue(icon.toString() + " is listed twice in " + name, seen.add(icon.toString()))
+                assertFalse(icon.toString() + " has no name in " + name, group.getIconName(index).isBlank())
                 loaded++
             }
         }

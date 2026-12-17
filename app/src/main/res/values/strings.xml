@@ -17,7 +17,7 @@
   ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Tallybook</string>
 
     <string name="menu_transaction">"Transactions"</string>
@@ -905,6 +905,165 @@
     <string name="icon_category_beauty_and_wellness">"Beauty and wellness"</string>
     <string name="icon_category_technology">"Technology"</string>
     <string name="icon_category_finance">"Finance"</string>
+
+    <string name="icon_name_slippers" tools:ignore="UnusedResources">"Slippers"</string>
+    <string name="icon_name_shoewear" tools:ignore="UnusedResources">"Sneaker"</string>
+    <string name="icon_name_pants" tools:ignore="UnusedResources">"Pants"</string>
+    <string name="icon_name_shirt" tools:ignore="UnusedResources">"T-shirt"</string>
+    <string name="icon_name_dress" tools:ignore="UnusedResources">"Dress"</string>
+    <string name="icon_name_abacus" tools:ignore="UnusedResources">"Abacus"</string>
+    <string name="icon_name_dart_board_2" tools:ignore="UnusedResources">"Dartboard"</string>
+    <string name="icon_name_science" tools:ignore="UnusedResources">"Lab flask"</string>
+    <string name="icon_name_teddy_bear" tools:ignore="UnusedResources">"Rocking horse"</string>
+    <string name="icon_name_mill" tools:ignore="UnusedResources">"Windmill"</string>
+    <string name="icon_name_factory" tools:ignore="UnusedResources">"Factory"</string>
+    <string name="icon_name_handbag" tools:ignore="UnusedResources">"Shopping bag"</string>
+    <string name="icon_name_bus" tools:ignore="UnusedResources">"Bus"</string>
+    <string name="icon_name_bicycle_2" tools:ignore="UnusedResources">"Bicycle"</string>
+    <string name="icon_name_ship_2" tools:ignore="UnusedResources">"Sailboat"</string>
+    <string name="icon_name_car" tools:ignore="UnusedResources">"Car"</string>
+    <string name="icon_name_truck" tools:ignore="UnusedResources">"Truck"</string>
+    <string name="icon_name_car_2" tools:ignore="UnusedResources">"Taxi"</string>
+    <string name="icon_name_bag" tools:ignore="UnusedResources">"Suitcase"</string>
+    <string name="icon_name_plane_ticket" tools:ignore="UnusedResources">"Plane"</string>
+    <string name="icon_name_plane_ticket_2" tools:ignore="UnusedResources">"Ticket"</string>
+    <string name="icon_name_ambulance" tools:ignore="UnusedResources">"Ambulance"</string>
+    <string name="icon_name_map_position" tools:ignore="UnusedResources">"Map pin"</string>
+    <string name="icon_name_double_decker_bus" tools:ignore="UnusedResources">"Coach"</string>
+    <string name="icon_name_path_direction" tools:ignore="UnusedResources">"Signpost"</string>
+    <string name="icon_name_buildings" tools:ignore="UnusedResources">"Buildings"</string>
+    <string name="icon_name_beach_stool_parasol" tools:ignore="UnusedResources">"Beach umbrella"</string>
+    <string name="icon_name_water_tab_1" tools:ignore="UnusedResources">"Water"</string>
+    <string name="icon_name_clock" tools:ignore="UnusedResources">"Clock"</string>
+    <string name="icon_name_cooker" tools:ignore="UnusedResources">"Oven"</string>
+    <string name="icon_name_shower_bathroom" tools:ignore="UnusedResources">"Shower"</string>
+    <string name="icon_name_armchair_lamp" tools:ignore="UnusedResources">"Armchair"</string>
+    <string name="icon_name_saw" tools:ignore="UnusedResources">"Saw"</string>
+    <string name="icon_name_couch" tools:ignore="UnusedResources">"Couch"</string>
+    <string name="icon_name_vacume_cleaner" tools:ignore="UnusedResources">"Robot vacuum"</string>
+    <string name="icon_name_desk_lamp" tools:ignore="UnusedResources">"Desk lamp"</string>
+    <string name="icon_name_umbrella" tools:ignore="UnusedResources">"Umbrella"</string>
+    <string name="icon_name_gift" tools:ignore="UnusedResources">"Gift"</string>
+    <string name="icon_name_perfume" tools:ignore="UnusedResources">"Perfume"</string>
+    <string name="icon_name_water_bottle" tools:ignore="UnusedResources">"Water bottle"</string>
+    <string name="icon_name_paperclip_paper" tools:ignore="UnusedResources">"Paper clip"</string>
+    <string name="icon_name_thermometer_2" tools:ignore="UnusedResources">"Thermometer"</string>
+    <string name="icon_name_barcode" tools:ignore="UnusedResources">"Barcode"</string>
+    <string name="icon_name_sale" tools:ignore="UnusedResources">"Sale tag"</string>
+    <string name="icon_name_pricetag" tools:ignore="UnusedResources">"Price tag"</string>
+    <string name="icon_name_dumbbell" tools:ignore="UnusedResources">"Dumbbell"</string>
+    <string name="icon_name_baseball" tools:ignore="UnusedResources">"Baseball"</string>
+    <string name="icon_name_golf_ball" tools:ignore="UnusedResources">"Golf"</string>
+    <string name="icon_name_basketball" tools:ignore="UnusedResources">"Basketball"</string>
+    <string name="icon_name_brush" tools:ignore="UnusedResources">"Paintbrush"</string>
+    <string name="icon_name_pencil_brush" tools:ignore="UnusedResources">"Fountain pen"</string>
+    <string name="icon_name_pencil" tools:ignore="UnusedResources">"Pencil"</string>
+    <string name="icon_name_book" tools:ignore="UnusedResources">"Book"</string>
+    <string name="icon_name_bookmark" tools:ignore="UnusedResources">"Bookmark"</string>
+    <string name="icon_name_bookmark_2" tools:ignore="UnusedResources">"Plain bookmark"</string>
+    <string name="icon_name_folding_fan" tools:ignore="UnusedResources">"Fan"</string>
+    <string name="icon_name_pass" tools:ignore="UnusedResources">"ID badge"</string>
+    <string name="icon_name_bikram_triangle_left" tools:ignore="UnusedResources">"Yoga"</string>
+    <string name="icon_name_cocktail" tools:ignore="UnusedResources">"Cocktail"</string>
+    <string name="icon_name_hamburger" tools:ignore="UnusedResources">"Hamburger"</string>
+    <string name="icon_name_pizza" tools:ignore="UnusedResources">"Pizza"</string>
+    <string name="icon_name_coffee" tools:ignore="UnusedResources">"Coffee"</string>
+    <string name="icon_name_beer_stein" tools:ignore="UnusedResources">"Beer"</string>
+    <string name="icon_name_wine" tools:ignore="UnusedResources">"Wine"</string>
+    <string name="icon_name_bowl_food" tools:ignore="UnusedResources">"Rice bowl"</string>
+    <string name="icon_name_ice_cream" tools:ignore="UnusedResources">"Ice cream"</string>
+    <string name="icon_name_bread" tools:ignore="UnusedResources">"Bread"</string>
+    <string name="icon_name_egg" tools:ignore="UnusedResources">"Egg"</string>
+    <string name="icon_name_fish" tools:ignore="UnusedResources">"Fish"</string>
+    <string name="icon_name_carrot" tools:ignore="UnusedResources">"Carrot"</string>
+    <string name="icon_name_cake" tools:ignore="UnusedResources">"Birthday cake"</string>
+    <string name="icon_name_cookie" tools:ignore="UnusedResources">"Cookie"</string>
+    <string name="icon_name_fork_knife" tools:ignore="UnusedResources">"Fork and knife"</string>
+    <string name="icon_name_chicken_01" tools:ignore="UnusedResources">"Chicken leg"</string>
+    <string name="icon_name_club_sandwich" tools:ignore="UnusedResources">"Sandwich"</string>
+    <string name="icon_name_internet" tools:ignore="UnusedResources">"Internet"</string>
+    <string name="icon_name_android_phone_white" tools:ignore="UnusedResources">"Android phone, white"</string>
+    <string name="icon_name_android_phone_black" tools:ignore="UnusedResources">"Android phone, black"</string>
+    <string name="icon_name_ipad_white" tools:ignore="UnusedResources">"Tablet"</string>
+    <string name="icon_name_computer_mouse" tools:ignore="UnusedResources">"Computer mouse"</string>
+    <string name="icon_name_usb_stick_1" tools:ignore="UnusedResources">"USB stick"</string>
+    <string name="icon_name_screen_graph" tools:ignore="UnusedResources">"Presentation"</string>
+    <string name="icon_name_equalizer" tools:ignore="UnusedResources">"Equalizer"</string>
+    <string name="icon_name_mobile_phone_21" tools:ignore="UnusedResources">"Mobile phone"</string>
+    <string name="icon_name_iphone_black" tools:ignore="UnusedResources">"Smartphone"</string>
+    <string name="icon_name_wallet_2" tools:ignore="UnusedResources">"Wallet"</string>
+    <string name="icon_name_atm" tools:ignore="UnusedResources">"Bank"</string>
+    <string name="icon_name_pos" tools:ignore="UnusedResources">"Cash register"</string>
+    <string name="icon_name_coins" tools:ignore="UnusedResources">"Coins"</string>
+    <string name="icon_name_money" tools:ignore="UnusedResources">"Banknote"</string>
+    <string name="icon_name_credit_card" tools:ignore="UnusedResources">"Credit card"</string>
+    <string name="icon_name_piggy_bank" tools:ignore="UnusedResources">"Piggy bank"</string>
+    <string name="icon_name_receipt" tools:ignore="UnusedResources">"Receipt"</string>
+    <string name="icon_name_hand_coins" tools:ignore="UnusedResources">"Hand with coins"</string>
+    <string name="icon_name_chart_line_up" tools:ignore="UnusedResources">"Chart going up"</string>
+    <string name="icon_name_chart_line_down" tools:ignore="UnusedResources">"Chart going down"</string>
+    <string name="icon_name_currency_circle_dollar" tools:ignore="UnusedResources">"Dollar coin"</string>
+    <string name="icon_name_vault" tools:ignore="UnusedResources">"Safe"</string>
+    <string name="icon_name_percent" tools:ignore="UnusedResources">"Percent"</string>
+    <string name="icon_name_calculator" tools:ignore="UnusedResources">"Calculator"</string>
+    <string name="icon_name_cash_bag" tools:ignore="UnusedResources">"Money bag"</string>
+    <string name="icon_name_user" tools:ignore="UnusedResources">"Person"</string>
+    <string name="icon_name_users" tools:ignore="UnusedResources">"Two people"</string>
+    <string name="icon_name_users_three" tools:ignore="UnusedResources">"Group"</string>
+    <string name="icon_name_handshake" tools:ignore="UnusedResources">"Handshake"</string>
+    <string name="icon_name_briefcase" tools:ignore="UnusedResources">"Briefcase"</string>
+    <string name="icon_name_graduation_cap" tools:ignore="UnusedResources">"Graduation cap"</string>
+    <string name="icon_name_address_book" tools:ignore="UnusedResources">"Contacts"</string>
+    <string name="icon_name_hand_heart" tools:ignore="UnusedResources">"Hand with heart"</string>
+    <string name="icon_name_detective_man" tools:ignore="UnusedResources">"Detective"</string>
+    <string name="icon_name_dog" tools:ignore="UnusedResources">"Dog"</string>
+    <string name="icon_name_cat" tools:ignore="UnusedResources">"Cat"</string>
+    <string name="icon_name_bird" tools:ignore="UnusedResources">"Bird"</string>
+    <string name="icon_name_horse" tools:ignore="UnusedResources">"Horse"</string>
+    <string name="icon_name_rabbit" tools:ignore="UnusedResources">"Rabbit"</string>
+    <string name="icon_name_butterfly" tools:ignore="UnusedResources">"Butterfly"</string>
+    <string name="icon_name_paw_print" tools:ignore="UnusedResources">"Paw print"</string>
+    <string name="icon_name_cow" tools:ignore="UnusedResources">"Cow"</string>
+    <string name="icon_name_doghouse" tools:ignore="UnusedResources">"Doghouse"</string>
+    <string name="icon_name_duck" tools:ignore="UnusedResources">"Duck"</string>
+    <string name="icon_name_invoice" tools:ignore="UnusedResources">"Invoice"</string>
+    <string name="icon_name_qr_code" tools:ignore="UnusedResources">"QR code"</string>
+    <string name="icon_name_hand_deposit" tools:ignore="UnusedResources">"Deposit"</string>
+    <string name="icon_name_hand_withdraw" tools:ignore="UnusedResources">"Withdrawal"</string>
+    <string name="icon_name_arrows_left_right" tools:ignore="UnusedResources">"Transfer"</string>
+    <string name="icon_name_lightning" tools:ignore="UnusedResources">"Electricity"</string>
+    <string name="icon_name_wifi_high" tools:ignore="UnusedResources">"Wi-Fi"</string>
+    <string name="icon_name_fire" tools:ignore="UnusedResources">"Fire"</string>
+    <string name="icon_name_tip" tools:ignore="UnusedResources">"Tip jar"</string>
+    <string name="icon_name_confetti" tools:ignore="UnusedResources">"Party popper"</string>
+    <string name="icon_name_balloon" tools:ignore="UnusedResources">"Balloon"</string>
+    <string name="icon_name_champagne" tools:ignore="UnusedResources">"Champagne"</string>
+    <string name="icon_name_disco_ball" tools:ignore="UnusedResources">"Disco ball"</string>
+    <string name="icon_name_music_notes" tools:ignore="UnusedResources">"Music"</string>
+    <string name="icon_name_microphone_stage" tools:ignore="UnusedResources">"Microphone"</string>
+    <string name="icon_name_cheers" tools:ignore="UnusedResources">"Cheers"</string>
+    <string name="icon_name_speaker_high" tools:ignore="UnusedResources">"Speaker"</string>
+    <string name="icon_name_wedding" tools:ignore="UnusedResources">"Diamond"</string>
+    <string name="icon_name_audience" tools:ignore="UnusedResources">"Theater"</string>
+    <string name="icon_name_decoration" tools:ignore="UnusedResources">"Ornament"</string>
+    <string name="icon_name_dj" tools:ignore="UnusedResources">"Turntable"</string>
+    <string name="icon_name_baby" tools:ignore="UnusedResources">"Baby"</string>
+    <string name="icon_name_baby_carriage" tools:ignore="UnusedResources">"Stroller"</string>
+    <string name="icon_name_lego" tools:ignore="UnusedResources">"Toy brick"</string>
+    <string name="icon_name_bed" tools:ignore="UnusedResources">"Bed"</string>
+    <string name="icon_name_puzzle_piece" tools:ignore="UnusedResources">"Puzzle piece"</string>
+    <string name="icon_name_moon_stars" tools:ignore="UnusedResources">"Moon and stars"</string>
+    <string name="icon_name_bandaids" tools:ignore="UnusedResources">"Bandages"</string>
+    <string name="icon_name_scissors" tools:ignore="UnusedResources">"Scissors"</string>
+    <string name="icon_name_hair_dryer" tools:ignore="UnusedResources">"Hair dryer"</string>
+    <string name="icon_name_bathtub" tools:ignore="UnusedResources">"Bathtub"</string>
+    <string name="icon_name_heartbeat" tools:ignore="UnusedResources">"Heartbeat"</string>
+    <string name="icon_name_pill" tools:ignore="UnusedResources">"Pill"</string>
+    <string name="icon_name_first_aid_kit" tools:ignore="UnusedResources">"First aid kit"</string>
+    <string name="icon_name_flower_lotus" tools:ignore="UnusedResources">"Lotus"</string>
+    <string name="icon_name_hand_soap" tools:ignore="UnusedResources">"Soap"</string>
+    <string name="icon_name_towel" tools:ignore="UnusedResources">"Towel"</string>
+    <string name="icon_name_dentist_man" tools:ignore="UnusedResources">"Tooth"</string>
 
     <string name="keyboard_9">9</string>
     <string name="keyboard_8">8</string>

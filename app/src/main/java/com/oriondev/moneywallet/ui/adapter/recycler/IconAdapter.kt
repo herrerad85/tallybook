@@ -30,7 +30,6 @@ import android.widget.TextView
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.Icon
 import com.oriondev.moneywallet.model.IconGroup
-import com.oriondev.moneywallet.model.VectorIcon
 import com.oriondev.moneywallet.utils.IconLoader
 
 import java.util.ArrayList
@@ -54,8 +53,8 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private val mIconGroups: MutableList<IconGroup> = ArrayList()
     private val mItems: MutableList<ItemWrapper> = ArrayList()
 
-    private var mHeadingQuery: String = ""
-    private var mNameQuery: String = ""
+    private var mLocaleQuery: String = ""
+    private var mRootQuery: String = ""
 
     constructor(controller: Controller?) {
         mController = controller
@@ -77,7 +76,7 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
             holder.mHeaderTextView.text = getHeaderTextAt(position)
         } else if (holder is ItemViewHolder) {
             IconLoader.loadInto(getIconAt(position), holder.mIconImageView)
-            holder.itemView.contentDescription = getSpokenName(getIconAt(position))
+            holder.itemView.contentDescription = getIconNameAt(position)
         }
     }
 
@@ -97,9 +96,8 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     fun setQuery(query: String?) {
         val trimmed = if (query == null) "" else query.trim { it <= ' ' }
-        // group headings are translated, icon file names are always English
-        mHeadingQuery = trimmed.lowercase(Locale.getDefault())
-        mNameQuery = trimmed.lowercase(Locale.ROOT)
+        mLocaleQuery = trimmed.lowercase(Locale.getDefault())
+        mRootQuery = trimmed.lowercase(Locale.ROOT)
         rebuildItems()
     }
 
@@ -109,10 +107,10 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
             val group = mIconGroups[i]
             // a group whose heading matches keeps every icon, otherwise only the icons whose name matches
             val groupName = group.getGroupName()
-            val keepAll = groupName != null && groupName.lowercase(Locale.getDefault()).contains(mHeadingQuery)
+            val keepAll = groupName != null && groupName.lowercase(Locale.getDefault()).contains(mLocaleQuery)
             val icons: MutableList<ItemWrapper> = ArrayList()
             for (j in 0 until group.size()) {
-                if (keepAll || matches(group.getGroupIcons()[j])) {
+                if (keepAll || matches(group.getIconName(j))) {
                     icons.add(ItemWrapper(i, j))
                 }
             }
@@ -124,17 +122,13 @@ class IconAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged()
     }
 
-    private fun matches(icon: Icon): Boolean {
-        val name = getSpokenName(icon)
-        return name != null && name.lowercase(Locale.ROOT).contains(mNameQuery)
+    private fun matches(name: String): Boolean {
+        return name.lowercase(Locale.getDefault()).contains(mLocaleQuery) || name.lowercase(Locale.ROOT).contains(mRootQuery)
     }
 
-    private fun getSpokenName(icon: Icon?): String? {
-        if (icon is VectorIcon) {
-            val name = icon.getResourceName()
-            return name!!.replace("ic_icon_", "").replace('_', ' ')
-        }
-        return null
+    private fun getIconNameAt(position: Int): String {
+        val itemWrapper = mItems[position]
+        return mIconGroups[itemWrapper.mGroupIndex].getIconName(itemWrapper.mItemIndex)
     }
 
     fun isHeader(position: Int): Boolean {
