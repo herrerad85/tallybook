@@ -42,8 +42,8 @@ class IconAdapterFilterTest {
     fun filtersOnHeadingAndIconName() {
         val adapter = IconAdapter(null)
         adapter.setIconGroups(Arrays.asList(
-                group("Food and drinks", "ic_icon_pizza", "ic_icon_cake", "ic_icon_beer_stein"),
-                group("Sport", "ic_icon_dart_board_2", "ic_icon_golf_ball", "ic_icon_basketball")))
+                group("Food and drinks", "pizza" to "Pizza", "cake" to "Birthday cake", "beer_stein" to "Beer"),
+                group("Sport", "dart_board_2" to "Dartboard", "golf_ball" to "Golf", "basketball" to "Basketball")))
         assertEquals(8, adapter.itemCount)
 
         adapter.setQuery("food")
@@ -53,15 +53,15 @@ class IconAdapterFilterTest {
         assertEquals("ic_icon_beer_stein", resourceAt(adapter, 3))
 
         adapter.setQuery("ball")
-        assertEquals(3, adapter.itemCount)
+        assertEquals(2, adapter.itemCount)
         assertTrue(adapter.isHeader(0))
         assertEquals("Sport", adapter.getHeaderTextAt(0))
         assertFalse(adapter.isHeader(1))
-        assertEquals("ic_icon_golf_ball", resourceAt(adapter, 1))
-        assertEquals("ic_icon_basketball", resourceAt(adapter, 2))
+        assertEquals("ic_icon_basketball", resourceAt(adapter, 1))
 
-        adapter.setQuery("dart board")
+        adapter.setQuery("birthday")
         assertEquals(2, adapter.itemCount)
+        assertEquals("ic_icon_cake", resourceAt(adapter, 1))
 
         adapter.setQuery("BEER")
         assertEquals(2, adapter.itemCount)
@@ -71,11 +71,22 @@ class IconAdapterFilterTest {
         assertEquals(2, adapter.itemCount)
         assertEquals("ic_icon_pizza", resourceAt(adapter, 1))
 
-        adapter.setQuery("icon")
+        adapter.setQuery("stein")
         assertEquals(0, adapter.itemCount)
 
         adapter.setQuery("")
         assertEquals(8, adapter.itemCount)
+    }
+
+    @Test
+    fun matchesTheReadableNameNotTheResourceName() {
+        val adapter = IconAdapter(null)
+        adapter.setIconGroups(Arrays.asList(group("Home", "vacume_cleaner" to "Robot vacuum", "couch" to "Couch")))
+        adapter.setQuery("vacuum")
+        assertEquals(2, adapter.itemCount)
+        assertEquals("ic_icon_vacume_cleaner", resourceAt(adapter, 1))
+        adapter.setQuery("vacume")
+        assertEquals(0, adapter.itemCount)
     }
 
     @Test
@@ -84,11 +95,28 @@ class IconAdapterFilterTest {
         Locale.setDefault(Locale("tr", "TR"))
         try {
             val adapter = IconAdapter(null)
-            adapter.setIconGroups(Arrays.asList(group("Food and drinks", "ic_icon_pizza", "ic_icon_cake")))
+            adapter.setIconGroups(Arrays.asList(group("Food and drinks", "pizza" to "Pizza", "cake" to "Birthday cake")))
             // the Turkish lower case of I is a dotless i, which no icon name contains
             adapter.setQuery("PIZZA")
             assertEquals(2, adapter.itemCount)
             assertEquals("ic_icon_pizza", resourceAt(adapter, 1))
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
+    }
+
+    @Test
+    fun matchesTranslatedIconNamesOnTurkishDevices() {
+        val defaultLocale = Locale.getDefault()
+        Locale.setDefault(Locale("tr", "TR"))
+        try {
+            val adapter = IconAdapter(null)
+            adapter.setIconGroups(Arrays.asList(group("Ev", "desk_lamp" to "Işık", "couch" to "Kanepe")))
+            adapter.setQuery("IŞIK")
+            assertEquals(2, adapter.itemCount)
+            assertEquals("ic_icon_desk_lamp", resourceAt(adapter, 1))
+            adapter.setQuery("ışık")
+            assertEquals(2, adapter.itemCount)
         } finally {
             Locale.setDefault(defaultLocale)
         }
@@ -100,7 +128,7 @@ class IconAdapterFilterTest {
         Locale.setDefault(Locale("tr", "TR"))
         try {
             val adapter = IconAdapter(null)
-            adapter.setIconGroups(Arrays.asList(group("Işık", "ic_icon_lamp", "ic_icon_sun")))
+            adapter.setIconGroups(Arrays.asList(group("Işık", "lamp" to "Lamba", "sun" to "Güneş")))
             adapter.setQuery("IŞIK")
             assertEquals(3, adapter.itemCount)
             adapter.setQuery("ışık")
@@ -114,11 +142,11 @@ class IconAdapterFilterTest {
         return (adapter.getIconAt(position) as VectorIcon).getResourceName()
     }
 
-    private fun group(name: String, vararg resources: String): IconGroup {
-        val icons: MutableList<Icon> = ArrayList()
-        for (resource in resources) {
-            icons.add(VectorIcon(JSONObject().put("resource", resource)))
+    private fun group(name: String, vararg icons: Pair<String, String>): IconGroup {
+        val iconList: MutableList<Icon> = ArrayList()
+        for ((key, _) in icons) {
+            iconList.add(VectorIcon(JSONObject().put("resource", "ic_icon_$key")))
         }
-        return IconGroup(name, icons)
+        return IconGroup(name, iconList, icons.map { it.second })
     }
 }

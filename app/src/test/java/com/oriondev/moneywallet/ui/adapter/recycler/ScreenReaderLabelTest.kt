@@ -84,10 +84,10 @@ class ScreenReaderLabelTest {
     fun iconRowIsLabeledWithTheIconName() {
         val icons: MutableList<Icon> = mutableListOf(VectorIcon(JSONObject().put("resource", "ic_icon_dart_board_2")))
         val adapter = IconAdapter(null)
-        adapter.setIconGroups(listOf(IconGroup("Sport", icons)))
+        adapter.setIconGroups(listOf(IconGroup("Sport", icons, listOf("Dartboard"))))
         val holder = adapter.createViewHolder(FrameLayout(context), adapter.getItemViewType(1))
         adapter.bindViewHolder(holder, 1)
-        assertEquals("dart board 2", holder.itemView.contentDescription?.toString())
+        assertEquals("Dartboard", holder.itemView.contentDescription?.toString())
     }
 
     @Test
@@ -95,11 +95,28 @@ class ScreenReaderLabelTest {
         val icons: MutableList<Icon> = mutableListOf(VectorIcon(JSONObject().put("resource", "ic_icon_dart_board_2")),
                 VectorIcon(JSONObject().put("resource", "ic_icon_golf_ball")))
         val adapter = IconAdapter(null)
-        adapter.setIconGroups(listOf(IconGroup("Sport", icons)))
+        adapter.setIconGroups(listOf(IconGroup("Sport", icons, listOf("Dartboard", "Golf"))))
         val holder = adapter.createViewHolder(FrameLayout(context), adapter.getItemViewType(1))
         adapter.bindViewHolder(holder, 1)
         adapter.bindViewHolder(holder, 2)
-        assertEquals("golf ball", holder.itemView.contentDescription?.toString())
+        assertEquals("Golf", holder.itemView.contentDescription?.toString())
+    }
+
+    @Test
+    fun filteredIconRowInALaterGroupIsLabeledWithItsOwnName() {
+        val sport: MutableList<Icon> = mutableListOf(VectorIcon(JSONObject().put("resource", "ic_icon_dart_board_2")),
+                VectorIcon(JSONObject().put("resource", "ic_icon_golf_ball")),
+                VectorIcon(JSONObject().put("resource", "ic_icon_basketball")))
+        val food: MutableList<Icon> = mutableListOf(VectorIcon(JSONObject().put("resource", "ic_icon_pizza")),
+                VectorIcon(JSONObject().put("resource", "ic_icon_hamburger")))
+        val adapter = IconAdapter(null)
+        adapter.setIconGroups(listOf(IconGroup("Sport", sport, listOf("Dartboard", "Golf", "Basketball")),
+                IconGroup("Food", food, listOf("Pizza", "Hamburger"))))
+        adapter.setQuery("burger")
+        assertEquals(2, adapter.itemCount)
+        val holder = adapter.createViewHolder(FrameLayout(context), adapter.getItemViewType(1))
+        adapter.bindViewHolder(holder, 1)
+        assertEquals("Hamburger", holder.itemView.contentDescription?.toString())
     }
 
     private fun inflate(layout: Int): View = LayoutInflater.from(context).inflate(layout, null)

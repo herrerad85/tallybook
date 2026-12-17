@@ -26,10 +26,13 @@ class IconGroup {
 
     private val mGroupName: String?
     private val mGroupIcons: MutableList<Icon>
+    private val mIconNames: List<String>
 
-    constructor(name: String?, iconList: MutableList<Icon>) {
+    constructor(name: String?, iconList: MutableList<Icon>, iconNames: List<String>) {
+        require(iconNames.size == iconList.size) { "${iconList.size} icons, ${iconNames.size} names" }
         mGroupName = name
         mGroupIcons = iconList
+        mIconNames = iconNames
     }
 
     fun getGroupName(): String? {
@@ -38,6 +41,10 @@ class IconGroup {
 
     fun getGroupIcons(): MutableList<Icon> {
         return mGroupIcons
+    }
+
+    fun getIconName(index: Int): String {
+        return mIconNames[index]
     }
 
     fun size(): Int {

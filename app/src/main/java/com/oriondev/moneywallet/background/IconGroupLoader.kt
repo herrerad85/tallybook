@@ -43,9 +43,8 @@ import java.util.Comparator
  *
  * Every icon is either original artwork or an original disc with a glyph from a permissively
  * licensed library composed on top, so a new one is a vector drawable in res/drawable named by an
- * entry in that file. The libraries and their licenses are in THIRD_PARTY_NOTICES.md. Nothing in
- * the build checks that a name in the file resolves, so run the instrumented IconGroupLoaderTest
- * on a device after adding one.
+ * entry in that file, plus its readable name as an icon_name_ string in values/strings.xml. The
+ * libraries and their licenses are in THIRD_PARTY_NOTICES.md.
  */
 class IconGroupLoader : AbstractGenericLoader<MutableList<IconGroup>> {
 
@@ -78,8 +77,18 @@ class IconGroupLoader : AbstractGenericLoader<MutableList<IconGroup>> {
     @Throws(JSONException::class)
     private fun parseIconGroup(category: JSONObject): IconGroup {
         val groupName = getStringByName(category.getString("name"))
-        val icons = parseIconList(category.getJSONArray("icons"))
-        return IconGroup(groupName, icons)
+        val iconArray = category.getJSONArray("icons")
+        return IconGroup(groupName, parseIconList(iconArray), parseIconNames(iconArray))
+    }
+
+    @Throws(JSONException::class)
+    private fun parseIconNames(icons: JSONArray): List<String> {
+        val names: MutableList<String> = ArrayList()
+        for (i in 0 until icons.length()) {
+            val resource = icons.getJSONObject(i).getString("resource")
+            names.add(getStringByName("icon_name_" + resource.removePrefix("ic_icon_")))
+        }
+        return names
     }
 
     @Throws(JSONException::class)
