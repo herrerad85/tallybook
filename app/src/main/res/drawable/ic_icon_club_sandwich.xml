@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Tallybook category icon, released under the project's GPLv3 license. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
+    android:viewportWidth="136.914"
+    android:viewportHeight="136.914"
+    android:width="136.914dp"
+    android:height="136.914dp">
+    <path
+        android:pathData="M5.124,68.457 a63.333,63.333 0 1,0 126.666,0 a63.333,63.333 0 1,0 -126.666,0 Z"
+        android:fillColor="#D35400" />
+    <group
+        android:scaleX="2.75"
+        android:scaleY="2.75"
+        android:translateX="35.457"
+        android:translateY="35.457">
+        <path
+            android:pathData="M 2.5549,17.7323 C 0.6651,15.4801 1.1422,13.435 3.0726,11.8152 L 13.3682,3.1761 C 15.2987,1.5563 17.3955,1.4416 19.2853,3.6938 z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M 3.7495,21.1161 l 0.5288,-2.6368 l 2.6886,-0.0629 l 0.5288,-2.6368 l 2.6886,-0.0629 l 0.5288,-2.6368 l 2.6886,-0.0629 l 0.5288,-2.6368 l 2.6886,-0.0629 l 0.5288,-2.6368 l 2.6886,-0.0629 l 0.5288,-2.6368 l 1.6198,1.9304 l -18.6608,15.6583 z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M 7.5697,21.7485 L 22.3697,9.3298 A 1.26,1.26 -40 0,1 24.1448,9.4851 L 24.1448,9.4851 A 1.26,1.26 -40 0,1 23.9895,11.2602 L 9.1895,23.6789 A 1.26,1.26 -40 0,1 7.4144,23.5236 L 7.4144,23.5236 A 1.26,1.26 -40 0,1 7.5697,21.7485 Z"
+            android:fillColor="#FFFFFF" />
+    </group>
+</vector>

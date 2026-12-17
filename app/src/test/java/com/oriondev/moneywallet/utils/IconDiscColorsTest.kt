@@ -23,7 +23,7 @@ class IconDiscColorsTest {
     fun everyIconHasItsDiscColor() {
         val entries = readEntries()
         val discs = readDiscColors()
-        assertEquals("ic_icon_ drawables", 134, discs.size)
+        assertEquals("ic_icon_ drawables", 158, discs.size)
         for ((name, fill) in discs) {
             val entry = entries[DISC_COLOR_PREFIX + name]
             assertNotNull("no disc color for $name", entry)

@@ -31,6 +31,9 @@
         },
         {
           "resource": "ic_icon_science"
+        },
+        {
+          "resource": "ic_icon_teddy_bear"
         }
       ]
     },
@@ -84,6 +87,12 @@
         },
         {
           "resource": "ic_icon_path_direction"
+        },
+        {
+          "resource": "ic_icon_buildings"
+        },
+        {
+          "resource": "ic_icon_beach_stool_parasol"
         }
       ]
     },
@@ -104,6 +113,18 @@
         },
         {
           "resource": "ic_icon_armchair_lamp"
+        },
+        {
+          "resource": "ic_icon_saw"
+        },
+        {
+          "resource": "ic_icon_couch"
+        },
+        {
+          "resource": "ic_icon_vacume_cleaner"
+        },
+        {
+          "resource": "ic_icon_desk_lamp"
         }
       ]
     },
@@ -133,6 +154,9 @@
         },
         {
           "resource": "ic_icon_sale"
+        },
+        {
+          "resource": "ic_icon_pricetag"
         }
       ]
     },
@@ -174,6 +198,9 @@
         },
         {
           "resource": "ic_icon_pass"
+        },
+        {
+          "resource": "ic_icon_bikram_triangle_left"
         }
       ]
     },
@@ -224,6 +251,12 @@
         },
         {
           "resource": "ic_icon_fork_knife"
+        },
+        {
+          "resource": "ic_icon_chicken_01"
+        },
+        {
+          "resource": "ic_icon_club_sandwich"
         }
       ]
     },
@@ -253,6 +286,12 @@
         },
         {
           "resource": "ic_icon_equalizer"
+        },
+        {
+          "resource": "ic_icon_mobile_phone_21"
+        },
+        {
+          "resource": "ic_icon_iphone_black"
         }
       ]
     },
@@ -303,6 +342,9 @@
         },
         {
           "resource": "ic_icon_calculator"
+        },
+        {
+          "resource": "ic_icon_cash_bag"
         }
       ]
     },
@@ -332,6 +374,9 @@
         },
         {
           "resource": "ic_icon_hand_heart"
+        },
+        {
+          "resource": "ic_icon_detective_man"
         }
       ]
     },
@@ -361,6 +406,12 @@
         },
         {
           "resource": "ic_icon_cow"
+        },
+        {
+          "resource": "ic_icon_doghouse"
+        },
+        {
+          "resource": "ic_icon_duck"
         }
       ]
     },
@@ -390,6 +441,9 @@
         },
         {
           "resource": "ic_icon_fire"
+        },
+        {
+          "resource": "ic_icon_tip"
         }
       ]
     },
@@ -419,6 +473,18 @@
         },
         {
           "resource": "ic_icon_speaker_high"
+        },
+        {
+          "resource": "ic_icon_wedding"
+        },
+        {
+          "resource": "ic_icon_audience"
+        },
+        {
+          "resource": "ic_icon_decoration"
+        },
+        {
+          "resource": "ic_icon_dj"
         }
       ]
     },
@@ -474,6 +540,12 @@
         },
         {
           "resource": "ic_icon_hand_soap"
+        },
+        {
+          "resource": "ic_icon_towel"
+        },
+        {
+          "resource": "ic_icon_dentist_man"
         }
       ]
     }
