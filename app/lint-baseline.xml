@@ -6579,7 +6579,7 @@
         errorLine1="                    mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)));"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="170"
             column="60"/>
     </issue>
@@ -6590,7 +6590,7 @@
         errorLine1="                    icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON)));"
         errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="171"
             column="62"/>
     </issue>
@@ -6601,7 +6601,7 @@
         errorLine1="                    currencyUnit = CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY)));"
         errorLine2="                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="172"
             column="81"/>
     </issue>
@@ -6612,7 +6612,7 @@
         errorLine1="                    startMoney = cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY));"
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="173"
             column="49"/>
     </issue>
@@ -6623,7 +6623,7 @@
         errorLine1="                    mNotExcludeTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL)) == 1);"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="174"
             column="71"/>
     </issue>
@@ -6634,7 +6634,7 @@
         errorLine1="                    mNoteEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NOTE)));"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditWalletActivity.kt"
             line="175"
             column="60"/>
     </issue>

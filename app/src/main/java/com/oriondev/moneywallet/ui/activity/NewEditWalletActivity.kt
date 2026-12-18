@@ -17,48 +17,40 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.text.TextUtils;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.annotation.StringRes;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.ImageView;
+import android.app.Activity
+import android.content.ContentUris
+import android.content.ContentValues
+import android.os.Bundle
+import android.text.TextUtils
+import androidx.annotation.StringRes
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.ImageView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.picker.CurrencyPicker;
-import com.oriondev.moneywallet.picker.IconPicker;
-import com.oriondev.moneywallet.picker.MoneyPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SQLiteDataException;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator;
-import com.oriondev.moneywallet.ui.view.text.Validator;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.picker.CurrencyPicker
+import com.oriondev.moneywallet.picker.IconPicker
+import com.oriondev.moneywallet.picker.MoneyPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
+import com.oriondev.moneywallet.ui.view.text.Validator
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.ArrayList
+import java.util.TreeSet
 
 /**
  * This class is buildMaterialDialog on top of {@link NewEditItemActivity} and let the user to create a new wallet
@@ -68,116 +60,122 @@ import java.util.TreeSet;
  * - {@link CurrencyPicker} to select the currency of the wallet.
  * - {@link MoneyPicker} to insert the starting amount of money for the wallet.
  */
-public class NewEditWalletActivity extends NewEditItemActivity implements IconPicker.Controller, CurrencyPicker.Controller, MoneyPicker.Controller {
+class NewEditWalletActivity : NewEditItemActivity(), IconPicker.Controller, CurrencyPicker.Controller, MoneyPicker.Controller {
 
-    private static final String TAG_ICON_PICKER = "NewEditWalletActivity::Tag::IconPicker";
-    private static final String TAG_CURRENCY_PICKER = "NewEditWalletActivity::Tag::CurrencyPicker";
-    private static final String TAG_MONEY_PICKER = "NewEditWalletActivity::Tag::MoneyPicker";
+    companion object {
 
-    private ImageView mIconView;
-    private MaterialEditText mNameEditText;
-    private MaterialEditText mCurrencyEditText;
-    private MaterialEditText mStartMoneyEditText;
-    private MaterialEditText mGroupEditText;
-    private MaterialEditText mNoteEditText;
-    private CheckBox mNotExcludeTotalCheckBox;
+        private const val TAG_ICON_PICKER = "NewEditWalletActivity::Tag::IconPicker"
+        private const val TAG_CURRENCY_PICKER = "NewEditWalletActivity::Tag::CurrencyPicker"
+        private const val TAG_MONEY_PICKER = "NewEditWalletActivity::Tag::MoneyPicker"
 
-    private IconPicker mIconPicker;
-    private CurrencyPicker mCurrencyPicker;
-    private MoneyPicker mMoneyPicker;
+        /**
+         * @return the offered name that differs from the typed one only by case, or the typed one.
+         *         Somebody typing "savings" for a wallet that already sits beside "Savings" means the
+         *         group they can see, and the drawer draws those two names as two headings.
+         */
+        private fun matching(names: List<String>, typed: String): String {
+            for (name in names) {
+                if (name.equals(typed, ignoreCase = true)) {
+                    return name
+                }
+            }
+            return typed
+        }
+    }
 
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
+    private var mIconView: ImageView? = null
+    private var mNameEditText: MaterialEditText? = null
+    private var mCurrencyEditText: MaterialEditText? = null
+    private var mStartMoneyEditText: MaterialEditText? = null
+    private var mGroupEditText: MaterialEditText? = null
+    private var mNoteEditText: MaterialEditText? = null
+    private var mNotExcludeTotalCheckBox: CheckBox? = null
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        mMoneyFormatter.setHideAmountsEnabled(false);
-        View view = inflater.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true);
-        mIconView = view.findViewById(R.id.icon_image_view);
-        mNameEditText = view.findViewById(R.id.name_edit_text);
-        mNameEditText.addValidator(new NonEmptyTextValidator(this, R.string.error_input_name_not_valid));
+    private var mIconPicker: IconPicker? = null
+    private var mCurrencyPicker: CurrencyPicker? = null
+    private var mMoneyPicker: MoneyPicker? = null
+
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        mMoneyFormatter.setHideAmountsEnabled(false)
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_icon_name_item, parent, true)
+        mIconView = view.findViewById(R.id.icon_image_view)
+        mNameEditText = view.findViewById(R.id.name_edit_text)
+        mNameEditText!!.addValidator(NonEmptyTextValidator(this, R.string.error_input_name_not_valid))
         // attach a listener to the views
-        mIconView.setOnClickListener(new View.OnClickListener() {
+        mIconView!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mIconPicker.showPicker();
+            override fun onClick(view: View) {
+                mIconPicker!!.showPicker()
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_wallet, parent, true);
-        mCurrencyEditText = view.findViewById(R.id.currency_edit_text);
-        mStartMoneyEditText = view.findViewById(R.id.start_money_edit_text);
-        mGroupEditText = view.findViewById(R.id.group_edit_text);
-        mNoteEditText = view.findViewById(R.id.note_edit_text);
-        mNotExcludeTotalCheckBox = view.findViewById(R.id.not_exclude_total_check_box);
-        mCurrencyEditText.addValidator(new Validator() {
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_wallet, parent, true)
+        mCurrencyEditText = view.findViewById(R.id.currency_edit_text)
+        mStartMoneyEditText = view.findViewById(R.id.start_money_edit_text)
+        mGroupEditText = view.findViewById(R.id.group_edit_text)
+        mNoteEditText = view.findViewById(R.id.note_edit_text)
+        mNotExcludeTotalCheckBox = view.findViewById(R.id.not_exclude_total_check_box)
+        mCurrencyEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_currency_not_valid);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_currency_not_valid)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mCurrencyPicker.getCurrentCurrency() != null;
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mCurrencyPicker!!.getCurrentCurrency() != null
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
+        })
         // disable edit text capabilities when not needed
-        mCurrencyEditText.setTextViewMode(true);
-        mStartMoneyEditText.setTextViewMode(true);
-        mGroupEditText.setTextViewMode(true);
-        mGroupEditText.setOnClickListener(new View.OnClickListener() {
+        mCurrencyEditText!!.setTextViewMode(true)
+        mStartMoneyEditText!!.setTextViewMode(true)
+        mGroupEditText!!.setTextViewMode(true)
+        mGroupEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                showGroupPicker();
+            override fun onClick(view: View) {
+                showGroupPicker()
             }
 
-        });
+        })
         // attach a click listener to the picker views
-        mCurrencyEditText.setOnClickListener(new View.OnClickListener() {
+        mCurrencyEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mCurrencyPicker.showPicker();
+            override fun onClick(view: View) {
+                mCurrencyPicker!!.showPicker()
             }
 
-        });
-        mStartMoneyEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mStartMoneyEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mMoneyPicker.showPicker();
+            override fun onClick(view: View) {
+                mMoneyPicker!!.showPicker()
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        super.onViewCreated(savedInstanceState);
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        super.onViewCreated(savedInstanceState)
         // initialize or load all item parameters
-        String name = null;
-        Icon icon = null;
-        CurrencyUnit currencyUnit = CurrencyManager.getDefaultCurrency();
-        long startMoney = 0L;
-        boolean countInTotal = true;
+        val name: String? = null
+        var icon: Icon? = null
+        var currencyUnit: CurrencyUnit? = CurrencyManager.getDefaultCurrency()
+        var startMoney = 0L
+        val countInTotal = true
         // load item state
         if (savedInstanceState == null && getMode() == Mode.EDIT_ITEM) {
             // retrieve the item from the content provider
-            boolean loadComplete = false;
-            String[] projection = new String[] {
+            var loadComplete = false
+            val projection = arrayOf(
                     Contract.Wallet.NAME,
                     Contract.Wallet.ICON,
                     Contract.Wallet.CURRENCY,
@@ -185,69 +183,67 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
                     Contract.Wallet.COUNT_IN_TOTAL,
                     Contract.Wallet.NOTE,
                     Contract.Wallet.GROUP
-            };
-            Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, getItemId());
-            Cursor cursor = getContentResolver().query(uri, projection, null, null, null);
+            )
+            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, getItemId())
+            val cursor = contentResolver.query(uri, projection, null, null, null)
             if (cursor != null && cursor.moveToFirst()) {
                 if (cursor.moveToFirst()) {
-                    mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)));
-                    icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON)));
-                    currencyUnit = CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY)));
-                    startMoney = cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY));
-                    mNotExcludeTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL)) == 1);
-                    mNoteEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NOTE)));
-                    mGroupEditText.setText(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Wallet.GROUP)));
-                    loadComplete = true;
+                    mNameEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)))
+                    icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON)))
+                    currencyUnit = CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY)))
+                    startMoney = cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY))
+                    mNotExcludeTotalCheckBox!!.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL)) == 1)
+                    mNoteEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Wallet.NOTE)))
+                    mGroupEditText!!.setText(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Wallet.GROUP)))
+                    loadComplete = true
                 }
-                cursor.close();
+                cursor.close()
             }
             if (!loadComplete) {
                 // the id has not been found in the content provider, this can be a bug inside the
                 // application logic or an attempt from another component to let the user modify
                 // a wallet that not exists or has been deleted. Simply log it and close the activity.
                 // TODO log this as 'probably runtime bug'
-                setResult(Activity.RESULT_CANCELED);
-                finish();
-                return;
+                setResult(Activity.RESULT_CANCELED)
+                finish()
+                return
             }
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon);
-        mCurrencyPicker = CurrencyPicker.createPicker(fragmentManager, TAG_CURRENCY_PICKER, currencyUnit);
+        val fragmentManager = supportFragmentManager
+        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon)
+        mCurrencyPicker = CurrencyPicker.createPicker(fragmentManager, TAG_CURRENCY_PICKER, currencyUnit)
         // A wallet is the one place a negative belongs: a credit card or an overdrawn account
         // starts below zero, and the balance is drawn with its sign.
-        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, currencyUnit, startMoney, true);
+        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, currencyUnit, startMoney, true)
         // configure pickers
-        mIconPicker.listenOn(mNameEditText);
+        mIconPicker!!.listenOn(mNameEditText)
     }
 
-    @Override
     @StringRes
-    protected int getActivityTileRes(Mode mode) {
-        switch (mode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_wallet;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_wallet;
-            default:
-                return -1;
+    override fun getActivityTileRes(mode: Mode?): Int {
+        when (mode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_wallet
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_wallet
+            else ->
+                return -1
         }
     }
 
-    @Override
-    protected String[] getFieldValues() {
-        CurrencyUnit currency = mCurrencyPicker.getCurrentCurrency();
-        return new String[] {
-                mNameEditText.getTextAsString(),
-                String.valueOf(mIconPicker.getCurrentIconWithoutLetters()),
-                currency != null ? currency.getIso() : null,
-                String.valueOf(mMoneyPicker.getCurrentMoney()),
-                mGroupEditText.getTextAsString(),
-                mNoteEditText.getTextAsString(),
-                String.valueOf(mNotExcludeTotalCheckBox.isChecked())
-        };
+    override fun getFieldValues(): Array<String?>? {
+        val currency = mCurrencyPicker!!.getCurrentCurrency()
+        return arrayOf(
+                mNameEditText!!.getTextAsString(),
+                mIconPicker!!.getCurrentIconWithoutLetters().toString(),
+                if (currency != null) currency.iso else null,
+                mMoneyPicker!!.getCurrentMoney().toString(),
+                mGroupEditText!!.getTextAsString(),
+                mNoteEditText!!.getTextAsString(),
+                mNotExcludeTotalCheckBox!!.isChecked.toString()
+        )
     }
 
     /**
@@ -255,96 +251,82 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * one that asks for a new name. A name is typed once, on the wallet that first uses it, and
      * every later wallet picks it from this list.
      */
-    private void showGroupPicker() {
-        String current = mGroupEditText.getTextAsString();
-        List<String> stored = getGroupNamesInUse();
-        Set<String> offered = new TreeSet<>(MainActivity.GROUP_NAME_ORDER);
-        offered.addAll(stored);
+    private fun showGroupPicker() {
+        val current = mGroupEditText!!.getTextAsString()
+        val stored = getGroupNamesInUse()
+        val offered: MutableSet<String> = TreeSet(MainActivity.GROUP_NAME_ORDER)
+        offered.addAll(stored)
         if (!TextUtils.isEmpty(current)) {
             // a name typed a moment ago, or this wallet's own when no other wallet shares it,
             // sits on no other wallet, and the picker still has to be able to show it as the one
             // that is set
-            offered.add(current);
+            offered.add(current)
         }
-        List<String> names = new ArrayList<>(offered);
-        String[] items = new String[names.size() + 2];
-        items[0] = getString(R.string.wallet_group_none);
-        for (int i = 0; i < names.size(); i++) {
-            items[i + 1] = names.get(i);
+        val names: List<String> = ArrayList(offered)
+        val items = arrayOfNulls<String>(names.size + 2)
+        items[0] = getString(R.string.wallet_group_none)
+        for (i in 0 until names.size) {
+            items[i + 1] = names[i]
         }
-        items[items.length - 1] = getString(R.string.action_new_wallet_group);
-        int checked = TextUtils.isEmpty(current) ? 0 : names.indexOf(current) + 1;
+        items[items.size - 1] = getString(R.string.action_new_wallet_group)
+        val checked = if (TextUtils.isEmpty(current)) 0 else names.indexOf(current) + 1
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.hint_wallet_group)
-                .setSingleChoiceItems(items, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which == items.length - 1) {
-                        showNewGroupDialog(stored);
+                .setSingleChoiceItems(items, checked) { dialog, which ->
+                    dialog.dismiss()
+                    if (which == items.size - 1) {
+                        showNewGroupDialog(stored)
                     } else {
-                        mGroupEditText.setText(which == 0 ? null : items[which]);
+                        mGroupEditText!!.setText(if (which == 0) null else items[which])
                     }
-                })
-                .show();
+                }
+                .show()
     }
 
-    private void showNewGroupDialog(List<String> names) {
-        View inputView = LayoutInflater.from(this).inflate(R.layout.dialog_input, null);
-        final EditText inputEditText = inputView.findViewById(R.id.dialog_input_edit_text);
-        inputEditText.setHint(R.string.hint_wallet_group);
-        AlertDialog dialog = ThemedDialog.buildMaterialDialog(this)
+    private fun showNewGroupDialog(names: List<String>) {
+        val inputView = LayoutInflater.from(this).inflate(R.layout.dialog_input, null)
+        val inputEditText = inputView.findViewById<EditText>(R.id.dialog_input_edit_text)
+        inputEditText.setHint(R.string.hint_wallet_group)
+        val dialog = ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.action_new_wallet_group)
                 .setView(inputView)
-                .setPositiveButton(android.R.string.ok, (dialogInterface, which) -> {
-                    String name = inputEditText.getText().toString().trim();
+                .setPositiveButton(android.R.string.ok) { dialogInterface, which ->
+                    val name = inputEditText.text.toString().trim { it <= ' ' }
                     // OK stays live on a field holding only spaces, and creating a group is never
                     // a way to leave one, so a name that trims away leaves the field alone
                     if (!TextUtils.isEmpty(name)) {
-                        mGroupEditText.setText(matching(names, name));
+                        mGroupEditText!!.setText(matching(names, name))
                     }
-                })
+                }
                 .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        ThemedDialog.showWithInput(dialog, inputEditText, false);
-    }
-
-    /**
-     * @return the offered name that differs from the typed one only by case, or the typed one.
-     *         Somebody typing "savings" for a wallet that already sits beside "Savings" means the
-     *         group they can see, and the drawer draws those two names as two headings.
-     */
-    private static String matching(List<String> names, String typed) {
-        for (String name : names) {
-            if (name.equalsIgnoreCase(typed)) {
-                return name;
-            }
-        }
-        return typed;
+                .create()
+        ThemedDialog.showWithInput(dialog, inputEditText, false)
     }
 
     /**
      * @return every group name a wallet other than this one currently carries, without repeats
      *         and in the order the drawer lists them. A new wallet's id is -1, which no row has.
      */
-    private List<String> getGroupNamesInUse() {
-        Set<String> names = new TreeSet<>(MainActivity.GROUP_NAME_ORDER);
-        String[] projection = new String[] {Contract.Wallet.GROUP};
-        Cursor cursor = getContentResolver().query(DataContentProvider.CONTENT_WALLETS,
+    private fun getGroupNamesInUse(): List<String> {
+        val names: MutableSet<String> = TreeSet(MainActivity.GROUP_NAME_ORDER)
+        val projection = arrayOf(Contract.Wallet.GROUP)
+        val cursor = contentResolver.query(DataContentProvider.CONTENT_WALLETS,
                 projection, Contract.Wallet.ID + " != ?",
-                new String[] {String.valueOf(getItemId())}, null);
+                arrayOf(getItemId().toString()), null)
         if (cursor != null) {
             try {
-                int index = cursor.getColumnIndexOrThrow(Contract.Wallet.GROUP);
+                val index = cursor.getColumnIndexOrThrow(Contract.Wallet.GROUP)
                 while (cursor.moveToNext()) {
-                    String name = cursor.getString(index);
+                    val name = cursor.getString(index)
                     if (!TextUtils.isEmpty(name)) {
-                        names.add(name);
+                        names.add(name)
                     }
                 }
             } finally {
-                cursor.close();
+                cursor.close()
             }
         }
-        return new ArrayList<>(names);
+        return ArrayList(names)
     }
 
     /**
@@ -352,8 +334,8 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * It is responsible to show error messages if something is wrong or missing.
      * @return true if everything is ok, false otherwise.
      */
-    private boolean validate() {
-        return mNameEditText.validate() && mCurrencyEditText.validate();
+    private fun validate(): Boolean {
+        return mNameEditText!!.validate() && mCurrencyEditText!!.validate()
     }
 
     /**
@@ -361,45 +343,45 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * the changes to the current wallet.
      * @param mode current mode of the activity.
      */
-    @Override
-    protected void onSaveChanges(Mode mode) {
+    override fun onSaveChanges(mode: Mode?) {
         if (validate()) {
-            ContentValues contentValues = new ContentValues();
-            contentValues.put(Contract.Wallet.NAME, mNameEditText.getTextAsString());
-            contentValues.put(Contract.Wallet.ICON, mIconPicker.getCurrentIcon().toString());
-            contentValues.put(Contract.Wallet.CURRENCY, mCurrencyPicker.getCurrentCurrency().getIso());
-            contentValues.put(Contract.Wallet.START_MONEY, mMoneyPicker.getCurrentMoney());
-            contentValues.put(Contract.Wallet.COUNT_IN_TOTAL, mNotExcludeTotalCheckBox.isChecked());
-            contentValues.put(Contract.Wallet.NOTE, mNoteEditText.getTextAsString());
-            String group = mGroupEditText.getTextAsString();
-            contentValues.put(Contract.Wallet.GROUP, TextUtils.isEmpty(group) ? null : group);
-            ContentResolver contentResolver = getContentResolver();
+            val contentValues = ContentValues()
+            contentValues.put(Contract.Wallet.NAME, mNameEditText!!.getTextAsString())
+            contentValues.put(Contract.Wallet.ICON, mIconPicker!!.getCurrentIcon()!!.toString())
+            contentValues.put(Contract.Wallet.CURRENCY, mCurrencyPicker!!.getCurrentCurrency()!!.iso)
+            contentValues.put(Contract.Wallet.START_MONEY, mMoneyPicker!!.getCurrentMoney())
+            contentValues.put(Contract.Wallet.COUNT_IN_TOTAL, mNotExcludeTotalCheckBox!!.isChecked)
+            contentValues.put(Contract.Wallet.NOTE, mNoteEditText!!.getTextAsString())
+            val group = mGroupEditText!!.getTextAsString()
+            contentValues.put(Contract.Wallet.GROUP, if (TextUtils.isEmpty(group)) null else group)
+            val contentResolver = contentResolver
             try {
-                switch (mode) {
-                    case NEW_ITEM:
-                        contentResolver.insert(DataContentProvider.CONTENT_WALLETS, contentValues);
-                        break;
-                    case EDIT_ITEM:
-                        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, getItemId());
-                        contentResolver.update(uri, contentValues, null, null);
-                        break;
+                when (mode!!) {
+                    Mode.NEW_ITEM -> {
+                        contentResolver.insert(DataContentProvider.CONTENT_WALLETS, contentValues)
+                    }
+                    Mode.EDIT_ITEM -> {
+                        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, getItemId())
+                        contentResolver.update(uri, contentValues, null, null)
+                    }
                 }
-            } catch (SQLiteDataException e) {
-                if (e.getErrorCode() != Contract.ErrorCode.WALLETS_NOT_CONSISTENT
-                        && e.getErrorCode() != Contract.ErrorCode.SAVING_IN_OTHER_WALLET) {
-                    throw e;
+            } catch (e: SQLiteDataException) {
+                if (e.errorCode != Contract.ErrorCode.WALLETS_NOT_CONSISTENT
+                        && e.errorCode != Contract.ErrorCode.SAVING_IN_OTHER_WALLET) {
+                    throw e
                 }
                 ThemedDialog.buildMaterialDialog(this)
                         .setTitle(R.string.title_error)
-                        .setMessage(e.getErrorCode() == Contract.ErrorCode.SAVING_IN_OTHER_WALLET
-                                ? R.string.error_wallet_currency_has_split_saving
-                                : R.string.error_wallet_currency_has_split_repayment)
+                        .setMessage(if (e.errorCode == Contract.ErrorCode.SAVING_IN_OTHER_WALLET)
+                                R.string.error_wallet_currency_has_split_saving
+                        else
+                                R.string.error_wallet_currency_has_split_repayment)
                         .setPositiveButton(android.R.string.ok, null)
-                        .show();
-                return;
+                        .show()
+                return
             }
-            setResult(RESULT_OK);
-            finish();
+            setResult(RESULT_OK)
+            finish()
         }
     }
 
@@ -410,9 +392,8 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * @param tag of the picker that called this method.
      * @param icon current icon set for this picker.
      */
-    @Override
-    public void onIconChanged(String tag, Icon icon) {
-        IconLoader.loadInto(icon, mIconView);
+    override fun onIconChanged(tag: String?, icon: Icon?) {
+        IconLoader.loadInto(icon, mIconView)
     }
 
     /**
@@ -422,14 +403,13 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * @param tag of the picker that called this method.
      * @param currency current currency set for this picker.
      */
-    @Override
-    public void onCurrencyChanged(String tag, CurrencyUnit currency) {
+    override fun onCurrencyChanged(tag: String?, currency: CurrencyUnit?) {
         if (currency != null) {
-            mCurrencyEditText.setText(currency.getName());
+            mCurrencyEditText!!.setText(currency.name)
         } else {
-            mCurrencyEditText.setText(null);
+            mCurrencyEditText!!.setText(null)
         }
-        mMoneyPicker.setCurrency(currency);
+        mMoneyPicker!!.setCurrency(currency)
     }
 
     /**
@@ -440,8 +420,7 @@ public class NewEditWalletActivity extends NewEditItemActivity implements IconPi
      * @param currency current currency set for this picker.
      * @param money current money selected for this picker.
      */
-    @Override
-    public void onMoneyChanged(String tag, CurrencyUnit currency, long money) {
-        mMoneyFormatter.applyNotTinted(mStartMoneyEditText, currency, money);
+    override fun onMoneyChanged(tag: String?, currency: CurrencyUnit?, money: Long) {
+        mMoneyFormatter.applyNotTinted(mStartMoneyEditText, currency, money)
     }
 }
