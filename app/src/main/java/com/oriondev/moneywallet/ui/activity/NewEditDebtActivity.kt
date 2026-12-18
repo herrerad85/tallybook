@@ -17,266 +17,246 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.content.DialogInterface;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.DialogInterface
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.Person;
-import com.oriondev.moneywallet.model.Place;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.picker.DateTimePicker;
-import com.oriondev.moneywallet.picker.IconPicker;
-import com.oriondev.moneywallet.picker.MoneyPicker;
-import com.oriondev.moneywallet.picker.PersonPicker;
-import com.oriondev.moneywallet.picker.PlacePicker;
-import com.oriondev.moneywallet.picker.WalletPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SQLiteDataException;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator;
-import com.oriondev.moneywallet.ui.view.text.Validator;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.DefaultWallet;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.model.Person
+import com.oriondev.moneywallet.model.Place
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.picker.DateTimePicker
+import com.oriondev.moneywallet.picker.IconPicker
+import com.oriondev.moneywallet.picker.MoneyPicker
+import com.oriondev.moneywallet.picker.PersonPicker
+import com.oriondev.moneywallet.picker.PlacePicker
+import com.oriondev.moneywallet.picker.WalletPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
+import com.oriondev.moneywallet.ui.view.text.Validator
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.DefaultWallet
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Calendar;
-import java.util.Date;
+import java.util.Calendar
+import java.util.Date
 
 /**
  * Created by andrea on 06/03/18.
  */
-public class NewEditDebtActivity extends NewEditItemActivity implements IconPicker.Controller,
-                                                                        MoneyPicker.Controller,
-                                                                        DateTimePicker.Controller,
-                                                                        WalletPicker.SingleWalletController,
-                                                                        PersonPicker.Controller,
-                                                                        PlacePicker.Controller {
+class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
+                                                  MoneyPicker.Controller,
+                                                  DateTimePicker.Controller,
+                                                  WalletPicker.SingleWalletController,
+                                                  PersonPicker.Controller,
+                                                  PlacePicker.Controller {
 
-    private static final String TAG_ICON_PICKER = "NewEditDebtActivity::Tag::IconPicker";
-    private static final String TAG_MONEY_PICKER = "NewEditDebtActivity::Tag::MoneyPicker";
-    private static final String TAG_DATE_PICKER = "NewEditDebtActivity::Tag::DatePicker";
-    private static final String TAG_EXP_DATE_PICKER = "NewEditDebtActivity::Tag::ExpDatePicker";
-    private static final String TAG_WALLET_PICKER = "NewEditDebtActivity::Tag::WalletPicker";
-    private static final String TAG_PERSON_PICKER = "NewEditDebtActivity::Tag::PersonPicker";
-    private static final String TAG_PLACE_PICKER = "NewEditDebtActivity::Tag::PlacePicker";
+    companion object {
 
-    public static final String TYPE = "NewEditDebtActivity::Argument::Type";
-    public static final String SS_TYPE = "NewEditDebtActivity::SavedState::Type";
+        private const val TAG_ICON_PICKER = "NewEditDebtActivity::Tag::IconPicker"
+        private const val TAG_MONEY_PICKER = "NewEditDebtActivity::Tag::MoneyPicker"
+        private const val TAG_DATE_PICKER = "NewEditDebtActivity::Tag::DatePicker"
+        private const val TAG_EXP_DATE_PICKER = "NewEditDebtActivity::Tag::ExpDatePicker"
+        private const val TAG_WALLET_PICKER = "NewEditDebtActivity::Tag::WalletPicker"
+        private const val TAG_PERSON_PICKER = "NewEditDebtActivity::Tag::PersonPicker"
+        private const val TAG_PLACE_PICKER = "NewEditDebtActivity::Tag::PlacePicker"
 
-    private ImageView mAvatarImageView;
-    private TextView mCurrencyTextView;
-    private TextView mMoneyTextView;
-    private MaterialEditText mDescriptionEditText;
-    private MaterialEditText mDateEditText;
-    private MaterialEditText mExpirationDateEditText;
-    private MaterialEditText mWalletEditText;
-    private MaterialEditText mPeopleEditText;
-    private MaterialEditText mPlaceEditText;
-    private MaterialEditText mNoteEditText;
+        const val TYPE = "NewEditDebtActivity::Argument::Type"
+        const val SS_TYPE = "NewEditDebtActivity::SavedState::Type"
+    }
 
-    private IconPicker mIconPicker;
-    private MoneyPicker mMoneyPicker;
-    private DateTimePicker mDatePicker;
-    private DateTimePicker mExpDatePicker;
-    private WalletPicker mWalletPicker;
-    private PersonPicker mPersonPicker;
-    private PlacePicker mPlacePicker;
+    private var mAvatarImageView: ImageView? = null
+    private var mCurrencyTextView: TextView? = null
+    private var mMoneyTextView: TextView? = null
+    private var mDescriptionEditText: MaterialEditText? = null
+    private var mDateEditText: MaterialEditText? = null
+    private var mExpirationDateEditText: MaterialEditText? = null
+    private var mWalletEditText: MaterialEditText? = null
+    private var mPeopleEditText: MaterialEditText? = null
+    private var mPlaceEditText: MaterialEditText? = null
+    private var mNoteEditText: MaterialEditText? = null
 
-    private Contract.DebtType mDebtType;
+    private var mIconPicker: IconPicker? = null
+    private var mMoneyPicker: MoneyPicker? = null
+    private var mDatePicker: DateTimePicker? = null
+    private var mExpDatePicker: DateTimePicker? = null
+    private var mWalletPicker: WalletPicker? = null
+    private var mPersonPicker: PersonPicker? = null
+    private var mPlacePicker: PlacePicker? = null
 
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
+    private var mDebtType: Contract.DebtType? = null
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        mMoneyFormatter.setHideAmountsEnabled(false);
-        View view = inflater.inflate(R.layout.layout_header_new_edit_icon_money_item, parent, true);
-        mAvatarImageView = view.findViewById(R.id.avatar_image_view);
-        mCurrencyTextView = view.findViewById(R.id.currency_text_view);
-        mMoneyTextView = view.findViewById(R.id.money_text_view);
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        mMoneyFormatter.setHideAmountsEnabled(false)
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_icon_money_item, parent, true)
+        mAvatarImageView = view.findViewById(R.id.avatar_image_view)
+        mCurrencyTextView = view.findViewById(R.id.currency_text_view)
+        mMoneyTextView = view.findViewById(R.id.money_text_view)
         // attach a listener to the views
-        mAvatarImageView.setOnClickListener(new View.OnClickListener() {
+        mAvatarImageView!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mIconPicker.showPicker();
+            override fun onClick(view: View) {
+                mIconPicker!!.showPicker()
             }
 
-        });
-        mMoneyTextView.setOnClickListener(new View.OnClickListener() {
+        })
+        mMoneyTextView!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                mMoneyPicker.showPicker();
+            override fun onClick(view: View) {
+                mMoneyPicker!!.showPicker()
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_debt, parent, true);
-        mDescriptionEditText = view.findViewById(R.id.description_edit_text);
-        mDateEditText = view.findViewById(R.id.date_edit_text);
-        mExpirationDateEditText = view.findViewById(R.id.expiration_date_edit_text);
-        mWalletEditText = view.findViewById(R.id.wallet_edit_text);
-        mPeopleEditText = view.findViewById(R.id.people_edit_text);
-        mPlaceEditText = view.findViewById(R.id.place_edit_text);
-        mNoteEditText = view.findViewById(R.id.note_edit_text);
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_debt, parent, true)
+        mDescriptionEditText = view.findViewById(R.id.description_edit_text)
+        mDateEditText = view.findViewById(R.id.date_edit_text)
+        mExpirationDateEditText = view.findViewById(R.id.expiration_date_edit_text)
+        mWalletEditText = view.findViewById(R.id.wallet_edit_text)
+        mPeopleEditText = view.findViewById(R.id.people_edit_text)
+        mPlaceEditText = view.findViewById(R.id.place_edit_text)
+        mNoteEditText = view.findViewById(R.id.note_edit_text)
         // disable unused edit text
-        mDateEditText.setTextViewMode(true);
-        mExpirationDateEditText.setTextViewMode(true);
-        mWalletEditText.setTextViewMode(true);
-        mPeopleEditText.setTextViewMode(true);
-        mPlaceEditText.setTextViewMode(true);
+        mDateEditText!!.setTextViewMode(true)
+        mExpirationDateEditText!!.setTextViewMode(true)
+        mWalletEditText!!.setTextViewMode(true)
+        mPeopleEditText!!.setTextViewMode(true)
+        mPlaceEditText!!.setTextViewMode(true)
         // setup validators
-        mDescriptionEditText.addValidator(new NonEmptyTextValidator(this, R.string.error_input_missing_description));
-        mDateEditText.addValidator(new Validator() {
+        mDescriptionEditText!!.addValidator(NonEmptyTextValidator(this, R.string.error_input_missing_description))
+        mDateEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_date);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_date)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mDatePicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mDatePicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mWalletEditText.addValidator(new Validator() {
+        })
+        mWalletEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_wallet);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_wallet)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mWalletPicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mWalletPicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
+        })
         // setup listeners
-        mDateEditText.setOnClickListener(new View.OnClickListener() {
+        mDateEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mDatePicker.showDatePicker();
+            override fun onClick(v: View) {
+                mDatePicker!!.showDatePicker()
             }
 
-        });
-        mExpirationDateEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mExpirationDateEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mExpDatePicker.showDatePicker();
+            override fun onClick(v: View) {
+                mExpDatePicker!!.showDatePicker()
             }
 
-        });
-        mExpirationDateEditText.setOnCancelButtonClickListener(new MaterialEditText.CancelButtonListener() {
+        })
+        mExpirationDateEditText!!.setOnCancelButtonClickListener(object : MaterialEditText.CancelButtonListener {
 
-            @Override
-            public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
-                mExpDatePicker.setCurrentDateTime(null);
-                return true;
+            override fun onCancelButtonClick(materialEditText: MaterialEditText): Boolean {
+                mExpDatePicker!!.setCurrentDateTime(null)
+                return true
             }
 
-        });
-        mWalletEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mWalletEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mWalletPicker.showSingleWalletPicker();
+            override fun onClick(v: View) {
+                mWalletPicker!!.showSingleWalletPicker()
             }
 
-        });
-        mPeopleEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mPeopleEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mPersonPicker.showPicker();
+            override fun onClick(v: View) {
+                mPersonPicker!!.showPicker()
             }
 
-        });
-        mPeopleEditText.setOnCancelButtonClickListener(new MaterialEditText.CancelButtonListener() {
+        })
+        mPeopleEditText!!.setOnCancelButtonClickListener(object : MaterialEditText.CancelButtonListener {
 
-            @Override
-            public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
-                mPersonPicker.setPeople(null);
-                return true;
+            override fun onCancelButtonClick(materialEditText: MaterialEditText): Boolean {
+                mPersonPicker!!.setPeople(null)
+                return true
             }
 
-        });
-        mPlaceEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mPlaceEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mPlacePicker.showPicker();
+            override fun onClick(v: View) {
+                mPlacePicker!!.showPicker()
             }
 
-        });
-        mPlaceEditText.setOnCancelButtonClickListener(new MaterialEditText.CancelButtonListener() {
+        })
+        mPlaceEditText!!.setOnCancelButtonClickListener(object : MaterialEditText.CancelButtonListener {
 
-            @Override
-            public boolean onCancelButtonClick(@NonNull MaterialEditText materialEditText) {
-                mPlacePicker.setCurrentPlace(null);
-                return true;
+            override fun onCancelButtonClick(materialEditText: MaterialEditText): Boolean {
+                mPlacePicker!!.setCurrentPlace(null)
+                return true
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        super.onViewCreated(savedInstanceState);
-        Icon icon = null;
-        long money = 0L;
-        Calendar calendar = Calendar.getInstance();
-        Date date = calendar.getTime();
-        Date expirationDate = null;
-        Wallet wallet = null;
-        Person[] people = null;
-        Place place = null;
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        super.onViewCreated(savedInstanceState)
+        var icon: Icon? = null
+        var money = 0L
+        val calendar = Calendar.getInstance()
+        var date = calendar.time
+        var expirationDate: Date? = null
+        var wallet: Wallet? = null
+        var people: Array<Person?>? = null
+        var place: Place? = null
         if (savedInstanceState == null) {
-            ContentResolver contentResolver = getContentResolver();
+            val contentResolver = contentResolver
             if (getMode() == Mode.EDIT_ITEM) {
-                Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId());
-                String[] projection = new String[] {
+                var uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId())
+                var projection = arrayOf(
                         Contract.Debt.ICON,
                         Contract.Debt.DESCRIPTION,
                         Contract.Debt.TYPE,
@@ -294,316 +274,307 @@ public class NewEditDebtActivity extends NewEditItemActivity implements IconPick
                         Contract.Debt.PLACE_ADDRESS,
                         Contract.Debt.PLACE_LATITUDE,
                         Contract.Debt.PLACE_LONGITUDE,
-                };
-                Cursor cursor = contentResolver.query(uri, projection, null, null, null);
+                )
+                var cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        mDebtType = Contract.DebtType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Debt.TYPE)));
-                        mDescriptionEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Debt.DESCRIPTION)));
-                        mNoteEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Debt.NOTE)));
-                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Debt.ICON)));
-                        money = cursor.getLong(cursor.getColumnIndex(Contract.Debt.MONEY));
-                        date = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Debt.DATE)));
+                        mDebtType = Contract.DebtType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Debt.TYPE)))
+                        mDescriptionEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Debt.DESCRIPTION)))
+                        mNoteEditText!!.setText(cursor.getString(cursor.getColumnIndex(Contract.Debt.NOTE)))
+                        icon = IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Debt.ICON)))
+                        money = cursor.getLong(cursor.getColumnIndex(Contract.Debt.MONEY))
+                        date = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Debt.DATE)))
                         if (!cursor.isNull(cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE))) {
-                            expirationDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE)));
+                            expirationDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Debt.EXPIRATION_DATE)))
                         }
-                        wallet = new Wallet(
+                        wallet = Wallet(
                                 cursor.getLong(cursor.getColumnIndex(Contract.Debt.WALLET_ID)),
                                 cursor.getString(cursor.getColumnIndex(Contract.Debt.WALLET_NAME)),
                                 IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Debt.WALLET_ICON))),
                                 CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Debt.WALLET_CURRENCY))),
                                 0L,0L
-                        );
+                        )
                         if (!cursor.isNull(cursor.getColumnIndex(Contract.Debt.PLACE_ID))) {
-                            place = new Place(
+                            place = Place(
                                     cursor.getLong(cursor.getColumnIndex(Contract.Debt.PLACE_ID)),
                                     cursor.getString(cursor.getColumnIndex(Contract.Debt.PLACE_NAME)),
                                     IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Debt.PLACE_ICON))),
                                     cursor.getString(cursor.getColumnIndex(Contract.Debt.PLACE_ADDRESS)),
-                                    cursor.isNull(cursor.getColumnIndex(Contract.Debt.PLACE_LATITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.Debt.PLACE_LATITUDE)),
-                                    cursor.isNull(cursor.getColumnIndex(Contract.Debt.PLACE_LONGITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.Debt.PLACE_LONGITUDE))
-                            );
+                                    if (cursor.isNull(cursor.getColumnIndex(Contract.Debt.PLACE_LATITUDE))) null else cursor.getDouble(cursor.getColumnIndex(Contract.Debt.PLACE_LATITUDE)),
+                                    if (cursor.isNull(cursor.getColumnIndex(Contract.Debt.PLACE_LONGITUDE))) null else cursor.getDouble(cursor.getColumnIndex(Contract.Debt.PLACE_LONGITUDE))
+                            )
                         }
                     }
-                    cursor.close();
+                    cursor.close()
                 }
                 // the previous cursor contains only a column with the list of ids of linked people.
                 // we need instead to buildMaterialDialog the full person object so we must perform a separated
                 // query to the database to obtain the full cursor.
-                uri = Uri.withAppendedPath(uri, "people");
-                projection = new String[] {
+                uri = Uri.withAppendedPath(uri, "people")
+                projection = arrayOf(
                         Contract.Person.ID,
                         Contract.Person.NAME,
                         Contract.Person.ICON
-                };
-                cursor = contentResolver.query(uri, projection, null, null, null);
+                )
+                cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        people = new Person[cursor.getCount()];
-                        for (int i = 0; cursor.moveToPosition(i) && i < cursor.getCount(); i++) {
-                            people[i] = new Person(
+                        people = arrayOfNulls<Person>(cursor.count)
+                        var i = 0
+                        while (cursor.moveToPosition(i) && i < cursor.count) {
+                            people[i] = Person(
                                     cursor.getLong(cursor.getColumnIndex(Contract.Person.ID)),
                                     cursor.getString(cursor.getColumnIndex(Contract.Person.NAME)),
                                     IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Person.ICON)))
-                            );
+                            )
+                            i++
                         }
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             } else {
-                mDebtType = (Contract.DebtType) getIntent().getSerializableExtra(TYPE);
-                String[] projection = new String[] {
+                mDebtType = intent.getSerializableExtra(TYPE) as Contract.DebtType?
+                val projection = arrayOf(
                         Contract.Wallet.ID,
                         Contract.Wallet.NAME,
                         Contract.Wallet.ICON,
                         Contract.Wallet.CURRENCY,
                         Contract.Wallet.START_MONEY,
                         Contract.Wallet.TOTAL_MONEY
-                };
-                long currentWallet = DefaultWallet.resolveNewItemWallet(contentResolver);
-                Cursor cursor;
+                )
+                val currentWallet = DefaultWallet.resolveNewItemWallet(contentResolver)
+                val cursor: Cursor?
                 if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                    Uri uri = DataContentProvider.CONTENT_WALLETS;
+                    val uri = DataContentProvider.CONTENT_WALLETS
                     cursor = contentResolver.query(uri, projection,
                             Contract.Wallet.ARCHIVED + " = 0", null,
-                            Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC");
+                            Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC")
                 } else {
-                    Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, currentWallet);
-                    cursor = contentResolver.query(uri, projection, null, null, null);
+                    val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, currentWallet)
+                    cursor = contentResolver.query(uri, projection, null, null, null)
                 }
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        wallet = new Wallet(
+                        wallet = Wallet(
                                 cursor.getLong(cursor.getColumnIndex(Contract.Wallet.ID)),
                                 cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)),
                                 IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON))),
                                 CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY))),
                                 cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY)),
                                 cursor.getLong(cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY))
-                        );
+                        )
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             }
         } else {
-            mDebtType = (Contract.DebtType) savedInstanceState.getSerializable(SS_TYPE);
+            mDebtType = savedInstanceState.getSerializable(SS_TYPE) as Contract.DebtType?
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon);
-        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, null, money);
-        mDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_DATE_PICKER, date);
-        mExpDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_EXP_DATE_PICKER, expirationDate);
-        mWalletPicker = WalletPicker.createPicker(fragmentManager, TAG_WALLET_PICKER, wallet);
-        mPersonPicker = PersonPicker.createPicker(fragmentManager, TAG_PERSON_PICKER, people);
-        mPlacePicker = PlacePicker.createPicker(fragmentManager, TAG_PLACE_PICKER, place);
+        val fragmentManager = supportFragmentManager
+        mIconPicker = IconPicker.createPicker(fragmentManager, TAG_ICON_PICKER, icon)
+        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, null, money)
+        mDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_DATE_PICKER, date)
+        mExpDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_EXP_DATE_PICKER, expirationDate)
+        mWalletPicker = WalletPicker.createPicker(fragmentManager, TAG_WALLET_PICKER, wallet)
+        mPersonPicker = PersonPicker.createPicker(fragmentManager, TAG_PERSON_PICKER, people)
+        mPlacePicker = PlacePicker.createPicker(fragmentManager, TAG_PLACE_PICKER, place)
         // configure pickers
-        mIconPicker.listenOn(mDescriptionEditText);
+        mIconPicker!!.listenOn(mDescriptionEditText)
     }
 
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putSerializable(SS_TYPE, mDebtType);
+    public override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(SS_TYPE, mDebtType)
     }
 
-    @Override
-    protected int getActivityTileRes(Mode mode) {
-        switch (mode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_debt;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_debt;
-            default:
-                return -1;
+    override fun getActivityTileRes(mode: Mode?): Int {
+        when (mode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_debt
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_debt
+            else ->
+                return -1
         }
     }
 
-    @Override
-    protected String[] getFieldValues() {
-        return new String[] {
-                mDescriptionEditText.getTextAsString(),
-                String.valueOf(mIconPicker.getCurrentIconWithoutLetters()),
-                String.valueOf(mMoneyPicker.getCurrentMoney()),
-                String.valueOf(mDatePicker.getCurrentDateTime()),
-                String.valueOf(mExpDatePicker.getCurrentDateTime()),
-                mWalletPicker.isSelected() ? String.valueOf(mWalletPicker.getCurrentWallet().getId()) : null,
-                Contract.getObjectIds(mPersonPicker.getCurrentPeople()),
-                mPlacePicker.isSelected() ? String.valueOf(mPlacePicker.getCurrentPlace().getId()) : null,
-                mNoteEditText.getTextAsString()
-        };
+    override fun getFieldValues(): Array<String?>? {
+        return arrayOf(
+                mDescriptionEditText!!.getTextAsString(),
+                mIconPicker!!.getCurrentIconWithoutLetters().toString(),
+                mMoneyPicker!!.getCurrentMoney().toString(),
+                mDatePicker!!.getCurrentDateTime().toString(),
+                mExpDatePicker!!.getCurrentDateTime().toString(),
+                if (mWalletPicker!!.isSelected()) mWalletPicker!!.getCurrentWallet()!!.getId().toString() else null,
+                Contract.getObjectIds(mPersonPicker!!.getCurrentPeople()),
+                if (mPlacePicker!!.isSelected()) mPlacePicker!!.getCurrentPlace()!!.getId().toString() else null,
+                mNoteEditText!!.getTextAsString()
+        )
     }
 
-    private boolean validate() {
-        return mDescriptionEditText.validate() && mWalletEditText.validate() && validateAmount();
+    private fun validate(): Boolean {
+        return mDescriptionEditText!!.validate() && mWalletEditText!!.validate() && validateAmount()
     }
 
-    private boolean validateAmount() {
-        if (!TransactionEditorRules.isAmountMissing(mMoneyPicker.getCurrentMoney(),
-                readStoredMoney(getContentResolver()))) {
-            return true;
+    private fun validateAmount(): Boolean {
+        if (!TransactionEditorRules.isAmountMissing(mMoneyPicker!!.getCurrentMoney(),
+                        readStoredMoney(contentResolver))) {
+            return true
         }
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.title_error)
                 .setMessage(R.string.error_input_missing_amount)
                 .setPositiveButton(android.R.string.ok, null)
-                .show();
-        return false;
+                .show()
+        return false
     }
 
-    private Long readStoredMoney(ContentResolver contentResolver) {
+    private fun readStoredMoney(contentResolver: ContentResolver?): Long? {
         if (getMode() != Mode.EDIT_ITEM) {
-            return null;
+            return null
         }
-        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId());
-        String[] projection = new String[] {
+        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId())
+        val projection = arrayOf(
                 Contract.Debt.MONEY
-        };
-        Cursor cursor = contentResolver.query(uri, projection, null, null, null);
-        Long storedMoney = null;
+        )
+        val cursor = contentResolver!!.query(uri, projection, null, null, null)
+        var storedMoney: Long? = null
         if (cursor != null) {
             if (cursor.moveToFirst()) {
-                storedMoney = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.MONEY));
+                storedMoney = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.MONEY))
             }
-            cursor.close();
+            cursor.close()
         }
-        return storedMoney;
+        return storedMoney
     }
 
-    @Override
-    protected void onSaveChanges(final Mode mode) {
+    override fun onSaveChanges(mode: Mode?) {
         if (validate()) {
             if (mode == Mode.NEW_ITEM) {
                 // yes and no both save, and the answer only decides whether a master transaction
                 // comes with it, as the onAny callback this replaces did
-                DialogInterface.OnClickListener listener = new DialogInterface.OnClickListener() {
+                val listener = object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        updateDatabase(mode, which == DialogInterface.BUTTON_POSITIVE);
-                        setResult(Activity.RESULT_OK);
-                        finish();
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        updateDatabase(mode, which == DialogInterface.BUTTON_POSITIVE)
+                        setResult(Activity.RESULT_OK)
+                        finish()
                     }
 
-                };
+                }
                 ThemedDialog.buildMaterialDialog(this)
                         .setTitle(R.string.title_debt_insert_master_transaction)
                         .setMessage(R.string.message_debt_insert_master_transaction)
                         .setPositiveButton(android.R.string.yes, listener)
                         .setNegativeButton(android.R.string.no, listener)
-                        .show();
+                        .show()
             } else {
-                updateDatabase(mode, false);
+                updateDatabase(mode, false)
             }
 
         }
     }
 
-    private void updateDatabase(Mode mode, boolean addMasterTransaction) {
-        ContentValues contentValues = new ContentValues();
-        contentValues.put(Contract.Debt.TYPE, mDebtType.getValue());
-        contentValues.put(Contract.Debt.ICON, mIconPicker.getCurrentIcon().toString());
-        contentValues.put(Contract.Debt.DESCRIPTION, mDescriptionEditText.getTextAsString());
-        contentValues.put(Contract.Debt.DATE, DateUtils.getSQLDateString(mDatePicker.getCurrentDateTime()));
-        contentValues.put(Contract.Debt.EXPIRATION_DATE, mExpDatePicker.isSelected() ? DateUtils.getSQLDateString(mExpDatePicker.getCurrentDateTime()) : null);
-        contentValues.put(Contract.Debt.WALLET_ID, mWalletPicker.getCurrentWallet().getId());
-        contentValues.put(Contract.Debt.NOTE, mNoteEditText.getTextAsString());
-        contentValues.put(Contract.Debt.PLACE_ID, mPlacePicker.isSelected() ? mPlacePicker.getCurrentPlace().getId() : null);
-        contentValues.put(Contract.Debt.MONEY, mMoneyPicker.getCurrentMoney());
-        contentValues.put(Contract.Debt.PEOPLE_IDS, Contract.getObjectIds(mPersonPicker.getCurrentPeople()));
-        contentValues.put(Contract.Debt.INSERT_MASTER_TRANSACTION, addMasterTransaction);
-        ContentResolver contentResolver = getContentResolver();
+    private fun updateDatabase(mode: Mode?, addMasterTransaction: Boolean) {
+        val contentValues = ContentValues()
+        contentValues.put(Contract.Debt.TYPE, mDebtType!!.value)
+        contentValues.put(Contract.Debt.ICON, mIconPicker!!.getCurrentIcon()!!.toString())
+        contentValues.put(Contract.Debt.DESCRIPTION, mDescriptionEditText!!.getTextAsString())
+        contentValues.put(Contract.Debt.DATE, DateUtils.getSQLDateString(mDatePicker!!.getCurrentDateTime()))
+        contentValues.put(Contract.Debt.EXPIRATION_DATE, if (mExpDatePicker!!.isSelected()) DateUtils.getSQLDateString(mExpDatePicker!!.getCurrentDateTime()) else null)
+        contentValues.put(Contract.Debt.WALLET_ID, mWalletPicker!!.getCurrentWallet()!!.getId())
+        contentValues.put(Contract.Debt.NOTE, mNoteEditText!!.getTextAsString())
+        contentValues.put(Contract.Debt.PLACE_ID, if (mPlacePicker!!.isSelected()) mPlacePicker!!.getCurrentPlace()!!.getId() else null)
+        contentValues.put(Contract.Debt.MONEY, mMoneyPicker!!.getCurrentMoney())
+        contentValues.put(Contract.Debt.PEOPLE_IDS, Contract.getObjectIds(mPersonPicker!!.getCurrentPeople()))
+        contentValues.put(Contract.Debt.INSERT_MASTER_TRANSACTION, addMasterTransaction)
+        val contentResolver = contentResolver
         try {
-            switch (mode) {
-                case NEW_ITEM:
-                    contentValues.put(Contract.Debt.ARCHIVED, false);
-                    contentResolver.insert(DataContentProvider.CONTENT_DEBTS, contentValues);
-                    break;
-                case EDIT_ITEM:
-                    Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId());
-                    contentResolver.update(uri, contentValues, null, null);
-                    break;
+            when (mode!!) {
+                Mode.NEW_ITEM -> {
+                    contentValues.put(Contract.Debt.ARCHIVED, false)
+                    contentResolver.insert(DataContentProvider.CONTENT_DEBTS, contentValues)
+                }
+                Mode.EDIT_ITEM -> {
+                    val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId())
+                    contentResolver.update(uri, contentValues, null, null)
+                }
             }
-        } catch (SQLiteDataException e) {
-            if (e.getErrorCode() != Contract.ErrorCode.WALLETS_NOT_CONSISTENT) {
-                throw e;
+        } catch (e: SQLiteDataException) {
+            if (e.errorCode != Contract.ErrorCode.WALLETS_NOT_CONSISTENT) {
+                throw e
             }
             ThemedDialog.buildMaterialDialog(this)
                     .setTitle(R.string.title_error)
                     .setMessage(R.string.error_wallet_currency_not_consistent)
                     .setPositiveButton(android.R.string.ok, null)
-                    .show();
-            return;
+                    .show()
+            return
         }
-        setResult(Activity.RESULT_OK);
-        finish();
+        setResult(Activity.RESULT_OK)
+        finish()
     }
 
-    @Override
-    public void onIconChanged(String tag, Icon icon) {
-        IconLoader.loadInto(icon, mAvatarImageView);
+    override fun onIconChanged(tag: String?, icon: Icon?) {
+        IconLoader.loadInto(icon, mAvatarImageView)
     }
 
-    @Override
-    public void onMoneyChanged(String tag, CurrencyUnit currency, long money) {
+    override fun onMoneyChanged(tag: String?, currency: CurrencyUnit?, money: Long) {
         if (currency != null) {
-            mCurrencyTextView.setText(currency.getSymbol());
+            mCurrencyTextView!!.setText(currency.symbol)
         } else {
-            mCurrencyTextView.setText("?");
+            mCurrencyTextView!!.setText("?")
         }
-        mMoneyTextView.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN));
+        mMoneyTextView!!.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN))
     }
 
-    @Override
-    public void onDateTimeChanged(String tag, Date date) {
-        switch (tag) {
-            case TAG_DATE_PICKER:
-                DateFormatter.applyDate(mDateEditText, date);
-                break;
-            case TAG_EXP_DATE_PICKER:
-                if (date != null) {
-                    DateFormatter.applyDate(mExpirationDateEditText, date);
-                } else {
-                    mExpirationDateEditText.setText(null);
-                }
-                break;
-        }
-    }
-
-    @Override
-    public void onWalletChanged(String tag, Wallet wallet) {
-        if (wallet != null) {
-            mWalletEditText.setText(wallet.getName());
-            mMoneyPicker.setCurrency(wallet.getCurrency());
-        } else {
-            mWalletEditText.setText(null);
-            mMoneyPicker.setCurrency(null);
-        }
-    }
-
-    @Override
-    public void onPeopleChanged(String tag, Person[] people) {
-        if (people != null) {
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < people.length; i++) {
-                if (i != 0) {
-                    builder.append(", ");
-                }
-                builder.append(people[i].getName());
+    override fun onDateTimeChanged(tag: String?, date: Date?) {
+        when (tag) {
+            TAG_DATE_PICKER -> {
+                DateFormatter.applyDate(mDateEditText, date)
             }
-            mPeopleEditText.setText(builder);
-        } else {
-            mPeopleEditText.setText(null);
+            TAG_EXP_DATE_PICKER -> {
+                if (date != null) {
+                    DateFormatter.applyDate(mExpirationDateEditText, date)
+                } else {
+                    mExpirationDateEditText!!.setText(null)
+                }
+            }
         }
     }
 
-    @Override
-    public void onPlaceChanged(String tag, Place place) {
-        if (place != null) {
-            mPlaceEditText.setText(place.getName());
+    override fun onWalletChanged(tag: String?, wallet: Wallet?) {
+        if (wallet != null) {
+            mWalletEditText!!.setText(wallet.name)
+            mMoneyPicker!!.setCurrency(wallet.currency)
         } else {
-            mPlaceEditText.setText(null);
+            mWalletEditText!!.setText(null)
+            mMoneyPicker!!.setCurrency(null)
+        }
+    }
+
+    override fun onPeopleChanged(tag: String?, people: Array<Person?>?) {
+        if (people != null) {
+            val builder = StringBuilder()
+            for (i in 0 until people.size) {
+                if (i != 0) {
+                    builder.append(", ")
+                }
+                builder.append(people[i]!!.getName())
+            }
+            mPeopleEditText!!.setText(builder)
+        } else {
+            mPeopleEditText!!.setText(null)
+        }
+    }
+
+    override fun onPlaceChanged(tag: String?, place: Place?) {
+        if (place != null) {
+            mPlaceEditText!!.setText(place.getName())
+        } else {
+            mPlaceEditText!!.setText(null)
         }
     }
 }
