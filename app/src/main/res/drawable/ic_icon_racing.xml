@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Tallybook category icon, released under the project's GPLv3 license. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
+    android:viewportWidth="136.914"
+    android:viewportHeight="136.914"
+    android:width="136.914dp"
+    android:height="136.914dp">
+    <path
+        android:pathData="M5.124,68.457 a63.333,63.333 0 1,0 126.666,0 a63.333,63.333 0 1,0 -126.666,0 Z"
+        android:fillColor="#607D8B" />
+    <group
+        android:scaleX="2.75"
+        android:scaleY="2.75"
+        android:translateX="35.457"
+        android:translateY="35.457">
+        <path
+            android:pathData="M7.259,3.024 H9.683 V5.448 H7.259 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M12.906,3.024 H15.33 V5.448 H12.906 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M18.553,3.024 H20.977 V5.448 H18.553 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M10.082,5.847 H12.506 V8.271 H10.082 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M15.729,5.847 H18.153 V8.271 H15.729 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M7.259,8.671 H9.683 V11.095 H7.259 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M12.906,8.671 H15.33 V11.095 H12.906 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M18.553,8.671 H20.977 V11.095 H18.553 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M10.082,11.494 H12.506 V13.918 H10.082 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M15.729,11.494 H18.153 V13.918 H15.729 Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M4.941 3.529V20.471"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="miter" />
+    </group>
+</vector>
