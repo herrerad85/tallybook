@@ -4830,7 +4830,7 @@
         errorLine1="                        money = cursor.getLong(cursor.getColumnIndex(Contract.TransactionModel.MONEY));"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="258"
             column="48"/>
     </issue>
@@ -4841,7 +4841,7 @@
         errorLine1="                        mDescriptionEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.DESCRIPTION)));"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="259"
             column="71"/>
     </issue>
@@ -4852,7 +4852,7 @@
         errorLine1="                                cursor.getLong(cursor.getColumnIndex(Contract.TransactionModel.CATEGORY_ID)),"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="261"
             column="48"/>
     </issue>
@@ -4863,7 +4863,7 @@
         errorLine1="                                cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.CATEGORY_NAME)),"
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="262"
             column="50"/>
     </issue>
@@ -4874,7 +4874,7 @@
         errorLine1="                                IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.CATEGORY_ICON))),"
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="263"
             column="67"/>
     </issue>
@@ -4885,7 +4885,7 @@
         errorLine1="                                Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.TransactionModel.CATEGORY_TYPE)))"
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="264"
             column="79"/>
     </issue>
@@ -4896,7 +4896,7 @@
         errorLine1="                                cursor.getLong(cursor.getColumnIndex(Contract.TransactionModel.WALLET_ID)),"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="267"
             column="48"/>
     </issue>
@@ -4907,7 +4907,7 @@
         errorLine1="                                cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.WALLET_NAME)),"
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="268"
             column="50"/>
     </issue>
@@ -4918,7 +4918,7 @@
         errorLine1="                                IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.WALLET_ICON))),"
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="269"
             column="67"/>
     </issue>
@@ -4929,7 +4929,7 @@
         errorLine1="                                CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.WALLET_CURRENCY))),"
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="270"
             column="78"/>
     </issue>
@@ -4940,7 +4940,7 @@
         errorLine1="                        if (!cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.PLACE_ID))) {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="273"
             column="44"/>
     </issue>
@@ -4951,7 +4951,7 @@
         errorLine1="                                    cursor.getLong(cursor.getColumnIndex(Contract.TransactionModel.PLACE_ID)),"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="275"
             column="52"/>
     </issue>
@@ -4962,7 +4962,7 @@
         errorLine1="                                    cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.PLACE_NAME)),"
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="276"
             column="54"/>
     </issue>
@@ -4973,7 +4973,7 @@
         errorLine1="                                    IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.PLACE_ICON))),"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="277"
             column="71"/>
     </issue>
@@ -4984,7 +4984,7 @@
         errorLine1="                                    cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.PLACE_ADDRESS)),"
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="278"
             column="54"/>
     </issue>
@@ -4995,7 +4995,7 @@
         errorLine1="                                    cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LATITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LATITUDE)),"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="279"
             column="51"/>
     </issue>
@@ -5006,7 +5006,7 @@
         errorLine1="                                    cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LATITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LATITUDE)),"
         errorLine2="                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="279"
             column="142"/>
     </issue>
@@ -5017,7 +5017,7 @@
         errorLine1="                                    cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LONGITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LONGITUDE))"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="280"
             column="51"/>
     </issue>
@@ -5028,7 +5028,7 @@
         errorLine1="                                    cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LONGITUDE)) ? null : cursor.getDouble(cursor.getColumnIndex(Contract.TransactionModel.PLACE_LONGITUDE))"
         errorLine2="                                                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="280"
             column="143"/>
     </issue>
@@ -5039,7 +5039,7 @@
         errorLine1="                        mNoteEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.NOTE)));"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="283"
             column="64"/>
     </issue>
@@ -5050,7 +5050,7 @@
         errorLine1="                        if (!cursor.isNull(cursor.getColumnIndex(Contract.TransactionModel.EVENT_ID))) {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="284"
             column="44"/>
     </issue>
@@ -5061,7 +5061,7 @@
         errorLine1="                                    cursor.getLong(cursor.getColumnIndex(Contract.TransactionModel.EVENT_ID)),"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="286"
             column="52"/>
     </issue>
@@ -5072,7 +5072,7 @@
         errorLine1="                                    cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.EVENT_NAME)),"
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="287"
             column="54"/>
     </issue>
@@ -5083,7 +5083,7 @@
         errorLine1="                                    IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.EVENT_ICON))),"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="288"
             column="71"/>
     </issue>
@@ -5094,7 +5094,7 @@
         errorLine1="                                    DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.EVENT_START_DATE))),"
         errorLine2="                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="289"
             column="89"/>
     </issue>
@@ -5105,7 +5105,7 @@
         errorLine1="                                    DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.TransactionModel.EVENT_END_DATE)))"
         errorLine2="                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="290"
             column="89"/>
     </issue>
@@ -5116,7 +5116,7 @@
         errorLine1="                        mConfirmedCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.TransactionModel.CONFIRMED)) == 1);"
         errorLine2="                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="293"
             column="69"/>
     </issue>
@@ -5127,7 +5127,7 @@
         errorLine1="                        mCountInTotalCheckBox.setChecked(cursor.getInt(cursor.getColumnIndex(Contract.TransactionModel.COUNT_IN_TOTAL)) == 1);"
         errorLine2="                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="294"
             column="72"/>
     </issue>
@@ -5138,7 +5138,7 @@
         errorLine1="                                cursor.getLong(cursor.getColumnIndex(Contract.Wallet.ID)),"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="319"
             column="48"/>
     </issue>
@@ -5149,7 +5149,7 @@
         errorLine1="                                cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)),"
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="320"
             column="50"/>
     </issue>
@@ -5160,7 +5160,7 @@
         errorLine1="                                IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON))),"
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="321"
             column="67"/>
     </issue>
@@ -5171,7 +5171,7 @@
         errorLine1="                                CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY))),"
         errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="322"
             column="78"/>
     </issue>
@@ -5182,7 +5182,7 @@
         errorLine1="                                cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY)),"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="323"
             column="48"/>
     </issue>
@@ -5193,7 +5193,7 @@
         errorLine1="                                cursor.getLong(cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY))"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditTransactionModelActivity.kt"
             line="324"
             column="48"/>
     </issue>
