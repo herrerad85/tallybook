@@ -56,6 +56,9 @@
         },
         {
           "resource": "ic_icon_tailor"
+        },
+        {
+          "resource": "ic_icon_sportswear"
         }
       ]
     },
@@ -79,6 +82,15 @@
         },
         {
           "resource": "ic_icon_magic_wand"
+        },
+        {
+          "resource": "ic_icon_playground"
+        },
+        {
+          "resource": "ic_icon_pinwheel"
+        },
+        {
+          "resource": "ic_icon_toy_store"
         }
       ]
     },
@@ -225,6 +237,42 @@
         },
         {
           "resource": "ic_icon_tractor"
+        },
+        {
+          "resource": "ic_icon_lighthouse"
+        },
+        {
+          "resource": "ic_icon_traffic_cone"
+        },
+        {
+          "resource": "ic_icon_traffic_light"
+        },
+        {
+          "resource": "ic_icon_bridge"
+        },
+        {
+          "resource": "ic_icon_car_rental"
+        },
+        {
+          "resource": "ic_icon_car_wash"
+        },
+        {
+          "resource": "ic_icon_car_insurance"
+        },
+        {
+          "resource": "ic_icon_airport"
+        },
+        {
+          "resource": "ic_icon_electric_bike"
+        },
+        {
+          "resource": "ic_icon_moped"
+        },
+        {
+          "resource": "ic_icon_cabin"
+        },
+        {
+          "resource": "ic_icon_room_service"
         }
       ]
     },
@@ -359,6 +407,75 @@
         },
         {
           "resource": "ic_icon_smart_home"
+        },
+        {
+          "resource": "ic_icon_pool"
+        },
+        {
+          "resource": "ic_icon_hot_tub"
+        },
+        {
+          "resource": "ic_icon_roofing"
+        },
+        {
+          "resource": "ic_icon_furniture"
+        },
+        {
+          "resource": "ic_icon_lawn_mower"
+        },
+        {
+          "resource": "ic_icon_thermostat"
+        },
+        {
+          "resource": "ic_icon_dishwasher"
+        },
+        {
+          "resource": "ic_icon_kettle"
+        },
+        {
+          "resource": "ic_icon_coffee_maker"
+        },
+        {
+          "resource": "ic_icon_curtains"
+        },
+        {
+          "resource": "ic_icon_doorbell"
+        },
+        {
+          "resource": "ic_icon_cleaning_supplies"
+        },
+        {
+          "resource": "ic_icon_ladder"
+        },
+        {
+          "resource": "ic_icon_fireplace"
+        },
+        {
+          "resource": "ic_icon_ironing"
+        },
+        {
+          "resource": "ic_icon_window"
+        },
+        {
+          "resource": "ic_icon_heating_oil"
+        },
+        {
+          "resource": "ic_icon_propane"
+        },
+        {
+          "resource": "ic_icon_firewood"
+        },
+        {
+          "resource": "ic_icon_water_heater"
+        },
+        {
+          "resource": "ic_icon_smoke_alarm"
+        },
+        {
+          "resource": "ic_icon_home_insurance"
+        },
+        {
+          "resource": "ic_icon_flashlight"
         }
       ]
     },
@@ -439,6 +556,18 @@
         },
         {
           "resource": "ic_icon_notebook"
+        },
+        {
+          "resource": "ic_icon_purse"
+        },
+        {
+          "resource": "ic_icon_online_shopping"
+        },
+        {
+          "resource": "ic_icon_mall"
+        },
+        {
+          "resource": "ic_icon_cannabis"
         }
       ]
     },
@@ -606,6 +735,54 @@
         },
         {
           "resource": "ic_icon_vinyl"
+        },
+        {
+          "resource": "ic_icon_surfing"
+        },
+        {
+          "resource": "ic_icon_kayaking"
+        },
+        {
+          "resource": "ic_icon_museum"
+        },
+        {
+          "resource": "ic_icon_rugby"
+        },
+        {
+          "resource": "ic_icon_stadium"
+        },
+        {
+          "resource": "ic_icon_snowboarding"
+        },
+        {
+          "resource": "ic_icon_sledding"
+        },
+        {
+          "resource": "ic_icon_roller_skating"
+        },
+        {
+          "resource": "ic_icon_skydiving"
+        },
+        {
+          "resource": "ic_icon_rowing"
+        },
+        {
+          "resource": "ic_icon_handball"
+        },
+        {
+          "resource": "ic_icon_festival"
+        },
+        {
+          "resource": "ic_icon_fitness_classes"
+        },
+        {
+          "resource": "ic_icon_gymnastics"
+        },
+        {
+          "resource": "ic_icon_paragliding"
+        },
+        {
+          "resource": "ic_icon_picnic"
         }
       ]
     },
@@ -752,6 +929,45 @@
         },
         {
           "resource": "ic_icon_bubble_tea"
+        },
+        {
+          "resource": "ic_icon_mushroom"
+        },
+        {
+          "resource": "ic_icon_banana"
+        },
+        {
+          "resource": "ic_icon_grapes"
+        },
+        {
+          "resource": "ic_icon_lemon"
+        },
+        {
+          "resource": "ic_icon_orange"
+        },
+        {
+          "resource": "ic_icon_avocado"
+        },
+        {
+          "resource": "ic_icon_kebab"
+        },
+        {
+          "resource": "ic_icon_tapas"
+        },
+        {
+          "resource": "ic_icon_pasta"
+        },
+        {
+          "resource": "ic_icon_nuts"
+        },
+        {
+          "resource": "ic_icon_chocolate"
+        },
+        {
+          "resource": "ic_icon_bacon"
+        },
+        {
+          "resource": "ic_icon_bento"
         }
       ]
     },
@@ -883,6 +1099,45 @@
         },
         {
           "resource": "ic_icon_photos"
+        },
+        {
+          "resource": "ic_icon_hard_drive"
+        },
+        {
+          "resource": "ic_icon_backup"
+        },
+        {
+          "resource": "ic_icon_cables"
+        },
+        {
+          "resource": "ic_icon_files"
+        },
+        {
+          "resource": "ic_icon_phone_repair"
+        },
+        {
+          "resource": "ic_icon_licenses"
+        },
+        {
+          "resource": "ic_icon_domains"
+        },
+        {
+          "resource": "ic_icon_mobile_data"
+        },
+        {
+          "resource": "ic_icon_gps"
+        },
+        {
+          "resource": "ic_icon_ebooks"
+        },
+        {
+          "resource": "ic_icon_antivirus"
+        },
+        {
+          "resource": "ic_icon_podcasts"
+        },
+        {
+          "resource": "ic_icon_monitor"
         }
       ]
     },
@@ -1023,6 +1278,54 @@
         },
         {
           "resource": "ic_icon_forint"
+        },
+        {
+          "resource": "ic_icon_dong"
+        },
+        {
+          "resource": "ic_icon_rial"
+        },
+        {
+          "resource": "ic_icon_koruna"
+        },
+        {
+          "resource": "ic_icon_krona"
+        },
+        {
+          "resource": "ic_icon_dinar"
+        },
+        {
+          "resource": "ic_icon_dirham"
+        },
+        {
+          "resource": "ic_icon_riyal"
+        },
+        {
+          "resource": "ic_icon_taka"
+        },
+        {
+          "resource": "ic_icon_tenge"
+        },
+        {
+          "resource": "ic_icon_lari"
+        },
+        {
+          "resource": "ic_icon_yuan"
+        },
+        {
+          "resource": "ic_icon_australian_dollar"
+        },
+        {
+          "resource": "ic_icon_canadian_dollar"
+        },
+        {
+          "resource": "ic_icon_tether"
+        },
+        {
+          "resource": "ic_icon_litecoin"
+        },
+        {
+          "resource": "ic_icon_real_estate"
         }
       ]
     },
@@ -1112,6 +1415,30 @@
         },
         {
           "resource": "ic_icon_tutoring"
+        },
+        {
+          "resource": "ic_icon_elderly"
+        },
+        {
+          "resource": "ic_icon_pregnancy"
+        },
+        {
+          "resource": "ic_icon_military"
+        },
+        {
+          "resource": "ic_icon_man"
+        },
+        {
+          "resource": "ic_icon_woman"
+        },
+        {
+          "resource": "ic_icon_boy"
+        },
+        {
+          "resource": "ic_icon_girl"
+        },
+        {
+          "resource": "ic_icon_housekeeping"
         }
       ]
     },
@@ -1171,6 +1498,18 @@
         },
         {
           "resource": "ic_icon_bird_feeder"
+        },
+        {
+          "resource": "ic_icon_pig"
+        },
+        {
+          "resource": "ic_icon_bee"
+        },
+        {
+          "resource": "ic_icon_squirrel"
+        },
+        {
+          "resource": "ic_icon_owl"
         }
       ]
     },
@@ -1248,6 +1587,9 @@
         },
         {
           "resource": "ic_icon_mobile_payment"
+        },
+        {
+          "resource": "ic_icon_debt"
         }
       ]
     },
@@ -1316,6 +1658,18 @@
         },
         {
           "resource": "ic_icon_menorah"
+        },
+        {
+          "resource": "ic_icon_valentine"
+        },
+        {
+          "resource": "ic_icon_ramadan"
+        },
+        {
+          "resource": "ic_icon_anniversary"
+        },
+        {
+          "resource": "ic_icon_invitations"
         }
       ]
     },
@@ -1348,6 +1702,21 @@
         },
         {
           "resource": "ic_icon_diaper"
+        },
+        {
+          "resource": "ic_icon_crib"
+        },
+        {
+          "resource": "ic_icon_breastfeeding"
+        },
+        {
+          "resource": "ic_icon_changing_table"
+        },
+        {
+          "resource": "ic_icon_daycare"
+        },
+        {
+          "resource": "ic_icon_baby_clothes"
         }
       ]
     },
@@ -1446,6 +1815,36 @@
         },
         {
           "resource": "ic_icon_skincare"
+        },
+        {
+          "resource": "ic_icon_lungs"
+        },
+        {
+          "resource": "ic_icon_blood_donation"
+        },
+        {
+          "resource": "ic_icon_x_ray"
+        },
+        {
+          "resource": "ic_icon_sauna"
+        },
+        {
+          "resource": "ic_icon_prescription"
+        },
+        {
+          "resource": "ic_icon_face_mask"
+        },
+        {
+          "resource": "ic_icon_allergies"
+        },
+        {
+          "resource": "ic_icon_blood_pressure"
+        },
+        {
+          "resource": "ic_icon_health_insurance"
+        },
+        {
+          "resource": "ic_icon_nutrition"
         }
       ]
     }

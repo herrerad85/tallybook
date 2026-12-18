@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Tallybook category icon, released under the project's GPLv3 license. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
+    android:viewportWidth="136.914"
+    android:viewportHeight="136.914"
+    android:width="136.914dp"
+    android:height="136.914dp">
+    <path
+        android:pathData="M5.124,68.457 a63.333,63.333 0 1,0 126.666,0 a63.333,63.333 0 1,0 -126.666,0 Z"
+        android:fillColor="#3A7BD5" />
+    <group
+        android:scaleX="2.75"
+        android:scaleY="2.75"
+        android:translateX="35.457"
+        android:translateY="35.457">
+        <path
+            android:pathData="M5.648 12a9.176 9.176 0 1 0 18.353 0a9.176 9.176 0 1 0 -18.353 0z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M14.824 12 L14.897 12.011 L14.965 12.044 L15.024 12.097 L15.068 12.167 L15.095 12.253 L15.1 12.348 L15.082 12.45 L15.038 12.553 L14.97 12.651 L14.876 12.74 L14.759 12.813 L14.621 12.867 L14.467 12.895 L14.299 12.896 L14.125 12.865 L13.949 12.801 L13.777 12.703 L13.617 12.57 L13.474 12.405 L13.355 12.209 L13.266 11.987 L13.213 11.743 L13.199 11.482 L13.228 11.213 L13.302 10.941 L13.424 10.674 L13.592 10.421 L13.806 10.19 L14.061 9.989 L14.355 9.826 L14.68 9.706 L15.031 9.636 L15.399 9.622 L15.776 9.666 L16.152 9.771 L16.518 9.937 L16.862 10.164 L17.175 10.448 L17.448 10.786 L17.671 11.171 L17.837 11.596 L17.937 12.052 L17.968 12.529 L17.924 13.016 L17.803 13.502 L17.606 13.973 L17.333 14.418 L16.989 14.825 L16.578 15.181 L16.109 15.478 L15.59 15.703 L15.032 15.85 L14.447 15.912 L13.848 15.883 L13.25 15.762 L12.667 15.549 L12.114 15.243 L11.604 14.851 L11.152 14.378 L10.77 13.833 L10.47 13.227 L10.262 12.572 L10.154 11.882 L10.151 11.173 L10.257 10.46 L10.472 9.761 L10.795 9.092 L11.222 8.471 L11.745 7.913 L12.355 7.434 L13.04 7.047 L13.786 6.763 L14.577 6.593 L15.395 6.543 L16.223 6.618 L17.041 6.819 L17.829 7.146 L18.569 7.593 L19.241 8.154 L19.829 8.817 L20.316 9.571 L20.689 10.4 L20.936 11.285"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M0.706 3.529 L0.706 7.765 L2.118 9.176 L3.529 7.765 L3.529 3.529"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M2.118 3.529 L2.118 20.471"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

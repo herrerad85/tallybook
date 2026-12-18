@@ -1364,6 +1364,139 @@
     <string name="icon_name_bird_feeder" tools:ignore="UnusedResources">"Bird feeder"</string>
     <string name="icon_name_diaper" tools:ignore="UnusedResources">"Diapers"</string>
     <string name="icon_name_menorah" tools:ignore="UnusedResources">"Hanukkah"</string>
+    <string name="icon_name_lighthouse" tools:ignore="UnusedResources">"Lighthouse"</string>
+    <string name="icon_name_traffic_cone" tools:ignore="UnusedResources">"Roadworks"</string>
+    <string name="icon_name_traffic_light" tools:ignore="UnusedResources">"Traffic light"</string>
+    <string name="icon_name_bridge" tools:ignore="UnusedResources">"Bridge"</string>
+    <string name="icon_name_car_rental" tools:ignore="UnusedResources">"Car rental"</string>
+    <string name="icon_name_car_wash" tools:ignore="UnusedResources">"Car wash"</string>
+    <string name="icon_name_car_insurance" tools:ignore="UnusedResources">"Car insurance"</string>
+    <string name="icon_name_airport" tools:ignore="UnusedResources">"Airport"</string>
+    <string name="icon_name_electric_bike" tools:ignore="UnusedResources">"E-bike"</string>
+    <string name="icon_name_moped" tools:ignore="UnusedResources">"Moped"</string>
+    <string name="icon_name_cabin" tools:ignore="UnusedResources">"Vacation rental"</string>
+    <string name="icon_name_room_service" tools:ignore="UnusedResources">"Room service"</string>
+    <string name="icon_name_pool" tools:ignore="UnusedResources">"Pool"</string>
+    <string name="icon_name_hot_tub" tools:ignore="UnusedResources">"Hot tub"</string>
+    <string name="icon_name_roofing" tools:ignore="UnusedResources">"Roofing"</string>
+    <string name="icon_name_furniture" tools:ignore="UnusedResources">"Furniture"</string>
+    <string name="icon_name_lawn_mower" tools:ignore="UnusedResources">"Lawn mowing"</string>
+    <string name="icon_name_thermostat" tools:ignore="UnusedResources">"Thermostat"</string>
+    <string name="icon_name_dishwasher" tools:ignore="UnusedResources">"Dishwasher"</string>
+    <string name="icon_name_kettle" tools:ignore="UnusedResources">"Kettle"</string>
+    <string name="icon_name_coffee_maker" tools:ignore="UnusedResources">"Coffee maker"</string>
+    <string name="icon_name_curtains" tools:ignore="UnusedResources">"Curtains"</string>
+    <string name="icon_name_doorbell" tools:ignore="UnusedResources">"Doorbell"</string>
+    <string name="icon_name_cleaning_supplies" tools:ignore="UnusedResources">"Cleaning supplies"</string>
+    <string name="icon_name_ladder" tools:ignore="UnusedResources">"Ladder"</string>
+    <string name="icon_name_fireplace" tools:ignore="UnusedResources">"Fireplace"</string>
+    <string name="icon_name_ironing" tools:ignore="UnusedResources">"Ironing"</string>
+    <string name="icon_name_window" tools:ignore="UnusedResources">"Windows"</string>
+    <string name="icon_name_heating_oil" tools:ignore="UnusedResources">"Heating oil"</string>
+    <string name="icon_name_propane" tools:ignore="UnusedResources">"Propane"</string>
+    <string name="icon_name_firewood" tools:ignore="UnusedResources">"Firewood"</string>
+    <string name="icon_name_water_heater" tools:ignore="UnusedResources">"Water heater"</string>
+    <string name="icon_name_smoke_alarm" tools:ignore="UnusedResources">"Smoke alarm"</string>
+    <string name="icon_name_home_insurance" tools:ignore="UnusedResources">"Home insurance"</string>
+    <string name="icon_name_flashlight" tools:ignore="UnusedResources">"Flashlight"</string>
+    <string name="icon_name_purse" tools:ignore="UnusedResources">"Purse"</string>
+    <string name="icon_name_online_shopping" tools:ignore="UnusedResources">"Online shopping"</string>
+    <string name="icon_name_mall" tools:ignore="UnusedResources">"Mall"</string>
+    <string name="icon_name_cannabis" tools:ignore="UnusedResources">"Cannabis"</string>
+    <string name="icon_name_sportswear" tools:ignore="UnusedResources">"Sportswear"</string>
+    <string name="icon_name_mushroom" tools:ignore="UnusedResources">"Mushrooms"</string>
+    <string name="icon_name_banana" tools:ignore="UnusedResources">"Banana"</string>
+    <string name="icon_name_grapes" tools:ignore="UnusedResources">"Grapes"</string>
+    <string name="icon_name_lemon" tools:ignore="UnusedResources">"Lemon"</string>
+    <string name="icon_name_orange" tools:ignore="UnusedResources">"Oranges"</string>
+    <string name="icon_name_avocado" tools:ignore="UnusedResources">"Avocado"</string>
+    <string name="icon_name_kebab" tools:ignore="UnusedResources">"Kebab"</string>
+    <string name="icon_name_tapas" tools:ignore="UnusedResources">"Tapas"</string>
+    <string name="icon_name_pasta" tools:ignore="UnusedResources">"Pasta"</string>
+    <string name="icon_name_nuts" tools:ignore="UnusedResources">"Nuts"</string>
+    <string name="icon_name_chocolate" tools:ignore="UnusedResources">"Chocolate"</string>
+    <string name="icon_name_bacon" tools:ignore="UnusedResources">"Bacon"</string>
+    <string name="icon_name_bento" tools:ignore="UnusedResources">"Lunch box"</string>
+    <string name="icon_name_hard_drive" tools:ignore="UnusedResources">"Hard drive"</string>
+    <string name="icon_name_backup" tools:ignore="UnusedResources">"Backup"</string>
+    <string name="icon_name_cables" tools:ignore="UnusedResources">"Cables"</string>
+    <string name="icon_name_files" tools:ignore="UnusedResources">"Files"</string>
+    <string name="icon_name_phone_repair" tools:ignore="UnusedResources">"Phone repair"</string>
+    <string name="icon_name_licenses" tools:ignore="UnusedResources">"Software licenses"</string>
+    <string name="icon_name_domains" tools:ignore="UnusedResources">"Domains"</string>
+    <string name="icon_name_mobile_data" tools:ignore="UnusedResources">"Mobile data"</string>
+    <string name="icon_name_gps" tools:ignore="UnusedResources">"GPS"</string>
+    <string name="icon_name_ebooks" tools:ignore="UnusedResources">"E-books"</string>
+    <string name="icon_name_antivirus" tools:ignore="UnusedResources">"Antivirus"</string>
+    <string name="icon_name_podcasts" tools:ignore="UnusedResources">"Podcasts"</string>
+    <string name="icon_name_monitor" tools:ignore="UnusedResources">"Monitor"</string>
+    <string name="icon_name_dong" tools:ignore="UnusedResources">"Dong"</string>
+    <string name="icon_name_rial" tools:ignore="UnusedResources">"Rial"</string>
+    <string name="icon_name_koruna" tools:ignore="UnusedResources">"Koruna"</string>
+    <string name="icon_name_krona" tools:ignore="UnusedResources">"Krona"</string>
+    <string name="icon_name_dinar" tools:ignore="UnusedResources">"Dinar"</string>
+    <string name="icon_name_dirham" tools:ignore="UnusedResources">"Dirham"</string>
+    <string name="icon_name_riyal" tools:ignore="UnusedResources">"Riyal"</string>
+    <string name="icon_name_taka" tools:ignore="UnusedResources">"Taka"</string>
+    <string name="icon_name_tenge" tools:ignore="UnusedResources">"Tenge"</string>
+    <string name="icon_name_lari" tools:ignore="UnusedResources">"Lari"</string>
+    <string name="icon_name_yuan" tools:ignore="UnusedResources">"Yuan"</string>
+    <string name="icon_name_australian_dollar" tools:ignore="UnusedResources">"Australian dollar"</string>
+    <string name="icon_name_canadian_dollar" tools:ignore="UnusedResources">"Canadian dollar"</string>
+    <string name="icon_name_tether" tools:ignore="UnusedResources">"Tether"</string>
+    <string name="icon_name_litecoin" tools:ignore="UnusedResources">"Litecoin"</string>
+    <string name="icon_name_real_estate" tools:ignore="UnusedResources">"Real estate"</string>
+    <string name="icon_name_debt" tools:ignore="UnusedResources">"Debt"</string>
+    <string name="icon_name_elderly" tools:ignore="UnusedResources">"Elderly care"</string>
+    <string name="icon_name_pregnancy" tools:ignore="UnusedResources">"Pregnancy"</string>
+    <string name="icon_name_military" tools:ignore="UnusedResources">"Military"</string>
+    <string name="icon_name_man" tools:ignore="UnusedResources">"Man"</string>
+    <string name="icon_name_woman" tools:ignore="UnusedResources">"Woman"</string>
+    <string name="icon_name_boy" tools:ignore="UnusedResources">"Boy"</string>
+    <string name="icon_name_girl" tools:ignore="UnusedResources">"Girl"</string>
+    <string name="icon_name_housekeeping" tools:ignore="UnusedResources">"Housekeeping"</string>
+    <string name="icon_name_lungs" tools:ignore="UnusedResources">"Lungs"</string>
+    <string name="icon_name_blood_donation" tools:ignore="UnusedResources">"Blood donation"</string>
+    <string name="icon_name_x_ray" tools:ignore="UnusedResources">"X-ray"</string>
+    <string name="icon_name_sauna" tools:ignore="UnusedResources">"Sauna"</string>
+    <string name="icon_name_prescription" tools:ignore="UnusedResources">"Prescriptions"</string>
+    <string name="icon_name_face_mask" tools:ignore="UnusedResources">"Face masks"</string>
+    <string name="icon_name_allergies" tools:ignore="UnusedResources">"Allergies"</string>
+    <string name="icon_name_blood_pressure" tools:ignore="UnusedResources">"Blood pressure"</string>
+    <string name="icon_name_health_insurance" tools:ignore="UnusedResources">"Health insurance"</string>
+    <string name="icon_name_nutrition" tools:ignore="UnusedResources">"Nutrition"</string>
+    <string name="icon_name_surfing" tools:ignore="UnusedResources">"Surfing"</string>
+    <string name="icon_name_kayaking" tools:ignore="UnusedResources">"Kayaking"</string>
+    <string name="icon_name_museum" tools:ignore="UnusedResources">"Museum"</string>
+    <string name="icon_name_rugby" tools:ignore="UnusedResources">"Rugby"</string>
+    <string name="icon_name_stadium" tools:ignore="UnusedResources">"Stadium"</string>
+    <string name="icon_name_snowboarding" tools:ignore="UnusedResources">"Snowboarding"</string>
+    <string name="icon_name_sledding" tools:ignore="UnusedResources">"Sledding"</string>
+    <string name="icon_name_roller_skating" tools:ignore="UnusedResources">"Roller skating"</string>
+    <string name="icon_name_skydiving" tools:ignore="UnusedResources">"Skydiving"</string>
+    <string name="icon_name_rowing" tools:ignore="UnusedResources">"Rowing"</string>
+    <string name="icon_name_handball" tools:ignore="UnusedResources">"Handball"</string>
+    <string name="icon_name_festival" tools:ignore="UnusedResources">"Festivals"</string>
+    <string name="icon_name_fitness_classes" tools:ignore="UnusedResources">"Fitness classes"</string>
+    <string name="icon_name_gymnastics" tools:ignore="UnusedResources">"Gymnastics"</string>
+    <string name="icon_name_paragliding" tools:ignore="UnusedResources">"Paragliding"</string>
+    <string name="icon_name_picnic" tools:ignore="UnusedResources">"Picnic"</string>
+    <string name="icon_name_pig" tools:ignore="UnusedResources">"Pig"</string>
+    <string name="icon_name_bee" tools:ignore="UnusedResources">"Beekeeping"</string>
+    <string name="icon_name_squirrel" tools:ignore="UnusedResources">"Squirrel"</string>
+    <string name="icon_name_owl" tools:ignore="UnusedResources">"Owl"</string>
+    <string name="icon_name_playground" tools:ignore="UnusedResources">"Playground"</string>
+    <string name="icon_name_pinwheel" tools:ignore="UnusedResources">"Pinwheel"</string>
+    <string name="icon_name_toy_store" tools:ignore="UnusedResources">"Toy store"</string>
+    <string name="icon_name_valentine" tools:ignore="UnusedResources">"Valentine"</string>
+    <string name="icon_name_ramadan" tools:ignore="UnusedResources">"Ramadan"</string>
+    <string name="icon_name_anniversary" tools:ignore="UnusedResources">"Anniversary"</string>
+    <string name="icon_name_invitations" tools:ignore="UnusedResources">"Invitations"</string>
+    <string name="icon_name_crib" tools:ignore="UnusedResources">"Crib"</string>
+    <string name="icon_name_breastfeeding" tools:ignore="UnusedResources">"Breastfeeding"</string>
+    <string name="icon_name_changing_table" tools:ignore="UnusedResources">"Changing table"</string>
+    <string name="icon_name_daycare" tools:ignore="UnusedResources">"Daycare"</string>
+    <string name="icon_name_baby_clothes" tools:ignore="UnusedResources">"Baby clothes"</string>
 
     <string name="keyboard_9">9</string>
     <string name="keyboard_8">8</string>

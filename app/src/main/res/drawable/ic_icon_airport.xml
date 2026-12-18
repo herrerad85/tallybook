@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Tallybook category disc (GPLv3). Glyph from Material Symbols (github.com/google/material-design-icons), Apache License 2.0. Glyph recolored white and composed onto the disc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
+    android:viewportWidth="136.914"
+    android:viewportHeight="136.914"
+    android:width="136.914dp"
+    android:height="136.914dp">
+    <path
+        android:pathData="M5.124,68.457 a63.333,63.333 0 1,0 126.666,0 a63.333,63.333 0 1,0 -126.666,0 Z"
+        android:fillColor="#27AE60" />
+    <group
+        android:scaleX="0.06875"
+        android:scaleY="0.06875"
+        android:translateX="35.457"
+        android:translateY="101.457">
+        <path
+            android:pathData="M624-104 520-280H400q-17 0-28.5-11.5T360-320q0-17 11.5-28.5T400-360h120l104-176h44l-52 176h114l30-40h40l-24 80 24 80h-40l-30-40H616l52 176h-44ZM292-424l52-176H230l-30 40h-40l24-80-24-80h40l30 40h114l-52-176h44l104 176h120q17 0 28.5 11.5T600-640q0 17-11.5 28.5T560-600H440L336-424h-44Z"
+            android:fillColor="#FFFFFF" />
+    </group>
+</vector>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original Tallybook category disc (GPLv3). Glyph from Material Symbols (github.com/google/material-design-icons), Apache License 2.0. Glyph recolored white and composed onto the disc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources"
+    android:viewportWidth="136.914"
+    android:viewportHeight="136.914"
+    android:width="136.914dp"
+    android:height="136.914dp">
+    <path
+        android:pathData="M5.124,68.457 a63.333,63.333 0 1,0 126.666,0 a63.333,63.333 0 1,0 -126.666,0 Z"
+        android:fillColor="#E67E22" />
+    <group
+        android:scaleX="0.06875"
+        android:scaleY="0.06875"
+        android:translateX="35.457"
+        android:translateY="101.457">
+        <path
+            android:pathData="M765-40q-19 0-31.5-2T710-48L40-266l18-57 158 51 18-57-157-51 19-57 64 21v-164l219-94q8-4 15.5-5t16.5-1q34 0 55 29.5t10 64.5l-42 130 86-14q27-5 50.5 8t35.5 38l83 180 77 25-18 57-133-43-19 57 133 43q8 2 16.5 3.5T765-100q36 0 65.5-29.5T860-195q0-34-16.5-60T790-295l19-57q52 17 81.5 59t29.5 98q0 62-46.5 108.5T765-40ZM539-166l19-58-267-86-18 57 266 87Zm46-112-47-102-159 35 206 67Zm-305-99q-6-13-7.5-27.5T276-433l41-127-77 33v137l40 13Zm200-323q-33 0-56.5-23.5T400-780q0-33 23.5-56.5T480-860q33 0 56.5 23.5T560-780q0 33-23.5 56.5T480-700Z"
+            android:fillColor="#FFFFFF" />
+    </group>
+</vector>
