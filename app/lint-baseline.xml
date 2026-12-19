@@ -1057,7 +1057,7 @@
         errorLine1="                        cursor.getLong(cursor.getColumnIndex(Contract.Category.ID)),"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.kt"
             line="110"
             column="40"/>
     </issue>
@@ -1068,7 +1068,7 @@
         errorLine1="                        cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)),"
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.kt"
             line="111"
             column="42"/>
     </issue>
@@ -1079,7 +1079,7 @@
         errorLine1="                        IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON))),"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.kt"
             line="112"
             column="59"/>
     </issue>
@@ -1090,7 +1090,7 @@
         errorLine1="                        Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)))"
         errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/CategoryPickerActivity.kt"
             line="113"
             column="71"/>
     </issue>
