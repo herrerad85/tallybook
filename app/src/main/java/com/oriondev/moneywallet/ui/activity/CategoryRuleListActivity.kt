@@ -17,190 +17,175 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.view.MenuItem;
-import android.view.View;
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.DialogInterface
+import android.content.Intent
+import android.database.Cursor
+import android.os.Bundle
+import android.view.MenuItem
+import android.view.View
 
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.annotation.MenuRes
+import androidx.annotation.StringRes
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelSimpleListActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.CategoryRuleCursorAdapter;
-import com.oriondev.moneywallet.ui.fragment.base.DeletedItemSnackbar;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.Utils;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelSimpleListActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.CategoryRuleCursorAdapter
+import com.oriondev.moneywallet.ui.fragment.base.DeletedItemSnackbar
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.Utils
 
 /**
  * The rules that file a transaction under a category from what its description holds. A tap opens
  * a rule, a long press offers to delete it, and the button adds one.
  */
-public class CategoryRuleListActivity extends SinglePanelSimpleListActivity implements CategoryRuleCursorAdapter.ActionListener {
+class CategoryRuleListActivity : SinglePanelSimpleListActivity(), CategoryRuleCursorAdapter.ActionListener {
 
-    private static final int REQUEST_CATEGORY_RULE = 376;
+    companion object {
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setEmptyText(R.string.message_no_category_rule_found);
+        private const val REQUEST_CATEGORY_RULE = 376
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new CategoryRuleCursorAdapter(this);
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        recyclerView.setLayoutManager(LinearLayoutManager(this))
+        recyclerView.setEmptyText(R.string.message_no_category_rule_found)
     }
 
-    @Override
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return CategoryRuleCursorAdapter(this)
+    }
+
     @StringRes
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_category_rule_list;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_category_rule_list
     }
 
     @MenuRes
-    @Override
-    protected int onInflateMenu() {
-        return R.menu.menu_sort_items;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_sort_items
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_sort_items) {
-            startActivity(new Intent(this, CategoryRuleSortActivity.class));
+            startActivity(Intent(this, CategoryRuleSortActivity::class.java))
         }
-        return false;
+        return false
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return true;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return true
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(this, NewEditCategoryRuleActivity.class);
-        intent.putExtra(NewEditCategoryRuleActivity.MODE, NewEditCategoryRuleActivity.Mode.NEW_ITEM);
-        startActivityForResult(intent, REQUEST_CATEGORY_RULE);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(this, NewEditCategoryRuleActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        startActivityForResult(intent, REQUEST_CATEGORY_RULE)
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Uri uri = DataContentProvider.CONTENT_CATEGORY_RULES;
-        String[] projection = new String[] {
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val uri = DataContentProvider.CONTENT_CATEGORY_RULES
+        val projection = arrayOf(
                 Contract.CategoryRule.ID,
                 Contract.CategoryRule.PATTERN,
                 Contract.CategoryRule.CATEGORY_NAME
-        };
+        )
         // the order the rules are matched in, so the list reads the way the lookup does
-        String sortBy = Contract.CategoryRule.INDEX + " ASC, " + Contract.CategoryRule.ID + " ASC";
-        return new CursorLoader(this, uri, projection, null, null, sortBy);
+        val sortBy = Contract.CategoryRule.INDEX + " ASC, " + Contract.CategoryRule.ID + " ASC"
+        return CursorLoader(this, uri, projection, null, null, sortBy)
     }
 
-    @Override
-    public void onCategoryRuleClick(long id) {
-        Intent intent = new Intent(this, NewEditCategoryRuleActivity.class);
-        intent.putExtra(NewEditCategoryRuleActivity.MODE, NewEditCategoryRuleActivity.Mode.EDIT_ITEM);
-        intent.putExtra(NewEditCategoryRuleActivity.ID, id);
-        startActivityForResult(intent, REQUEST_CATEGORY_RULE);
+    override fun onCategoryRuleClick(id: Long) {
+        val intent = Intent(this, NewEditCategoryRuleActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.EDIT_ITEM)
+        intent.putExtra(NewEditItemActivity.ID, id)
+        startActivityForResult(intent, REQUEST_CATEGORY_RULE)
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_CATEGORY_RULE) {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(NewEditCategoryRuleActivity.RESULT_RULE_ID)) {
-                offerCategoryRule(data.getLongExtra(NewEditCategoryRuleActivity.RESULT_RULE_ID, 0L));
+                offerCategoryRule(data.getLongExtra(NewEditCategoryRuleActivity.RESULT_RULE_ID, 0L))
             }
         } else {
-            super.onActivityResult(requestCode, resultCode, data);
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
-    private void offerCategoryRule(long ruleId) {
-        final ContentResolver contentResolver = getApplicationContext().getContentResolver();
-        final Bundle extras = new Bundle();
-        extras.putLong(DataContentProvider.KEY_RULE_ID, ruleId);
-        Bundle result = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_COUNT_CATEGORY_RULE, null, extras);
-        int transactions = result != null ? (int) result.getLong(DataContentProvider.KEY_TRANSACTIONS) : 0;
+    private fun offerCategoryRule(ruleId: Long) {
+        val contentResolver = applicationContext.contentResolver
+        val extras = Bundle()
+        extras.putLong(DataContentProvider.KEY_RULE_ID, ruleId)
+        val result = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_COUNT_CATEGORY_RULE, null, extras)
+        val transactions = if (result != null) result.getLong(DataContentProvider.KEY_TRANSACTIONS).toInt() else 0
         if (transactions > 0) {
             ThemedDialog.buildMaterialDialog(this)
-                    .setMessage(getResources().getQuantityString(R.plurals.message_apply_category_rule, transactions, transactions))
-                    .setPositiveButton(R.string.action_apply, new DialogInterface.OnClickListener() {
+                    .setMessage(resources.getQuantityString(R.plurals.message_apply_category_rule, transactions, transactions))
+                    .setPositiveButton(R.string.action_apply, object : DialogInterface.OnClickListener {
 
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            applyCategoryRule(contentResolver, extras);
+                        override fun onClick(dialog: DialogInterface?, which: Int) {
+                            applyCategoryRule(contentResolver, extras)
                         }
 
                     })
                     .setNegativeButton(R.string.action_not_now, null)
-                    .show();
+                    .show()
         }
     }
 
-    private void applyCategoryRule(final ContentResolver contentResolver, Bundle extras) {
-        final Bundle record = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_APPLY_CATEGORY_RULE, null, extras);
-        int transactions = record != null ? (int) record.getLong(DataContentProvider.KEY_TRANSACTIONS) : 0;
+    private fun applyCategoryRule(contentResolver: ContentResolver, extras: Bundle) {
+        val record = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_APPLY_CATEGORY_RULE, null, extras)
+        val transactions = if (record != null) record.getLong(DataContentProvider.KEY_TRANSACTIONS).toInt() else 0
         if (transactions > 0) {
-            View anchor = Utils.findViewGroupByIds(this,
+            val anchor: View? = Utils.findViewGroupByIds(this,
                     R.id.primary_panel_container_frame_layout,
                     R.id.primary_panel_container_card_view
-            );
-            String message = getResources().getQuantityString(R.plurals.snackbar_message_category_rule_applied, transactions, transactions);
-            DeletedItemSnackbar.show(anchor, message, new Runnable() {
+            )
+            val message = resources.getQuantityString(R.plurals.snackbar_message_category_rule_applied, transactions, transactions)
+            DeletedItemSnackbar.show(anchor!!, message, object : Runnable {
 
-                @Override
-                public void run() {
-                    restoreCategoryRule(contentResolver, record);
+                override fun run() {
+                    restoreCategoryRule(contentResolver, record)
                 }
 
-            });
+            })
         }
     }
 
-    private void restoreCategoryRule(ContentResolver contentResolver, Bundle record) {
-        Bundle result = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_RESTORE_CATEGORY_RULE, null, record);
+    private fun restoreCategoryRule(contentResolver: ContentResolver, record: Bundle?) {
+        val result = contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_RESTORE_CATEGORY_RULE, null, record)
         if (result == null || !result.getBoolean(DataContentProvider.KEY_RESTORED)) {
             ThemedDialog.buildMaterialDialog(this)
                     .setTitle(R.string.title_error)
                     .setMessage(R.string.message_error_restore_category_rule)
                     .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    .show()
         }
     }
 
-    @Override
-    public void onCategoryRuleLongClick(final long id, String pattern) {
+    override fun onCategoryRuleLongClick(id: Long, pattern: String?) {
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.title_warning)
                 .setMessage(getString(R.string.message_delete_category_rule, pattern))
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORY_RULES, id);
-                        getContentResolver().delete(uri, null, null);
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORY_RULES, id)
+                        contentResolver.delete(uri, null, null)
                     }
 
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show()
     }
 }
