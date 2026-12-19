@@ -360,7 +360,7 @@ public class CurrencyManagerSourceTest {
         String[] allowed = {
                 "service/BackupHandlerIntentService.kt",
                 "service/UpgradeLegacyEditionIntentService.kt",
-                "ui/activity/NewEditCurrencyActivity.java",
+                "ui/activity/NewEditCurrencyActivity.kt",
                 "moneywallet/App.kt",
         };
         List<String> callers = new ArrayList<>();
