@@ -17,195 +17,180 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.ContentValues;
-import android.content.Intent;
-import android.database.Cursor;
-import android.graphics.Rect;
-import android.net.Uri;
-import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.view.View;
-import android.widget.EditText;
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.database.Cursor
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.EditText
 
-import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
-import androidx.appcompat.widget.Toolbar;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.annotation.StringRes
+import androidx.appcompat.widget.Toolbar
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelSimpleListActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter;
-import com.oriondev.moneywallet.ui.adapter.recycler.CurrencyCursorAdapter;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-import com.oriondev.moneywallet.utils.CurrencyManager;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelSimpleListActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
+import com.oriondev.moneywallet.ui.adapter.recycler.CurrencyCursorAdapter
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
+import com.oriondev.moneywallet.utils.CurrencyManager
 
 /**
  * Created by andrea on 03/02/18.
  */
-public class CurrencyListActivity extends SinglePanelSimpleListActivity implements CurrencyCursorAdapter.CurrencyActionListener {
+class CurrencyListActivity : SinglePanelSimpleListActivity(), CurrencyCursorAdapter.CurrencyActionListener {
 
-    public static final String ACTIVITY_MODE = "CurrencyListActivity::ActivityMode";
-    public static final String RESULT_CURRENCY = "CurrencyListActivity::Result::SelectedCurrency";
+    companion object {
 
-    private static final String SS_QUERY = "CurrencyListActivity::SavedState::Query";
+        const val ACTIVITY_MODE = "CurrencyListActivity::ActivityMode"
+        const val RESULT_CURRENCY = "CurrencyListActivity::Result::SelectedCurrency"
 
-    public static final int CURRENCY_MANAGER = 0;
-    public static final int CURRENCY_PICKER = 1;
+        private const val SS_QUERY = "CurrencyListActivity::SavedState::Query"
 
-    private int mActivityMode;
+        const val CURRENCY_MANAGER = 0
+        const val CURRENCY_PICKER = 1
+    }
 
-    private String mQuery = "";
+    private var mActivityMode: Int = 0
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    private var mQuery: String = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         // The base runs the first load before the toolbar exists, so a restored query has to be
         // in the field already when it does.
         if (savedInstanceState != null) {
-            mQuery = savedInstanceState.getString(SS_QUERY, "");
+            mQuery = savedInstanceState.getString(SS_QUERY, "")
         }
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState)
     }
 
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(SS_QUERY, mQuery);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SS_QUERY, mQuery)
     }
 
-    @Override
-    protected void onToolbarReady(Toolbar toolbar) {
-        toolbar.setTitle(null);
-        View view = getLayoutInflater().inflate(R.layout.layout_toolbar_search_view, toolbar, true);
-        EditText searchEditText = view.findViewById(R.id.search_edit_text);
-        searchEditText.setText(mQuery);
-        searchEditText.addTextChangedListener(new TextWatcher() {
+    override fun onToolbarReady(toolbar: Toolbar?) {
+        toolbar!!.setTitle(null)
+        val view = layoutInflater.inflate(R.layout.layout_toolbar_search_view, toolbar, true)
+        val searchEditText = view.findViewById<EditText>(R.id.search_edit_text)
+        searchEditText.setText(mQuery)
+        searchEditText.addTextChangedListener(object : TextWatcher {
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
             }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String query = s.toString();
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s!!.toString()
                 // The view state restore after a rotation sets the same text again and would
                 // reload for nothing.
-                if (!query.equals(mQuery)) {
-                    mQuery = query;
-                    recreateLoader();
+                if (query != mQuery) {
+                    mQuery = query
+                    recreateLoader()
                 }
             }
 
-            @Override
-            public void afterTextChanged(Editable s) {
+            override fun afterTextChanged(s: Editable?) {
 
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onPrepareRecyclerView(AdvancedRecyclerView recyclerView) {
-        Intent intent = getIntent();
+    override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView) {
+        val intent = intent
         if (intent != null) {
-            mActivityMode = intent.getIntExtra(ACTIVITY_MODE, CURRENCY_MANAGER);
+            mActivityMode = intent.getIntExtra(ACTIVITY_MODE, CURRENCY_MANAGER)
         } else {
-            mActivityMode = CURRENCY_MANAGER;
+            mActivityMode = CURRENCY_MANAGER
         }
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        recyclerView.setEmptyText(R.string.message_no_currency_found);
+        recyclerView.setLayoutManager(LinearLayoutManager(this))
+        recyclerView.setEmptyText(R.string.message_no_currency_found)
         if (mActivityMode == CURRENCY_MANAGER) {
             // The button covers the star of the last row otherwise, and nothing can scroll it out
             // from under it.
-            recyclerView.getRecyclerView().addItemDecoration(new RecyclerView.ItemDecoration() {
+            recyclerView.getRecyclerView()!!.addItemDecoration(object : RecyclerView.ItemDecoration() {
 
-                @Override
-                public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                    boolean lastItem = parent.getChildAdapterPosition(view) == state.getItemCount() - 1;
-                    outRect.bottom = lastItem ? getResources().getDimensionPixelSize(R.dimen.currency_list_fab_clearance) : 0;
+                override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+                    val lastItem = parent.getChildAdapterPosition(view) == state.itemCount - 1
+                    outRect.bottom = if (lastItem) resources.getDimensionPixelSize(R.dimen.currency_list_fab_clearance) else 0
                 }
 
-            });
+            })
         }
     }
 
-    @Override
-    protected AbstractCursorAdapter onCreateAdapter() {
-        return new CurrencyCursorAdapter(this);
+    override fun onCreateAdapter(): AbstractCursorAdapter<*> {
+        return CurrencyCursorAdapter(this)
     }
 
-    @Override
     @StringRes
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_currency_list;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_currency_list
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return mActivityMode == CURRENCY_MANAGER;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return mActivityMode == CURRENCY_MANAGER
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(this, NewEditCurrencyActivity.class);
-        intent.putExtra(NewEditCurrencyActivity.MODE, NewEditCurrencyActivity.Mode.NEW_ITEM);
-        startActivity(intent);
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(this, NewEditCurrencyActivity::class.java)
+        intent.putExtra(NewEditCurrencyActivity.MODE, NewEditCurrencyActivity.Mode.NEW_ITEM)
+        startActivity(intent)
     }
 
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        Uri uri = DataContentProvider.CONTENT_CURRENCIES;
-        String[] projection = new String[] {
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val uri = DataContentProvider.CONTENT_CURRENCIES
+        val projection = arrayOf(
                 Contract.Currency.ISO,
                 Contract.Currency.NAME,
                 Contract.Currency.SYMBOL,
                 Contract.Currency.DECIMALS,
                 Contract.Currency.FAVOURITE
-        };
-        String query = mQuery.trim();
-        String selection = null;
-        String[] selectionArgs = null;
+        )
+        val query = mQuery.trim { it <= ' ' }
+        var selection: String? = null
+        var selectionArgs: Array<String>? = null
         if (!query.isEmpty()) {
             selection = Contract.Currency.NAME + " LIKE '%'||?||'%' OR " +
-                    Contract.Currency.ISO + " LIKE '%'||?||'%'";
-            selectionArgs = new String[] {query, query};
+                    Contract.Currency.ISO + " LIKE '%'||?||'%'"
+            selectionArgs = arrayOf(query, query)
         }
-        String sortBy = Contract.Currency.FAVOURITE + " DESC, " + Contract.Currency.NAME + " COLLATE LOCALIZED ASC";
-        return new CursorLoader(this, uri, projection, selection, selectionArgs, sortBy);
+        val sortBy = Contract.Currency.FAVOURITE + " DESC, " + Contract.Currency.NAME + " COLLATE LOCALIZED ASC"
+        return CursorLoader(this, uri, projection, selection, selectionArgs, sortBy)
     }
 
-    @Override
-    public void onCurrencyClick(String iso) {
+    override fun onCurrencyClick(iso: String?) {
         if (mActivityMode == CURRENCY_MANAGER) {
-            Intent intent = new Intent(this, NewEditCurrencyActivity.class);
-            intent.putExtra(NewEditCurrencyActivity.MODE, NewEditCurrencyActivity.Mode.EDIT_ITEM);
-            intent.putExtra(NewEditCurrencyActivity.ISO, iso);
-            startActivity(intent);
+            val intent = Intent(this, NewEditCurrencyActivity::class.java)
+            intent.putExtra(NewEditCurrencyActivity.MODE, NewEditCurrencyActivity.Mode.EDIT_ITEM)
+            intent.putExtra(NewEditCurrencyActivity.ISO, iso)
+            startActivity(intent)
         } else if (mActivityMode == CURRENCY_PICKER) {
-            CurrencyUnit currency = CurrencyManager.getCurrency(iso);
-            Intent intent = new Intent();
-            intent.putExtra(RESULT_CURRENCY, currency);
-            setResult(Activity.RESULT_OK, intent);
-            finish();
+            val currency = CurrencyManager.getCurrency(iso)
+            val intent = Intent()
+            intent.putExtra(RESULT_CURRENCY, currency)
+            setResult(Activity.RESULT_OK, intent)
+            finish()
         }
     }
 
-    @Override
-    public void onCurrencyFavourite(String iso, boolean newValue) {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Currency.FAVOURITE, newValue);
-        Uri uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, iso);
-        getContentResolver().update(uri, values, null, null);
+    override fun onCurrencyFavourite(iso: String?, newValue: Boolean) {
+        val values = ContentValues()
+        values.put(Contract.Currency.FAVOURITE, newValue)
+        val uri = Uri.withAppendedPath(DataContentProvider.CONTENT_CURRENCIES, iso)
+        contentResolver.update(uri, values, null, null)
     }
 }
