@@ -1354,7 +1354,7 @@
         errorLine1="                    long id = cursor.getLong(cursor.getColumnIndex(Contract.Place.ID));"
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.kt"
             line="144"
             column="46"/>
     </issue>
@@ -1365,7 +1365,7 @@
         errorLine1="                    String name = cursor.getString(cursor.getColumnIndex(Contract.Place.NAME));"
         errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.kt"
             line="145"
             column="52"/>
     </issue>
@@ -1376,7 +1376,7 @@
         errorLine1="                    String address = cursor.getString(cursor.getColumnIndex(Contract.Place.ADDRESS));"
         errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.kt"
             line="146"
             column="55"/>
     </issue>
@@ -1387,7 +1387,7 @@
         errorLine1="                    double latitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LATITUDE));"
         errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.kt"
             line="147"
             column="56"/>
     </issue>
@@ -1398,7 +1398,7 @@
         errorLine1="                    double longitude = cursor.getDouble(cursor.getColumnIndex(Contract.Place.LONGITUDE));"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/MapActivity.kt"
             line="148"
             column="57"/>
     </issue>
@@ -1794,7 +1794,7 @@
         errorLine1="                    mNameEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.NAME)));"
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="158"
             column="60"/>
     </issue>
@@ -1805,7 +1805,7 @@
         errorLine1="                    mISOEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.ISO)));"
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="159"
             column="59"/>
     </issue>
@@ -1816,7 +1816,7 @@
         errorLine1="                    mSymbolEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.SYMBOL)));"
         errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="160"
             column="62"/>
     </issue>
@@ -1827,7 +1827,7 @@
         errorLine1="                    mDecimalsEditText.setText(cursor.getString(cursor.getColumnIndex(Contract.Currency.DECIMALS)));"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/NewEditCurrencyActivity.kt"
             line="161"
             column="64"/>
     </issue>
