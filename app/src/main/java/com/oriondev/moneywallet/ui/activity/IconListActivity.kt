@@ -17,241 +17,219 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import androidx.annotation.MenuRes;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.Loader;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
+import android.content.Intent
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import androidx.annotation.MenuRes
+import androidx.appcompat.widget.Toolbar
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.Loader
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.ViewGroup
+import android.widget.EditText
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.background.IconGroupLoader;
-import com.oriondev.moneywallet.model.Icon;
-import com.oriondev.moneywallet.model.IconGroup;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity;
-import com.oriondev.moneywallet.ui.adapter.recycler.IconAdapter;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
-
-import java.util.List;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.background.IconGroupLoader
+import com.oriondev.moneywallet.model.Icon
+import com.oriondev.moneywallet.model.IconGroup
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity
+import com.oriondev.moneywallet.ui.adapter.recycler.IconAdapter
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
 /**
  * Created by andrea on 03/02/18.
  */
-public class IconListActivity extends SinglePanelActivity implements SwipeRefreshLayout.OnRefreshListener, LoaderManager.LoaderCallbacks<List<IconGroup>>, IconAdapter.Controller {
+class IconListActivity : SinglePanelActivity(), SwipeRefreshLayout.OnRefreshListener, LoaderManager.LoaderCallbacks<MutableList<IconGroup>>, IconAdapter.Controller {
 
-    public static final String CURRENT_ICON_TYPE = "IconListActivity::Arguments::CurrentIconType";
-    public static final String CURRENT_ICON_EMOJI = "IconListActivity::Arguments::CurrentIconEmoji";
-    public static final String RESULT_ICON = "IconListActivity::Result::SelectedIcon";
-    public static final String RESULT_ACTION = "IconListActivity::Result::Action";
+    companion object {
 
-    public static final String ACTION_CHANGE_BG_COLOR = "IconListActivity::Action::ChangeBackgroundColor";
-    public static final String ACTION_REMOVE_ICON = "IconListActivity::Action::RemoveIcon";
-    public static final String ACTION_USE_EMOJI = "IconListActivity::Action::UseEmoji";
+        const val CURRENT_ICON_TYPE = "IconListActivity::Arguments::CurrentIconType"
+        const val CURRENT_ICON_EMOJI = "IconListActivity::Arguments::CurrentIconEmoji"
+        const val RESULT_ICON = "IconListActivity::Result::SelectedIcon"
+        const val RESULT_ACTION = "IconListActivity::Result::Action"
 
-    private static final int ICON_LOADER_ID = 46;
+        const val ACTION_CHANGE_BG_COLOR = "IconListActivity::Action::ChangeBackgroundColor"
+        const val ACTION_REMOVE_ICON = "IconListActivity::Action::RemoveIcon"
+        const val ACTION_USE_EMOJI = "IconListActivity::Action::UseEmoji"
 
-    private static final int ICON_WIDTH_DP = 64;
+        private const val ICON_LOADER_ID = 46
 
-    private static final String SS_QUERY = "IconListActivity::SavedState::Query";
+        private const val ICON_WIDTH_DP = 64
 
-    private AdvancedRecyclerView mAdvancedRecyclerView;
-    private IconAdapter mAdapter;
+        private const val SS_QUERY = "IconListActivity::SavedState::Query"
+    }
 
-    private String mQuery = "";
+    private var mAdvancedRecyclerView: AdvancedRecyclerView? = null
+    private var mAdapter: IconAdapter? = null
 
-    private boolean mLoading;
+    private var mQuery: String = ""
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    private var mLoading: Boolean = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         // The adapter takes the query when the panel is built, so a restored query has to be in
         // the field already by then.
         if (savedInstanceState != null) {
-            mQuery = savedInstanceState.getString(SS_QUERY, "");
+            mQuery = savedInstanceState.getString(SS_QUERY, "")
         }
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState)
     }
 
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(SS_QUERY, mQuery);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SS_QUERY, mQuery)
     }
 
-    @Override
-    protected void onToolbarReady(Toolbar toolbar) {
-        toolbar.setTitle(null);
-        View view = getLayoutInflater().inflate(R.layout.layout_toolbar_search_view, toolbar, true);
-        EditText searchEditText = view.findViewById(R.id.search_edit_text);
-        searchEditText.setText(mQuery);
-        searchEditText.addTextChangedListener(new TextWatcher() {
+    override fun onToolbarReady(toolbar: Toolbar?) {
+        toolbar!!.setTitle(null)
+        val view = layoutInflater.inflate(R.layout.layout_toolbar_search_view, toolbar, true)
+        val searchEditText = view.findViewById<EditText>(R.id.search_edit_text)
+        searchEditText.setText(mQuery)
+        searchEditText.addTextChangedListener(object : TextWatcher {
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
             }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String query = s.toString();
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s!!.toString()
                 // The view state restore after a rotation sets the same text again and would
                 // filter for nothing.
-                if (!query.equals(mQuery)) {
-                    mQuery = query;
-                    mAdapter.setQuery(mQuery);
+                if (query != mQuery) {
+                    mQuery = query
+                    mAdapter!!.setQuery(mQuery)
                     // while the loader runs its own state is showing and onLoadFinished settles it
                     if (!mLoading) {
-                        updateListState();
+                        updateListState()
                     }
                 }
             }
 
-            @Override
-            public void afterTextChanged(Editable s) {
+            override fun afterTextChanged(s: Editable?) {
 
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_activity_single_panel_body_list, parent, true);
-        mAdvancedRecyclerView = view.findViewById(R.id.advanced_recycler_view);
-        final int iconWidth = Math.round(ICON_WIDTH_DP * getResources().getDisplayMetrics().density);
-        GridLayoutManager gridLayoutManager = new GridLayoutManager(this, 1) {
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_activity_single_panel_body_list, parent, true)
+        mAdvancedRecyclerView = view.findViewById(R.id.advanced_recycler_view)
+        val iconWidth = Math.round(ICON_WIDTH_DP * resources.displayMetrics.density)
+        val gridLayoutManager: GridLayoutManager = object : GridLayoutManager(this@IconListActivity, 1) {
 
-            @Override
-            public void onLayoutChildren(RecyclerView.Recycler recycler, RecyclerView.State state) {
+            override fun onLayoutChildren(recycler: RecyclerView.Recycler?, state: RecyclerView.State?) {
                 // the list is narrower than the display wherever the panel is a card or the side
                 // system bars pad it, and set before the children are placed so no frame shows
                 // the old count after the width changes
-                setSpanCount(Math.max(1, (getWidth() - getPaddingLeft() - getPaddingRight()) / iconWidth));
-                super.onLayoutChildren(recycler, state);
+                setSpanCount(Math.max(1, (getWidth() - getPaddingLeft() - getPaddingRight()) / iconWidth))
+                super.onLayoutChildren(recycler, state)
             }
 
-        };
-        gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+        }
+        gridLayoutManager.setSpanSizeLookup(object : GridLayoutManager.SpanSizeLookup() {
 
-            @Override
-            public int getSpanSize(int position) {
-                return mAdapter.isHeader(position) ? gridLayoutManager.getSpanCount() : 1;
+            override fun getSpanSize(position: Int): Int {
+                return if (mAdapter!!.isHeader(position)) gridLayoutManager.spanCount else 1
             }
 
-        });
-        mAdvancedRecyclerView.setLayoutManager(gridLayoutManager);
-        mAdvancedRecyclerView.setEmptyText(R.string.message_no_icon_found);
-        mAdapter = new IconAdapter(this);
-        mAdapter.setQuery(mQuery);
-        mAdvancedRecyclerView.setAdapter(mAdapter);
-        mAdvancedRecyclerView.setOnRefreshListener(this);
-        mAdvancedRecyclerView.setState(AdvancedRecyclerView.State.LOADING);
+        })
+        mAdvancedRecyclerView!!.setLayoutManager(gridLayoutManager)
+        mAdvancedRecyclerView!!.setEmptyText(R.string.message_no_icon_found)
+        mAdapter = IconAdapter(this)
+        mAdapter!!.setQuery(mQuery)
+        mAdvancedRecyclerView!!.setAdapter(mAdapter)
+        mAdvancedRecyclerView!!.setOnRefreshListener(this)
+        mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.LOADING)
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        mLoading = true;
-        getSupportLoaderManager().restartLoader(ICON_LOADER_ID, null, this);
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        mLoading = true
+        supportLoaderManager.restartLoader(ICON_LOADER_ID, null, this)
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_icon_list;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_icon_list
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    @Override
     @MenuRes
-    protected int onInflateMenu() {
-        return R.menu.menu_icon_list;
+    override fun onInflateMenu(): Int {
+        return R.menu.menu_icon_list
     }
 
-    @Override
-    protected void onMenuCreated(Menu menu) {
-        Icon.Type type = (Icon.Type) getIntent().getSerializableExtra(CURRENT_ICON_TYPE);
-        menu.findItem(R.id.action_change_bg_color).setVisible(type == Icon.Type.COLOR || type == Icon.Type.RESOURCE);
-        boolean emoji = getIntent().getBooleanExtra(CURRENT_ICON_EMOJI, false);
-        menu.findItem(R.id.action_remove_icon).setVisible(type == Icon.Type.RESOURCE || emoji);
+    override fun onMenuCreated(menu: Menu) {
+        val type = intent.getSerializableExtra(CURRENT_ICON_TYPE) as Icon.Type?
+        menu.findItem(R.id.action_change_bg_color).setVisible(type == Icon.Type.COLOR || type == Icon.Type.RESOURCE)
+        val emoji = intent.getBooleanExtra(CURRENT_ICON_EMOJI, false)
+        menu.findItem(R.id.action_remove_icon).setVisible(type == Icon.Type.RESOURCE || emoji)
     }
 
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        int itemId = item.getItemId();
+    override fun onMenuItemClick(item: MenuItem): Boolean {
+        val itemId = item.itemId
         if (itemId == R.id.action_change_bg_color) {
-            finishWithAction(ACTION_CHANGE_BG_COLOR);
-            return true;
+            finishWithAction(ACTION_CHANGE_BG_COLOR)
+            return true
         } else if (itemId == R.id.action_use_emoji) {
-            finishWithAction(ACTION_USE_EMOJI);
-            return true;
+            finishWithAction(ACTION_USE_EMOJI)
+            return true
         } else if (itemId == R.id.action_remove_icon) {
-            finishWithAction(ACTION_REMOVE_ICON);
-            return true;
+            finishWithAction(ACTION_REMOVE_ICON)
+            return true
         }
-        return false;
+        return false
     }
 
-    private void finishWithAction(String action) {
-        Intent intent = new Intent();
-        intent.putExtra(RESULT_ACTION, action);
-        setResult(RESULT_OK, intent);
-        finish();
+    private fun finishWithAction(action: String) {
+        val intent = Intent()
+        intent.putExtra(RESULT_ACTION, action)
+        setResult(RESULT_OK, intent)
+        finish()
     }
 
-    @Override
-    public void onIconClick(Icon icon) {
-        Intent intent = new Intent();
-        intent.putExtra(RESULT_ICON, icon);
-        setResult(RESULT_OK, intent);
-        finish();
+    override fun onIconClick(icon: Icon) {
+        val intent = Intent()
+        intent.putExtra(RESULT_ICON, icon)
+        setResult(RESULT_OK, intent)
+        finish()
     }
 
-    @Override
-    public void onRefresh() {
-        mLoading = true;
-        getSupportLoaderManager().restartLoader(ICON_LOADER_ID, null, this);
-        mAdvancedRecyclerView.setState(AdvancedRecyclerView.State.REFRESHING);
+    override fun onRefresh() {
+        mLoading = true
+        supportLoaderManager.restartLoader(ICON_LOADER_ID, null, this)
+        mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.REFRESHING)
     }
 
-    @NonNull
-    @Override
-    public Loader<List<IconGroup>> onCreateLoader(int id, Bundle args) {
-        return new IconGroupLoader(this);
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<MutableList<IconGroup>> {
+        return IconGroupLoader(this)
     }
 
-    @Override
-    public void onLoadFinished(@NonNull Loader<List<IconGroup>> loader, List<IconGroup> iconGroups) {
-        mLoading = false;
-        mAdapter.setIconGroups(iconGroups);
-        updateListState();
+    override fun onLoadFinished(loader: Loader<MutableList<IconGroup>>, iconGroups: MutableList<IconGroup>?) {
+        mLoading = false
+        mAdapter!!.setIconGroups(iconGroups)
+        updateListState()
     }
 
-    private void updateListState() {
-        if (mAdapter.getItemCount() > 0) {
-            mAdvancedRecyclerView.setState(AdvancedRecyclerView.State.READY);
+    private fun updateListState() {
+        if (mAdapter!!.itemCount > 0) {
+            mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.READY)
         } else {
-            mAdvancedRecyclerView.setState(AdvancedRecyclerView.State.EMPTY);
+            mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.EMPTY)
         }
     }
 
-    @Override
-    public void onLoaderReset(@NonNull Loader<List<IconGroup>> loader) {
+    override fun onLoaderReset(loader: Loader<MutableList<IconGroup>>) {
         // nothing to release
     }
 }
