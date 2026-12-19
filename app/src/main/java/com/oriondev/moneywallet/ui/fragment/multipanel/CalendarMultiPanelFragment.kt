@@ -86,7 +86,7 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
         private const val COLUMN_DAY = "day"
 
         /** No day at all, which no real date can collide with because no year is negative here. */
-        const val NO_DAY = -1
+        internal const val NO_DAY = -1
 
         /**
          * One row per day that has a transaction. DISTINCT rides in the first column because the
@@ -136,8 +136,7 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
          * DATE() returns either that spelling or null, so a value SQLite could not read arrives as
          * null and a value it could is ten characters of digits and dashes.
          */
-        @JvmStatic
-        fun dayKey(date: String?): Int {
+        internal fun dayKey(date: String?): Int {
             if (date == null || date.length != 10) {
                 return NO_DAY
             }

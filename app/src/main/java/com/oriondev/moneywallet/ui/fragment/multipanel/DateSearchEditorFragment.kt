@@ -116,7 +116,7 @@ class DateSearchEditorFragment : SearchEditorFragment() {
          */
         @VisibleForTesting
         @JvmField
-        var sToday: Long? = null
+        internal var sToday: Long? = null
 
         private fun indexOf(ids: IntArray, id: Int): Int {
             for (i in 0 until ids.size) {

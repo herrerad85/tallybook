@@ -71,7 +71,7 @@ class BudgetItemFragment : SecondaryPanelFragment(), LoaderManager.LoaderCallbac
 
         @VisibleForTesting
         @JvmField
-        var sToday: Long? = null
+        internal var sToday: Long? = null
 
         private fun today(): Calendar {
             val today = Calendar.getInstance()
