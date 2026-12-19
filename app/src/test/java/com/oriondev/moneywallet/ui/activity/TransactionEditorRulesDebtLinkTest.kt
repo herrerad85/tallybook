@@ -10,11 +10,11 @@ class TransactionEditorRulesDebtLinkTest {
                       savingId: Long? = null, recurrent: Boolean = false,
                       heldToDebtCurrency: Boolean = false): TransactionEditorRules =
             TransactionEditorRules().apply {
-                setType(type)
-                setDebtId(debtId)
-                setSavingId(savingId)
+                this.type = type
+                this.debtId = debtId
+                this.savingId = savingId
                 setRecurrent(recurrent)
-                setHeldToDebtCurrency(heldToDebtCurrency)
+                this.isHeldToDebtCurrency = heldToDebtCurrency
             }
 
     @Test
