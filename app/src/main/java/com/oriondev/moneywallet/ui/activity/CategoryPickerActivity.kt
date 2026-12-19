@@ -17,256 +17,232 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.viewpager.widget.PagerAdapter;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
+import android.content.ContentUris
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.FragmentManager
+import androidx.viewpager.widget.PagerAdapter
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.EditText
 
-import com.google.android.material.checkbox.MaterialCheckBox;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelViewPagerActivity;
-import com.oriondev.moneywallet.ui.adapter.pager.CategoryViewPagerAdapter;
-import com.oriondev.moneywallet.ui.fragment.primary.CategoryListFragment;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.Util;
-import com.oriondev.moneywallet.utils.IconLoader;
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelViewPagerActivity
+import com.oriondev.moneywallet.ui.adapter.pager.CategoryViewPagerAdapter
+import com.oriondev.moneywallet.ui.fragment.primary.CategoryListFragment
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.Util
+import com.oriondev.moneywallet.utils.IconLoader
 
 /**
  * Created by andre on 17/03/2018.
  */
-public class CategoryPickerActivity extends SinglePanelViewPagerActivity implements CategoryListFragment.Controller {
+class CategoryPickerActivity : SinglePanelViewPagerActivity(), CategoryListFragment.Controller {
 
-    public static final String SHOW_SUB_CATEGORIES = "CategoryPickerActivity::Argument::ShowSubCategories";
-    public static final String SHOW_SYSTEM_CATEGORIES = "CategoryPickerActivity::Argument::ShowSystemCategories";
-    public static final String RESULT_CATEGORY = "CategoryPickerActivity::Result::Category";
-    public static final String ONLY_TYPE = "CategoryPickerActivity::Argument::OnlyType";
-    public static final String RULE_DESCRIPTION = "CategoryPickerActivity::Argument::RuleDescription";
-    public static final String RESULT_RULE_PATTERN = "CategoryPickerActivity::Result::RulePattern";
+    companion object {
 
-    private static final String SS_QUERY = "CategoryPickerActivity::SavedState::Query";
+        const val SHOW_SUB_CATEGORIES = "CategoryPickerActivity::Argument::ShowSubCategories"
+        const val SHOW_SYSTEM_CATEGORIES = "CategoryPickerActivity::Argument::ShowSystemCategories"
+        const val RESULT_CATEGORY = "CategoryPickerActivity::Result::Category"
+        const val ONLY_TYPE = "CategoryPickerActivity::Argument::OnlyType"
+        const val RULE_DESCRIPTION = "CategoryPickerActivity::Argument::RuleDescription"
+        const val RESULT_RULE_PATTERN = "CategoryPickerActivity::Result::RulePattern"
 
-    private static final int REQUEST_NEW_CATEGORY = 375;
+        private const val SS_QUERY = "CategoryPickerActivity::SavedState::Query"
 
-    private String mQuery = "";
+        private const val REQUEST_NEW_CATEGORY = 375
+    }
 
-    private MaterialCheckBox mRuleCheckBox;
+    private var mQuery: String = ""
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    private var mRuleCheckBox: MaterialCheckBox? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         // The fragments pull the query when they build their adapters, so a restored query has
         // to be in the field already by then.
         if (savedInstanceState != null) {
-            mQuery = savedInstanceState.getString(SS_QUERY, "");
+            mQuery = savedInstanceState.getString(SS_QUERY, "")
         }
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState)
     }
 
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(SS_QUERY, mQuery);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SS_QUERY, mQuery)
     }
 
-    @Override
-    protected void onToolbarReady(Toolbar toolbar) {
-        toolbar.setTitle(null);
-        View view = getLayoutInflater().inflate(R.layout.layout_toolbar_search_view, toolbar, true);
-        EditText searchEditText = view.findViewById(R.id.search_edit_text);
-        searchEditText.setText(mQuery);
-        searchEditText.addTextChangedListener(new TextWatcher() {
+    override fun onToolbarReady(toolbar: Toolbar?) {
+        toolbar!!.setTitle(null)
+        val view = layoutInflater.inflate(R.layout.layout_toolbar_search_view, toolbar, true)
+        val searchEditText = view.findViewById<EditText>(R.id.search_edit_text)
+        searchEditText.setText(mQuery)
+        searchEditText.addTextChangedListener(object : TextWatcher {
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
             }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String query = s.toString();
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s!!.toString()
                 // The view state restore after a rotation sets the same text again and would
                 // filter for nothing.
-                if (!query.equals(mQuery)) {
-                    mQuery = query;
-                    for (Fragment fragment : getSupportFragmentManager().getFragments()) {
-                        if (fragment instanceof CategoryListFragment) {
-                            ((CategoryListFragment) fragment).setQuery(mQuery);
+                if (query != mQuery) {
+                    mQuery = query
+                    for (fragment in supportFragmentManager.fragments) {
+                        if (fragment is CategoryListFragment) {
+                            fragment.setQuery(mQuery)
                         }
                     }
                 }
             }
 
-            @Override
-            public void afterTextChanged(Editable s) {
+            override fun afterTextChanged(s: Editable?) {
 
             }
 
-        });
+        })
     }
 
-    @Override
-    public String getCategoryQuery() {
-        return mQuery;
+    override fun getCategoryQuery(): String {
+        return mQuery
     }
 
-    @NonNull
-    @Override
-    protected PagerAdapter onCreatePagerAdapter(FragmentManager fragmentManager) {
-        boolean showSubCategories = true;
-        boolean showSystemCategories = false;
-        Intent intent = getIntent();
+    override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
+        var showSubCategories = true
+        var showSystemCategories = false
+        val intent = intent
         if (intent != null) {
-            showSubCategories = intent.getBooleanExtra(SHOW_SUB_CATEGORIES, true);
-            showSystemCategories = intent.getBooleanExtra(SHOW_SYSTEM_CATEGORIES, false);
+            showSubCategories = intent.getBooleanExtra(SHOW_SUB_CATEGORIES, true)
+            showSystemCategories = intent.getBooleanExtra(SHOW_SYSTEM_CATEGORIES, false)
         }
-        return new CategoryViewPagerAdapter(fragmentManager, this, showSubCategories, showSystemCategories, getOnlyType());
+        return CategoryViewPagerAdapter(fragmentManager, this, showSubCategories, showSystemCategories, getOnlyType())
     }
 
-    private Contract.CategoryType getOnlyType() {
-        Intent intent = getIntent();
-        return intent != null ? (Contract.CategoryType) intent.getSerializableExtra(ONLY_TYPE) : null;
+    private fun getOnlyType(): Contract.CategoryType? {
+        val intent = intent
+        return if (intent != null) intent.getSerializableExtra(ONLY_TYPE) as Contract.CategoryType? else null
     }
 
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        super.onCreateHeaderView(inflater, parent, savedInstanceState);
-        String pattern = getRulePattern();
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        super.onCreateHeaderView(inflater, parent, savedInstanceState)
+        val pattern = getRulePattern()
         if (pattern != null) {
-            inflater.inflate(R.layout.layout_category_picker_rule, parent, true);
-            mRuleCheckBox = parent.findViewById(R.id.rule_check_box);
-            mRuleCheckBox.setText(getString(R.string.hint_category_rule_from_description, pattern));
+            inflater!!.inflate(R.layout.layout_category_picker_rule, parent, true)
+            mRuleCheckBox = parent!!.findViewById(R.id.rule_check_box)
+            mRuleCheckBox!!.text = getString(R.string.hint_category_rule_from_description, pattern)
         }
     }
 
-    private String getRulePattern() {
-        Intent intent = getIntent();
-        String description = intent != null ? intent.getStringExtra(RULE_DESCRIPTION) : null;
-        if (description == null || description.trim().length() < 3) {
-            return null;
+    private fun getRulePattern(): String? {
+        val intent = intent
+        val description = if (intent != null) intent.getStringExtra(RULE_DESCRIPTION) else null
+        if (description == null || description.trim { it <= ' ' }.length < 3) {
+            return null
         }
-        return description.trim();
+        return description.trim { it <= ' ' }
     }
 
-    @Override
-    protected void onThemeSetup(@NonNull ITheme theme) {
-        super.onThemeSetup(theme);
+    override fun onThemeSetup(theme: ITheme) {
+        super.onThemeSetup(theme)
         if (mRuleCheckBox != null) {
-            int background = theme.getColorPrimaryBackground();
-            int text = theme.getBestTextColor(background);
-            int checked = Util.visibleOr(theme.getColorAccent(), background, text);
-            mRuleCheckBox.setTextColor(text);
-            mRuleCheckBox.setButtonTintList(new ColorStateList(new int[][] {
-                    new int[] {android.R.attr.state_checked},
-                    new int[] {-android.R.attr.state_checked}
-            }, new int[] {checked, text}));
-            mRuleCheckBox.setButtonIconTintList(ColorStateList.valueOf(background));
+            val background = theme.colorPrimaryBackground
+            val text = theme.getBestTextColor(background)
+            val checked = Util.visibleOr(theme.colorAccent, background, text)
+            mRuleCheckBox!!.setTextColor(text)
+            mRuleCheckBox!!.buttonTintList = ColorStateList(arrayOf(
+                    intArrayOf(android.R.attr.state_checked),
+                    intArrayOf(-android.R.attr.state_checked)
+            ), intArrayOf(checked, text))
+            mRuleCheckBox!!.buttonIconTintList = ColorStateList.valueOf(background)
         }
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        super.onCreatePanelView(inflater, parent, savedInstanceState);
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        super.onCreatePanelView(inflater, parent, savedInstanceState)
         if (savedInstanceState == null && getOnlyType() == null) {
-            setViewPagerPosition(1);
+            setViewPagerPosition(1)
         }
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_category_picker;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_category_picker
     }
 
-    @Override
-    protected void onFloatingActionButtonClick() {
-        Intent intent = new Intent(this, NewEditCategoryActivity.class);
-        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM);
-        String name = mQuery.trim();
+    override fun onFloatingActionButtonClick() {
+        val intent = Intent(this, NewEditCategoryActivity::class.java)
+        intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
+        val name = mQuery.trim { it <= ' ' }
         if (!name.isEmpty()) {
-            intent.putExtra(NewEditCategoryActivity.NAME, name);
+            intent.putExtra(NewEditCategoryActivity.NAME, name)
         }
         if (getOnlyType() != null) {
-            intent.putExtra(NewEditCategoryActivity.TYPE, getOnlyType());
-            intent.putExtra(NewEditCategoryActivity.LOCK_TYPE, true);
-            startActivityForResult(intent, REQUEST_NEW_CATEGORY);
-            return;
+            intent.putExtra(NewEditCategoryActivity.TYPE, getOnlyType())
+            intent.putExtra(NewEditCategoryActivity.LOCK_TYPE, true)
+            startActivityForResult(intent, REQUEST_NEW_CATEGORY)
+            return
         }
-        switch (getViewPagerPosition()) {
-            case 0:
-            case 2:
-                intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.INCOME);
-                break;
-            case 1:
-                intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.EXPENSE);
-                break;
+        when (getViewPagerPosition()) {
+            0, 2 -> intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.INCOME)
+            1 -> intent.putExtra(NewEditCategoryActivity.TYPE, Contract.CategoryType.EXPENSE)
         }
-        startActivityForResult(intent, REQUEST_NEW_CATEGORY);
+        startActivityForResult(intent, REQUEST_NEW_CATEGORY)
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_NEW_CATEGORY) {
             if (resultCode == RESULT_OK && data != null && data.hasExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID)) {
-                pickCategory(data.getLongExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, 0L), getOnlyType());
+                pickCategory(data.getLongExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, 0L), getOnlyType())
             }
         } else {
-            super.onActivityResult(requestCode, resultCode, data);
+            super.onActivityResult(requestCode, resultCode, data)
         }
     }
 
-    @Override
-    public void onCategoryClick(long id) {
-        pickCategory(id, null);
+    override fun onCategoryClick(id: Long) {
+        pickCategory(id, null)
     }
 
-    private void pickCategory(long id, Contract.CategoryType type) {
-        ContentResolver contentResolver = getContentResolver();
-        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, id);
-        String[] projection = new String[] {
+    private fun pickCategory(id: Long, type: Contract.CategoryType?) {
+        val contentResolver = contentResolver
+        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_CATEGORIES, id)
+        val projection = arrayOf(
                 Contract.Category.ID,
                 Contract.Category.NAME,
                 Contract.Category.ICON,
                 Contract.Category.TYPE
-        };
-        Cursor cursor = contentResolver.query(uri, projection, null, null, null);
+        )
+        val cursor = contentResolver.query(uri, projection, null, null, null)
         if (cursor != null) {
-            Intent intent = new Intent();
-            Category category = null;
+            val intent = Intent()
+            var category: Category? = null
             if (cursor.moveToFirst()) {
-                category = new Category(
+                category = Category(
                         cursor.getLong(cursor.getColumnIndex(Contract.Category.ID)),
                         cursor.getString(cursor.getColumnIndex(Contract.Category.NAME)),
                         IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Category.ICON))),
                         Contract.CategoryType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Category.TYPE)))
-                );
+                )
             }
-            cursor.close();
-            if (type != null && (category == null || category.getType() != type)) {
-                return;
+            cursor.close()
+            if (type != null && (category == null || category.type != type)) {
+                return
             }
-            intent.putExtra(RESULT_CATEGORY, category);
-            if (category != null && mRuleCheckBox != null && mRuleCheckBox.isChecked()) {
-                intent.putExtra(RESULT_RULE_PATTERN, getRulePattern());
+            intent.putExtra(RESULT_CATEGORY, category)
+            if (category != null && mRuleCheckBox != null && mRuleCheckBox!!.isChecked) {
+                intent.putExtra(RESULT_RULE_PATTERN, getRulePattern())
             }
-            setResult(RESULT_OK, intent);
-            finish();
+            setResult(RESULT_OK, intent)
+            finish()
         }
     }
 }
