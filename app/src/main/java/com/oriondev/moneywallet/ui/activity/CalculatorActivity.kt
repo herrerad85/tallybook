@@ -17,207 +17,182 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.text.InputFilter;
-import android.view.ActionMode;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
+import android.content.Intent
+import android.os.Bundle
+import android.text.InputFilter
+import android.view.ActionMode
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.EquationSolver;
-import com.oriondev.moneywallet.utils.SystemBars;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.ui.activity.base.SinglePanelActivity
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.EquationSolver
+import com.oriondev.moneywallet.utils.SystemBars
 
 /**
  * Created by andre on 23/03/2018.
  */
-public class CalculatorActivity extends SinglePanelActivity implements View.OnClickListener, EquationSolver.Controller {
+class CalculatorActivity : SinglePanelActivity(), View.OnClickListener, EquationSolver.Controller {
 
-    public static final String ACTIVITY_MODE = "CalculatorActivity::Parameters::ActivityMode";
-    public static final String CURRENCY = "CalculatorActivity::Parameters::Currency";
-    public static final String MONEY = "CalculatorActivity::Parameters::Money";
-    public static final String ALLOW_NEGATIVE = "CalculatorActivity::Parameters::AllowNegative";
+    companion object {
 
-    private static final String SS_CURSOR = "CalculatorActivity::SavedState::Cursor";
+        const val ACTIVITY_MODE = "CalculatorActivity::Parameters::ActivityMode"
+        const val CURRENCY = "CalculatorActivity::Parameters::Currency"
+        const val MONEY = "CalculatorActivity::Parameters::Money"
+        const val ALLOW_NEGATIVE = "CalculatorActivity::Parameters::AllowNegative"
 
-    public static final int MODE_CALCULATOR = 0;
-    public static final int MODE_KEYPAD = 1;
+        private const val SS_CURSOR = "CalculatorActivity::SavedState::Cursor"
 
-    private static final String OP_000 = "000";
-    private static final String OP_0 = "0";
-    private static final String OP_1 = "1";
-    private static final String OP_2 = "2";
-    private static final String OP_3 = "3";
-    private static final String OP_4 = "4";
-    private static final String OP_5 = "5";
-    private static final String OP_6 = "6";
-    private static final String OP_7 = "7";
-    private static final String OP_8 = "8";
-    private static final String OP_9 = "9";
-    private static final String OP_POINT = ".";
-    private static final String OP_CLEAR = "C";
-    private static final String OP_CANCEL = "B";
-    private static final String OP_ADDITION = "A";
-    private static final String OP_SUBTRACTION = "S";
-    private static final String OP_MULTIPLICATION = "M";
-    private static final String OP_DIVISION = "D";
-    private static final String OP_EXECUTE = "E";
+        const val MODE_CALCULATOR = 0
+        const val MODE_KEYPAD = 1
 
-    private static final ActionMode.Callback NO_TEXT_ACTION_MODE = new ActionMode.Callback() {
+        private const val OP_000 = "000"
+        private const val OP_0 = "0"
+        private const val OP_1 = "1"
+        private const val OP_2 = "2"
+        private const val OP_3 = "3"
+        private const val OP_4 = "4"
+        private const val OP_5 = "5"
+        private const val OP_6 = "6"
+        private const val OP_7 = "7"
+        private const val OP_8 = "8"
+        private const val OP_9 = "9"
+        private const val OP_POINT = "."
+        private const val OP_CLEAR = "C"
+        private const val OP_CANCEL = "B"
+        private const val OP_ADDITION = "A"
+        private const val OP_SUBTRACTION = "S"
+        private const val OP_MULTIPLICATION = "M"
+        private const val OP_DIVISION = "D"
+        private const val OP_EXECUTE = "E"
 
-        @Override
-        public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-            return false;
+        private val NO_TEXT_ACTION_MODE: ActionMode.Callback = object : ActionMode.Callback {
+
+            override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
+                return false
+            }
+
+            override fun onPrepareActionMode(mode: ActionMode?, menu: Menu?): Boolean {
+                return false
+            }
+
+            override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
+                return false
+            }
+
+            override fun onDestroyActionMode(mode: ActionMode?) {
+            }
         }
+    }
 
-        @Override
-        public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-            return false;
-        }
+    private var mDisplayEditText: EditText? = null
+    private var mActionButton: Button? = null
+    private var mSolver: EquationSolver? = null
 
-        @Override
-        public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-            return false;
-        }
-
-        @Override
-        public void onDestroyActionMode(ActionMode mode) {
-        }
-    };
-
-    private EditText mDisplayEditText;
-    private Button mActionButton;
-    private EquationSolver mSolver;
-
-    private boolean mKeypadMode;
-    private boolean mAllowNegative;
-    private boolean mRendering;
+    private var mKeypadMode: Boolean = false
+    private var mAllowNegative: Boolean = false
+    private var mRendering: Boolean = false
 
     /**
      * The keypad fills the bottom of this screen and carries the primary background, so that is what is
      * behind the navigation bar here, not the list background the base class assumes.
      */
-    @Override
-    protected int getColorBehindNavigationBar(ITheme theme) {
-        return theme.getColorPrimaryBackground();
+    override fun getColorBehindNavigationBar(theme: ITheme): Int {
+        return theme.colorPrimaryBackground
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_calculator, parent, true);
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_calculator, parent, true)
         // The keypad fills the lower half of the window and nothing here scrolls, so the keys
         // would otherwise sit partly under the navigation bar.
         SystemBars.pad(view.findViewById(R.id.calculator_panel),
-                false, getResources().getBoolean(R.bool.panel_fills_window), false);
-        SystemBars.pad(view.findViewById(R.id.keypad_container), false, false, true);
-        mDisplayEditText = view.findViewById(R.id.display_text_view);
+                false, resources.getBoolean(R.bool.panel_fills_window), false)
+        SystemBars.pad(view.findViewById(R.id.keypad_container), false, false, true)
+        mDisplayEditText = view.findViewById(R.id.display_text_view)
         // The keypad is the only writer of the field, and the filter refuses every other change.
         // The field's own state restore would go through that filter and come back empty, so the
         // render from the solver is the only source of the text and the cursor is carried here.
-        mDisplayEditText.setShowSoftInputOnFocus(false);
-        mDisplayEditText.setFilters(new InputFilter[] {(source, start, end, dest, dstart, dend) ->
-                mRendering ? null : dest.subSequence(dstart, dend)});
-        mDisplayEditText.setSaveEnabled(false);
+        mDisplayEditText!!.showSoftInputOnFocus = false
+        mDisplayEditText!!.filters = arrayOf<InputFilter>(InputFilter { source, start, end, dest, dstart, dend ->
+                if (mRendering) null else dest.subSequence(dstart, dend)})
+        mDisplayEditText!!.isSaveEnabled = false
         // The popup's cut and paste could not reach the field, so the popup goes.
-        mDisplayEditText.setCustomSelectionActionModeCallback(NO_TEXT_ACTION_MODE);
-        mDisplayEditText.setCustomInsertionActionModeCallback(NO_TEXT_ACTION_MODE);
-        mDisplayEditText.requestFocus();
-        mActionButton = view.findViewById(R.id.keyboard_action_button);
-        registerListener(view.findViewById(R.id.keyboard_000_button), OP_000);
-        registerListener(view.findViewById(R.id.keyboard_0_button), OP_0);
-        registerListener(view.findViewById(R.id.keyboard_1_button), OP_1);
-        registerListener(view.findViewById(R.id.keyboard_2_button), OP_2);
-        registerListener(view.findViewById(R.id.keyboard_3_button), OP_3);
-        registerListener(view.findViewById(R.id.keyboard_4_button), OP_4);
-        registerListener(view.findViewById(R.id.keyboard_5_button), OP_5);
-        registerListener(view.findViewById(R.id.keyboard_6_button), OP_6);
-        registerListener(view.findViewById(R.id.keyboard_7_button), OP_7);
-        registerListener(view.findViewById(R.id.keyboard_8_button), OP_8);
-        registerListener(view.findViewById(R.id.keyboard_9_button), OP_9);
-        registerListener(view.findViewById(R.id.keyboard_clear_button), OP_CLEAR);
-        registerListener(view.findViewById(R.id.keyboard_cancel_button), OP_CANCEL);
-        registerListener(view.findViewById(R.id.keyboard_point_button), OP_POINT);
-        registerListener(view.findViewById(R.id.keyboard_division_button), OP_DIVISION);
-        registerListener(view.findViewById(R.id.keyboard_multiplication_button), OP_MULTIPLICATION);
-        registerListener(view.findViewById(R.id.keyboard_addition_button), OP_ADDITION);
-        registerListener(view.findViewById(R.id.keyboard_subtraction_button), OP_SUBTRACTION);
-        registerListener(view.findViewById(R.id.keyboard_action_button), OP_EXECUTE);
-        mSolver = new EquationSolver(savedInstanceState, this);
+        mDisplayEditText!!.customSelectionActionModeCallback = NO_TEXT_ACTION_MODE
+        mDisplayEditText!!.customInsertionActionModeCallback = NO_TEXT_ACTION_MODE
+        mDisplayEditText!!.requestFocus()
+        mActionButton = view.findViewById(R.id.keyboard_action_button)
+        registerListener(view.findViewById(R.id.keyboard_000_button), OP_000)
+        registerListener(view.findViewById(R.id.keyboard_0_button), OP_0)
+        registerListener(view.findViewById(R.id.keyboard_1_button), OP_1)
+        registerListener(view.findViewById(R.id.keyboard_2_button), OP_2)
+        registerListener(view.findViewById(R.id.keyboard_3_button), OP_3)
+        registerListener(view.findViewById(R.id.keyboard_4_button), OP_4)
+        registerListener(view.findViewById(R.id.keyboard_5_button), OP_5)
+        registerListener(view.findViewById(R.id.keyboard_6_button), OP_6)
+        registerListener(view.findViewById(R.id.keyboard_7_button), OP_7)
+        registerListener(view.findViewById(R.id.keyboard_8_button), OP_8)
+        registerListener(view.findViewById(R.id.keyboard_9_button), OP_9)
+        registerListener(view.findViewById(R.id.keyboard_clear_button), OP_CLEAR)
+        registerListener(view.findViewById(R.id.keyboard_cancel_button), OP_CANCEL)
+        registerListener(view.findViewById(R.id.keyboard_point_button), OP_POINT)
+        registerListener(view.findViewById(R.id.keyboard_division_button), OP_DIVISION)
+        registerListener(view.findViewById(R.id.keyboard_multiplication_button), OP_MULTIPLICATION)
+        registerListener(view.findViewById(R.id.keyboard_addition_button), OP_ADDITION)
+        registerListener(view.findViewById(R.id.keyboard_subtraction_button), OP_SUBTRACTION)
+        registerListener(view.findViewById(R.id.keyboard_action_button), OP_EXECUTE)
+        mSolver = EquationSolver(savedInstanceState, this)
         if (savedInstanceState != null) {
-            setCursor(savedInstanceState.getInt(SS_CURSOR, mDisplayEditText.length()));
+            setCursor(savedInstanceState.getInt(SS_CURSOR, mDisplayEditText!!.length()))
         }
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        Intent intent = getIntent();
-        mKeypadMode = intent.getIntExtra(ACTIVITY_MODE, MODE_CALCULATOR) == MODE_KEYPAD;
-        mAllowNegative = intent.getBooleanExtra(ALLOW_NEGATIVE, false);
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        val intent = intent
+        mKeypadMode = intent.getIntExtra(ACTIVITY_MODE, MODE_CALCULATOR) == MODE_KEYPAD
+        mAllowNegative = intent.getBooleanExtra(ALLOW_NEGATIVE, false)
         if (savedInstanceState == null) {
-            CurrencyUnit currency = intent.getParcelableExtra(CURRENCY);
-            long money = intent.getLongExtra(MONEY, 0L);
-            mSolver.setValue(currency, money);
+            val currency: CurrencyUnit? = intent.getParcelableExtra(CURRENCY)
+            val money = intent.getLongExtra(MONEY, 0L)
+            mSolver!!.setValue(currency, money)
         }
-        updateActionButton();
+        updateActionButton()
     }
 
-    private void registerListener(View button, String operation) {
-        button.setTag(operation);
-        button.setOnClickListener(this);
+    private fun registerListener(button: View?, operation: String) {
+        button!!.tag = operation
+        button.setOnClickListener(this)
     }
 
-    @Override
-    protected int getActivityTitleRes() {
-        return R.string.title_activity_calculator;
+    override fun getActivityTitleRes(): Int {
+        return R.string.title_activity_calculator
     }
 
-    @Override
-    protected boolean isFloatingActionButtonEnabled() {
-        return false;
+    override fun isFloatingActionButtonEnabled(): Boolean {
+        return false
     }
 
-    @Override
-    public void onClick(View button) {
-        String operation = (String) button.getTag();
-        switch (operation) {
-            case OP_CLEAR:
-                mSolver.clear();
-                break;
-            case OP_CANCEL:
-                setCursor(mSolver.backspace(mDisplayEditText.getSelectionStart()));
-                break;
-            case OP_EXECUTE:
-                execute();
-                break;
-            case OP_ADDITION:
-                mSolver.appendOperation(EquationSolver.Operation.ADDITION);
-                break;
-            case OP_SUBTRACTION:
-                mSolver.appendOperation(EquationSolver.Operation.SUBTRACTION);
-                break;
-            case OP_MULTIPLICATION:
-                mSolver.appendOperation(EquationSolver.Operation.MULTIPLICATION);
-                break;
-            case OP_DIVISION:
-                mSolver.appendOperation(EquationSolver.Operation.DIVISION);
-                break;
-            case OP_POINT:
-                setCursor(mSolver.insertPoint(mDisplayEditText.getSelectionStart()));
-                break;
-            default:
-                setCursor(mSolver.insertNumber(operation, mDisplayEditText.getSelectionStart()));
-                break;
+    override fun onClick(button: View) {
+        val operation = button.tag as String
+        when (operation) {
+            OP_CLEAR -> mSolver!!.clear()
+            OP_CANCEL -> setCursor(mSolver!!.backspace(mDisplayEditText!!.selectionStart))
+            OP_EXECUTE -> execute()
+            OP_ADDITION -> mSolver!!.appendOperation(EquationSolver.Operation.ADDITION)
+            OP_SUBTRACTION -> mSolver!!.appendOperation(EquationSolver.Operation.SUBTRACTION)
+            OP_MULTIPLICATION -> mSolver!!.appendOperation(EquationSolver.Operation.MULTIPLICATION)
+            OP_DIVISION -> mSolver!!.appendOperation(EquationSolver.Operation.DIVISION)
+            OP_POINT -> setCursor(mSolver!!.insertPoint(mDisplayEditText!!.selectionStart))
+            else -> setCursor(mSolver!!.insertNumber(operation, mDisplayEditText!!.selectionStart))
         }
     }
 
@@ -225,24 +200,23 @@ public class CalculatorActivity extends SinglePanelActivity implements View.OnCl
      * The three editing keys render from inside the solver call, and that render puts the cursor
      * at the end of the display, so this is what moves it back to where the edit landed.
      */
-    private void setCursor(int cursor) {
-        mDisplayEditText.setSelection(Math.min(Math.max(cursor, 0), mDisplayEditText.length()));
+    private fun setCursor(cursor: Int) {
+        mDisplayEditText!!.setSelection(Math.min(Math.max(cursor, 0), mDisplayEditText!!.length()))
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        mSolver.onSaveInstanceState(outState);
-        outState.putInt(SS_CURSOR, mDisplayEditText.getSelectionStart());
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mSolver!!.onSaveInstanceState(outState)
+        outState.putInt(SS_CURSOR, mDisplayEditText!!.selectionStart)
     }
 
-    private void execute() {
-        if (mSolver.isPendingOperation()) {
-            if (!mSolver.execute(true)) {
+    private fun execute() {
+        if (mSolver!!.isPendingOperation()) {
+            if (!mSolver!!.execute(true)) {
                 // TODO: show error!
             }
         } else if (mKeypadMode) {
-            long money = mSolver.getResult();
+            val money = mSolver!!.getResult()
             // The screen that opened the keypad says whether a negative belongs in the field it is
             // filling. Where it does not, an amount below zero is not handed back, and is left on
             // the display so it can be corrected.
@@ -251,23 +225,22 @@ public class CalculatorActivity extends SinglePanelActivity implements View.OnCl
                         .setTitle(R.string.title_error)
                         .setMessage(R.string.message_error_negative_amount)
                         .setPositiveButton(android.R.string.ok, null)
-                        .show();
-                return;
+                        .show()
+                return
             }
-            Intent intent = new Intent();
-            intent.putExtra(MONEY, money);
-            setResult(RESULT_OK, intent);
-            finish();
+            val intent = Intent()
+            intent.putExtra(MONEY, money)
+            setResult(RESULT_OK, intent)
+            finish()
         }
     }
 
-    @Override
-    public void onUpdateDisplay(String text) {
-        mRendering = true;
-        mDisplayEditText.setText(text);
-        mRendering = false;
-        mDisplayEditText.setSelection(text.length());
-        updateActionButton();
+    override fun onUpdateDisplay(text: String) {
+        mRendering = true
+        mDisplayEditText!!.setText(text)
+        mRendering = false
+        mDisplayEditText!!.setSelection(text.length)
+        updateActionButton()
     }
 
     /**
@@ -276,17 +249,17 @@ public class CalculatorActivity extends SinglePanelActivity implements View.OnCl
      * keypad mode with no pending equation we show a confirm affordance instead, while still
      * keeping "=" whenever there is a pending operation to compute.
      */
-    private void updateActionButton() {
+    private fun updateActionButton() {
         if (mActionButton == null || mSolver == null) {
-            return;
+            return
         }
-        boolean confirm = mKeypadMode && !mSolver.isPendingOperation();
+        val confirm = mKeypadMode && !mSolver!!.isPendingOperation()
         if (confirm) {
-            mActionButton.setText(R.string.keyboard_confirm);
-            mActionButton.setContentDescription(getString(R.string.description_calculator_confirm));
+            mActionButton!!.setText(R.string.keyboard_confirm)
+            mActionButton!!.contentDescription = getString(R.string.description_calculator_confirm)
         } else {
-            mActionButton.setText(R.string.keyboard_equal);
-            mActionButton.setContentDescription(getString(R.string.description_calculator_equals));
+            mActionButton!!.setText(R.string.keyboard_equal)
+            mActionButton!!.contentDescription = getString(R.string.description_calculator_equals)
         }
     }
 }
