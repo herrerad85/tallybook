@@ -17,243 +17,243 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Bundle;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.appcompat.widget.Toolbar;
-import android.view.View;
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Bundle
+import androidx.fragment.app.Fragment
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.appcompat.widget.Toolbar
+import android.view.View
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.service.BackupHandlerIntentService;
-import com.oriondev.moneywallet.storage.database.backup.BackupManager;
-import com.oriondev.moneywallet.ui.activity.base.BaseActivity;
-import com.oriondev.moneywallet.ui.fragment.base.NavigableFragment;
-import com.oriondev.moneywallet.ui.fragment.dialog.GenericProgressDialog;
-import com.oriondev.moneywallet.ui.fragment.multipanel.BackupMultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.secondary.BackupHandlerFragment;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.service.BackupHandlerIntentService
+import com.oriondev.moneywallet.storage.database.backup.BackupManager
+import com.oriondev.moneywallet.ui.activity.base.BaseActivity
+import com.oriondev.moneywallet.ui.fragment.base.NavigableFragment
+import com.oriondev.moneywallet.ui.fragment.dialog.GenericProgressDialog
+import com.oriondev.moneywallet.ui.fragment.multipanel.BackupMultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.secondary.BackupHandlerFragment
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 
 /**
  * Created by andre on 21/03/2018.
  */
-public class BackupListActivity extends BaseActivity implements ToolbarController {
+class BackupListActivity : BaseActivity(), ToolbarController {
 
-    public static final String BACKUP_MODE = "BackupListActivity::BackupMode";
+    companion object {
 
-    public static final int FULL = 0;
-    public static final int RESTORE_ONLY = 1;
+        const val BACKUP_MODE = "BackupListActivity::BackupMode"
 
-    private static final String TAG_FRAGMENT_BACKUP = "BackupListActivity::tag::BackupMultiPanelFragment";
-    private static final String TAG_PROGRESS_DIALOG = "BackupListActivity::tag::GenericProgressDialog";
+        const val FULL = 0
+        const val RESTORE_ONLY = 1
 
-    private Fragment mFragment;
-    private GenericProgressDialog mProgressDialog;
+        private const val TAG_FRAGMENT_BACKUP = "BackupListActivity::tag::BackupMultiPanelFragment"
+        private const val TAG_PROGRESS_DIALOG = "BackupListActivity::tag::GenericProgressDialog"
+    }
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_root_container);
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mFragment = fragmentManager.findFragmentByTag(TAG_FRAGMENT_BACKUP);
-        mProgressDialog = (GenericProgressDialog) fragmentManager.findFragmentByTag(TAG_PROGRESS_DIALOG);
+    private var mFragment: Fragment? = null
+    private var mProgressDialog: GenericProgressDialog? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_root_container)
+        val fragmentManager = supportFragmentManager
+        mFragment = fragmentManager.findFragmentByTag(TAG_FRAGMENT_BACKUP)
+        mProgressDialog = fragmentManager.findFragmentByTag(TAG_PROGRESS_DIALOG) as GenericProgressDialog?
         if (mFragment != null) {
-            fragmentManager.beginTransaction().show(mFragment).commit();
+            fragmentManager.beginTransaction().show(mFragment!!).commit()
         } else {
-            Intent intent = getIntent();
-            int mode = intent.getIntExtra(BACKUP_MODE, FULL);
-            mFragment = BackupMultiPanelFragment.newInstance(mode == FULL, true);
+            val intent = intent
+            val mode = intent.getIntExtra(BACKUP_MODE, FULL)
+            mFragment = BackupMultiPanelFragment.newInstance(mode == FULL, true)
             fragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, mFragment, TAG_FRAGMENT_BACKUP)
-                    .commit();
+                    .replace(R.id.fragment_container, mFragment!!, TAG_FRAGMENT_BACKUP)
+                    .commit()
         }
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_STARTED);
-        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_RUNNING);
-        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_FINISHED);
-        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_FAILED);
-        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, intentFilter);
+        val intentFilter = IntentFilter()
+        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_STARTED)
+        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_RUNNING)
+        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_FINISHED)
+        intentFilter.addAction(LocalAction.ACTION_BACKUP_SERVICE_FAILED)
+        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, intentFilter)
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+    override fun onDestroy() {
+        super.onDestroy()
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver)
     }
 
-    @Override
-    public void onBackPressed() {
-        if (mFragment instanceof NavigableFragment) {
-            if (!((NavigableFragment) mFragment).navigateBack()) {
-                super.onBackPressed();
+    override fun onBackPressed() {
+        if (mFragment is NavigableFragment) {
+            if (!(mFragment as NavigableFragment).navigateBack()) {
+                super.onBackPressed()
             }
         }
     }
 
-    @Override
-    public void setToolbar(Toolbar toolbar) {
-        toolbar.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp);
-        toolbar.setNavigationContentDescription(R.string.hint_navigate_up);
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
+    override fun setToolbar(toolbar: Toolbar?) {
+        toolbar!!.setNavigationIcon(R.drawable.ic_arrow_back_black_24dp)
+        toolbar.setNavigationContentDescription(R.string.hint_navigate_up)
+        toolbar.setNavigationOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View view) {
-                onBackPressed();
+            override fun onClick(view: View) {
+                onBackPressed()
             }
 
-        });
+        })
     }
 
-    private String addBeforeRestoreCopy(String message, String copy) {
+    private fun addBeforeRestoreCopy(message: String, copy: String?): String {
+        var message = message
         if (copy != null) {
-            message += "\n\n" + getString(R.string.message_backup_restoring_copy_saved, copy);
+            message += "\n\n" + getString(R.string.message_backup_restoring_copy_saved, copy)
             if (copy.endsWith(BackupManager.BACKUP_EXTENSION_PROTECTED)) {
-                message += "\n\n" + getString(R.string.message_backup_restoring_copy_password);
+                message += "\n\n" + getString(R.string.message_backup_restoring_copy_password)
             }
         }
-        return message;
+        return message
     }
 
-    private BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
+    private val mBroadcastReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (intent.getAction() != null) {
-                String callerId = intent.getStringExtra(BackupHandlerIntentService.CALLER_ID);
-                if (!BackupHandlerFragment.BACKUP_SERVICE_CALLER_ID.equals(callerId)) {
+        override fun onReceive(context: Context, intent: Intent?) {
+            if (intent!!.action != null) {
+                val callerId = intent.getStringExtra(BackupHandlerIntentService.CALLER_ID)
+                if (BackupHandlerFragment.BACKUP_SERVICE_CALLER_ID != callerId) {
                     // the service has sent a message using the local broadcast manager but it
                     // is not directed to this fragment. we can simply ignore it. this is useful
                     // to avoid that the dialog appear when the auto backup is fired by the
                     // system and the user is browsing the backup section of the application.
-                    return;
+                    return
                 }
-                switch (intent.getAction()) {
-                    case LocalAction.ACTION_BACKUP_SERVICE_STARTED:
+                when (intent.action) {
+                    LocalAction.ACTION_BACKUP_SERVICE_STARTED -> {
                         if (mProgressDialog == null) {
-                            switch (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
-                                case BackupHandlerIntentService.ACTION_BACKUP:
-                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_creation, R.string.message_async_init, false);
-                                    break;
-                                case BackupHandlerIntentService.ACTION_RESTORE:
-                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_restoring, R.string.message_async_init, false);
-                                    break;
-                                case BackupHandlerIntentService.ACTION_COUNT:
-                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_restore, R.string.message_async_init, false);
-                                    break;
-                                default:
-                                    return;
+                            when (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
+                                BackupHandlerIntentService.ACTION_BACKUP -> {
+                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_creation, R.string.message_async_init, false)
+                                }
+                                BackupHandlerIntentService.ACTION_RESTORE -> {
+                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_restoring, R.string.message_async_init, false)
+                                }
+                                BackupHandlerIntentService.ACTION_COUNT -> {
+                                    mProgressDialog = GenericProgressDialog.newInstance(R.string.title_backup_restore, R.string.message_async_init, false)
+                                }
+                                else -> {
+                                    return
+                                }
                             }
                         }
-                        mProgressDialog.show(getSupportFragmentManager(), TAG_PROGRESS_DIALOG);
-                        break;
-                    case LocalAction.ACTION_BACKUP_SERVICE_RUNNING:
+                        mProgressDialog!!.show(supportFragmentManager, TAG_PROGRESS_DIALOG)
+                    }
+                    LocalAction.ACTION_BACKUP_SERVICE_RUNNING -> {
                         if (mProgressDialog != null) {
-                            int status = intent.getIntExtra(BackupHandlerIntentService.PROGRESS_STATUS, 0);
-                            int value = intent.getIntExtra(BackupHandlerIntentService.PROGRESS_VALUE, 0);
-                            int contentRes = 0;
-                            switch (status) {
-                                case BackupHandlerIntentService.STATUS_BACKUP_CREATION:
-                                    contentRes = R.string.message_backup_status_creation;
-                                    break;
-                                case BackupHandlerIntentService.STATUS_BACKUP_UPLOADING:
-                                    contentRes = R.string.message_backup_status_uploading;
-                                    break;
-                                case BackupHandlerIntentService.STATUS_BACKUP_DOWNLOADING:
-                                    contentRes = R.string.message_backup_status_downloading;
-                                    break;
-                                case BackupHandlerIntentService.STATUS_BACKUP_RESTORING:
-                                    contentRes = R.string.message_backup_status_restoring;
-                                    break;
+                            val status = intent.getIntExtra(BackupHandlerIntentService.PROGRESS_STATUS, 0)
+                            val value = intent.getIntExtra(BackupHandlerIntentService.PROGRESS_VALUE, 0)
+                            var contentRes = 0
+                            when (status) {
+                                BackupHandlerIntentService.STATUS_BACKUP_CREATION -> {
+                                    contentRes = R.string.message_backup_status_creation
+                                }
+                                BackupHandlerIntentService.STATUS_BACKUP_UPLOADING -> {
+                                    contentRes = R.string.message_backup_status_uploading
+                                }
+                                BackupHandlerIntentService.STATUS_BACKUP_DOWNLOADING -> {
+                                    contentRes = R.string.message_backup_status_downloading
+                                }
+                                BackupHandlerIntentService.STATUS_BACKUP_RESTORING -> {
+                                    contentRes = R.string.message_backup_status_restoring
+                                }
                             }
-                            mProgressDialog.updateProgress(contentRes, value);
+                            mProgressDialog!!.updateProgress(contentRes, value)
                         }
-                        break;
-                    case LocalAction.ACTION_BACKUP_SERVICE_FINISHED:
+                    }
+                    LocalAction.ACTION_BACKUP_SERVICE_FINISHED -> {
                         if (mProgressDialog != null) {
-                            mProgressDialog.dismissAllowingStateLoss();
-                            mProgressDialog = null;
+                            mProgressDialog!!.dismissAllowingStateLoss()
+                            mProgressDialog = null
                         }
-                        int titleRes = R.string.title_success;
-                        int messageRes;
-                        String copy = null;
-                        switch (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
-                            case BackupHandlerIntentService.ACTION_BACKUP:
-                                messageRes = R.string.message_backup_creation_success;
-                                break;
-                            case BackupHandlerIntentService.ACTION_RESTORE:
-                                messageRes = R.string.message_backup_restoring_success;
-                                copy = intent.getStringExtra(BackupHandlerIntentService.BEFORE_RESTORE_COPY);
-                                break;
-                            case BackupHandlerIntentService.ACTION_COUNT:
-                                return;
-                            default:
+                        val titleRes = R.string.title_success
+                        val messageRes: Int
+                        var copy: String? = null
+                        when (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
+                            BackupHandlerIntentService.ACTION_BACKUP -> {
+                                messageRes = R.string.message_backup_creation_success
+                            }
+                            BackupHandlerIntentService.ACTION_RESTORE -> {
+                                messageRes = R.string.message_backup_restoring_success
+                                copy = intent.getStringExtra(BackupHandlerIntentService.BEFORE_RESTORE_COPY)
+                            }
+                            BackupHandlerIntentService.ACTION_COUNT -> {
+                                return
+                            }
+                            else -> {
                                 // ACTION_LIST
-                                return;
+                                return
+                            }
                         }
-                        String successMessage = addBeforeRestoreCopy(getString(messageRes), copy);
-                        ThemedDialog.buildMaterialDialog(BackupListActivity.this)
+                        val successMessage = addBeforeRestoreCopy(getString(messageRes), copy)
+                        ThemedDialog.buildMaterialDialog(this@BackupListActivity)
                                 .setTitle(titleRes)
                                 .setMessage(successMessage)
-                                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                                .setPositiveButton(android.R.string.ok, object : DialogInterface.OnClickListener {
 
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        Intent intent = getIntent();
+                                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                                        val intent = this@BackupListActivity.intent
                                         if (intent != null) {
-                                            int mode = intent.getIntExtra(BACKUP_MODE, FULL);
+                                            val mode = intent.getIntExtra(BACKUP_MODE, FULL)
                                             if (mode == RESTORE_ONLY) {
                                                 // we are probably waiting for the backup to be restored
                                                 // in a parent activity, so we have to return an ok result
-                                                BackupListActivity.this.setResult(Activity.RESULT_OK);
-                                                finish();
+                                                this@BackupListActivity.setResult(Activity.RESULT_OK)
+                                                finish()
                                             }
                                         }
                                     }
 
                                 })
-                                .show();
-                        break;
-                    case LocalAction.ACTION_BACKUP_SERVICE_FAILED:
+                                .show()
+                    }
+                    LocalAction.ACTION_BACKUP_SERVICE_FAILED -> {
                         if (mProgressDialog != null) {
-                            mProgressDialog.dismissAllowingStateLoss();
-                            mProgressDialog = null;
+                            mProgressDialog!!.dismissAllowingStateLoss()
+                            mProgressDialog = null
                         }
-                        Exception exception = (Exception) intent.getSerializableExtra(BackupHandlerIntentService.EXCEPTION);
-                        String message = exception.getMessage();
-                        titleRes = R.string.title_failed;
-                        String messageString;
-                        switch (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
-                            case BackupHandlerIntentService.ACTION_BACKUP:
-                                messageString = getString(R.string.message_backup_creation_failed, message);
-                                break;
-                            case BackupHandlerIntentService.ACTION_RESTORE:
+                        val exception = intent.getSerializableExtra(BackupHandlerIntentService.EXCEPTION) as Exception?
+                        val message = exception!!.message
+                        val titleRes = R.string.title_failed
+                        val messageString: String
+                        when (intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)) {
+                            BackupHandlerIntentService.ACTION_BACKUP -> {
+                                messageString = getString(R.string.message_backup_creation_failed, message)
+                            }
+                            BackupHandlerIntentService.ACTION_RESTORE -> {
                                 messageString = addBeforeRestoreCopy(getString(R.string.message_backup_restoring_failed, message),
-                                        intent.getStringExtra(BackupHandlerIntentService.BEFORE_RESTORE_COPY));
-                                break;
-                            case BackupHandlerIntentService.ACTION_COUNT:
-                                messageString = getString(R.string.message_backup_restoring_failed, message);
-                                break;
-                            default:
-                                return;
+                                        intent.getStringExtra(BackupHandlerIntentService.BEFORE_RESTORE_COPY))
+                            }
+                            BackupHandlerIntentService.ACTION_COUNT -> {
+                                messageString = getString(R.string.message_backup_restoring_failed, message)
+                            }
+                            else -> {
+                                return
+                            }
                         }
-                        ThemedDialog.buildMaterialDialog(BackupListActivity.this)
+                        ThemedDialog.buildMaterialDialog(this@BackupListActivity)
                                 .setTitle(titleRes)
                                 .setMessage(messageString)
                                 .setPositiveButton(android.R.string.ok, null)
-                                .show();
-                        break;
+                                .show()
+                    }
                 }
             }
         }
 
-    };
+    }
 }
