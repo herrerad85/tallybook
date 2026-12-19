@@ -17174,7 +17174,7 @@
         errorLine1="        ShortcutManagerCompat.addDynamicShortcuts(this, Arrays.asList(transaction, transfer));"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/oriondev/moneywallet/ui/activity/LauncherActivity.java"
+            file="src/main/java/com/oriondev/moneywallet/ui/activity/LauncherActivity.kt"
             line="202"
             column="9"/>
     </issue>
