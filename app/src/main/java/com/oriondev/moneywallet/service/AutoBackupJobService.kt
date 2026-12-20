@@ -37,6 +37,7 @@ import com.oriondev.moneywallet.api.BackendException
 import com.oriondev.moneywallet.api.BackendServiceFactory
 import com.oriondev.moneywallet.api.IBackendServiceAPI
 import com.oriondev.moneywallet.api.saf.SAFBackendService
+import com.oriondev.moneywallet.api.webdav.ClientCertificateMissingException
 import com.oriondev.moneywallet.broadcast.AutoBackupBroadcastReceiver
 import com.oriondev.moneywallet.model.DataFormat
 import com.oriondev.moneywallet.model.IFile
@@ -352,6 +353,10 @@ class AutoBackupJobService : JobService() {
          * through a dialog carrying the raw exception, and always did.
          */
         private fun notifyFailure(context: Context, exception: Exception) {
+            if (exception is ClientCertificateMissingException) {
+                notifyMessage(context, context.getString(R.string.message_webdav_certificate_missing))
+                return
+            }
             if (exception is BackendException) {
                 val recoverable = exception.isRecoverable()
                 notifyMessage(context, context.getString(if (recoverable)

@@ -265,12 +265,15 @@ public class BackendExplorerActivity extends SinglePanelActivity implements Swip
                 }
             } else if (TextUtils.equals(action, LocalAction.ACTION_BACKEND_SERVICE_FAILED)) {
                 int operation = intent.getIntExtra(BackendHandlerIntentService.ACTION, 0);
+                int message = intent.getBooleanExtra(BackendHandlerIntentService.CERTIFICATE_MISSING, false)
+                        ? R.string.message_webdav_certificate_missing
+                        : R.string.message_error_backend_recoverable;
                 if (operation == BackendHandlerIntentService.ACTION_LIST) {
                     mAdapter.setFileList(null, false);
-                    mAdvancedRecyclerView.setErrorText(R.string.message_error_backend_recoverable);
+                    mAdvancedRecyclerView.setErrorText(message);
                     mAdvancedRecyclerView.setState(AdvancedRecyclerView.State.ERROR);
                 } else if (operation == BackendHandlerIntentService.ACTION_CREATE_FOLDER) {
-                    Toast.makeText(context, R.string.message_error_backend_recoverable, Toast.LENGTH_LONG).show();
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show();
                 }
             }
         }

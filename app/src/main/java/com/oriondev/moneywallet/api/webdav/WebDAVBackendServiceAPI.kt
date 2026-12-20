@@ -47,10 +47,12 @@ class WebDAVBackendServiceAPI : AbstractBackendServiceAPI<WebDAVFile> {
         if (url == null) {
             throw BackendException("WebDAV backend cannot be initialized: no server configured")
         }
-        mClient = WebDAVClient(
+        mClient = WebDAVBackendService.newClient(
+                context,
                 url,
                 WebDAVBackendService.getUsername(context),
-                WebDAVBackendService.getPassword(context)
+                WebDAVBackendService.getPassword(context),
+                WebDAVBackendService.getClientCertificateAlias(context)
         )
     }
 

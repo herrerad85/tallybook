@@ -28,7 +28,16 @@ import java.nio.charset.Charset
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.mockito.Mockito.mock
+
+import okhttp3.Protocol
+
+import java.security.PrivateKey
+import java.security.cert.X509Certificate
 
 /**
  * Covers the parts of the WebDAV client that do not touch the network: URL handling and the
@@ -177,5 +186,50 @@ class WebDAVClientTest {
 
         assertEquals(1, files.size)
         assertEquals(0L, files.get(0).getSize())
+    }
+
+    @Test
+    fun list_whenTheClientCertificateIsGone_failsWithTheCertificateErrorOnEveryRequest() {
+        val client = WebDAVClient("https://webdav.invalid/dav", "user", "secret") {
+            throw ClientCertificateMissingException(null)
+        }
+
+        for (attempt in 1..2) {
+            try {
+                client.list("")
+                fail("expected attempt $attempt to stop on the missing certificate")
+            } catch (e: ClientCertificateMissingException) {
+                assertTrue(e.isRecoverable())
+            }
+        }
+    }
+
+    @Test
+    fun http_withAClientCertificate_usesHttp11Only() {
+        val manager = KeyChainKeyManager("tallybook-client", mock(PrivateKey::class.java),
+                arrayOf(mock(X509Certificate::class.java)))
+        val client = WebDAVClient("https://webdav.invalid/dav", "user", "secret") { manager }
+
+        assertEquals(listOf(Protocol.HTTP_1_1), client.http().protocols)
+    }
+
+    @Test
+    fun http_withoutAClientCertificate_keepsHttp2() {
+        val client = WebDAVClient("https://webdav.invalid/dav", "user", "secret")
+
+        assertTrue(client.http().protocols.contains(Protocol.HTTP_2))
+    }
+
+    @Test
+    fun keyChainKeyManager_offersTheChosenKeyAndChainForTheAliasItChooses() {
+        val key = mock(PrivateKey::class.java)
+        val chain = arrayOf(mock(X509Certificate::class.java))
+        val manager = KeyChainKeyManager("tallybook-client", key, chain)
+
+        val alias = manager.chooseClientAlias(arrayOf("RSA", "EC"), null, null)
+
+        assertSame(key, manager.getPrivateKey(alias))
+        assertSame(chain, manager.getCertificateChain(alias))
+        assertNull(manager.getPrivateKey("another"))
     }
 }

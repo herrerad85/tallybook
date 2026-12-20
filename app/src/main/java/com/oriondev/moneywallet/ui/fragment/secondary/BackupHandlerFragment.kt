@@ -48,6 +48,7 @@ import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.api.BackendException
 import com.oriondev.moneywallet.api.AbstractBackendServiceDelegate
 import com.oriondev.moneywallet.api.BackendServiceFactory
+import com.oriondev.moneywallet.api.webdav.ClientCertificateMissingException
 import com.oriondev.moneywallet.broadcast.LocalAction
 import com.oriondev.moneywallet.model.IFile
 import com.oriondev.moneywallet.service.BackupHandlerIntentService
@@ -574,7 +575,9 @@ class BackupHandlerFragment : Fragment(), BackupFileAdapter.Controller, SwipeRef
                     val exception = intent.getSerializableExtra(BackupHandlerIntentService.EXCEPTION) as Exception?
                     if (exception is BackendException && exception.isRecoverable()) {
                         mBackupAdapter!!.setFileList(null, false)
-                        mAdvancedRecyclerView!!.setErrorText(R.string.message_error_backend_recoverable)
+                        mAdvancedRecyclerView!!.setErrorText(if (exception is ClientCertificateMissingException)
+                                R.string.message_webdav_certificate_missing
+                                else R.string.message_error_backend_recoverable)
                         mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.ERROR)
                     } else {
                         try {

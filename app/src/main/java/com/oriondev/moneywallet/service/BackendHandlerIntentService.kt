@@ -26,6 +26,7 @@ import android.os.Bundle
 
 import com.oriondev.moneywallet.api.BackendException
 import com.oriondev.moneywallet.api.BackendServiceFactory
+import com.oriondev.moneywallet.api.webdav.ClientCertificateMissingException
 import com.oriondev.moneywallet.broadcast.LocalAction
 import com.oriondev.moneywallet.model.IFile
 import com.oriondev.moneywallet.utils.Utils
@@ -41,6 +42,7 @@ class BackendHandlerIntentService : IntentService {
         const val BACKEND_ID = "BackendHandlerIntentService::Argument::BackendId"
         const val PARENT_FOLDER = "BackendHandlerIntentService::Argument::ParentFolder"
         const val ERROR_MESSAGE = "BackendHandlerIntentService::Argument::ErrorMessage"
+        const val CERTIFICATE_MISSING = "BackendHandlerIntentService::Argument::CertificateMissing"
         const val FOLDER_CONTENT = "BackendHandlerIntentService::Argument::FolderContent"
         const val FOLDER_NAME = "BackendHandlerIntentService::Argument::FolderName"
         const val CREATED_FILE = "BackendHandlerIntentService::Argument::CreatedFile"
@@ -78,7 +80,7 @@ class BackendHandlerIntentService : IntentService {
             val fileList: List<IFile> = api.getFolderContent(remoteFolder)
             notifyListTaskFinished(fileList)
         } catch (e: BackendException) {
-            notifyTaskFailure(ACTION_LIST, e.message)
+            notifyTaskFailure(ACTION_LIST, e)
         }
     }
 
@@ -91,7 +93,7 @@ class BackendHandlerIntentService : IntentService {
             val createdFolder: IFile = api.createFolder(remoteFolder, folderName!!)
             notifyCreateFolderTaskFinished(createdFolder)
         } catch (e: BackendException) {
-            notifyTaskFailure(ACTION_CREATE_FOLDER, e.message)
+            notifyTaskFailure(ACTION_CREATE_FOLDER, e)
         }
     }
 
@@ -115,10 +117,11 @@ class BackendHandlerIntentService : IntentService {
         mReporter!!.broadcast(LocalAction.ACTION_BACKEND_SERVICE_FINISHED, extras)
     }
 
-    private fun notifyTaskFailure(action: Int, message: String?) {
+    private fun notifyTaskFailure(action: Int, exception: BackendException) {
         val extras = Bundle()
         extras.putInt(ACTION, action)
-        extras.putString(ERROR_MESSAGE, message)
+        extras.putString(ERROR_MESSAGE, exception.message)
+        extras.putBoolean(CERTIFICATE_MISSING, exception is ClientCertificateMissingException)
         mReporter!!.broadcast(LocalAction.ACTION_BACKEND_SERVICE_FAILED, extras)
     }
 }

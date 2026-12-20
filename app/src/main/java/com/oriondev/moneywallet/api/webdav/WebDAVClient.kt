@@ -19,6 +19,8 @@
 
 package com.oriondev.moneywallet.api.webdav
 
+import androidx.annotation.VisibleForTesting
+
 import com.oriondev.moneywallet.model.WebDAVFile
 
 import org.w3c.dom.Element
@@ -33,8 +35,14 @@ import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.security.GeneralSecurityException
+import java.security.KeyStore
 import java.util.concurrent.TimeUnit
 
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509KeyManager
+import javax.net.ssl.X509TrustManager
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
@@ -42,6 +50,7 @@ import okhttp3.Credentials
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -62,17 +71,47 @@ class WebDAVClient {
 
     private val mBaseUrl: String
     private val mAuthorization: String
-    private val mHttp: OkHttpClient
+    private val mClientKeys: (() -> X509KeyManager)?
+    private var mHttp: OkHttpClient? = null
 
-    constructor(baseUrl: String?, username: String?, password: String?) {
+    constructor(baseUrl: String?, username: String?, password: String?,
+                clientKeys: (() -> X509KeyManager)? = null) {
         mBaseUrl = normalizeBaseUrl(baseUrl)
         mAuthorization = Credentials.basic(if (username == null) "" else username,
                 if (password == null) "" else password)
-        mHttp = OkHttpClient.Builder()
+        mClientKeys = clientKeys
+    }
+
+    @VisibleForTesting
+    @Synchronized
+    @Throws(WebDAVException::class)
+    internal fun http(): OkHttpClient {
+        val existing = mHttp
+        if (existing != null) {
+            return existing
+        }
+        val builder = OkHttpClient.Builder()
                 .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
                 .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
                 .writeTimeout(WRITE_TIMEOUT_S, TimeUnit.SECONDS)
-                .build()
+        val clientKeys = mClientKeys
+        if (clientKeys != null) {
+            val keyManager = clientKeys()
+            try {
+                val trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+                trustManagerFactory.init(null as KeyStore?)
+                val trustManager = trustManagerFactory.trustManagers.first { it is X509TrustManager } as X509TrustManager
+                val sslContext = SSLContext.getInstance("TLS")
+                sslContext.init(arrayOf(keyManager), arrayOf(trustManager), null)
+                builder.sslSocketFactory(sslContext.socketFactory, trustManager)
+                        .protocols(listOf(Protocol.HTTP_1_1))
+            } catch (e: GeneralSecurityException) {
+                throw WebDAVException("Could not set up the client certificate", e, true)
+            }
+        }
+        val http = builder.build()
+        mHttp = http
+        return http
     }
 
     private fun urlFor(path: String?): String {
@@ -105,7 +144,7 @@ class WebDAVClient {
                 .header("Depth", "1")
                 .build()
         try {
-            mHttp.newCall(request).execute().use { response ->
+            http().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw WebDAVException.forStatus(response.code, "list " + path)
                 }
@@ -132,7 +171,7 @@ class WebDAVClient {
                 .method("MKCOL", ByteArray(0).toRequestBody(null))
                 .build()
         try {
-            mHttp.newCall(request).execute().use { response ->
+            http().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw WebDAVException.forStatus(response.code, "create folder " + path)
                 }
@@ -165,7 +204,7 @@ class WebDAVClient {
         }
         val request = request(path).put(body).build()
         try {
-            mHttp.newCall(request).execute().use { response ->
+            http().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw WebDAVException.forStatus(response.code, "upload " + path)
                 }
@@ -184,7 +223,7 @@ class WebDAVClient {
         val request = request(path).get().build()
         var response: Response? = null
         try {
-            response = mHttp.newCall(request).execute()
+            response = http().newCall(request).execute()
             if (!response.isSuccessful) {
                 val code = response.code
                 response.close()
