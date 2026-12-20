@@ -97,6 +97,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
     private CheckBox mPdfSummaryCheckbox;
     private CheckBox mPdfCategoriesCheckbox;
     private CheckBox mPdfTransactionsCheckbox;
+    private CheckBox mPdfLandscapeCheckbox;
     private View mImportMappingLayout;
     private MaterialEditText mImportWalletEditText;
     private MaterialEditText mDateColumnEditText;
@@ -248,6 +249,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mPdfSummaryCheckbox = view.findViewById(R.id.export_pdf_summary_checkbox);
         mPdfCategoriesCheckbox = view.findViewById(R.id.export_pdf_categories_checkbox);
         mPdfTransactionsCheckbox = view.findViewById(R.id.export_pdf_transactions_checkbox);
+        mPdfLandscapeCheckbox = view.findViewById(R.id.export_pdf_landscape_checkbox);
         mImportMappingLayout = view.findViewById(R.id.import_mapping_layout);
         mImportWalletEditText = view.findViewById(R.id.import_wallet_edit_text);
         mDateColumnEditText = view.findViewById(R.id.import_date_column_edit_text);
@@ -272,6 +274,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mPdfSummaryCheckbox.setChecked(PreferenceManager.isExportPdfSummaryEnabled());
         mPdfCategoriesCheckbox.setChecked(PreferenceManager.isExportPdfCategoriesEnabled());
         mPdfTransactionsCheckbox.setChecked(PreferenceManager.isExportPdfTransactionsEnabled());
+        mPdfLandscapeCheckbox.setChecked(PreferenceManager.isExportPdfLandscapeEnabled());
         // attach listeners to views
         mPdfSummaryCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 
@@ -303,6 +306,14 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
                 if (isChecked) {
                     mExportFormatEditText.validate();
                 }
+            }
+
+        });
+        mPdfLandscapeCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                PreferenceManager.setExportPdfLandscapeEnabled(isChecked);
             }
 
         });
@@ -673,6 +684,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         intent.putExtra(ImportExportIntentService.OPTIONAL_COLUMNS, mExportColumnsPicker.getCurrentServiceColumns());
         intent.putExtra(ImportExportIntentService.PDF_PARTS, new PdfReportParts(mPdfSummaryCheckbox.isChecked(),
                 mPdfCategoriesCheckbox.isChecked(), mPdfTransactionsCheckbox.isChecked()));
+        intent.putExtra(ImportExportIntentService.PDF_LANDSCAPE, mPdfLandscapeCheckbox.isChecked());
         String token = UUID.randomUUID().toString();
         mTokens.add(token);
         intent.putExtra(ImportExportIntentService.TOKEN, token);
@@ -953,6 +965,7 @@ public class ImportExportActivity extends SinglePanelActivity implements ImportE
         mPdfSummaryCheckbox.setVisibility(visibility);
         mPdfCategoriesCheckbox.setVisibility(visibility);
         mPdfTransactionsCheckbox.setVisibility(visibility);
+        mPdfLandscapeCheckbox.setVisibility(visibility);
     }
 
     @Override

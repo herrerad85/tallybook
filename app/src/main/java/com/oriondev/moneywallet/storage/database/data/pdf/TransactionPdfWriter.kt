@@ -23,8 +23,10 @@ import java.io.FileOutputStream
 import java.util.Locale
 import kotlin.math.ceil
 
-class TransactionPdfWriter(context: Context) {
+class TransactionPdfWriter(context: Context, landscape: Boolean = false) {
 
+    private val pageWidth = if (landscape) A4_LONG_SIDE else A4_SHORT_SIDE
+    private val pageHeight = if (landscape) A4_SHORT_SIDE else A4_LONG_SIDE
     private val document = PdfDocument()
     private val locale: Locale = context.resources.configuration.locales[0]
     private val rightToLeft = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -72,7 +74,7 @@ class TransactionPdfWriter(context: Context) {
     }
 
     fun writeTable(title: String, table: TransactionTable, counted: List<Boolean>, reportOnFirstPage: PdfReport? = null) {
-        val contentWidth = PAGE_WIDTH - 2 * MARGIN
+        val contentWidth = pageWidth - 2 * MARGIN
         val titleLayout = layout(title, titlePaint, contentWidth.toInt(), Layout.Alignment.ALIGN_NORMAL, textDirection)
         val widths = ColumnLayout.widths(contentWidth, table.columns.mapIndexed { index, column ->
             if (column.fitsWidestCell) {
@@ -84,7 +86,7 @@ class TransactionPdfWriter(context: Context) {
                 null
             }
         })
-        val ranges = ColumnLayout.ranges(PAGE_WIDTH, MARGIN, widths, rightToLeft)
+        val ranges = ColumnLayout.ranges(pageWidth, MARGIN, widths, rightToLeft)
         val headerLayouts = table.columns.mapIndexed { index, column ->
             layout(column.header, headerPaint, textWidth(ranges[index]), Layout.Alignment.ALIGN_NORMAL, textDirection)
         }
@@ -101,8 +103,8 @@ class TransactionPdfWriter(context: Context) {
             firstTableTop = drawFirstPageTop(page.canvas, reportOnFirstPage, titleLayout)
             firstPage = page
         }
-        val pages = Pagination.paginate(headerHeight, rowLineBottoms, 2 * CELL_PADDING, PAGE_HEIGHT - MARGIN - tableTop,
-                PAGE_HEIGHT - MARGIN - firstTableTop)
+        val pages = Pagination.paginate(headerHeight, rowLineBottoms, 2 * CELL_PADDING, pageHeight - MARGIN - tableTop,
+                pageHeight - MARGIN - firstTableTop)
         for ((index, parts) in pages.withIndex()) {
             val page = if (index == 0 && firstPage != null) firstPage else startPage().also {
                 drawLayout(it.canvas, titleLayout, MARGIN, MARGIN)
@@ -130,13 +132,13 @@ class TransactionPdfWriter(context: Context) {
 
     private fun startPage(): PdfDocument.Page {
         pageCount++
-        return document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH.toInt(), PAGE_HEIGHT.toInt(), pageCount).create())
+        return document.startPage(PdfDocument.PageInfo.Builder(pageWidth.toInt(), pageHeight.toInt(), pageCount).create())
     }
 
     private fun writeSummary(report: PdfReport) {
-        val contentWidth = PAGE_WIDTH - 2 * MARGIN
-        val ranges = ColumnLayout.ranges(PAGE_WIDTH, MARGIN, ColumnLayout.widths(contentWidth, listOf(null, AMOUNT_WIDTH)), rightToLeft)
-        val fullWidth = ColumnRange(MARGIN, PAGE_WIDTH - MARGIN)
+        val contentWidth = pageWidth - 2 * MARGIN
+        val ranges = ColumnLayout.ranges(pageWidth, MARGIN, ColumnLayout.widths(contentWidth, listOf(null, AMOUNT_WIDTH)), rightToLeft)
+        val fullWidth = ColumnRange(MARGIN, pageWidth - MARGIN)
         var page = startPage()
         var top = drawReportHeader(page.canvas, report) + TITLE_SPACING
         for (line in report.summary) {
@@ -149,7 +151,7 @@ class TransactionPdfWriter(context: Context) {
             }
             val spacing = if (line.heading) TITLE_SPACING else 0f
             val height = maxOf(labelLayout.height, amountLayout?.height ?: 0) + 2 * CELL_PADDING
-            if (top + spacing + height > PAGE_HEIGHT - MARGIN) {
+            if (top + spacing + height > pageHeight - MARGIN) {
                 document.finishPage(page)
                 page = startPage()
                 top = MARGIN
@@ -166,9 +168,9 @@ class TransactionPdfWriter(context: Context) {
     }
 
     private fun writeCategories(part: CategoryPart, reportOnFirstPage: PdfReport?) {
-        val contentWidth = PAGE_WIDTH - 2 * MARGIN
+        val contentWidth = pageWidth - 2 * MARGIN
         val titleLayout = layout(part.title, titlePaint, contentWidth.toInt(), Layout.Alignment.ALIGN_NORMAL, textDirection)
-        val ranges = ColumnLayout.ranges(PAGE_WIDTH, MARGIN,
+        val ranges = ColumnLayout.ranges(pageWidth, MARGIN,
                 ColumnLayout.widths(contentWidth, listOf(null, BAR_WIDTH, SHARE_WIDTH, AMOUNT_WIDTH)), rightToLeft)
         val layouts = part.rows.map { categoryRowLayout(it, ranges) }
         val heights = part.rows.mapIndexed { index, row -> spacingAbove(row) + layouts[index].height }
@@ -180,8 +182,8 @@ class TransactionPdfWriter(context: Context) {
         val keepWithNext = part.rows.mapIndexed { index, row ->
             isHeading(row) || row.kind == CategoryRowKind.PARENT && part.rows.getOrNull(index + 1)?.kind == CategoryRowKind.CHILD
         }
-        val pages = Pagination.wholeRows(heights, keepWithNext, PAGE_HEIGHT - MARGIN - rowsTop,
-                PAGE_HEIGHT - MARGIN - firstRowsTop)
+        val pages = Pagination.wholeRows(heights, keepWithNext, pageHeight - MARGIN - rowsTop,
+                pageHeight - MARGIN - firstRowsTop)
         for ((index, rows) in pages.withIndex()) {
             val page = if (index == 0) firstPage else startPage().also {
                 drawLayout(it.canvas, titleLayout, MARGIN, MARGIN)
@@ -197,7 +199,7 @@ class TransactionPdfWriter(context: Context) {
     }
 
     private fun categoryRowLayout(row: CategoryRow, ranges: List<ColumnRange>): CategoryRowLayout {
-        val fullWidth = ColumnRange(MARGIN, PAGE_WIDTH - MARGIN)
+        val fullWidth = ColumnRange(MARGIN, pageWidth - MARGIN)
         val labelRange = when (row.kind) {
             CategoryRowKind.CURRENCY, CategoryRowKind.MESSAGE -> fullWidth
             CategoryRowKind.SECTION -> ColumnRange(minOf(ranges[0].left, ranges[2].left), maxOf(ranges[0].right, ranges[2].right))
@@ -242,7 +244,7 @@ class TransactionPdfWriter(context: Context) {
     }
 
     private fun drawReportHeader(canvas: Canvas, report: PdfReport): Float {
-        val contentWidth = (PAGE_WIDTH - 2 * MARGIN).toInt()
+        val contentWidth = (pageWidth - 2 * MARGIN).toInt()
         val titleLayout = layout(report.title, titlePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, textDirection)
         drawLayout(canvas, titleLayout, MARGIN, MARGIN)
         var top = MARGIN + titleLayout.height + CELL_PADDING
@@ -255,7 +257,7 @@ class TransactionPdfWriter(context: Context) {
     }
 
     private fun writeMessage(title: String, message: String, reportOnFirstPage: PdfReport?) {
-        val contentWidth = (PAGE_WIDTH - 2 * MARGIN).toInt()
+        val contentWidth = (pageWidth - 2 * MARGIN).toInt()
         val titleLayout = layout(title, titlePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, textDirection)
         val messageLayout = layout(message, bodyPaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, textDirection)
         val page = startPage()
@@ -361,8 +363,8 @@ class TransactionPdfWriter(context: Context) {
     }
 
     companion object {
-        private const val PAGE_WIDTH = 595f
-        private const val PAGE_HEIGHT = 842f
+        private const val A4_SHORT_SIDE = 595f
+        private const val A4_LONG_SIDE = 842f
         private const val MARGIN = 36f
         private const val TITLE_TEXT_SIZE = 16f
         private const val BODY_TEXT_SIZE = 9f

@@ -70,6 +70,7 @@ public class PreferenceManager {
     private static final String EXPORT_PDF_SUMMARY = "export_pdf_summary";
     private static final String EXPORT_PDF_CATEGORIES = "export_pdf_categories";
     private static final String EXPORT_PDF_TRANSACTIONS = "export_pdf_transactions";
+    private static final String EXPORT_PDF_LANDSCAPE = "export_pdf_landscape";
     private static final String AUTO_OPEN_CALCULATOR = "auto_open_calculator";
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
     private static final String BALANCE_AFTER_TRANSACTION = "balance_after_transaction";
@@ -508,6 +509,14 @@ public class PreferenceManager {
 
     public static void setExportPdfTransactionsEnabled(boolean enabled) {
         mPreferences.edit().putBoolean(EXPORT_PDF_TRANSACTIONS, enabled).apply();
+    }
+
+    public static boolean isExportPdfLandscapeEnabled() {
+        return mPreferences.getBoolean(EXPORT_PDF_LANDSCAPE, false);
+    }
+
+    public static void setExportPdfLandscapeEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(EXPORT_PDF_LANDSCAPE, enabled).apply();
     }
 
     public static int getCurrentDateFormatIndex() {

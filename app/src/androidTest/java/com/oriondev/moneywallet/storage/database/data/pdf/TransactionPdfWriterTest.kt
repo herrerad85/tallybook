@@ -197,4 +197,76 @@ class TransactionPdfWriterTest {
         }
         assertEquals(1, Regex(Regex.escape("Parent 000")).findAll(reports[1].joinToString("\n")).count())
     }
+
+    private fun writeTableAndCategoryReport(context: Context, writer: TransactionPdfWriter, file: File) {
+        val headers = listOf(R.string.hint_date, R.string.hint_category, R.string.hint_money,
+                R.string.hint_description, R.string.hint_note).map { context.getString(it) }
+        val rows = listOf(CategoryRow(CategoryRowKind.PARENT, "Food", TableCell("€ -12.50", AmountDirection.EXPENSE), "100%", 1f),
+                CategoryRow(CategoryRowKind.CHILD, "Fruit", TableCell("€ -12.50", AmountDirection.EXPENSE), "100%", 1f))
+        val report = PdfReport("Report", "December 2026", "Generated today",
+                listOf(SummaryLine("Total", TableCell("€ 300.00", AmountDirection.INCOME), false)),
+                CategoryPart("Categories", rows),
+                listOf(ReportSection(context.getString(R.string.hint_unknown), buildTable(headers), List(rowCount) { true }, null)))
+        writer.writeReport(report, file)
+    }
+
+    private fun pageSizes(file: File): List<Pair<Float, Float>> {
+        val reader = PdfReader(file.path)
+        try {
+            return (1..reader.numberOfPages).map { reader.getPageSize(it).width to reader.getPageSize(it).height }
+        } finally {
+            reader.close()
+        }
+    }
+
+    @Test
+    fun everyPageOfALandscapeReportIs842WideAnd595High() {
+        val context = localeContext(Locale.ENGLISH)
+        val file = File(context.cacheDir, "landscape_report.pdf")
+        val sizes = try {
+            writeTableAndCategoryReport(context, TransactionPdfWriter(context, true), file)
+            pageSizes(file)
+        } finally {
+            file.delete()
+        }
+
+        assertTrue(sizes.size.toString(), sizes.size >= 3)
+        for ((width, height) in sizes) {
+            assertEquals(842f, width, 0.5f)
+            assertEquals(595f, height, 0.5f)
+        }
+    }
+
+    @Test
+    fun everyPageOfADefaultReportIs595WideAnd842High() {
+        val context = localeContext(Locale.ENGLISH)
+        val file = File(context.cacheDir, "portrait_report.pdf")
+        val sizes = try {
+            writeTableAndCategoryReport(context, TransactionPdfWriter(context), file)
+            pageSizes(file)
+        } finally {
+            file.delete()
+        }
+
+        assertTrue(sizes.size.toString(), sizes.size >= 3)
+        for ((width, height) in sizes) {
+            assertEquals(595f, width, 0.5f)
+            assertEquals(842f, height, 0.5f)
+        }
+    }
+
+    @Test
+    fun theWidestLineOnTheFirstLandscapePageEndsBeyondThePortraitWidth() {
+        val context = localeContext(Locale.ENGLISH)
+        val file = File(context.cacheDir, "landscape_first_page.pdf")
+        val lines = try {
+            writeTableAndCategoryReport(context, TransactionPdfWriter(context, true), file)
+            lineEdgesTopToBottom(file, 1)
+        } finally {
+            file.delete()
+        }
+
+        val widest = lines.maxByOrNull { it.endInclusive - it.start }
+        assertTrue(lines.toString(), widest != null && widest.endInclusive > 595f)
+    }
 }
