@@ -29,7 +29,7 @@ import com.oriondev.moneywallet.api.BackendException
  * earns that. A timeout, a dropped connection or a server side error is recoverable, because a
  * phone that is briefly offline must not silently lose its saved server.
  */
-class WebDAVException : BackendException {
+open class WebDAVException : BackendException {
 
     constructor(message: String?, recoverable: Boolean) : super(message, recoverable)
 

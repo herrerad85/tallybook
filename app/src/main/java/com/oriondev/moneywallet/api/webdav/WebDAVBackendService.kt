@@ -22,9 +22,12 @@ package com.oriondev.moneywallet.api.webdav
 import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
+import android.security.KeyChain
 import android.util.Log
 import android.view.View
+import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 
 import androidx.activity.ComponentActivity
@@ -70,10 +73,10 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
     }
 
     override fun setup(activity: ComponentActivity?) {
-        showSetupDialog(activity!!, getServerUrl(activity), getUsername(activity))
+        showSetupDialog(activity!!, getServerUrl(activity), getUsername(activity), getClientCertificateAlias(activity))
     }
 
-    private fun showSetupDialog(activity: ComponentActivity, url: String?, username: String?) {
+    private fun showSetupDialog(activity: ComponentActivity, url: String?, username: String?, certificateAlias: String?) {
         val view = ThemedDialog.inflateScrollableView(activity, R.layout.dialog_webdav_setup)
         val dialog = ThemedDialog.buildMaterialDialog(activity)
                 .setTitle(R.string.service_backup_webdav)
@@ -85,8 +88,35 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
         val urlField = view.findViewById<EditText>(R.id.webdav_url_edit_text)
         val usernameField = view.findViewById<EditText>(R.id.webdav_username_edit_text)
         val passwordField = view.findViewById<EditText>(R.id.webdav_password_edit_text)
+        val certificateText = view.findViewById<TextView>(R.id.webdav_certificate_text_view)
+        val certificateChoose = view.findViewById<Button>(R.id.webdav_certificate_choose_button)
+        val certificateRemove = view.findViewById<Button>(R.id.webdav_certificate_remove_button)
         urlField.setText(url)
         usernameField.setText(username)
+
+        var chosenAlias = certificateAlias
+        val showCertificate = {
+            val alias = chosenAlias
+            certificateText.text = if (alias == null)
+                activity.getString(R.string.label_webdav_client_certificate_none)
+                else activity.getString(R.string.label_webdav_client_certificate, alias)
+            certificateRemove.visibility = if (alias == null) View.GONE else View.VISIBLE
+        }
+        showCertificate()
+        certificateChoose.setOnClickListener {
+            KeyChain.choosePrivateKeyAlias(activity, { alias ->
+                if (alias != null) {
+                    activity.runOnUiThread {
+                        chosenAlias = alias
+                        showCertificate()
+                    }
+                }
+            }, null, null, null, -1, chosenAlias)
+        }
+        certificateRemove.setOnClickListener {
+            chosenAlias = null
+            showCertificate()
+        }
 
         dialog.show()
         // Replacing the listener on the button itself is what keeps Connect from closing the form,
@@ -106,7 +136,7 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
                     urlField.error = activity.getString(R.string.message_webdav_url_scheme)
                     return
                 }
-                verifyAndStore(activity, dialog, typedUrl, typedUsername, typedPassword)
+                verifyAndStore(activity, dialog, typedUrl, typedUsername, typedPassword, chosenAlias)
             }
         })
     }
@@ -116,14 +146,14 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
      * the form is still open rather than surfacing later as an empty folder listing.
      */
     private fun verifyAndStore(activity: ComponentActivity, dialog: AlertDialog,
-                               url: String, username: String, password: String) {
+                               url: String, username: String, password: String, certificateAlias: String?) {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
         Thread(object : Runnable {
 
             override fun run() {
                 var failure: String? = null
                 try {
-                    WebDAVClient(url, username, password).checkConnection()
+                    newClient(activity, url, username, password, certificateAlias).checkConnection()
                 } catch (e: WebDAVException) {
                     // Carry the cause into the message. "Could not list" on its own tells the user
                     // nothing they can act on, and the cause is where the real reason lives.
@@ -140,7 +170,7 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
                             Toast.makeText(activity, result, Toast.LENGTH_LONG).show()
                             return
                         }
-                        storeCredentials(activity, url, username, password)
+                        storeCredentials(activity, url, username, password, certificateAlias)
                         dialog.dismiss()
                         setBackendServiceEnabled(true)
                     }
@@ -170,6 +200,7 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
         private const val KEY_URL = "server_url"
         private const val KEY_USERNAME = "username"
         private const val KEY_PASSWORD = "password"
+        private const val KEY_CLIENT_CERTIFICATE_ALIAS = "client_certificate_alias"
 
         private fun preferences(context: Context): SharedPreferences {
             return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -190,12 +221,33 @@ class WebDAVBackendService : AbstractBackendServiceDelegate {
             return preferences(context).getString(KEY_PASSWORD, null)
         }
 
-        private fun storeCredentials(context: Context, url: String, username: String, password: String) {
-            preferences(context).edit()
+        @JvmStatic
+        internal fun getClientCertificateAlias(context: Context): String? {
+            return preferences(context).getString(KEY_CLIENT_CERTIFICATE_ALIAS, null)
+        }
+
+        @JvmStatic
+        internal fun newClient(context: Context, url: String, username: String?, password: String?,
+                               certificateAlias: String?): WebDAVClient {
+            if (certificateAlias == null) {
+                return WebDAVClient(url, username, password)
+            }
+            val appContext = context.applicationContext
+            return WebDAVClient(url, username, password) { KeyChainKeyManager.load(appContext, certificateAlias) }
+        }
+
+        private fun storeCredentials(context: Context, url: String, username: String, password: String,
+                                     certificateAlias: String?) {
+            val editor = preferences(context).edit()
                     .putString(KEY_URL, url)
                     .putString(KEY_USERNAME, username)
                     .putString(KEY_PASSWORD, password)
-                    .apply()
+            if (certificateAlias == null) {
+                editor.remove(KEY_CLIENT_CERTIFICATE_ALIAS)
+            } else {
+                editor.putString(KEY_CLIENT_CERTIFICATE_ALIAS, certificateAlias)
+            }
+            editor.apply()
         }
 
         private fun clearCredentials(context: Context) {

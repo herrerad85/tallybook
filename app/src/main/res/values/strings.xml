@@ -83,6 +83,7 @@
     <string name="action_edit">"Edit"</string>
     <string name="action_search">"Search"</string>
     <string name="action_remove">"Remove"</string>
+    <string name="action_choose">"Choose"</string>
     <string name="action_open">"Open"</string>
     <string name="action_undo">"Undo"</string>
     <string name="action_move">"Move"</string>
@@ -103,6 +104,8 @@
     <string name="hint_webdav_url">"Server address"</string>
     <string name="hint_webdav_username">"User name"</string>
     <string name="hint_webdav_password">"Password"</string>
+    <string name="label_webdav_client_certificate_none">"Client certificate: none (optional)"</string>
+    <string name="label_webdav_client_certificate">"Client certificate: %1$s"</string>
     <string name="action_connect">"Connect"</string>
     <string name="hint_description">"Description"</string>
     <string name="hint_currency">"Currency"</string>
@@ -558,6 +561,7 @@
     <string name="message_backup_service_webdav_disconnect">"Are you sure you want to disconnect this server? The saved address and password will be removed from this device. No files will be deleted from the server."</string>
     <string name="message_webdav_app_password">"If your server supports app passwords, such as Nextcloud, create one for Tallybook instead of using your account password."</string>
     <string name="message_webdav_url_scheme">"The address must start with https:// and name a server. A plain http address is refused because it would send your password unencrypted, and Android blocks it."</string>
+    <string name="message_webdav_certificate_missing">"The client certificate chosen for this WebDAV server is no longer on this device. Disconnect, then connect again and choose another one."</string>
     <string name="message_action_archive_wallet">"Are you sure you want to archive this wallet? It will not be visible in the menu anymore."</string>
     <string name="message_action_unarchive_wallet">"Are you sure you want to unarchive this wallet? It will be visible in the menu again."</string>
     <string name="message_action_archive_debt">"Are you sure you want to archive this debt?"</string>
