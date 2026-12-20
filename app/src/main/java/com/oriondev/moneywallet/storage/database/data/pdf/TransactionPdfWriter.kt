@@ -280,7 +280,7 @@ class TransactionPdfWriter(context: Context) {
 
     private fun cellLayouts(row: List<TableCell>, counted: Boolean, ranges: List<ColumnRange>): List<StaticLayout> {
         return row.mapIndexed { index, cell ->
-            val alignment = if (cell.amountDirection != null) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
+            val alignment = if (cell.alignEnd) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
             layout(cell.text, paintFor(cell, counted), textWidth(ranges[index]), alignment, textDirection)
         }
     }

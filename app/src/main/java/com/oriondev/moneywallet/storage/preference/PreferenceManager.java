@@ -72,6 +72,7 @@ public class PreferenceManager {
     private static final String EXPORT_PDF_TRANSACTIONS = "export_pdf_transactions";
     private static final String AUTO_OPEN_CALCULATOR = "auto_open_calculator";
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
+    private static final String BALANCE_AFTER_TRANSACTION = "balance_after_transaction";
     private static final String DATE_FORMAT = "date_format";
     private static final String FIRST_DAY_OF_WEEK = "first_day_of_week";
     private static final String FIRST_DAY_OF_MONTH = "first_day_of_month";
@@ -287,6 +288,10 @@ public class PreferenceManager {
         mPreferences.edit().putBoolean(DOT_MATRIX_ICONS, enabled).apply();
     }
 
+    public static void setBalanceAfterTransactionEnabled(boolean enabled) {
+        mPreferences.edit().putBoolean(BALANCE_AFTER_TRANSACTION, enabled).apply();
+    }
+
     public static void setCurrentDateFormatIndex(int index) {
         mPreferences.edit().putInt(DATE_FORMAT, index).apply();
     }
@@ -447,6 +452,10 @@ public class PreferenceManager {
 
     public static boolean isDotMatrixIconsEnabled() {
         return mPreferences.getBoolean(DOT_MATRIX_ICONS, false);
+    }
+
+    public static boolean isBalanceAfterTransactionEnabled() {
+        return mPreferences.getBoolean(BALANCE_AFTER_TRANSACTION, false);
     }
 
     /**

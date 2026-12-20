@@ -164,6 +164,7 @@
     <string name="hint_transfers">"Transfers"</string>
     <string name="hint_net_incomes">"Net incomes"</string>
     <string name="hint_balance_currency">"Balance, %1$s"</string>
+    <string name="hint_balance">"Balance"</string>
     <string name="hint_summary">"Summary"</string>
     <string name="hint_address">"Address"</string>
     <string name="hint_size_unknown">"Unknown size"</string>
@@ -637,6 +638,7 @@
         <item quantity="other">"Split into %d categories"</item>
     </plurals>
     <string name="description_dated_ahead">"Dated ahead, not in the balance yet"</string>
+    <string name="description_balance">"Balance %1$s"</string>
     <string name="description_budget_period_spent">"Period starting %1$s, spent %2$s"</string>
     <string name="description_budget_period_earned">"Period starting %1$s, earned %2$s"</string>
     <string name="message_selection_changed_nothing_changed">"The selection changed, so nothing was changed."</string>
@@ -737,6 +739,8 @@
     <string name="setting_title_ui_first_day_week">"First day of week"</string>
     <string name="setting_title_ui_first_day_month">"First day of month"</string>
     <string name="setting_title_ui_group_type">"Grouping"</string>
+    <string name="setting_title_ui_balance_after_transaction">"Show the balance after each transaction"</string>
+    <string name="setting_summary_ui_balance_after_transaction">"On the transaction list of a single wallet, beside each transaction counted in its balance"</string>
     <string name="setting_title_ui_drawer_entries">"Drawer entries"</string>
     <string name="setting_title_ui_system_colors">"Use system colors"</string>
     <string name="setting_summary_ui_system_colors">"Take the app colors from your wallpaper"</string>

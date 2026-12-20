@@ -21,4 +21,5 @@ public class Constants {
     public static final String COLUMN_PEOPLE = "people";
     public static final String COLUMN_PLACE = "place";
     public static final String COLUMN_NOTE = "note";
+    public static final String COLUMN_BALANCE = "balance";
 }

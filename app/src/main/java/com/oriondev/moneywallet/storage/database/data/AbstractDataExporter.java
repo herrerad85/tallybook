@@ -28,9 +28,11 @@ public abstract class AbstractDataExporter {
     public static final String COLUMN_PEOPLE = "column_people";
     public static final String COLUMN_PLACE = "column_place";
     public static final String COLUMN_NOTE = "column_note";
+    public static final String COLUMN_BALANCE = "column_balance";
 
     private final Context mContext;
     private final LongSparseArray<String> mPeopleCache;
+    private LongSparseArray<Long> mBalances = new LongSparseArray<>();
 
     private boolean mShouldLoadPeople = false;
 
@@ -70,6 +72,9 @@ public abstract class AbstractDataExporter {
                     case COLUMN_NOTE:
                         columns.add(Constants.COLUMN_NOTE);
                         break;
+                    case COLUMN_BALANCE:
+                        columns.add(Constants.COLUMN_BALANCE);
+                        break;
                 }
             }
         }
@@ -77,6 +82,14 @@ public abstract class AbstractDataExporter {
 
     public boolean shouldLoadPeople() {
         return mShouldLoadPeople;
+    }
+
+    /**
+     * The wallet balance after each counted line, keyed by its line id, which the balance column
+     * reads. A line missing from it gets an empty cell.
+     */
+    public void setBalances(LongSparseArray<Long> balances) {
+        mBalances = balances;
     }
 
     /**
@@ -89,8 +102,8 @@ public abstract class AbstractDataExporter {
      *     <li>{@code peopleSeparator} joins multiple people, ", " for XLS/PDF but "," for CSV
      *     because exported CSVs are parsed back by the CSV importer.</li>
      * </ul>
-     * Returns {@code null} for an empty people list or an unknown column, matching the previous
-     * per-format behaviour exactly.
+     * Returns {@code null} for an empty people list, a line with no balance or an unknown column,
+     * matching the previous per format behavior exactly.
      */
     protected String getColumnValue(Cursor cursor, String column, MoneyFormatter formatter, String peopleSeparator) {
         switch (column) {
@@ -120,6 +133,13 @@ public abstract class AbstractDataExporter {
                 return cursor.getString(cursor.getColumnIndex(Contract.Transaction.PLACE_NAME));
             case Constants.COLUMN_NOTE:
                 return cursor.getString(cursor.getColumnIndex(Contract.Transaction.NOTE));
+            case Constants.COLUMN_BALANCE:
+                Long balance = mBalances.get(cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Transaction.LINE_ID)));
+                if (balance == null) {
+                    return null;
+                }
+                return formatter.getNotTintedString(CurrencyManager.getCurrency(
+                        cursor.getString(cursor.getColumnIndexOrThrow(Contract.Transaction.WALLET_CURRENCY))), balance);
             default:
                 return null;
         }
@@ -170,6 +190,8 @@ public abstract class AbstractDataExporter {
                 return context.getString(R.string.hint_place);
             case Constants.COLUMN_NOTE:
                 return context.getString(R.string.hint_note);
+            case Constants.COLUMN_BALANCE:
+                return context.getString(R.string.hint_balance);
             default:
                 return null;
         }

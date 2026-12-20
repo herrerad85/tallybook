@@ -14,7 +14,7 @@ enum class AmountDirection {
 
 class TableColumn(val header: String, val fitsWidestCell: Boolean)
 
-class TableCell(val text: String, val amountDirection: AmountDirection?)
+class TableCell(val text: String, val amountDirection: AmountDirection?, val alignEnd: Boolean = amountDirection != null)
 
 class TransactionTable(val columns: List<TableColumn>, val rows: List<List<TableCell>>) {
 
@@ -25,7 +25,7 @@ class TransactionTable(val columns: List<TableColumn>, val rows: List<List<Table
                  columnHeader: (String) -> String?): TransactionTable {
             val tableColumns = columns.map { column ->
                 TableColumn(columnHeader(column).orEmpty(),
-                        column == Constants.COLUMN_DATETIME || column == Constants.COLUMN_MONEY)
+                        column == Constants.COLUMN_DATETIME || column == Constants.COLUMN_MONEY || column == Constants.COLUMN_BALANCE)
             }
             val rows = ArrayList<List<TableCell>>(cursor.count)
             for (position in 0 until cursor.count) {
@@ -42,6 +42,7 @@ class TransactionTable(val columns: List<TableColumn>, val rows: List<List<Table
                             val direction = cursor.getInt(cursor.getColumnIndexOrThrow(Contract.Transaction.DIRECTION))
                             TableCell(text, if (direction == Contract.Direction.INCOME) AmountDirection.INCOME else AmountDirection.EXPENSE)
                         }
+                        Constants.COLUMN_BALANCE -> TableCell(text, null, true)
                         else -> TableCell(text, null)
                     }
                 })
