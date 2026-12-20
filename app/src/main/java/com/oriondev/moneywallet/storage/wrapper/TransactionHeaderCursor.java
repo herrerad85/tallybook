@@ -20,13 +20,16 @@
 package com.oriondev.moneywallet.storage.wrapper;
 
 import android.database.Cursor;
+import android.util.SparseArray;
 
 import com.oriondev.moneywallet.model.Group;
 import com.oriondev.moneywallet.model.Money;
 import com.oriondev.moneywallet.storage.database.Contract;
 import com.oriondev.moneywallet.utils.DateUtils;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Created by andrea on 03/03/18.
@@ -41,6 +44,7 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
     public static final String COLUMN_HEADER_EXPENSE = "header_expense";
     public static final String COLUMN_HEADER_TRANSFER = "header_transfer";
     public static final String COLUMN_HEADER_GROUP_TYPE = "header_group_type";
+    public static final String COLUMN_ITEM_BALANCE = "item_balance";
 
     public final static int TYPE_HEADER = 0;
     public final static int TYPE_ITEM = 1;
@@ -53,16 +57,30 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
     private static final int INDEX_HEADER_EXPENSE = 5;
     private static final int INDEX_HEADER_TRANSFER = 6;
     private static final int INDEX_HEADER_GROUP_TYPE = 7;
+    private static final int INDEX_ITEM_BALANCE = 8;
 
     private final Group mGroup;
     private final Date mLowerBound;
     private final Date mUpperBound;
+    private final Long mStartMoney;
+    private final SparseArray<Long> mBalances;
 
     public TransactionHeaderCursor(Cursor cursor, Group group, Date lowerBound, Date upperBound) {
+        this(cursor, group, lowerBound, upperBound, null);
+    }
+
+    /**
+     * With start money, every counted row of a single wallet list, newest first, carries the
+     * wallet balance after it in {@link #COLUMN_ITEM_BALANCE}. Without it, and on any row that is
+     * not counted, that column is null.
+     */
+    public TransactionHeaderCursor(Cursor cursor, Group group, Date lowerBound, Date upperBound, Long startMoney) {
         super(cursor);
         mGroup = group;
         mLowerBound = lowerBound;
         mUpperBound = upperBound;
+        mStartMoney = startMoney;
+        mBalances = new SparseArray<>();
         generateHeaders(cursor);
     }
 
@@ -78,6 +96,7 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
         if (cursor.moveToFirst()) {
             String now = DateUtils.getSQLDateTimeString(new Date());
             Header header = null;
+            List<long[]> counted = new ArrayList<>();
             do {
                 String dateTime = cursor.getString(indexTransactionDate);
                 Date date = DateUtils.getDateFromSQLDateTimeString(dateTime);
@@ -91,14 +110,24 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
                     }
                 }
                 addItem(cursor.getPosition());
-                if (cursor.getInt(indexTransactionConfirmed) == 1 && cursor.getInt(indexTransactionCountInTotal) == 1
-                        && !DateUtils.isDatedAhead(dateTime, now)) {
+                if (CountedBalance.isCounted(cursor.getInt(indexTransactionConfirmed),
+                        cursor.getInt(indexTransactionCountInTotal), dateTime, now)) {
                     String currency = cursor.getString(indexCurrency);
                     long money = cursor.getLong(indexTransactionMoney);
                     int direction = cursor.getInt(indexTransactionDirection);
                     header.add(currency, money, direction, cursor.getString(indexCategoryTag));
+                    if (mStartMoney != null) {
+                        counted.add(new long[] {getCount() - 1, direction, money});
+                    }
                 }
             } while (cursor.moveToNext());
+            if (mStartMoney != null) {
+                CountedBalance balance = new CountedBalance(mStartMoney);
+                for (int i = counted.size() - 1; i >= 0; i--) {
+                    long[] row = counted.get(i);
+                    mBalances.put((int) row[0], balance.add((int) row[1], row[2]));
+                }
+            }
         }
     }
 
@@ -112,7 +141,8 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
                 COLUMN_HEADER_INCOME,
                 COLUMN_HEADER_EXPENSE,
                 COLUMN_HEADER_TRANSFER,
-                COLUMN_HEADER_GROUP_TYPE
+                COLUMN_HEADER_GROUP_TYPE,
+                COLUMN_ITEM_BALANCE
         };
     }
 
@@ -157,6 +187,10 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
 
     @Override
     protected long getHeaderLong(int index) {
+        if (index == INDEX_ITEM_BALANCE) {
+            Long balance = mBalances.get(getPosition());
+            return balance != null ? balance : 0;
+        }
         return 0;
     }
 
@@ -172,7 +206,7 @@ public class TransactionHeaderCursor extends AbstractHeaderCursor<TransactionHea
 
     @Override
     protected boolean isHeaderNull(int index) {
-        return false;
+        return index == INDEX_ITEM_BALANCE && mBalances.get(getPosition()) == null;
     }
 
     /*package-local*/ static class Header extends DateRangeHeader {

@@ -135,21 +135,49 @@
         android:maxLines="1"
         android:ellipsize="end"
         app:layout_constraintTop_toBottomOf="@+id/text_guideline"
-        app:layout_constraintEnd_toStartOf="@+id/date_text_view"
+        app:layout_constraintEnd_toStartOf="@+id/balance_date_layout"
         app:layout_constraintStart_toStartOf="parent"
         app:theme_textColor="textColorSecondary"
         tools:text="This is the secondary text" />
 
-    <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
-        android:id="@+id/date_text_view"
+    <LinearLayout
+        android:id="@+id/balance_date_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginRight="@dimen/material_component_lists_two_line_primary_text_end_margin"
+        android:layout_marginStart="8dp"
         android:layout_marginEnd="@dimen/material_component_lists_two_line_primary_text_end_margin"
-        android:textSize="@dimen/material_component_lists_two_line_with_avatar_secondary_text_size"
+        android:orientation="horizontal"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintHorizontal_bias="1"
         app:layout_constraintTop_toBottomOf="@+id/text_guideline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:theme_textColor="textColorSecondary"
-        tools:text="February 22" />
+        app:layout_constraintStart_toEndOf="@+id/avatar_image_view"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+            android:id="@+id/balance_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/material_component_lists_two_line_primary_text_end_margin"
+            android:textSize="@dimen/material_component_lists_two_line_with_avatar_secondary_text_size"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone"
+            app:theme_textColor="textColorSecondary"
+            tools:text="€ 1,250.00"
+            tools:visibility="visible" />
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+            android:id="@+id/date_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="@dimen/material_component_lists_two_line_with_avatar_secondary_text_size"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:theme_textColor="textColorSecondary"
+            tools:ignore="InefficientWeight"
+            tools:text="February 22" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

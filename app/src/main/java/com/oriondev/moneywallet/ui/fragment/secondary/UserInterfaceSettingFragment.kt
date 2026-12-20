@@ -86,6 +86,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
     private var mFirstDayWeekPreference: ThemedListPreference? = null
     private var mFirstDayMonthPreference: ThemedListPreference? = null
     private var mGroupTypePreference: ThemedListPreference? = null
+    private var mBalanceAfterTransactionPreference: SwitchPreferenceCompat? = null
     private var mDrawerEntriesPreference: Preference? = null
     private var mDefaultWalletPreference: Preference? = null
     private var mAutoOpenCalculatorPreference: SwitchPreferenceCompat? = null
@@ -112,6 +113,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
         mFirstDayWeekPreference = findPreference<ThemedListPreference>("first_day_week")
         mFirstDayMonthPreference = findPreference<ThemedListPreference>("first_day_month")
         mGroupTypePreference = findPreference<ThemedListPreference>("group_type")
+        mBalanceAfterTransactionPreference = findPreference<SwitchPreferenceCompat>("balance_after_transaction")
         mDrawerEntriesPreference = findPreference<Preference>("drawer_entries")
         mDefaultWalletPreference = findPreference<Preference>("default_wallet")
         mAutoOpenCalculatorPreference = findPreference<SwitchPreferenceCompat>("auto_open_calculator")
@@ -213,6 +215,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
         setupCurrentFirstDayOfMonth()
         setupCurrentGroupType()
         setupCurrentThemeType()
+        mBalanceAfterTransactionPreference!!.setChecked(PreferenceManager.isBalanceAfterTransactionEnabled())
         mAutoOpenCalculatorPreference!!.setChecked(PreferenceManager.isAutoOpenCalculatorEnabled())
         mDotMatrixIconsPreference!!.setChecked(PreferenceManager.isDotMatrixIconsEnabled())
         mSystemColorsPreference!!.setVisible(DynamicColors.isDynamicColorAvailable())
@@ -283,6 +286,14 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
                 PreferenceManager.setCurrentGroupType(Group.fromType(groupType))
                 setupCurrentGroupType()
                 return false
+            }
+
+        })
+        mBalanceAfterTransactionPreference!!.setOnPreferenceChangeListener(object : Preference.OnPreferenceChangeListener {
+
+            override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
+                PreferenceManager.setBalanceAfterTransactionEnabled(newValue as Boolean)
+                return true
             }
 
         })

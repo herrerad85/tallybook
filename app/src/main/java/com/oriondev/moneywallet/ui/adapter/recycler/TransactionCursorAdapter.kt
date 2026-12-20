@@ -159,6 +159,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
     private var mIndexTransferWalletName = 0
     private var mIndexTransferDirection = 0
     private var mIndexConfirmed = 0
+    private var mIndexItemBalance = 0
 
     private var mMoneyFormatter: MoneyFormatter
 
@@ -221,6 +222,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
         mIndexTransferWalletName = cursor.getColumnIndex(Contract.Transaction.TRANSFER_WALLET_NAME)
         mIndexTransferDirection = cursor.getColumnIndex(Contract.Transaction.TRANSFER_DIRECTION)
         mIndexConfirmed = cursor.getColumnIndex(Contract.Transaction.CONFIRMED)
+        mIndexItemBalance = cursor.getColumnIndex(TransactionHeaderCursor.COLUMN_ITEM_BALANCE)
         // The superclass calls this from two places: when it takes a new cursor, after that
         // cursor is in place and before it tells the list anything changed, and from its own
         // constructor. The constructor call cannot land here, because this adapter is always
@@ -472,6 +474,15 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
         } else {
             mMoneyFormatter.applyTintedExpense(holder.mMoneyTextView, currency, money)
         }
+        if (mIndexItemBalance != -1 && !cursor.isNull(mIndexItemBalance)) {
+            mMoneyFormatter.applyNotTinted(holder.mBalanceTextView, currency, cursor.getLong(mIndexItemBalance))
+            holder.mBalanceTextView.contentDescription = holder.itemView.resources.getString(
+                    R.string.description_balance, holder.mBalanceTextView.text)
+            holder.mBalanceTextView.visibility = View.VISIBLE
+        } else {
+            holder.mBalanceTextView.visibility = View.GONE
+            holder.mBalanceTextView.contentDescription = null
+        }
         val date = DateUtils.getDateFromSQLDateTimeString(cursor.getString(mIndexTransactionDate))
         DateFormatter.applyDate(holder.mDateTextView, date)
         holder.itemView.isActivated = mSelectedIds.contains(cursor.getLong(mIndexTransactionId))
@@ -646,6 +657,7 @@ class TransactionCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> 
         internal val mFutureImageView: ImageView = itemView.findViewById(R.id.future_image_view)
         internal val mMoneyTextView: TextView = itemView.findViewById(R.id.money_text_view)
         internal val mSecondaryTextView: TextView = itemView.findViewById(R.id.secondary_text_view)
+        internal val mBalanceTextView: TextView = itemView.findViewById(R.id.balance_text_view)
         internal val mDateTextView: TextView = itemView.findViewById(R.id.date_text_view)
 
         init {

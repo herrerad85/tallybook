@@ -17,6 +17,8 @@ import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.data.AbstractDataExporter
 import com.oriondev.moneywallet.storage.database.data.AbstractDataImporter
+import com.oriondev.moneywallet.storage.database.data.Constants
+import com.oriondev.moneywallet.storage.database.data.LineBalanceQuery
 import com.oriondev.moneywallet.storage.database.data.csv.CSVDataExporter
 import com.oriondev.moneywallet.storage.database.data.csv.CSVDataImporter
 import com.oriondev.moneywallet.storage.database.data.csv.CsvImportMapping
@@ -87,15 +89,22 @@ class ImportExportIntentService : IntentService {
                 selectionBuilder.append(" AND DATE (" + Contract.Transaction.DATE + ") >= DATE(?)")
                 selectionArguments.add(DateUtils.getSQLDateString(startDate))
             }
+            val rangeSelection = selectionBuilder.toString()
+            val rangeArguments = ArrayList(selectionArguments)
             if (dataFormat == DataFormat.CSV) {
                 selectionBuilder.append(" AND " + CSVDataExporter.ROWS_SELECTION)
                 selectionArguments.addAll(CSVDataExporter.ROWS_SELECTION_ARGS)
             }
-            val sortOrder = Contract.Transaction.DATE + " DESC"
+            val sortOrder = Contract.Transaction.DATE + " DESC, " + Contract.Transaction.ID + " DESC, " +
+                    Contract.Transaction.LINE_ID + " DESC"
             // check if we should create a unique wallet or if we can export each wallet
             // in a separate way
             val multiWallet = wallets != null && wallets.size > 1 && dataExporter.isMultiWalletSupported() && !uniqueWallet
             val columns = dataExporter.getColumns(!multiWallet, optionalColumns)
+            if (columns.contains(Constants.COLUMN_BALANCE)) {
+                dataExporter.setBalances(LineBalanceQuery.read(contentResolver, rangeSelection, rangeArguments,
+                        wallets, startDate, fixedEndDate))
+            }
             // before starting with the export logic, check if the exporter should
             // store the people names into his internal cache to speedup the procedure
             if (dataExporter.shouldLoadPeople()) {

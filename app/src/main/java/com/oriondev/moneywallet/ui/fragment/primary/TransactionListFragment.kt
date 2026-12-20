@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.ui.fragment.primary
 
 import android.app.Activity
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.database.Cursor
@@ -120,10 +121,12 @@ class TransactionListFragment : CursorListFragment(), TransactionCursorAdapter.A
             val selection = walletSelection(currentWallet) +
                     " AND (DATETIME(" + Contract.Transaction.DATE + ") <= DATETIME('now', 'localtime')" +
                     " OR DATETIME(" + Contract.Transaction.DATE + ", '+0 days') = " + Contract.Transaction.DATE + ")"
-            val sortOrder = Contract.Transaction.DATE + " DESC"
+            val sortOrder = Contract.Transaction.DATE + " DESC, " + Contract.Transaction.ID + " DESC"
             val groupType: Group = PreferenceManager.getCurrentGroupType()
+            val balanceWallet = if (currentWallet != PreferenceManager.TOTAL_WALLET_ID
+                    && PreferenceManager.isBalanceAfterTransactionEnabled()) currentWallet else null
             return WrappedCursorLoader(activity, uri, null, selection, null,
-                    sortOrder, groupType, null, null)
+                    sortOrder, groupType, null, null, balanceWallet)
         }
         throw IllegalStateException("Activity is null")
     }
@@ -174,17 +177,25 @@ class TransactionListFragment : CursorListFragment(), TransactionCursorAdapter.A
         private val mGroup: Group
         private val mStartDate: Date?
         private val mEndDate: Date?
+        private val mBalanceWallet: Long?
 
         internal constructor(context: Context, uri: Uri, projection: Array<String>?, selection: String?,
-                             selectionArgs: Array<String>?, sortOrder: String?, group: Group, startDate: Date?, endDate: Date?) : super(context, uri, projection, selection, selectionArgs, sortOrder) {
+                             selectionArgs: Array<String>?, sortOrder: String?, group: Group, startDate: Date?, endDate: Date?,
+                             balanceWallet: Long?) : super(context, uri, projection, selection, selectionArgs, sortOrder) {
             mGroup = group
             mStartDate = startDate
             mEndDate = endDate
+            mBalanceWallet = balanceWallet
         }
 
         override fun loadInBackground(): Cursor? {
             val cursor = super.loadInBackground()
-            return TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate)
+            val startMoney = if (mBalanceWallet == null) null else context.contentResolver.query(
+                    ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, mBalanceWallet),
+                    arrayOf(Contract.Wallet.START_MONEY), null, null, null)?.use { wallet ->
+                if (wallet.moveToFirst()) wallet.getLong(0) else null
+            }
+            return TransactionHeaderCursor(cursor, mGroup, mStartDate, mEndDate, startMoney)
         }
     }
 }

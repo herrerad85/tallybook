@@ -27,14 +27,16 @@ class ExportColumnsDialogFragment : DialogFragment() {
                 R.string.hint_event,
                 R.string.hint_people,
                 R.string.hint_place,
-                R.string.hint_note
+                R.string.hint_note,
+                R.string.hint_balance
         )
 
         private val SERVICE_COLUMNS: Array<String> = arrayOf(
                 AbstractDataExporter.COLUMN_EVENT,
                 AbstractDataExporter.COLUMN_PEOPLE,
                 AbstractDataExporter.COLUMN_PLACE,
-                AbstractDataExporter.COLUMN_NOTE
+                AbstractDataExporter.COLUMN_NOTE,
+                AbstractDataExporter.COLUMN_BALANCE
         )
 
         @JvmStatic
