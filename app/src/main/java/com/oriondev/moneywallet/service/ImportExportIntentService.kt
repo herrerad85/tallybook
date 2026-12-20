@@ -48,6 +48,7 @@ class ImportExportIntentService : IntentService {
         const val UNIQUE_WALLET = "ImportExportIntentService::Arguments::UniqueWallet"
         const val OPTIONAL_COLUMNS = "ImportExportIntentService::Arguments::OptionalColumns"
         const val PDF_PARTS = "ImportExportIntentService::Arguments::PdfParts"
+        const val PDF_LANDSCAPE = "ImportExportIntentService::Arguments::PdfLandscape"
         const val MAPPING = "ImportExportIntentService::Arguments::Mapping"
         const val SKIPPED_ROWS = "ImportExportIntentService::Arguments::SkippedRows"
         const val TOKEN = "ImportExportIntentService::Arguments::Token"
@@ -72,10 +73,11 @@ class ImportExportIntentService : IntentService {
                                folder: File, startDate: Date?,
                                endDate: Date?, wallets: Array<Wallet?>?,
                                uniqueWallet: Boolean, optionalColumns: Array<String>?,
-                               pdfParts: PdfReportParts = PdfReportParts(true, true, true)): AbstractDataExporter {
+                               pdfParts: PdfReportParts = PdfReportParts(true, true, true),
+                               pdfLandscape: Boolean = false): AbstractDataExporter {
             val fixedEndDate = getFixedEndDate(endDate)
             // initialize the correct data exporter
-            val dataExporter = getDataExporter(context, dataFormat, folder, startDate, fixedEndDate, pdfParts)
+            val dataExporter = getDataExporter(context, dataFormat, folder, startDate, fixedEndDate, pdfParts, pdfLandscape)
             val contentResolver: ContentResolver = context.contentResolver
             val uri: Uri = DataContentProvider.CONTENT_CATEGORY_LINES
             // initialize the selection builder with common variables
@@ -154,7 +156,7 @@ class ImportExportIntentService : IntentService {
 
         @Throws(IOException::class)
         private fun getDataExporter(context: Context, dataFormat: DataFormat, folder: File, startDate: Date?,
-                                    fixedEndDate: Date, pdfParts: PdfReportParts): AbstractDataExporter {
+                                    fixedEndDate: Date, pdfParts: PdfReportParts, pdfLandscape: Boolean): AbstractDataExporter {
             when (dataFormat) {
                 DataFormat.CSV -> {
                     return CSVDataExporter(context, folder)
@@ -163,7 +165,7 @@ class ImportExportIntentService : IntentService {
                     return XLSDataExporter(context, folder)
                 }
                 DataFormat.PDF -> {
-                    return PDFDataExporter(context, folder, startDate, fixedEndDate, pdfParts)
+                    return PDFDataExporter(context, folder, startDate, fixedEndDate, pdfParts, pdfLandscape)
                 }
                 else -> {
                     throw RuntimeException("DataFormat not supported")
@@ -245,6 +247,7 @@ class ImportExportIntentService : IntentService {
             val uniqueWallet = intent.getBooleanExtra(UNIQUE_WALLET, false)
             val optionalColumns: Array<String>? = intent.getStringArrayExtra(OPTIONAL_COLUMNS)
             val pdfParts = intent.getSerializableExtra(PDF_PARTS) as PdfReportParts? ?: PdfReportParts(true, true, true)
+            val pdfLandscape = intent.getBooleanExtra(PDF_LANDSCAPE, false)
             // check necessary parameters
             if (dataFormat == null) {
                 throw IllegalArgumentException("parameter is null [FORMAT]")
@@ -255,7 +258,7 @@ class ImportExportIntentService : IntentService {
             if (folder == null || !folder.isDirectory()) {
                 throw IllegalArgumentException("parameter is null or not a directory [FOLDER]")
             }
-            val dataExporter = exportTransactions(this, dataFormat, folder, startDate, endDate, wallets, uniqueWallet, optionalColumns, pdfParts)
+            val dataExporter = exportTransactions(this, dataFormat, folder, startDate, endDate, wallets, uniqueWallet, optionalColumns, pdfParts, pdfLandscape)
             // if no exception has been thrown so far, we can ask the exporter
             // for the output file: we can pass the uri of this file inside the intent
             // Uri resultUri = Uri.fromFile(dataExporter.getOutputFile());

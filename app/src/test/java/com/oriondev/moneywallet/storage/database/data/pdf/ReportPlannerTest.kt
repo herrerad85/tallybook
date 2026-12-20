@@ -70,7 +70,7 @@ class ReportPlannerTest {
     }
 
     private fun exporter(parts: PdfReportParts, startDate: Date? = null, endDate: Date = Date()): PDFDataExporter {
-        return PDFDataExporter(mContext, mContext.cacheDir, startDate, endDate, parts)
+        return PDFDataExporter(mContext, mContext.cacheDir, startDate, endDate, parts, false)
     }
 
     private fun PDFDataExporter.export(cursor: MatrixCursor, vararg wallets: Wallet): PDFDataExporter {

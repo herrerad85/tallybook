@@ -158,7 +158,7 @@ class PDFDataExporterTest {
         val folder = File(context.cacheDir, "pdf_report_test")
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
-        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, false, true))
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, false, true), false)
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.exportData(cursor(betaMarkers, betaMarkers[1]), columns, wallet(Long.MAX_VALUE - 2, "Beta"))
@@ -195,7 +195,7 @@ class PDFDataExporterTest {
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
         val end = Date()
-        val exporter = PDFDataExporter(context, folder, start, end, PdfReportParts(false, false, true))
+        val exporter = PDFDataExporter(context, folder, start, end, PdfReportParts(false, false, true), false)
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.exportData(cursor(betaMarkers, null), columns, wallet(Long.MAX_VALUE - 2, "Beta"))
@@ -226,7 +226,7 @@ class PDFDataExporterTest {
         val folder = File(context.cacheDir, "pdf_report_test")
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
-        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(false, false, true))
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(false, false, true), false)
         val columns = exporter.getColumns(false, null)
         exporter.exportData(cursor(alphaMarkers, null), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.close()
@@ -245,7 +245,7 @@ class PDFDataExporterTest {
         val folder = File(context.cacheDir, "pdf_report_test")
         folder.mkdirs()
         val start = Calendar.getInstance().apply { set(2026, Calendar.JANUARY, 1) }.time
-        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, true, true))
+        val exporter = PDFDataExporter(context, folder, start, Date(), PdfReportParts(true, true, true), false)
         val columns = exporter.getColumns(false, null)
         exporter.exportData(categoryCursor(), columns, wallet(Long.MAX_VALUE - 1, "Alpha"))
         exporter.close()

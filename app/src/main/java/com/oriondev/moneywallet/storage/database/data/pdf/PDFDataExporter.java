@@ -30,10 +30,11 @@ public class PDFDataExporter extends AbstractDataExporter {
     private final Date mStartDate;
     private final Date mEndDate;
     private final PdfReportParts mParts;
+    private final boolean mLandscape;
     private final List<WalletSection> mSections = new ArrayList<>();
     private final List<Wallet> mWallets = new ArrayList<>();
 
-    public PDFDataExporter(Context context, File folder, Date startDate, Date endDate, PdfReportParts parts) throws IOException {
+    public PDFDataExporter(Context context, File folder, Date startDate, Date endDate, PdfReportParts parts, boolean landscape) throws IOException {
         super(context, folder);
         mOutputFile = new File(folder, getDefaultFileName(".pdf"));
         mMoneyFormatter = MoneyFormatter.getInstance();
@@ -41,6 +42,7 @@ public class PDFDataExporter extends AbstractDataExporter {
         mStartDate = startDate;
         mEndDate = endDate;
         mParts = parts;
+        mLandscape = landscape;
     }
 
     @Override
@@ -102,7 +104,7 @@ public class PDFDataExporter extends AbstractDataExporter {
 
     @Override
     public void close() throws IOException {
-        new TransactionPdfWriter(getContext()).writeReport(planReport(), mOutputFile);
+        new TransactionPdfWriter(getContext(), mLandscape).writeReport(planReport(), mOutputFile);
     }
 
     @Override
