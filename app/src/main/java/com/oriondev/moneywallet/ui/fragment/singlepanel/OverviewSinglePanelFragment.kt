@@ -43,6 +43,7 @@ import com.oriondev.moneywallet.model.PeriodMoney
 import com.oriondev.moneywallet.picker.OverviewSettingPicker
 import com.oriondev.moneywallet.storage.preference.CurrentWalletController
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.CompareMonthsActivity
 import com.oriondev.moneywallet.ui.activity.PeriodDetailActivity
 import com.oriondev.moneywallet.ui.adapter.pager.OverviewChartViewPagerAdapter
 import com.oriondev.moneywallet.ui.adapter.recycler.OverviewItemAdapter
@@ -113,6 +114,8 @@ class OverviewSinglePanelFragment : SinglePanelFragment(), OverviewSettingPicker
     override fun onMenuItemClick(item: MenuItem): Boolean {
         if (item.itemId == R.id.advanced_settings) {
             mOverviewSettingPicker!!.showPicker()
+        } else if (item.itemId == R.id.compare_months) {
+            startActivity(Intent(activity, CompareMonthsActivity::class.java))
         }
         return false
     }

@@ -80,6 +80,8 @@ public class PreferenceManager {
     private static final String GROUP_TYPE = "group_type";
     private static final String OVERVIEW_GROUP_TYPE = "overview_group_type";
     private static final String OVERVIEW_CASH_FLOW = "overview_cash_flow";
+    private static final String COMPARE_MONTHS_COUNT = "compare_months_count";
+    private static final String COMPARE_MONTHS_INCOMES = "compare_months_incomes";
     private static final String EXCHANGE_RATE_SERVICE = "exchange_rate_service";
     private static final String EXCHANGE_RATE_LAST_UPDATE = "exchange_rate_last_update";
     private static final String EXCHANGE_RATE_SERVICE_CHOSEN = "exchange_rate_service_chosen";
@@ -118,6 +120,10 @@ public class PreferenceManager {
     public static final int GROUP_TYPE_WEEKLY = 1;
     public static final int GROUP_TYPE_MONTHLY = 2;
     public static final int GROUP_TYPE_YEARLY = 3;
+
+    public static final int COMPARE_MONTHS_MIN_COUNT = 2;
+    public static final int COMPARE_MONTHS_MAX_COUNT = 6;
+    private static final int COMPARE_MONTHS_DEFAULT_COUNT = 3;
 
     public static final int SERVICE_OPEN_EXCHANGE_RATE = 1;
     public static final int SERVICE_CURRENCY_API = 2;
@@ -315,6 +321,14 @@ public class PreferenceManager {
 
     public static void setOverviewCashFlow(OverviewSetting.CashFlow cashFlow) {
         mPreferences.edit().putString(OVERVIEW_CASH_FLOW, cashFlow.name()).apply();
+    }
+
+    public static void setCompareMonthsCount(int count) {
+        mPreferences.edit().putInt(COMPARE_MONTHS_COUNT, count).apply();
+    }
+
+    public static void setCompareMonthsIncomes(boolean incomes) {
+        mPreferences.edit().putBoolean(COMPARE_MONTHS_INCOMES, incomes).apply();
     }
 
     public static void setCurrentIncomeColor(int color) {
@@ -557,6 +571,18 @@ public class PreferenceManager {
             }
         }
         return OverviewSetting.CashFlow.NET_INCOMES;
+    }
+
+    public static int getCompareMonthsCount() {
+        int count = mPreferences.getInt(COMPARE_MONTHS_COUNT, COMPARE_MONTHS_DEFAULT_COUNT);
+        if (count < COMPARE_MONTHS_MIN_COUNT || count > COMPARE_MONTHS_MAX_COUNT) {
+            return COMPARE_MONTHS_DEFAULT_COUNT;
+        }
+        return count;
+    }
+
+    public static boolean isCompareMonthsIncomes() {
+        return mPreferences.getBoolean(COMPARE_MONTHS_INCOMES, false);
     }
 
     public static int getDefaultColorIncome() {

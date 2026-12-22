@@ -279,21 +279,7 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
                 endCalendar.set(Calendar.DAY_OF_MONTH, 31)
             }
             Group.MONTHLY -> {
-                // the end date is generally the last day of the same month of the start month
-                // but the user could have specified a different 'first day of month' so the
-                // calculation is a bit more tricky:
-                // step 1: we check if the start day is after the first day of month
-                val firstDayOfMonth = PreferenceManager.getFirstDayOfMonth()
-                val currentDayOfMonth = endCalendar.get(Calendar.DAY_OF_MONTH)
-                if (currentDayOfMonth >= firstDayOfMonth) {
-                    // step 2: we set as 1 the current day of the same month
-                    endCalendar.set(Calendar.DAY_OF_MONTH, 1)
-                    // step 3: we move to the next month
-                    endCalendar.add(Calendar.MONTH, 1)
-                }
-                // step 4: we move to the first day of month and then we move one day first
-                endCalendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth)
-                endCalendar.add(Calendar.DAY_OF_MONTH, -1)
+                endCalendar.time = DateUtils.getMonthlyPeriodEnd(startDate, PreferenceManager.getFirstDayOfMonth())
             }
             Group.WEEKLY -> {
                 // we can check which day of week is the start date and count how many days are
