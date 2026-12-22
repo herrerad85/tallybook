@@ -243,6 +243,26 @@
     <string name="import_review_too_large">"This file is too large to review, since the limit is %d. It can still be imported without review, and then one row that cannot be read stops the whole import."</string>
     <string name="import_review_import_without_review">"Import without review"</string>
     <string name="import_review_wallet_category">"%1$s · %2$s"</string>
+    <string name="title_activity_compare_months">"Compare months"</string>
+    <plurals name="compare_months_count">
+        <item quantity="one">"%1$d month"</item>
+        <item quantity="other">"%1$d months"</item>
+    </plurals>
+    <string name="compare_months_earlier">"Earlier months"</string>
+    <string name="compare_months_later">"Later months"</string>
+    <string name="compare_months_fewer">"Fewer months"</string>
+    <string name="compare_months_more">"More months"</string>
+    <string name="compare_months_change">"Change"</string>
+    <string name="compare_months_average">"Average"</string>
+    <plurals name="compare_months_average_same_days">
+        <item quantity="one">"Average, first %1$d day"</item>
+        <item quantity="other">"Average, first %1$d days"</item>
+    </plurals>
+    <string name="compare_months_so_far">"%1$s, so far"</string>
+    <string name="compare_months_total">"Total"</string>
+    <string name="compare_months_change_percent">"%1$s (%2$s)"</string>
+    <string name="compare_months_cell_description">"%1$s, %2$s: %3$s"</string>
+    <string name="compare_months_empty">"Nothing in these months"</string>
     <string name="hint_data_format_csv" translatable="false">"CSV"</string>
     <string name="hint_data_format_xls" translatable="false">"XLS"</string>
     <string name="hint_data_format_pdf" translatable="false">"PDF"</string>
@@ -344,6 +364,7 @@
     <string name="menu_action_save_changes">"Save changes"</string>
     <string name="menu_refresh_currency_rate">"Refresh currency rate"</string>
     <string name="menu_advanced_settings">"Advanced settings"</string>
+    <string name="menu_compare_months">"Compare months"</string>
     <string name="menu_action_new_transaction_for_person">"New transaction"</string>
     <string name="menu_action_edit_item">"Edit"</string>
     <string name="menu_action_duplicate_item">"Duplicate"</string>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026.
+  ~
+  ~ This file is part of MoneyWallet.
+  ~
+  ~ MoneyWallet is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ MoneyWallet is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<com.oriondev.moneywallet.ui.view.theme.ThemedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:systemBarInsetSides="@bool/panel_fills_window"
+    app:systemBarInsetBottom="true"
+    android:id="@+id/compare_months_scroll_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/material_activity_body_check_box_start_end_margin"
+            android:paddingEnd="@dimen/material_activity_body_check_box_start_end_margin">
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedImageView
+                android:id="@+id/compare_months_earlier_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/compare_months_earlier"
+                android:padding="12dp"
+                android:src="@drawable/ic_arrow_back_black_24dp"
+                app:theme_backgroundColor="colorWindowForeground" />
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+                android:id="@+id/compare_months_window_text_view"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                app:theme_textColor="textColorPrimary" />
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedImageView
+                android:id="@+id/compare_months_later_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/compare_months_later"
+                android:padding="12dp"
+                android:rotation="180"
+                android:src="@drawable/ic_arrow_back_black_24dp"
+                app:theme_backgroundColor="colorWindowForeground" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/material_activity_body_check_box_start_end_margin"
+            android:paddingEnd="@dimen/material_activity_body_check_box_start_end_margin">
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedImageView
+                android:id="@+id/compare_months_fewer_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/compare_months_fewer"
+                android:padding="12dp"
+                android:src="@drawable/ic_expand_more_black_24dp"
+                app:theme_backgroundColor="colorWindowForeground" />
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+                android:id="@+id/compare_months_count_text_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                app:theme_textColor="textColorPrimary" />
+
+            <com.oriondev.moneywallet.ui.view.theme.ThemedImageView
+                android:id="@+id/compare_months_more_button"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/compare_months_more"
+                android:padding="12dp"
+                android:rotation="180"
+                android:src="@drawable/ic_expand_more_black_24dp"
+                app:theme_backgroundColor="colorWindowForeground" />
+
+        </LinearLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/compare_months_direction_chip_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/material_activity_body_check_box_start_end_margin"
+            android:paddingEnd="@dimen/material_activity_body_check_box_start_end_margin"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/compare_months_expenses_chip"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:saveEnabled="false"
+                android:text="@string/hint_expenses"
+                app:chipSurfaceColor="@android:color/transparent" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/compare_months_incomes_chip"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:saveEnabled="false"
+                android:text="@string/hint_incomes"
+                app:chipSurfaceColor="@android:color/transparent" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+        <ProgressBar
+            android:id="@+id/compare_months_progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/material_activity_body_edit_text_margin_top" />
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+            android:id="@+id/compare_months_empty_text_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/material_activity_body_check_box_top_bottom_margin"
+            android:gravity="center"
+            android:paddingStart="@dimen/material_activity_body_check_box_start_end_margin"
+            android:paddingEnd="@dimen/material_activity_body_check_box_start_end_margin"
+            android:text="@string/compare_months_empty"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:visibility="gone"
+            app:theme_textColor="textColorSecondary" />
+
+        <HorizontalScrollView
+            android:id="@+id/compare_months_horizontal_scroll_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TableLayout
+                android:id="@+id/compare_months_table_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/material_activity_body_check_box_start_end_margin"
+                android:paddingEnd="@dimen/material_activity_body_check_box_start_end_margin" />
+
+        </HorizontalScrollView>
+
+    </LinearLayout>
+
+</com.oriondev.moneywallet.ui.view.theme.ThemedScrollView>

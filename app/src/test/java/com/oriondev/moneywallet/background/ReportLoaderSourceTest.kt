@@ -59,7 +59,7 @@ class ReportLoaderSourceTest {
 
         private val LOADERS = arrayOf(
                 "OverviewDataLoader",
-                "PeriodDetailFlowLoader",
+                "ReportedCategoryTotals",
                 "PeriodDetailSummaryLoader"
         )
 
@@ -91,8 +91,8 @@ class ReportLoaderSourceTest {
                 2, countOf(NOT_TRANSFER, readSource("OverviewDataLoader")!!))
         assertEquals("a tab that stops filtering on NOT_TRANSFER counts both halves of a "
                 + "transfer into its total and onto its pie, and disagrees with the header on "
-                + "the transactions list: PeriodDetailFlowLoader",
-                1, countOf(NOT_TRANSFER, readSource("PeriodDetailFlowLoader")!!))
+                + "the transactions list: ReportedCategoryTotals",
+                1, countOf(NOT_TRANSFER, readSource("ReportedCategoryTotals")!!))
     }
 
     private fun endsAStatement(source: String, statement: String): Boolean {

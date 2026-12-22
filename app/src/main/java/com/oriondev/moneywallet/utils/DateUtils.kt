@@ -259,6 +259,74 @@ object DateUtils {
         return calendar.timeInMillis
     }
 
+    /**
+     * The last millisecond of the monthly period that holds the date, any day of it and not only
+     * its first, with periods starting on the user's first day of month.
+     */
+    @JvmStatic
+    fun getMonthlyPeriodEnd(date: Date?, firstDayOfMonth: Int): Date {
+        val calendar = getCalendar(date)
+        val currentDayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
+        if (currentDayOfMonth >= firstDayOfMonth) {
+            calendar.set(Calendar.DAY_OF_MONTH, 1)
+            calendar.add(Calendar.MONTH, 1)
+        }
+        calendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth)
+        calendar.add(Calendar.DAY_OF_MONTH, -1)
+        return setTime(calendar, 23, 59, 59, 999)
+    }
+
+    /**
+     * Noon of the first calendar day of the monthly period that holds the date's calendar day, an
+     * hour no clock change falls on, read from calendar fields only.
+     */
+    @JvmStatic
+    fun getNoonOfTheMonthlyPeriodFirstDay(date: Date?, firstDayOfMonth: Int): Date {
+        val calendar = getCalendar(date)
+        val currentDayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
+        setTime(calendar, 12, 0, 0, 0)
+        if (currentDayOfMonth < firstDayOfMonth) {
+            calendar.set(Calendar.DAY_OF_MONTH, 1)
+            calendar.add(Calendar.MONTH, -1)
+        }
+        calendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth)
+        return calendar.time
+    }
+
+    /**
+     * The first millisecond of the monthly period that holds the date: always one millisecond
+     * after the previous period's end, so on a first day whose midnight happens twice it is the
+     * first of the two, where the overview row of that period starts too.
+     */
+    @JvmStatic
+    fun getMonthlyPeriodStart(date: Date?, firstDayOfMonth: Int): Date {
+        val firstDay = getNoonOfTheMonthlyPeriodFirstDay(date, firstDayOfMonth)
+        return Date(getMonthlyPeriodEnd(getNoonOfTheDayBefore(firstDay), firstDayOfMonth).time + 1)
+    }
+
+    /**
+     * Noon of the calendar day before the date, an hour no clock change falls on, so it is always
+     * inside the day before and, for a period's start, inside the previous period.
+     */
+    @JvmStatic
+    fun getNoonOfTheDayBefore(date: Date?): Date {
+        val calendar = getCalendar(date)
+        calendar.add(Calendar.DAY_OF_MONTH, -1)
+        return setTime(calendar, 12, 0, 0, 0)
+    }
+
+    /**
+     * The last millisecond of the given day of a period, its first day counted as day 1, and
+     * never later than the period's end.
+     */
+    @JvmStatic
+    fun getEndOfDayWithinPeriod(periodStart: Date, periodEnd: Date, day: Int): Date {
+        val calendar = getCalendar(periodStart)
+        addDays(calendar, day - 1)
+        val end = setTime(calendar, 23, 59, 59, 999)
+        return if (isAfter(end, periodEnd)) periodEnd else end
+    }
+
     @JvmStatic
     fun getCalendar(date: Date?): Calendar {
         val calendar = Calendar.getInstance()

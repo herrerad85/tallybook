@@ -28,4 +28,9 @@
         android:title="@string/menu_advanced_settings"
         app:showAsAction="ifRoom"/>
 
+    <item
+        android:id="@+id/compare_months"
+        android:title="@string/menu_compare_months"
+        app:showAsAction="never"/>
+
 </menu>
