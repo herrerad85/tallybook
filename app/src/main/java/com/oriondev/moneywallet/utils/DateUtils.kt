@@ -119,13 +119,6 @@ object DateUtils {
     }
 
     @JvmStatic
-    fun setDayAndMonth(calendar: Calendar?, day: Int, month: Int): Date {
-        calendar!!.set(Calendar.DAY_OF_MONTH, day)
-        calendar.set(Calendar.MONTH, month)
-        return calendar.time
-    }
-
-    @JvmStatic
     fun getFirstDateOfWeek(calendar: Calendar?): Date {
         return getFirstDateOfWeek(calendar, calendar!!.firstDayOfWeek)
     }
@@ -157,13 +150,6 @@ object DateUtils {
     @JvmStatic
     fun addMonths(calendar: Calendar?, months: Int): Date {
         calendar!!.add(Calendar.MONTH, months)
-        return calendar.time
-    }
-
-    @JvmStatic
-    fun addMonthAndDay(calendar: Calendar?, months: Int, days: Int): Date {
-        calendar!!.add(Calendar.MONTH, months)
-        calendar.add(Calendar.DAY_OF_MONTH, days)
         return calendar.time
     }
 

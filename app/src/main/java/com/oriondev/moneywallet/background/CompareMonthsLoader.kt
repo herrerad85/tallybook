@@ -26,6 +26,7 @@ import com.oriondev.moneywallet.model.CategoryMoney
 import com.oriondev.moneywallet.model.CompareMonthsData
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.utils.CalendarPeriods
 import com.oriondev.moneywallet.utils.DateUtils
 
 import java.text.Collator
@@ -79,16 +80,16 @@ class CompareMonthsLoader : AbstractGenericLoader<CompareMonthsData> {
     }
 
     private fun buildMonths(now: Date, firstDayOfMonth: Int): List<CompareMonthsData.Month> {
-        var anchor = DateUtils.getNoonOfTheMonthlyPeriodFirstDay(now, firstDayOfMonth)
+        var anchor = CalendarPeriods.getNoonOfTheMonthlyPeriodFirstDay(now, firstDayOfMonth)
         repeat(mMonthsBack) {
-            anchor = DateUtils.getNoonOfTheMonthlyPeriodFirstDay(DateUtils.getNoonOfTheDayBefore(anchor), firstDayOfMonth)
+            anchor = CalendarPeriods.getNoonOfTheMonthlyPeriodFirstDay(DateUtils.getNoonOfTheDayBefore(anchor), firstDayOfMonth)
         }
         val months: MutableList<CompareMonthsData.Month> = ArrayList()
         for (index in 0 until mCount) {
-            val end = DateUtils.getMonthlyPeriodEnd(anchor, firstDayOfMonth)
-            months.add(CompareMonthsData.Month(DateUtils.getMonthlyPeriodStart(anchor, firstDayOfMonth), end,
+            val end = CalendarPeriods.getMonthlyPeriodEnd(anchor, firstDayOfMonth)
+            months.add(CompareMonthsData.Month(CalendarPeriods.getMonthlyPeriodStart(anchor, firstDayOfMonth), end,
                     DateUtils.isAfterEqual(end, now)))
-            anchor = DateUtils.getNoonOfTheMonthlyPeriodFirstDay(DateUtils.getNoonOfTheDayBefore(anchor), firstDayOfMonth)
+            anchor = CalendarPeriods.getNoonOfTheMonthlyPeriodFirstDay(DateUtils.getNoonOfTheDayBefore(anchor), firstDayOfMonth)
         }
         return months
     }

@@ -28,6 +28,7 @@ import com.oriondev.moneywallet.model.Group
 import com.oriondev.moneywallet.model.OverviewSetting
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.fragment.dialog.OverviewSettingDialog
+import com.oriondev.moneywallet.utils.CalendarPeriods
 import com.oriondev.moneywallet.utils.DateUtils
 
 import java.util.Calendar
@@ -93,29 +94,22 @@ class OverviewSettingPicker : Fragment(), OverviewSettingDialog.Callback {
                 Group.WEEKLY -> {
                     // we consider the current month
                     val firstDayOfMonth = PreferenceManager.getFirstDayOfMonth()
-                    val currentDayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
-                    if (currentDayOfMonth < firstDayOfMonth) {
-                        calendar.add(Calendar.MONTH, -1)
-                    }
-                    calendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth)
-                    startDate = calendar.getTime()
-                    endDate = DateUtils.addMonthAndDay(calendar, 1, -1)
+                    startDate = CalendarPeriods.getNoonOfTheMonthlyPeriodFirstDay(calendar.time, firstDayOfMonth)
+                    endDate = CalendarPeriods.getNoonOfTheMonthlyPeriodLastDay(calendar.time, firstDayOfMonth)
                 }
                 Group.MONTHLY -> {
                     // we consider the current year
-                    val currentYear = calendar.get(Calendar.YEAR)
-                    calendar.set(currentYear, Calendar.JANUARY, 1)
-                    startDate = calendar.getTime()
-                    calendar.set(currentYear, Calendar.DECEMBER, 31)
-                    endDate = calendar.getTime()
+                    startDate = CalendarPeriods.getYearStart(calendar.time)
+                    endDate = CalendarPeriods.getYearEnd(calendar.time)
                 }
                 Group.YEARLY -> {
                     // we consider the last three years
-                    val currentYear = calendar.get(Calendar.YEAR)
-                    calendar.set(currentYear - 3, Calendar.JANUARY, 1)
-                    startDate = calendar.getTime()
-                    calendar.set(currentYear, Calendar.DECEMBER, 31)
-                    endDate = calendar.getTime()
+                    var yearStart = CalendarPeriods.getYearStart(calendar.time)
+                    repeat(3) {
+                        yearStart = CalendarPeriods.getYearStart(DateUtils.getNoonOfTheDayBefore(yearStart))
+                    }
+                    startDate = yearStart
+                    endDate = CalendarPeriods.getYearEnd(calendar.time)
                 }
                 else -> {
                     startDate = calendar.getTime()

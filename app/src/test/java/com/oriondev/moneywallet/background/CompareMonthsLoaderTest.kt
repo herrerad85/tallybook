@@ -27,6 +27,8 @@ import com.oriondev.moneywallet.model.CompareMonthsData
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.FixedClock
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.utils.DateUtils
 
 import org.junit.After
@@ -355,6 +357,81 @@ class CompareMonthsLoaderTest {
         assertDistinctContiguousAndOnTheOverviewRows(months, 25)
         assertEquals(listOf("2026-11-25", "2026-10-25", "2026-09-25", "2026-08-25", "2026-07-25", "2026-06-25"),
                 months.map { SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(it.start) })
+    }
+
+    @Test
+    fun withJalaliFromTheFifteenthTheColumnsCrossNowruz() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(15)
+        val euros = singleEuroWallet()
+        val food = expenseCategory("Food", null)
+        mLedger.expense(euros, food, 100L, moment("2025-04-03 23:59:59"))
+        mLedger.expense(euros, food, 20L, moment("2025-04-04 00:00:00"))
+        mLedger.expense(euros, food, 3L, moment("2025-03-05 00:00:00"))
+
+        val data = loadAt("2025-05-10 12:00:00", 1, 3)
+
+        assertEquals(listOf(
+                "2025-04-04 00:00:00.000 2025-05-04 23:59:59.999",
+                "2025-03-05 00:00:00.000 2025-04-03 23:59:59.999",
+                "2025-02-03 00:00:00.000 2025-03-04 23:59:59.999"
+        ), ranges(data))
+        assertEquals(0, data.sameDays)
+        assertEquals(listOf(20L, 103L, 0L), row(section(data, "EUR").rows, food).amounts.toList())
+    }
+
+    @Test
+    fun withJalaliARunningFarvardinIsComparedWithTheSameFirstDaysOfEsfandAndBahman() = JalaliInTehran.run {
+        val euros = singleEuroWallet()
+        val food = expenseCategory("Food", null)
+        mLedger.expense(euros, food, 1000L, moment("2025-03-21 00:00:00"))
+        mLedger.expense(euros, food, 300L, moment("2025-03-06 23:59:59"))
+        mLedger.expense(euros, food, 40L, moment("2025-03-07 00:00:00"))
+        mLedger.expense(euros, food, 100L, moment("2025-02-04 23:59:59"))
+        mLedger.expense(euros, food, 5L, moment("2025-02-05 00:00:00"))
+
+        val data = loadAt("2025-04-05 12:00:00", 0, 3)
+
+        assertEquals(listOf(
+                "2025-03-21 00:00:00.000 2025-04-20 23:59:59.999",
+                "2025-02-19 00:00:00.000 2025-03-20 23:59:59.999",
+                "2025-01-20 00:00:00.000 2025-02-18 23:59:59.999"
+        ), ranges(data))
+        assertEquals(listOf(true, false, false), data.months.map { it.running })
+        assertEquals(16, data.sameDays)
+        val foodRow = row(section(data, "EUR").rows, food)
+        assertEquals(listOf(1000L, 340L, 105L), foodRow.amounts.toList())
+        val threeHundredPlusOneHundredOverTwo = (300L + 100) / 2
+        assertEquals(threeHundredPlusOneHundredOverTwo, foodRow.average)
+    }
+
+    @Test
+    fun withJalaliOnThe31stOfOrdibeheshtTheWholeOfAThirtyDayEsfandIsCompared() = JalaliInTehran.run {
+        val euros = singleEuroWallet()
+        val food = expenseCategory("Food", null)
+        mLedger.expense(euros, food, 600L, moment("2025-03-20 23:59:59"))
+        mLedger.expense(euros, food, 200L, moment("2025-03-21 00:00:00"))
+        mLedger.expense(euros, food, 40L, moment("2025-04-20 23:59:59"))
+
+        val data = loadAt("2025-05-21 12:00:00", 0, 3)
+
+        assertEquals(31, data.sameDays)
+        val foodRow = row(section(data, "EUR").rows, food)
+        assertEquals(listOf(0L, 240L, 600L), foodRow.amounts.toList())
+        val farvardinTwoHundredFortyPlusEsfandSixHundredOverTwo = (240L + 600) / 2
+        assertEquals(farvardinTwoHundredFortyPlusEsfandSixHundredOverTwo, foodRow.average)
+    }
+
+    private fun loadAt(now: String, monthsBack: Int, count: Int): CompareMonthsData {
+        return FixedClock.at(moment(now)) { load(monthsBack, count, false) }
+    }
+
+    private fun ranges(data: CompareMonthsData): List<String> {
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ENGLISH)
+        return data.months.map { format.format(it.start) + " " + format.format(it.end) }
+    }
+
+    private fun moment(sqlDateTime: String): Date {
+        return DateUtils.getDateFromSQLDateTimeString(sqlDateTime)
     }
 
     private fun load(monthsBack: Int, count: Int, incomes: Boolean): CompareMonthsData {

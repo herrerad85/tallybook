@@ -104,7 +104,7 @@ object JalaliDateFormat {
         return getCalendar(Calendar.getInstance().time)
     }
 
-    private fun getCalendar(date: Date): Calendar {
+    internal fun getCalendar(date: Date): Calendar {
         val calendar = Calendar.getInstance(TimeZone.GMT_ZONE, getLocale(PERSIAN_CALENDAR))
         calendar.timeInMillis = date.time + java.util.TimeZone.getDefault().getOffset(date.time)
         return calendar

@@ -12,6 +12,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.database.TransferContentValuesBuilder
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
 import com.oriondev.moneywallet.utils.DateUtils
 
@@ -20,8 +21,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 import org.junit.Assert.assertEquals
 
@@ -68,6 +72,68 @@ class PeriodDetailSummaryLoaderTest {
         assertEquals("300 in and 100 out", 200L, period.getTransfers().getMoney("EUR"))
         assertEquals(240L, period.getNetIncomes().getMoney("EUR"))
         assertEquals(240L, data.getNetIncomes().getMoney("EUR"))
+    }
+
+    @Test
+    fun theYearlyBarsBreakAtTheFirstOfJanuaryAcrossALeapYear() {
+        assertEquals(listOf(
+                "2023-06-01 00:00:00.000 2023-12-31 23:59:59.999",
+                "2024-01-01 00:00:00.000 2024-12-31 23:59:59.999",
+                "2025-01-01 00:00:00.000 2025-05-10 23:59:59.000"
+        ), periods(PeriodDetailSummaryLoader.GROUP_BY_YEAR, "2023-06-01 00:00:00", "2025-05-10 23:59:59"))
+    }
+
+    @Test
+    fun withJalaliARangeNotAlignedToItsMonthsOpensAndClosesWithAShortBar() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(1)
+        assertEquals(listOf(
+                "2026-02-01 00:00:00.000 2026-02-19 23:59:59.999",
+                "2026-02-20 00:00:00.000 2026-03-20 23:59:59.999",
+                "2026-03-21 00:00:00.000 2026-04-20 23:59:59.999",
+                "2026-04-21 00:00:00.000 2026-05-10 23:59:59.000"
+        ), periods(PeriodDetailSummaryLoader.GROUP_BY_MONTH, "2026-02-01 00:00:00", "2026-05-10 23:59:59"))
+    }
+
+    @Test
+    fun withJalaliOnTheFifteenthEachBarStartsOnThe15thOfTheJalaliMonth() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(15)
+        assertEquals(listOf(
+                "2026-02-01 00:00:00.000 2026-02-03 23:59:59.999",
+                "2026-02-04 00:00:00.000 2026-03-05 23:59:59.999",
+                "2026-03-06 00:00:00.000 2026-04-03 23:59:59.999",
+                "2026-04-04 00:00:00.000 2026-05-04 23:59:59.999",
+                "2026-05-05 00:00:00.000 2026-05-10 23:59:59.000"
+        ), periods(PeriodDetailSummaryLoader.GROUP_BY_MONTH, "2026-02-01 00:00:00", "2026-05-10 23:59:59"))
+    }
+
+    @Test
+    fun withJalaliTheYearlyBarsBreakAtNowruz() = JalaliInTehran.run {
+        assertEquals(listOf(
+                "2024-06-01 00:00:00.000 2025-03-20 23:59:59.999",
+                "2025-03-21 00:00:00.000 2026-03-20 23:59:59.999",
+                "2026-03-21 00:00:00.000 2026-05-10 23:59:59.000"
+        ), periods(PeriodDetailSummaryLoader.GROUP_BY_YEAR, "2024-06-01 00:00:00", "2026-05-10 23:59:59"))
+    }
+
+    @Test
+    fun inNuukAGregorianMonthWhoseLastHourIsSkippedEndsBeforeOneOClockOfTheNextDay() = JalaliInTehran.run {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_GREGORIAN)
+        PreferenceManager.setCurrentFirstDayOfMonth(28)
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Nuuk"))
+        assertEquals(listOf(
+                "2027-02-28 00:00:00.000 2027-03-28 00:59:59.999",
+                "2027-03-28 01:00:00.000 2027-04-27 23:59:59.000"
+        ), periods(PeriodDetailSummaryLoader.GROUP_BY_MONTH, "2027-02-28 00:00:00", "2027-04-27 23:59:59"))
+    }
+
+    private fun periods(groupType: Int, start: String, end: String): List<String> {
+        val data = PeriodDetailSummaryLoader(mContext, DateUtils.getDateFromSQLDateTimeString(start),
+                DateUtils.getDateFromSQLDateTimeString(end), groupType).loadInBackground()!!
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ENGLISH)
+        return (0 until data.getPeriodCount()).map {
+            val period = data.getPeriodMoney(it)
+            format.format(period.getStartDate()) + " " + format.format(period.getEndDate())
+        }
     }
 
     private fun at(day: Int, hour: Int, minute: Int, second: Int, millisecond: Int): Date {

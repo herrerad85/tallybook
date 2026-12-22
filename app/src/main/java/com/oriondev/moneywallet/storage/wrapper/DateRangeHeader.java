@@ -23,6 +23,7 @@ import androidx.annotation.NonNull;
 
 import com.oriondev.moneywallet.model.Group;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
+import com.oriondev.moneywallet.utils.CalendarPeriods;
 import com.oriondev.moneywallet.utils.DateUtils;
 
 import java.util.Calendar;
@@ -64,26 +65,14 @@ public class DateRangeHeader {
                 mEndDate = DateUtils.addDays(calendar, 6);
                 break;
             case MONTHLY:
-                // the start date is the first day of the month where the current day is included.
-                // step 1: we can start checking if the current day is before or after the
-                // 'first day of month' preferred by the user.
                 int firstDayOfMonth = PreferenceManager.getFirstDayOfMonth();
-                int currentDayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);
-                // step 2: we move the current day of week to the first day of month
-                calendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth);
-                // step 3: if the current day of month was before the first day of month we must
-                // move one month before to not chose the incorrect month.
-                if (currentDayOfMonth < firstDayOfMonth) {
-                    calendar.add(Calendar.MONTH, -1);
-                }
-                // step 4: the last day of month is exactly 1 month later (and 1 day before).
-                mStartDate = calendar.getTime();
-                mEndDate = DateUtils.addMonthAndDay(calendar, 1, -1);
+                mStartDate = CalendarPeriods.getNoonOfTheMonthlyPeriodFirstDay(date, firstDayOfMonth);
+                mEndDate = CalendarPeriods.getNoonOfTheMonthlyPeriodLastDay(date, firstDayOfMonth);
                 break;
             case YEARLY:
                 // the start date and the end dates are the first and the last day of the year.
-                mStartDate = DateUtils.setDayAndMonth(calendar, 1, Calendar.JANUARY);
-                mEndDate = DateUtils.setDayAndMonth(calendar, 31, Calendar.DECEMBER);
+                mStartDate = CalendarPeriods.getYearStart(date);
+                mEndDate = CalendarPeriods.getYearEnd(date);
                 break;
         }
         mStartDate = DateUtils.setTime(mStartDate, 0, 0, 0, 0);
