@@ -11,6 +11,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.oriondev.moneywallet.model.Group
 import com.oriondev.moneywallet.model.OverviewSetting
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.FixedClock
+import com.oriondev.moneywallet.testing.JalaliInTehran
+import com.oriondev.moneywallet.utils.DateUtils
 
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -20,8 +23,11 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.android.controller.ActivityController
 
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
 class OverviewSettingPickerTest {
@@ -210,6 +216,52 @@ class OverviewSettingPickerTest {
         PreferenceManager.setCurrentGroupType(Group.WEEKLY)
         val setting = settingOfAFreshOpen()
         assertEquals(Group.MONTHLY, setting.getGroupType())
+    }
+
+    @Test
+    fun withJalaliAWeeklyOverviewOpensOnTheCurrentJalaliMonth() = JalaliInTehran.run {
+        assertEquals("2026-03-21 00:00:00.000 2026-04-20 23:59:59.999", rangeOfAFreshOpen(Group.WEEKLY, "2026-04-10 15:30:00"))
+        PreferenceManager.setCurrentFirstDayOfMonth(15)
+        assertEquals("2026-03-06 00:00:00.000 2026-04-03 23:59:59.999", rangeOfAFreshOpen(Group.WEEKLY, "2026-04-03 23:59:59"))
+        PreferenceManager.setCurrentFirstDayOfMonth(28)
+        assertEquals("2026-03-19 00:00:00.000 2026-04-16 23:59:59.999", rangeOfAFreshOpen(Group.WEEKLY, "2026-04-10 15:30:00"))
+    }
+
+    @Test
+    fun withJalaliAMonthlyOverviewOpensOnTheCurrentJalaliYear() = JalaliInTehran.run {
+        assertEquals("2025-03-21 00:00:00.000 2026-03-20 23:59:59.999", rangeOfAFreshOpen(Group.MONTHLY, "2026-01-10 15:30:00"))
+        assertEquals("2026-03-21 00:00:00.000 2027-03-20 23:59:59.999", rangeOfAFreshOpen(Group.MONTHLY, "2026-04-10 15:30:00"))
+    }
+
+    @Test
+    fun withJalaliAYearlyOverviewOpensOnTheCurrentJalaliYearAndTheThreeBeforeIt() = JalaliInTehran.run {
+        assertEquals("2022-03-21 00:00:00.000 2026-03-20 23:59:59.999", rangeOfAFreshOpen(Group.YEARLY, "2026-01-10 15:30:00"))
+        assertEquals("2023-03-21 00:00:00.000 2027-03-20 23:59:59.999", rangeOfAFreshOpen(Group.YEARLY, "2026-04-10 15:30:00"))
+        assertEquals("2024-03-20 00:00:00.000 2028-03-19 23:59:59.999", rangeOfAFreshOpen(Group.YEARLY, "2027-04-10 15:30:00"))
+    }
+
+    @Test
+    fun withGregorianTheThreeRangesAreTheGregorianMonthYearAndFourYears() = JalaliInTehran.run {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_GREGORIAN)
+        PreferenceManager.setCurrentFirstDayOfMonth(15)
+        assertEquals("2026-03-15 00:00:00.000 2026-04-14 23:59:59.999", rangeOfAFreshOpen(Group.WEEKLY, "2026-04-10 15:30:00"))
+        assertEquals("2026-01-01 00:00:00.000 2026-12-31 23:59:59.999", rangeOfAFreshOpen(Group.MONTHLY, "2026-04-10 15:30:00"))
+        assertEquals("2023-01-01 00:00:00.000 2026-12-31 23:59:59.999", rangeOfAFreshOpen(Group.YEARLY, "2026-04-10 15:30:00"))
+    }
+
+    @Test
+    fun inNuukAGregorianMonthWhoseLastHourIsSkippedEndsBeforeOneOClockOfTheNextDay() = JalaliInTehran.run {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_GREGORIAN)
+        PreferenceManager.setCurrentFirstDayOfMonth(28)
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Nuuk"))
+        assertEquals("2027-02-28 00:00:00.000 2027-03-28 00:59:59.999", rangeOfAFreshOpen(Group.WEEKLY, "2027-03-10 12:00:00"))
+    }
+
+    private fun rangeOfAFreshOpen(groupType: Group, now: String): String {
+        PreferenceManager.setCurrentGroupType(groupType)
+        val setting = FixedClock.at(DateUtils.getDateFromSQLDateTimeString(now)) { settingOfAFreshOpen() }
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ENGLISH)
+        return format.format(setting.getStartDate()) + " " + format.format(setting.getEndDate())
     }
 
     private fun preferences(): SharedPreferences {

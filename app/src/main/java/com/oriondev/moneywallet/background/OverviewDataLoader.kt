@@ -49,6 +49,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.view.theme.ITheme
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.utils.CalendarPeriods
 import com.oriondev.moneywallet.utils.CurrencyManager
 import com.oriondev.moneywallet.utils.DateUtils
 
@@ -275,11 +276,10 @@ class OverviewDataLoader : AbstractGenericLoader<OverviewData> {
         when (mOverviewSetting!!.getGroupType()!!) {
             Group.YEARLY -> {
                 // the end date is the last day of the same year of the start date
-                endCalendar.set(Calendar.MONTH, Calendar.DECEMBER)
-                endCalendar.set(Calendar.DAY_OF_MONTH, 31)
+                endCalendar.time = CalendarPeriods.getYearEnd(startDate)
             }
             Group.MONTHLY -> {
-                endCalendar.time = DateUtils.getMonthlyPeriodEnd(startDate, PreferenceManager.getFirstDayOfMonth())
+                endCalendar.time = CalendarPeriods.getMonthlyPeriodEnd(startDate, PreferenceManager.getFirstDayOfMonth())
             }
             Group.WEEKLY -> {
                 // we can check which day of week is the start date and count how many days are

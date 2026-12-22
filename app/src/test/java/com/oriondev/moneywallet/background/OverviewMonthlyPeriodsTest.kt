@@ -27,6 +27,7 @@ import com.oriondev.moneywallet.model.Group
 import com.oriondev.moneywallet.model.OverviewSetting
 import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.JalaliInTehran
 
 import org.junit.Before
 import org.junit.Test
@@ -105,6 +106,67 @@ class OverviewMonthlyPeriodsTest {
                 "2026-02-15 00:00:00.000 2026-03-14 23:59:59.999",
                 "2026-03-15 00:00:00.000 2026-03-31 23:59:59.999"
         ), periods)
+    }
+
+    @Test
+    fun theYearlyRowsBreakAtTheFirstOfJanuaryAcrossALeapYear() {
+        assertEquals(listOf(
+                "2023-06-01 00:00:00.000 2023-12-31 23:59:59.999",
+                "2024-01-01 00:00:00.000 2024-12-31 23:59:59.999",
+                "2025-01-01 00:00:00.000 2025-05-10 23:59:59.999"
+        ), periods(Group.YEARLY, date(2023, Calendar.JUNE, 1), dayEnd(2025, Calendar.MAY, 10)))
+    }
+
+    @Test
+    fun withJalaliARangeNotAlignedToItsMonthsOpensAndClosesWithAShortRow() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(1)
+        assertEquals(listOf(
+                "2026-02-01 00:00:00.000 2026-02-19 23:59:59.999",
+                "2026-02-20 00:00:00.000 2026-03-20 23:59:59.999",
+                "2026-03-21 00:00:00.000 2026-04-20 23:59:59.999",
+                "2026-04-21 00:00:00.000 2026-05-10 23:59:59.999"
+        ), periods(date(2026, Calendar.FEBRUARY, 1), dayEnd(2026, Calendar.MAY, 10)))
+    }
+
+    @Test
+    fun withJalaliOnTheFifteenthEachRowStartsOnThe15thOfTheJalaliMonth() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(15)
+        assertEquals(listOf(
+                "2026-02-01 00:00:00.000 2026-02-03 23:59:59.999",
+                "2026-02-04 00:00:00.000 2026-03-05 23:59:59.999",
+                "2026-03-06 00:00:00.000 2026-04-03 23:59:59.999",
+                "2026-04-04 00:00:00.000 2026-05-04 23:59:59.999",
+                "2026-05-05 00:00:00.000 2026-05-10 23:59:59.999"
+        ), periods(date(2026, Calendar.FEBRUARY, 1), dayEnd(2026, Calendar.MAY, 10)))
+    }
+
+    @Test
+    fun withJalaliTheYearlyRowsBreakAtNowruz() = JalaliInTehran.run {
+        assertEquals(listOf(
+                "2024-06-01 00:00:00.000 2025-03-20 23:59:59.999",
+                "2025-03-21 00:00:00.000 2026-03-20 23:59:59.999",
+                "2026-03-21 00:00:00.000 2026-05-10 23:59:59.999"
+        ), periods(Group.YEARLY, date(2024, Calendar.JUNE, 1), dayEnd(2026, Calendar.MAY, 10)))
+    }
+
+    @Test
+    fun withJalaliFromTheSecondTheRowOfFarvardin1401StartsAtOneOClock() = JalaliInTehran.run {
+        PreferenceManager.setCurrentFirstDayOfMonth(2)
+        assertEquals(listOf(
+                "2022-03-01 00:00:00.000 2022-03-21 23:59:59.999",
+                "2022-03-22 01:00:00.000 2022-04-21 23:59:59.999",
+                "2022-04-22 00:00:00.000 2022-04-30 23:59:59.999"
+        ), periods(date(2022, Calendar.MARCH, 1), dayEnd(2022, Calendar.APRIL, 30)))
+    }
+
+    private fun periods(group: Group, start: Date, end: Date): List<String> {
+        val data = OverviewDataLoader(mContext, OverviewSetting(start, end, group,
+                OverviewSetting.CashFlow.NET_INCOMES)).loadInBackground()!!
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ENGLISH)
+        return (0 until data.getPeriodCount()).map {
+            val period = data.getPeriodMoney(it)
+            format.format(period.getStartDate()) + " " + format.format(period.getEndDate())
+        }
     }
 
     private fun periods(start: Date, end: Date): List<String> {

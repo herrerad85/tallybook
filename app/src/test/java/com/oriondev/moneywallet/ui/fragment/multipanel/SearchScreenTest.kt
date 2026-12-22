@@ -66,6 +66,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.TestDatabases
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
 import com.oriondev.moneywallet.ui.activity.SearchActivity
 import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
@@ -2585,6 +2586,22 @@ class SearchScreenTest {
                 assertEquals("January 2026", monthTitle(activity))
                 assertEquals("This year", date.text.toString())
                 awaitSummary(activity, "5 results")
+            }
+        }
+    }
+
+    @Test
+    fun withJalaliTheMonthAndYearPresetsAreJalaliOnes() = JalaliInTehran.run {
+        pinToday(2026, 4, 5)
+        ActivityScenario.launch(SearchActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                chip(activity, "Date").performClick()
+                pickPreset(activity, R.id.search_date_this_month_chip)
+                assertDates(activity, "2026-03-21", "2026-04-20")
+                pickPreset(activity, R.id.search_date_last_month_chip)
+                assertDates(activity, "2026-02-20", "2026-03-20")
+                pickPreset(activity, R.id.search_date_this_year_chip)
+                assertDates(activity, "2026-03-21", "2027-03-20")
             }
         }
     }

@@ -36,6 +36,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.view.theme.ITheme
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.utils.CalendarPeriods
 import com.oriondev.moneywallet.utils.CurrencyManager
 import com.oriondev.moneywallet.utils.DateUtils
 
@@ -198,25 +199,10 @@ class PeriodDetailSummaryLoader : AbstractGenericLoader<PeriodDetailSummaryData>
         when (mGroupType) {
             GROUP_BY_YEAR -> {
                 // the end date is the last day of the same year of the start date
-                endCalendar.set(Calendar.MONTH, Calendar.DECEMBER)
-                endCalendar.set(Calendar.DAY_OF_MONTH, 31)
+                endCalendar.time = CalendarPeriods.getYearEnd(startDate)
             }
             GROUP_BY_MONTH -> {
-                // the end date is generally the last day of the same month of the start month
-                // but the user could have specified a different 'first day of month' so the
-                // calculation is a bit more tricky:
-                // step 1: we check if the start day is after the first day of month
-                val firstDayOfMonth = PreferenceManager.getFirstDayOfMonth()
-                val currentDayOfMonth = endCalendar.get(Calendar.DAY_OF_MONTH)
-                if (currentDayOfMonth >= firstDayOfMonth) {
-                    // step 2: we set as 1 the current day of the same month
-                    endCalendar.set(Calendar.DAY_OF_MONTH, 1)
-                    // step 3: we move to the next month
-                    endCalendar.add(Calendar.MONTH, 1)
-                }
-                // step 4: we move to the first day of month and then we move one day first
-                endCalendar.set(Calendar.DAY_OF_MONTH, firstDayOfMonth)
-                endCalendar.add(Calendar.DAY_OF_MONTH, -1)
+                endCalendar.time = CalendarPeriods.getNoonOfTheMonthlyPeriodLastDay(startDate, PreferenceManager.getFirstDayOfMonth())
             }
             GROUP_BY_WEEK -> {
                 // we can check which day of week is the start date and count how many days are
