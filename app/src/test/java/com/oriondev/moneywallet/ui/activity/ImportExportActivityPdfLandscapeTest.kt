@@ -179,39 +179,40 @@ class ImportExportActivityPdfLandscapeTest {
     }
 
     @Test
-    fun landscapeStartsUncheckedAndTheLastChoiceIsRestoredOnAFreshLaunch() {
+    fun landscapeStartsCheckedAndTheLastChoiceIsRestoredOnAFreshLaunch() {
         val first = launch(ImportExportActivity.MODE_EXPORT)
-        assertFalse(landscape(first.get()).isChecked)
+        assertTrue(landscape(first.get()).isChecked)
         landscape(first.get()).performClick()
         first.pause().stop().destroy()
 
         val second = launch(ImportExportActivity.MODE_EXPORT)
-        assertTrue(landscape(second.get()).isChecked)
+        assertFalse(landscape(second.get()).isChecked)
         landscape(second.get()).performClick()
         second.pause().stop().destroy()
 
         val third = launch(ImportExportActivity.MODE_EXPORT).get()
-        assertFalse(landscape(third).isChecked)
+        assertTrue(landscape(third).isChecked)
     }
 
     @Test
     fun theExportCarriesTheLandscapeChoice() {
         val activity = readyExport()
         tapExport(activity)
-        val portrait = nextExport()
-        assertNotNull(portrait)
-        assertFalse(portrait!!.getBooleanExtra(ImportExportIntentService.PDF_LANDSCAPE, true))
-
-        landscape(activity).performClick()
-        tapExport(activity)
         val wide = nextExport()
         assertNotNull(wide)
         assertTrue(wide!!.getBooleanExtra(ImportExportIntentService.PDF_LANDSCAPE, false))
+
+        landscape(activity).performClick()
+        tapExport(activity)
+        val portrait = nextExport()
+        assertNotNull(portrait)
+        assertFalse(portrait!!.getBooleanExtra(ImportExportIntentService.PDF_LANDSCAPE, true))
     }
 
     @Test
     fun aPdfExportWithOnlyLandscapeTickedIsRefusedAndTickingLandscapeLeavesTheErrorShown() {
         val activity = readyExport()
+        landscape(activity).performClick()
         for (part in parts(activity)) {
             part.performClick()
         }

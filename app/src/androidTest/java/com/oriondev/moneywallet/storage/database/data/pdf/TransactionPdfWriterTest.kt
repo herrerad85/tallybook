@@ -269,4 +269,39 @@ class TransactionPdfWriterTest {
         val widest = lines.maxByOrNull { it.endInclusive - it.start }
         assertTrue(lines.toString(), widest != null && widest.endInclusive > 595f)
     }
+
+    private fun everyColumnPage(landscape: Boolean): String {
+        val context = localeContext(Locale.ENGLISH)
+        val headers = listOf(R.string.hint_date, R.string.hint_category, R.string.hint_money, R.string.hint_wallet,
+                R.string.hint_description, R.string.hint_event, R.string.hint_people, R.string.hint_place,
+                R.string.hint_note, R.string.hint_balance).map { context.getString(it) }
+        val columns = headers.mapIndexed { index, header -> TableColumn(header, index == 0 || index == 2 || index == 9) }
+        val row = listOf(TableCell("12/12/2026", null), TableCell("Self-employed", null),
+                TableCell("€ -12.50", AmountDirection.EXPENSE), TableCell("Checking", null), TableCell("Paycheck", null),
+                TableCell("", null), TableCell("", null), TableCell("", null), TableCell("", null), TableCell("€ 1,000.00", null))
+        val file = File(context.cacheDir, "whole_words_$landscape.pdf")
+        try {
+            val writer = TransactionPdfWriter(context, landscape)
+            writer.writeTable("Report", TransactionTable(columns, listOf(row)), listOf(true))
+            writer.writeAndClose(file)
+            val reader = PdfReader(file.path)
+            try {
+                return PdfTextExtractor.getTextFromPage(reader, 1)
+            } finally {
+                reader.close()
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun wordsStayWholeWithEveryOptionalColumnOn() {
+        for (landscape in listOf(true, false)) {
+            val page = everyColumnPage(landscape)
+            for (word in listOf("Category", "Description", "Self-employed", "Checking", "Paycheck")) {
+                assertTrue("$word in $page", page.contains(word))
+            }
+        }
+    }
 }
