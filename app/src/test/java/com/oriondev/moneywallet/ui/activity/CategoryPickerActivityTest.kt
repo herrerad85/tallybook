@@ -364,7 +364,7 @@ class CategoryPickerActivityTest {
             scenario.onActivity { activity ->
                 assertTrue(ruleCheckBox(activity).isChecked)
                 val coffee = insertCategory("Coffee", Contract.CategoryType.EXPENSE)
-                activity.onActivityResult(REQUEST_NEW_CATEGORY, Activity.RESULT_OK,
+                shadowOf(activity).callOnActivityResult(REQUEST_NEW_CATEGORY, Activity.RESULT_OK,
                         Intent().putExtra(NewEditCategoryActivity.RESULT_CATEGORY_ID, coffee))
                 assertTrue("the picker stayed open", activity.isFinishing)
                 assertEquals(coffee, resultCategory(activity).getId())
