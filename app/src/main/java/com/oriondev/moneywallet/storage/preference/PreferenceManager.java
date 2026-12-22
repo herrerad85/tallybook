@@ -534,7 +534,7 @@ public class PreferenceManager {
     }
 
     public static boolean isExportPdfLandscapeEnabled() {
-        return mPreferences.getBoolean(EXPORT_PDF_LANDSCAPE, false);
+        return mPreferences.getBoolean(EXPORT_PDF_LANDSCAPE, true);
     }
 
     public static void setExportPdfLandscapeEnabled(boolean enabled) {

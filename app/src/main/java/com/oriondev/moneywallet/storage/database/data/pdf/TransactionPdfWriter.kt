@@ -13,6 +13,7 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.view.View
 
+import androidx.annotation.VisibleForTesting
 import androidx.core.graphics.withTranslation
 
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
@@ -76,16 +77,7 @@ class TransactionPdfWriter(context: Context, landscape: Boolean = false) {
     fun writeTable(title: String, table: TransactionTable, counted: List<Boolean>, reportOnFirstPage: PdfReport? = null) {
         val contentWidth = pageWidth - 2 * MARGIN
         val titleLayout = layout(title, titlePaint, contentWidth.toInt(), Layout.Alignment.ALIGN_NORMAL, textDirection)
-        val widths = ColumnLayout.widths(contentWidth, table.columns.mapIndexed { index, column ->
-            if (column.fitsWidestCell) {
-                val widestBody = table.rows.indices.maxOfOrNull { row ->
-                    Layout.getDesiredWidth(table.rows[row][index].text, paintFor(table.rows[row][index], counted[row]))
-                } ?: 0f
-                ceil(maxOf(widestBody, Layout.getDesiredWidth(column.header, headerPaint))) + 2 * CELL_PADDING
-            } else {
-                null
-            }
-        })
+        val widths = columnWidths(table, counted)
         val ranges = ColumnLayout.ranges(pageWidth, MARGIN, widths, rightToLeft)
         val headerLayouts = table.columns.mapIndexed { index, column ->
             layout(column.header, headerPaint, textWidth(ranges[index]), Layout.Alignment.ALIGN_NORMAL, textDirection)
@@ -326,6 +318,33 @@ class TransactionPdfWriter(context: Context, landscape: Boolean = false) {
             AmountDirection.EXPENSE -> expensePaint
             null -> bodyPaint
         }
+    }
+
+    @VisibleForTesting
+    internal fun columnWidths(table: TransactionTable, counted: List<Boolean>): List<Float> {
+        return ColumnLayout.widths(pageWidth - 2 * MARGIN, table.columns.mapIndexed { index, column ->
+            if (column.fitsWidestCell) {
+                val widestBody = table.rows.indices.maxOfOrNull { row ->
+                    Layout.getDesiredWidth(table.rows[row][index].text, paintFor(table.rows[row][index], counted[row]))
+                } ?: 0f
+                ceil(maxOf(widestBody, Layout.getDesiredWidth(column.header, headerPaint))) + 2 * CELL_PADDING
+            } else {
+                null
+            }
+        }, table.columns.mapIndexed { index, column ->
+            if (column.fitsWidestCell) {
+                0f
+            } else {
+                val widestBody = table.rows.indices.maxOfOrNull { row ->
+                    widestWord(table.rows[row][index].text, paintFor(table.rows[row][index], counted[row]))
+                } ?: 0f
+                ceil(maxOf(widestBody, widestWord(column.header, headerPaint))) + 2 * CELL_PADDING
+            }
+        })
+    }
+
+    private fun widestWord(text: String, paint: TextPaint): Float {
+        return ColumnLayout.widestWord(text, locale) { start, end -> Layout.getDesiredWidth(text, start, end, paint) }
     }
 
     private fun textWidth(range: ColumnRange): Int {
