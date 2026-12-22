@@ -60,9 +60,6 @@ class BudgetCursorAdapter : AbstractCursorAdapter<BudgetCursorAdapter.ViewHolder
         private const val COLOR_EXPENSES = "#D32F2F"
         private const val COLOR_AMBER = "#FFA000"
 
-        private const val PERIOD_DATE_FLAGS = android.text.format.DateUtils.FORMAT_SHOW_DATE or
-                android.text.format.DateUtils.FORMAT_ABBREV_MONTH or android.text.format.DateUtils.FORMAT_NO_YEAR
-
         @VisibleForTesting
         @JvmField
         internal var sToday: Long? = null
@@ -72,6 +69,17 @@ class BudgetCursorAdapter : AbstractCursorAdapter<BudgetCursorAdapter.ViewHolder
                 return 0
             }
             return Math.max(amount * areaHeight / scale, 1L).toInt()
+        }
+
+        private fun getPeriodColumnWidth(dateView: TextView): Int {
+            val resources = dateView.resources
+            val minWidth = resources.getDimensionPixelSize(R.dimen.budget_period_column_min_width)
+            if (PreferenceManager.getCurrentCalendar() != PreferenceManager.CALENDAR_JALALI) {
+                return minWidth
+            }
+            val longestWord = dateView.text.split(' ').maxOf { dateView.paint.measureText(it) }
+            return Math.ceil(longestWord.toDouble()).toInt().coerceIn(minWidth,
+                    resources.getDimensionPixelSize(R.dimen.budget_period_column_max_width))
         }
 
         private fun today(): Calendar {
@@ -229,9 +237,11 @@ class BudgetCursorAdapter : AbstractCursorAdapter<BudgetCursorAdapter.ViewHolder
                 params.height = getPeriodHeight(periodProgress[i], areaHeight, scale)
                 barView.layoutParams = params
                 barView.setBackgroundColor(if (expenses && periodProgress[i] > target) overrunColor else barColor)
-                val date = android.text.format.DateUtils.formatDateTime(context, periodStartDates[i].time,
-                        PERIOD_DATE_FLAGS)
+                val date = DateFormatter.getShortDay(context, periodStartDates[i])
                 holder.mPeriodDateTextViews[i].text = date
+                val columnParams = holder.mPeriodColumnViews[i].layoutParams
+                columnParams.width = getPeriodColumnWidth(holder.mPeriodDateTextViews[i])
+                holder.mPeriodColumnViews[i].layoutParams = columnParams
                 val description = context.getString(descriptionId, date,
                         mMoneyFormatter.getNotTintedString(currency, periodProgress[i]))
                 holder.mPeriodColumnViews[i].contentDescription = description

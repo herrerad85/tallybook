@@ -27,6 +27,7 @@ import android.widget.TextView
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 
 import java.text.DateFormat
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -58,6 +59,11 @@ object DateFormatter {
             DATE_PATTERN_7,
             DATE_PATTERN_8
     )
+
+    private const val VERSION_DATE_PATTERN = "MMM d, yyyy"
+
+    private const val SHORT_DAY_FLAGS = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
+            DateUtils.FORMAT_NO_YEAR
 
     private const val TIME_SKELETON_24_HOUR = "Hm"
     private const val TIME_SKELETON_12_HOUR = "hm"
@@ -99,6 +105,9 @@ object DateFormatter {
 
     @JvmStatic
     fun getFormattedDate(date: Date?, index: Int): String {
+        if (isJalali()) {
+            return JalaliDateFormat.getFormattedDate(date!!, getDatePattern(index))
+        }
         return getUserDateFormat(index).format(date)
     }
 
@@ -114,11 +123,17 @@ object DateFormatter {
 
     @JvmStatic
     fun getFormattedDateTime(date: Date?, index: Int): String {
+        if (isJalali()) {
+            return JalaliDateFormat.getFormattedDate(date!!, getDatePattern(index) + ", " + getTimePattern())
+        }
         return getUserDateTimeFormat(index).format(date)
     }
 
     @JvmStatic
     fun getDateRange(context: Context?, start: Date?, end: Date?): String {
+        if (isJalali()) {
+            return JalaliDateFormat.getDateRange(start!!, end!!)
+        }
         val startMillis = start!!.time
         val endMillis = end!!.time
         val flags = DateUtils.FORMAT_SHOW_DATE
@@ -129,6 +144,27 @@ object DateFormatter {
     fun applyDateRange(textView: TextView?, start: Date?, end: Date?) {
         val context = textView!!.context
         textView.text = getDateRange(context, start, end)
+    }
+
+    @JvmStatic
+    fun getShortDay(context: Context, date: Date): String {
+        if (isJalali()) {
+            return JalaliDateFormat.getShortDay(date)
+        }
+        return DateUtils.formatDateTime(context, date.time, SHORT_DAY_FLAGS)
+    }
+
+    /**
+     * The date of a change log version in the chosen calendar. The text comes back as it is when
+     * that is the Gregorian one, or when it is not a date like Dec 2, 2026.
+     */
+    @JvmStatic
+    fun getVersionDate(text: String?): String? {
+        if (text == null || !isJalali()) {
+            return text
+        }
+        val date = parseVersionDate(text)
+        return if (date != null) JalaliDateFormat.getFormattedDate(date, DATE_PATTERN_3) else text
     }
 
     @JvmStatic
@@ -162,6 +198,18 @@ object DateFormatter {
     @JvmStatic
     fun is24HourFormat(): Boolean {
         return android.text.format.DateFormat.is24HourFormat(PreferenceManager.getApplicationContext())
+    }
+
+    private fun parseVersionDate(text: String): Date? {
+        val format = SimpleDateFormat(VERSION_DATE_PATTERN, Locale.ENGLISH)
+        format.isLenient = false
+        val position = ParsePosition(0)
+        val date = format.parse(text, position)
+        return if (position.index == text.length) date else null
+    }
+
+    private fun isJalali(): Boolean {
+        return PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI
     }
 
     private fun getDatePattern(index: Int): String {

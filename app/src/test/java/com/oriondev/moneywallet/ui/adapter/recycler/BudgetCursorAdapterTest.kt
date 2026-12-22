@@ -761,6 +761,110 @@ class BudgetCursorAdapterTest {
     }
 
     @Test
+    @Config(qualifiers = "zh-rCN-w320dp-xhdpi", fontScale = 2.0f)
+    fun chineseGregorianColumnsStayFortyEightDpWideAtTheLargestText() {
+        assertGregorianColumnsAndHeader("2026-10-10", "2026-11-10", "2026-12-10")
+    }
+
+    @Test
+    @Config(qualifiers = "de-w320dp-xhdpi", fontScale = 2.0f)
+    fun germanGregorianColumnsStayFortyEightDpWideAtTheLargestText() {
+        assertGregorianColumnsAndHeader("2026-08-10", "2026-09-10", "2026-10-10")
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-xhdpi", fontScale = 1.0f)
+    fun everyJalaliMonthNameStaysWholeUnderItsBar() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        for (startDates in arrayOf(startDatesOf("2026-04-01", "2026-05-01", "2026-06-01"),
+                startDatesOf("2026-07-01", "2026-08-01", "2026-09-01"),
+                startDatesOf("2026-10-01", "2026-11-01", "2026-12-01"),
+                startDatesOf("2027-01-01", "2027-02-01", "2027-03-01"))) {
+            val row = bindPeriods(startDates, expenses(10000, 0), 5000, 10000, 15000)
+            measure(row, 688)
+            assertPeriodDatesLaidOut(row, "[A-Z][a-z]+ \\d{1,2}")
+            for (id in PERIOD_DATE_IDS) {
+                val date = row.findViewById<TextView>(id)
+                for (line in 0 until date.layout.lineCount - 1) {
+                    assertEquals(date.text.toString(), ' ', date.text[date.layout.getLineEnd(line) - 1])
+                }
+            }
+            assertPeriodLimitLaidOut(row)
+            assertHeaderLaidOut(row)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-ldrtl-w360dp-xhdpi", fontScale = 1.0f)
+    fun theLimitLineRunsUnderWiderColumnsRightToLeft() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        val row = bindPeriods(startDatesOf("2026-04-01", "2026-05-01", "2026-06-01"),
+                expenses(10000, 0), 5000, 10000, 15000)
+        row.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        measure(row, 688)
+        assertTrue(periodColumnWidths(row).sum() > 288)
+        assertTrue(left(row.findViewById(PERIOD_COLUMN_IDS[0]), row) > left(row.findViewById(PERIOD_COLUMN_IDS[2]), row))
+        assertPeriodLimitLaidOut(row)
+        assertHeaderLaidOut(row)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-xhdpi", fontScale = 2.0f)
+    fun aColumnIsNeverWiderThanSeventySixDp() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        val row = bindPeriods(startDatesOf("2026-04-01", "2026-05-01", "2026-06-01"),
+                expenses(10000, 0), 5000, 10000, 15000)
+        assertEquals(152, periodColumnWidths(row)[1])
+    }
+
+    @Test
+    @Config(qualifiers = "de-w411dp-420dpi", fontScale = 1.0f)
+    fun theLongestGermanJalaliMonthNameStaysWhole() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        val row = bindPeriods(startDatesOf("2026-05-01", "2026-05-02", "2026-05-03"),
+                expenses(10000, 0), 5000, 10000, 15000)
+        assertPeriodDatesLaidOut(row, "\\d{1,2}\\. Ordibehescht")
+        for (id in PERIOD_DATE_IDS) {
+            val date = row.findViewById<TextView>(id)
+            assertEquals(2, date.layout.lineCount)
+            assertEquals(' ', date.text[date.layout.getLineEnd(0) - 1])
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w320dp-xhdpi", fontScale = 1.3f)
+    fun aSqueezedHeaderDoesNotStretchTheCard() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        val row = bindPeriods(startDatesOf("2026-04-01", "2026-05-01", "2026-06-01"),
+                expenses(10000, 0), 5000, 10000, 15000)
+        measure(row, 608)
+        val header = row.findViewById<TextView>(R.id.period_header_text_view)
+        val columns = row.findViewById<View>(R.id.period_columns_layout)
+        assertTrue(header.layout.lineCount > 3)
+        assertTrue(header.height.toString() + " > " + columns.height, header.height <= columns.height)
+        assertEquals(columns.height, row.findViewById<View>(R.id.period_layout).height)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-xhdpi", fontScale = 1.0f)
+    fun aRecycledRowGoesBackToNarrowColumns() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_JALALI)
+        val cursor = MatrixCursor(COLUMNS)
+        cursor.addRow(expenses(10000, 0))
+        cursor.addRow(expenses(10000, 0))
+        val progress = longArrayOf(5000, 10000, 15000)
+        val adapter = BudgetCursorAdapter(null)
+        adapter.changeCursor(BudgetPeriodCursor(cursor, arrayOf(
+                startDatesOf("2026-05-01", "2026-05-02", "2026-05-03"),
+                startDatesOf("2026-10-01", "2026-11-01", "2026-12-01")), arrayOf(progress, progress)))
+        val holder = adapter.onCreateViewHolder(FrameLayout(mActivity), 0)
+        adapter.onBindViewHolder(holder, 0)
+        assertTrue(periodColumnWidths(measure(holder.itemView)).all { it > 96 })
+        adapter.onBindViewHolder(holder, 1)
+        assertEquals(listOf(96, 96, 96), periodColumnWidths(measure(holder.itemView)))
+    }
+
+    @Test
     @Config(qualifiers = "en-w360dp-xhdpi", fontScale = 1.0f)
     fun theLastPeriodsHeaderSitsAfterTheColumnsOnTheDateLine() {
         val row = bindPeriods(expenses(10000, 0), 5000, 10000, 15000)
@@ -1142,8 +1246,26 @@ class BudgetCursorAdapterTest {
         return theme.getVisibleColor(theme.colorAccent, theme.getBestColor(theme.colorCardBackground))
     }
 
-    private fun measure(row: View): View {
-        row.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+    private fun assertGregorianColumnsAndHeader(vararg sqlDates: String) {
+        val row = bindPeriods(startDatesOf(*sqlDates), expenses(10000, 0), 5000, 10000, 15000)
+        measure(row, 608)
+        assertEquals(listOf(96, 96, 96), periodColumnWidths(row))
+        val header = row.findViewById<TextView>(R.id.period_header_text_view)
+        assertTrue(header.layout.lineCount <= 3)
+        assertEquals(header.text.length, header.layout.getLineEnd(header.layout.lineCount - 1))
+        assertTrue(header.height >= header.totalPaddingTop + header.layout.height + header.totalPaddingBottom)
+    }
+
+    private fun startDatesOf(vararg sqlDates: String): Array<Date> {
+        return Array(sqlDates.size) { DateUtils.getDateFromSQLDateString(sqlDates[it]) }
+    }
+
+    private fun periodColumnWidths(row: View): List<Int> {
+        return PERIOD_COLUMN_IDS.map { row.findViewById<View>(it).width }
+    }
+
+    private fun measure(row: View, width: Int = 1080): View {
+        row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         row.layout(0, 0, row.measuredWidth, row.measuredHeight)
         return row

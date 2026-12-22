@@ -75,6 +75,7 @@ public class PreferenceManager {
     private static final String DOT_MATRIX_ICONS = "dot_matrix_icons";
     private static final String BALANCE_AFTER_TRANSACTION = "balance_after_transaction";
     private static final String DATE_FORMAT = "date_format";
+    private static final String CALENDAR = "calendar";
     private static final String FIRST_DAY_OF_WEEK = "first_day_of_week";
     private static final String FIRST_DAY_OF_MONTH = "first_day_of_month";
     private static final String GROUP_TYPE = "group_type";
@@ -115,6 +116,9 @@ public class PreferenceManager {
     public static final int DATE_FORMAT_TYPE_6 = 6;
     public static final int DATE_FORMAT_TYPE_7 = 7;
     public static final int DATE_FORMAT_TYPE_8 = 8;
+
+    public static final int CALENDAR_GREGORIAN = 0;
+    public static final int CALENDAR_JALALI = 1;
 
     public static final int GROUP_TYPE_DAILY = 0;
     public static final int GROUP_TYPE_WEEKLY = 1;
@@ -301,6 +305,10 @@ public class PreferenceManager {
 
     public static void setCurrentDateFormatIndex(int index) {
         mPreferences.edit().putInt(DATE_FORMAT, index).apply();
+    }
+
+    public static void setCurrentCalendar(int calendar) {
+        mPreferences.edit().putInt(CALENDAR, calendar).apply();
     }
 
     public static void setCurrentFirstDayOfWeek(int day) {
@@ -536,6 +544,10 @@ public class PreferenceManager {
     public static int getCurrentDateFormatIndex() {
         // TODO: maybe return the default value based on the locale
         return mPreferences.getInt(DATE_FORMAT, DATE_FORMAT_TYPE_2);
+    }
+
+    public static int getCurrentCalendar() {
+        return mPreferences.getInt(CALENDAR, CALENDAR_GREGORIAN);
     }
 
     public static int getFirstDayOfWeek() {

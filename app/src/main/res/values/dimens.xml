@@ -199,4 +199,6 @@
 
     <dimen name="view_recurrence_picker_padding">8dp</dimen>
 
+    <dimen name="budget_period_column_min_width">48dp</dimen>
+    <dimen name="budget_period_column_max_width">76dp</dimen>
 </resources>
