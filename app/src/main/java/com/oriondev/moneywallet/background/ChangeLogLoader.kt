@@ -23,6 +23,7 @@ import android.content.Context
 
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.ChangeLog
+import com.oriondev.moneywallet.utils.DateFormatter
 
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
@@ -57,7 +58,8 @@ class ChangeLogLoader : AbstractGenericLoader<MutableList<ChangeLog>> {
                         if (tagName.equals(VERSION)) {
                             val changeLog = ChangeLog.HeaderBuilder()
                                     .versionName(parser.getAttributeValue(null, VERSION_NAME))
-                                    .versionDate(parser.getAttributeValue(null, VERSION_DATE))
+                                    .versionDate(DateFormatter.getVersionDate(
+                                            parser.getAttributeValue(null, VERSION_DATE)))
                                     .build()
                             changeLogs.add(changeLog)
                         }

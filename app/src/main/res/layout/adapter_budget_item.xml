@@ -134,18 +134,19 @@
                 app:layout_constraintTop_toBottomOf="@+id/progress_bar"
                 tools:visibility="visible" >
 
-                <FrameLayout
-                    android:layout_width="144dp"
+                <RelativeLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content" >
 
                     <LinearLayout
+                        android:id="@+id/period_columns_layout"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal" >
 
                         <LinearLayout
                             android:id="@+id/period_column_layout_1"
-                            android:layout_width="48dp"
+                            android:layout_width="@dimen/budget_period_column_min_width"
                             android:layout_height="wrap_content"
                             android:background="?attr/selectableItemBackground"
                             android:focusable="true"
@@ -178,7 +179,7 @@
 
                         <LinearLayout
                             android:id="@+id/period_column_layout_2"
-                            android:layout_width="48dp"
+                            android:layout_width="@dimen/budget_period_column_min_width"
                             android:layout_height="wrap_content"
                             android:background="?attr/selectableItemBackground"
                             android:focusable="true"
@@ -211,7 +212,7 @@
 
                         <LinearLayout
                             android:id="@+id/period_column_layout_3"
-                            android:layout_width="48dp"
+                            android:layout_width="@dimen/budget_period_column_min_width"
                             android:layout_height="wrap_content"
                             android:background="?attr/selectableItemBackground"
                             android:focusable="true"
@@ -246,11 +247,13 @@
 
                     <View
                         android:id="@+id/period_limit_view"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="1dp"
+                        android:layout_alignStart="@id/period_columns_layout"
+                        android:layout_alignEnd="@id/period_columns_layout"
                         android:importantForAccessibility="no" />
 
-                </FrameLayout>
+                </RelativeLayout>
 
                 <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
                     android:id="@+id/period_header_text_view"
@@ -259,6 +262,7 @@
                     android:layout_gravity="bottom"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
+                    android:maxLines="3"
                     android:text="@string/adapter_previous_periods"
                     android:textSize="12sp"
                     app:theme_textColor="textColorSecondary" />

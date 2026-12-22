@@ -868,3 +868,127 @@ d04588a76037e8a71692ef23b963ad5fdf05ff5d
 abce4ec2bb2e4f2491d2a4d2095062f1d6299528
 # Convert WalletSearchEditorFragment to Kotlin
 b5aa6502eb9159a99be24ff7356dc1f540e230a0
+# Convert TransactionItemFragmentTest to Kotlin
+c2d91a14c677015e25ed2c8a6c37584ec0a30ec2
+# Convert BudgetItemFragmentTest to Kotlin
+915e56488c4c32916d0c3e72507d55530ded4a7f
+# Convert WalletItemFragmentTest to Kotlin
+50ea7b4d6bad5db2246969f112c2f340deeb9cfb
+# Convert TransferItemFragmentTest to Kotlin
+f43e653ae4c1f7a483855065fa4dd0c3ab2babbb
+# Convert BudgetItemFragmentUncoveredSumTest to Kotlin
+5c3537f44537383ae32da814e6b1ed44febe32a3
+# Convert CategoryItemFragmentTest to Kotlin
+ed4dc3cab1d1a33e073d09a90b115443f7d2e630
+# Convert DetailPanelWrapTest to Kotlin
+afca3c0215ac75d79c4f5a81a03fe2a2bd12f949
+# Convert BackupHandlerFragmentTest to Kotlin
+b3efe300f4389124c3ba25f814bef715c197f7f7
+# Convert DefaultWalletSettingTest to Kotlin
+66301d3a0d5a977faf1a472ecd342422e68c2d93
+# Convert AutomationSaveSettingTest to Kotlin
+4e4b2a8dec5a38472e5e63d904b697f96cb49731
+# Convert ThemeTypeSettingTest to Kotlin
+49243315f0cd375892b8d186154848cf841ca49d
+# Convert SystemColorsSettingTest to Kotlin
+e07c0c2abe2173756d84d2a45aedb57135d9b1c0
+# Convert DrawerEntriesSettingTest to Kotlin
+781749f84dbc757f258a93cdcb6ce437bc1ce6ad
+# Convert FirstDayOfMonthDigitsTest to Kotlin
+185ecdc03a3c2dd477cbd804f9c07d71fe79e3a4
+# Convert ExchangeRateUpdateSummaryTest to Kotlin
+5d165b5c058d8adb7a4acfcd320ff8a8190d7c53
+# Convert BudgetMultiPanelViewPagerFragmentTest to Kotlin
+497c8badf6358fdce7bb9237a534ce64e1744c04
+# Convert BudgetTransactionListTest to Kotlin
+745fc2ef1513f435e7fed251faeec6280ac731b4
+# Convert CalendarDayKeyTest to Kotlin
+6b667f0a7f21349dabc11c853112d079c88be4cb
+# Convert CalendarMonthRowSourceTest to Kotlin
+1ff9d780525e1dcedb3e7f6c048a17c6879cce0b
+# Convert CalendarScreenTest to Kotlin
+25c09c366227e3cc313564c246051845ace332ee
+# Convert PersonListOrderTest to Kotlin
+ebf6b829205af7a51d674f35adb2bab3068c43b6
+# Convert PlaceListOrderTest to Kotlin
+515aea266d86719af541472e3521be6110a3a6bc
+# Convert WalletListOrderTest to Kotlin
+e89fc876af02a16a5ce0cbf9cccaa0e1dd7d24ef
+# Convert SearchScreenTest to Kotlin
+bb645fdb043c59d34c2d7577df33daa45f900b42
+# Convert AboutActivity to Kotlin
+91091cff013711820461e52f45f94c8468cc8943
+# Convert CalendarActivity to Kotlin
+6690b01d7dc9e19508ef4c052066e1516ca53441
+# Convert DrawerController to Kotlin
+1de93239c6dc0971e7520701add6946ee24b5dbd
+# Convert MapActivity to Kotlin
+6ae15c7993586bcf329779c9cc615aa853c61135
+# Convert PeriodDetailActivity to Kotlin
+86dbbfb2c8c153cf4e293f8e887ab8159a187fed
+# Convert SearchActivity to Kotlin
+88514f800efe8929c0bd52e353b26cf5b9006954
+# Convert ToolbarController to Kotlin
+385612b2fdb17bdf4226bcf4d637b3320711c367
+# Convert TransactionListActivity to Kotlin
+6175de64dc11819ed2217e5d6c75a57d7c4b0bdd
+# Convert WalletListActivity to Kotlin
+cd5ec9af9ca6544a1fba8dd17880b23e67dd034f
+# Convert NewEditCurrencyActivity to Kotlin
+239940b41f8abe4dcdd6d8c168458ec80a593374
+# Convert SplitPartsEditor to Kotlin
+c9c1a999ac16ecf564b1e94a05ce0afa811effcd
+# Convert TransactionEditorRules to Kotlin
+8ed713ca3e07a1b8ceb018cc7dd6bf473e1f148d
+# Convert NewEditItemActivity to Kotlin
+7d0d2790c8f3238f94c83fb67e7902e4a4bb5c0c
+# Convert NewEditCategoryActivity to Kotlin
+ced5dc4c4871bf6244b4e4b5c54149d8732af588
+# Convert NewEditCategoryRuleActivity to Kotlin
+5d4eb165321338a1ad05d4e2e25990aac8046766
+# Convert NewEditEventActivity to Kotlin
+d6260ea3212604ac11c512302be3ee5ee316a97f
+# Convert NewEditPersonActivity to Kotlin
+dfa1719eb74657b9ddd2a5f3f34d43f0b3856fa7
+# Convert NewEditPlaceActivity to Kotlin
+987a083924af073c761c70b0f31a57b6e0d36e0a
+# Convert NewEditDebtActivity to Kotlin
+386cf4c9012a5f7153b7bc850bd7267c54f3ac39
+# Convert NewEditSavingActivity to Kotlin
+cae13d47157e975355ccfcbc7e6c8d53c0062675
+# Convert NewEditTransactionModelActivity to Kotlin
+b60c61a660805996d033b2dc002c096de1390412
+# Convert NewEditWalletActivity to Kotlin
+a0b0988379b9fa548d4d34845188f692b5ba0bf7
+# Convert NewEditRecurrentTransactionActivity to Kotlin
+fef65377dc7893ac3c0612df16124b4c933a6739
+# Convert NewEditRecurrentTransferActivity to Kotlin
+2c46d7ad827442c88e2b1ba54a05b1161895a5a5
+# Convert NewEditTransferModelActivity to Kotlin
+dae5e96a89cff8cd4519b7a84140a40cb0430dde
+# Convert CalculatorActivity to Kotlin
+c40976ba06e2a9a48046f2763d39e93d22343d57
+# Convert CategoryPickerActivity to Kotlin
+0490e2280a9ce105f73251b85de8a0124a6442c7
+# Convert CategoryRuleListActivity to Kotlin
+c15504cfb974163690655700cc876ca457b1396c
+# Convert CategoryRuleSortActivity to Kotlin
+f29edaaad6398ea19bf42e5a45a01996abc6f075
+# Convert CategorySortActivity to Kotlin
+0d26ac25a31abac497985633001647855052a24d
+# Convert CurrencyConverterActivity to Kotlin
+cd17a2a22febe02d33ad79ab8fa04f4285828e31
+# Convert CurrencyListActivity to Kotlin
+e78b04d846fa3c58f8be15827ce67e7201e5d443
+# Convert IconListActivity to Kotlin
+3f926738aebd83697f09f6d0e442416774522b49
+# Convert WalletSortActivity to Kotlin
+5c650682fa9201018bceaf5114fd224d0ed22e35
+# Convert BackendExplorerActivity to Kotlin
+2459c63671c980f160ba64e12d7be58607b1ca10
+# Convert BackupListActivity to Kotlin
+77d72a61f92adb562afca8fe7f5dbd9166c824d5
+# Convert LauncherActivity to Kotlin
+03b6f8d5ccbb39d2d76a5a352831a847bcbb11da
+# Convert TutorialActivity to Kotlin
+da2fbc99193fe5ba71b8c69d51b085e0a7da7951
