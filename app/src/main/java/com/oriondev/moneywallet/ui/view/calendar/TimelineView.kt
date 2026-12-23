@@ -234,12 +234,14 @@ open class TimelineView : RecyclerView {
             if (onDateSelectedListener != null) {
                 onDateSelectedListener!!.onDateSelected(selectedYear, selectedMonth, selectedDay, selectedPosition)
             }
-        } else {
-            post(object : Runnable {
-                override fun run() {
-                    centerOnPosition(selectedPosition)
-                }
-            })
+        }
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val isFirstLayout = !isLaidOut
+        super.onLayout(changed, l, t, r, b)
+        if (isFirstLayout) {
+            post { centerOnSelection() }
         }
     }
 

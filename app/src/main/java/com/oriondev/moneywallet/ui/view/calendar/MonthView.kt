@@ -235,12 +235,14 @@ open class MonthView : RecyclerView {
             if (callListener && onMonthSelectedListener != null) {
                 onMonthSelectedListener!!.onMonthSelected(year, month, selectedPosition)
             }
-        } else if (centerOnPosition) {
-            post(object : Runnable {
-                override fun run() {
-                    centerOnPosition(selectedPosition)
-                }
-            })
+        }
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val isFirstLayout = !isLaidOut
+        super.onLayout(changed, l, t, r, b)
+        if (isFirstLayout) {
+            post { centerOnSelection() }
         }
     }
 

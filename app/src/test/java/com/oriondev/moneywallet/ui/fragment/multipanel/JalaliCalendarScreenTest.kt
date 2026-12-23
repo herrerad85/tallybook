@@ -51,10 +51,12 @@ import com.oriondev.moneywallet.utils.DateUtils
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 import java.util.Calendar
@@ -187,6 +189,66 @@ class JalaliCalendarScreenTest {
         }
     }
 
+    @Test
+    fun backFromATransactionAfterARebuildReturnsToTheSelectedDay() = JalaliInTehran.run {
+        open(TODAY) { scenario ->
+            scenario.onActivity { activity -> openATransactionAfterADrag(activity, 35) }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                goBack(activity)
+                assertRowAndStrip(activity, 1405, AZAR, "AZAR 05", "30")
+                assertSelected(activity, 2026, Calendar.DECEMBER, 21)
+                assertDays(activity, "2026-12-21 23:59:59")
+            }
+        }
+    }
+
+    @Test
+    fun backFromATransactionOnAWiderScreenReturnsToTheSelectedDay() = JalaliInTehran.run {
+        open(TODAY) { scenario ->
+            scenario.onActivity { activity -> openATransactionAfterADrag(activity, 0) }
+            RuntimeEnvironment.setQualifiers("w560dp-h320dp")
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                goBack(activity)
+                assertRowAndStrip(activity, 1405, AZAR, "AZAR 05", "30")
+            }
+        }
+    }
+
+    @Test
+    fun backFromATransactionAfterACalendarChangeReturnsToTheSelectedDay() = open(TODAY) { scenario ->
+        scenario.onActivity { activity -> openATransactionAfterADrag(activity, 0, "21") }
+        JalaliInTehran.run {
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                goBack(activity)
+                assertRowAndStrip(activity, 1405, AZAR, "AZAR 05", "30")
+            }
+        }
+    }
+
+    @Test
+    fun backFromATransactionWithoutARebuildKeepsTheDraggedPlace() = onTheScreen(TODAY) { activity ->
+        openATransactionAfterADrag(activity, 35)
+        goBack(activity)
+        assertRowAndStrip(activity, 1405, BAHMAN, "BAHMAN 05", "5")
+        assertSelected(activity, 2026, Calendar.DECEMBER, 21)
+    }
+
+    @Test
+    fun aDragAfterComingBackIsKept() = JalaliInTehran.run {
+        open(TODAY) { scenario ->
+            scenario.onActivity { activity -> openATransactionAfterADrag(activity, 0) }
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                goBack(activity)
+                drag(activity, 35)
+                assertRowAndStrip(activity, 1405, BAHMAN, "BAHMAN 05", "5")
+            }
+        }
+    }
+
     private fun onTheScreen(now: String, block: (CalendarActivity) -> Unit) = JalaliInTehran.run {
         open(now) { scenario ->
             scenario.onActivity { activity ->
@@ -200,6 +262,33 @@ class JalaliCalendarScreenTest {
         val date = DateUtils.getDateFromSQLDateTimeString(now)
         SystemClock.setCurrentTimeMillis(date.time)
         FixedClock.at(date) { ActivityScenario.launch(CalendarActivity::class.java).use(block) }
+    }
+
+    private fun calendar(activity: CalendarActivity): CalendarMultiPanelFragment {
+        return activity.supportFragmentManager.fragments.filterIsInstance<CalendarMultiPanelFragment>().single()
+    }
+
+    private fun openATransactionAfterADrag(activity: CalendarActivity, cells: Int, day: String = "30") {
+        awaitTheList(activity)
+        tap(activity, dayNamed(activity, day))
+        drag(activity, cells)
+        calendar(activity).onTransactionClick(1L)
+        awaitTheList(activity)
+        assertEquals(View.GONE, calendar(activity).primaryPanel.visibility)
+    }
+
+    private fun goBack(activity: CalendarActivity) {
+        awaitTheList(activity)
+        assertEquals(View.GONE, calendar(activity).primaryPanel.visibility)
+        assertTrue(calendar(activity).navigateBack())
+        awaitTheList(activity)
+        assertEquals(View.VISIBLE, calendar(activity).primaryPanel.visibility)
+    }
+
+    private fun drag(activity: CalendarActivity, cells: Int) {
+        val strip = strip(activity)
+        strip.scrollBy(cells * strip.getChildAt(0).width, 0)
+        awaitTheList(activity)
     }
 
     private fun assertRowAndStrip(activity: CalendarActivity, year: Int, month: Int, label: String, day: String) {
@@ -274,8 +363,7 @@ class JalaliCalendarScreenTest {
     }
 
     private fun awaitTheList(activity: CalendarActivity) {
-        val fragment = activity.supportFragmentManager.fragments.single { it is CalendarMultiPanelFragment }
-        val loaders = LoaderManager.getInstance(fragment)
+        val loaders = LoaderManager.getInstance(calendar(activity))
         for (i in 0 until 200) {
             if (!loaders.hasRunningLoaders()) {
                 break
