@@ -23,10 +23,10 @@ import android.text.Layout
 import android.text.TextPaint
 
 /**
- * One text size for a whole strip of fixed width cells, small enough that every label in it
+ * One text size for a whole strip of equal width cells, small enough that every label in it
  * measures inside a cell.
  *
- * Both calendar strips shorten a localized date name to fit a cell they cannot resize. Cutting
+ * Both calendar strips shorten a localized date name to fit a cell of limited width. Cutting
  * to a character count was how they used to do it, which assumes a language distinguishes its
  * names within that count, so overflow is sized away here instead. The size is derived once for
  * the strip rather than per cell, because a size per cell would let neighbouring labels render
@@ -58,13 +58,11 @@ internal object LabelFit {
         return size
     }
 
+    fun widest(paint: TextPaint, labels: Array<String?>): Int {
+        return labels.maxOf { Math.ceil(Layout.getDesiredWidth(it, paint).toDouble()).toInt() }
+    }
+
     private fun fits(paint: TextPaint, labels: Array<String?>, available: Int): Boolean {
-        for (label in labels) {
-            // Rounded up, which is what a TextView does with the width it asks for.
-            if (Math.ceil(Layout.getDesiredWidth(label, paint).toDouble()) > available) {
-                return false
-            }
-        }
-        return true
+        return widest(paint, labels) <= available
     }
 }

@@ -56,6 +56,7 @@ import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 import com.oriondev.moneywallet.ui.view.calendar.MonthView
 import com.oriondev.moneywallet.ui.view.calendar.OnDateSelectedListener
 import com.oriondev.moneywallet.ui.view.calendar.TimelineView
+import com.oriondev.moneywallet.utils.AppCalendar
 import com.oriondev.moneywallet.utils.DateUtils
 
 import java.util.Calendar
@@ -149,6 +150,7 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
 
     private var mCurrentWalletObserver: BroadcastReceiver? = null
 
+    private lateinit var mAppCalendar: AppCalendar
     private var mMonthView: MonthView? = null
     private var mTimelineView: TimelineView? = null
     private var mAdvancedRecyclerView: AdvancedRecyclerView? = null
@@ -162,7 +164,8 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
     override fun onCreatePrimaryAppBar(inflater: LayoutInflater, primaryAppBar: ViewGroup, savedInstanceState: Bundle?) {
         val view = inflater.inflate(R.layout.layout_calendar_app_bar_layout, primaryAppBar, true)
         mMonthView = view.findViewById<MonthView>(R.id.month_view)
-        mMonthView!!.setFirstDate(1900, Calendar.JANUARY)
+        mAppCalendar = AppCalendar()
+        mMonthView!!.setFirstDate(mAppCalendar.firstDay.year, mAppCalendar.firstDay.month)
         mMonthView!!.setOnMonthSelectedListener(this)
     }
 
@@ -170,7 +173,9 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
         val view = inflater.inflate(R.layout.layout_calendar_primary_panel, primaryPanel, true)
         mTimelineView = view.findViewById<TimelineView>(R.id.timeline_view)
         mAdvancedRecyclerView = view.findViewById<AdvancedRecyclerView>(R.id.advanced_recycler_view)
-        mTimelineView!!.setFirstDate(1900, Calendar.JANUARY, 1)
+        val firstDay = mAppCalendar.toGregorian(mAppCalendar.firstDay.year, mAppCalendar.firstDay.month,
+                mAppCalendar.firstDay.day)
+        mTimelineView!!.setFirstDate(firstDay.year, firstDay.month, firstDay.day)
         mTimelineView!!.setLastDate(2100, Calendar.DECEMBER, 31)
         val adapter = TransactionCursorAdapter(this, false, false)
         mSelectionMode = TransactionSelectionMode(this, this, adapter)
@@ -191,7 +196,7 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
         }
         // The listener is attached after the first selection, and the first load is made here,
         // because the strip reports nothing when the day selected is the one it already holds.
-        // After setFirstDate above that day is 1 January 1900, which a restored date can equal.
+        // After setFirstDate above that day is the first on the strip, which a restored date can equal.
         mTimelineView!!.setSelectedDate(year, month, day)
         mTimelineView!!.setOnDateSelectedListener(this)
         mTimelineView!!.setOnMonthScrolledListener(this)
@@ -240,11 +245,13 @@ class CalendarMultiPanelFragment : MultiPanelAppBarItemFragment(), MonthView.OnM
     }
 
     override fun onMonthSelected(year: Int, month: Int, index: Int) {
-        mTimelineView!!.setSelectedDate(year, month, 1)
+        val firstDay = mAppCalendar.toGregorian(year, month, 1)
+        mTimelineView!!.setSelectedDate(firstDay.year, firstDay.month, firstDay.day)
     }
 
     override fun onDateSelected(year: Int, month: Int, day: Int, index: Int) {
-        mMonthView!!.setSelectedMonth(year, month, false, true)
+        val date = mAppCalendar.fromGregorian(year, month, day)
+        mMonthView!!.setSelectedMonth(date.year, date.month, false, true)
         loadTransactions(year, month, day)
         mAdvancedRecyclerView!!.setState(AdvancedRecyclerView.State.LOADING)
     }

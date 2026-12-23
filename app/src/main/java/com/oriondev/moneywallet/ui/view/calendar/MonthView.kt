@@ -34,8 +34,10 @@ import android.view.ViewGroup
 import android.widget.TextView
 
 import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.utils.AppCalendar
 
 import android.icu.text.DateFormatSymbols
+import android.icu.util.ULocale
 import java.util.Calendar
 import java.util.Locale
 
@@ -44,24 +46,31 @@ open class MonthView : RecyclerView {
     companion object {
 
         /**
-         * The abbreviated month names, indexed by the [Calendar.JANUARY] to
-         * [Calendar.DECEMBER] values.
+         * The abbreviated month names of the calendar chosen for the app, indexed by the month
+         * counted from zero.
          *
          * Standalone rather than the form a full date uses, because this strip names a month on its
          * own rather than inside a date. Catalan is the case that showed it here: its formatting
          * abbreviations are de gen., de febr. and so on, so cutting them to three characters left
          * five of the seven visible cells reading DE.
          */
-        private fun abbreviatedMonths(): Array<String> {
-            return DateFormatSymbols(Locale.getDefault()).getMonths(
-                    DateFormatSymbols.STANDALONE, DateFormatSymbols.ABBREVIATED)
+        private fun abbreviatedMonths(isJalali: Boolean): Array<String> {
+            val symbols = if (isJalali) {
+                DateFormatSymbols(ULocale.forLocale(Locale.getDefault()).setKeywordValue("calendar", "persian"))
+            } else {
+                DateFormatSymbols(Locale.getDefault())
+            }
+            return symbols.getMonths(DateFormatSymbols.STANDALONE, DateFormatSymbols.ABBREVIATED)
         }
     }
 
+    private val appCalendar = AppCalendar()
+
     // per instance so the names follow an app language change, which rebuilds this view
-    private val months = abbreviatedMonths()
+    private val months = abbreviatedMonths(appCalendar.isJalali)
 
     private var labelSize = 0f
+    private var jalaliCellWidth = 0
 
     private var adapter: MonthAdapter? = null
     private var layoutManager: LinearLayoutManager? = null
@@ -151,9 +160,21 @@ open class MonthView : RecyclerView {
         return labelSize
     }
 
+    private fun jalaliCellWidth(sample: TextView, cell: View): Int {
+        if (jalaliCellWidth > 0) {
+            return jalaliCellWidth
+        }
+        val widest = LabelFit.widest(sample.paint, widestLabels(sample.paint))
+        jalaliCellWidth = (widest + cell.paddingLeft + cell.paddingRight).coerceIn(cell.layoutParams.width,
+                resources.getDimensionPixelSize(R.dimen.view_mti_month_max_width))
+        return jalaliCellWidth
+    }
+
     private fun init() {
         val calendar = Calendar.getInstance()
-        setSelectedMonth(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), false)
+        val today = appCalendar.fromGregorian(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH))
+        setSelectedMonth(today.year, today.month, false)
 
         setHasFixedSize(true)
         layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
@@ -397,6 +418,9 @@ open class MonthView : RecyclerView {
 
             indicator = root.findViewById(R.id.mti_view_indicator)
             lbl = root.findViewById(R.id.mti_month_lbl)
+            if (appCalendar.isJalali) {
+                root.layoutParams.width = jalaliCellWidth(lbl, root)
+            }
             lbl.setTextSize(TypedValue.COMPLEX_UNIT_PX, labelSize(lbl, root))
 
             root.setOnClickListener(object : OnClickListener {
