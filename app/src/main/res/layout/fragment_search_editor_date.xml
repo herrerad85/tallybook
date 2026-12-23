@@ -187,55 +187,10 @@
 
             </LinearLayout>
 
-            <LinearLayout
+            <com.oriondev.moneywallet.ui.view.calendar.MonthGridView
+                android:id="@+id/search_date_month_grid_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal" >
-
-                <ImageButton
-                    android:id="@+id/search_date_previous_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/search_date_previous_month"
-                    android:src="@drawable/ic_arrow_back_black_24dp" />
-
-                <TextView
-                    android:id="@+id/search_date_month_text_view"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:minHeight="48dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:textSize="16sp" />
-
-                <ImageButton
-                    android:id="@+id/search_date_next_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/search_date_next_month"
-                    android:rotation="180"
-                    android:src="@drawable/ic_arrow_back_black_24dp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/search_date_grid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <LinearLayout
-                android:id="@+id/search_date_year_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone" />
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
 

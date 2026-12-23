@@ -19,6 +19,7 @@
 
 package com.oriondev.moneywallet.utils
 
+import android.icu.text.DateFormat
 import android.icu.text.DateIntervalFormat
 import android.icu.text.DateIntervalInfo
 import android.icu.text.DateTimePatternGenerator
@@ -41,8 +42,10 @@ object JalaliDateFormat {
     private const val DAY_SKELETON = "MMMMd"
     private const val SHORT_DAY_SKELETON = "MMMd"
     private const val DAY_WITH_YEAR_SKELETON = "yMMMMd"
+    private const val SHORT_DAY_WITH_YEAR_SKELETON = "yMMMd"
+    private const val MONTH_WITH_YEAR_SKELETON = "MMMMy"
 
-    private const val ERA_FIELD = "G "
+    private val ERA_FIELD = Regex("G | G$")
 
     fun getFormattedDate(date: Date, pattern: String): String {
         return format(getCalendar(date), pattern)
@@ -50,6 +53,28 @@ object JalaliDateFormat {
 
     fun getShortDay(date: Date): String {
         return getFormattedDate(date, getDayPattern(SHORT_DAY_SKELETON))
+    }
+
+    fun getShortDayWithYear(date: Date): String {
+        return getFormattedDate(date, getDayPattern(SHORT_DAY_WITH_YEAR_SKELETON))
+    }
+
+    fun getMonthWithYear(date: Date): String {
+        return getFormattedDate(date, getDayPattern(MONTH_WITH_YEAR_SKELETON))
+    }
+
+    /**
+     * The locale's own date pattern in a style of DateFormat, with one formatter for every day it
+     * is given.
+     */
+    fun getDayFormat(style: Int): (Date) -> String {
+        val pattern = (DateFormat.getDateInstance(style, getLocale(GREGORIAN_CALENDAR)) as SimpleDateFormat).toPattern()
+        val format = getFormat(pattern.replace(ERA_FIELD, ""))
+        return { date -> format.format(getCalendar(date).time) }
+    }
+
+    fun isSameYear(first: Date, second: Date): Boolean {
+        return isSameYear(getCalendar(first), getCalendar(second))
     }
 
     /**
@@ -76,9 +101,13 @@ object JalaliDateFormat {
     }
 
     private fun format(calendar: Calendar, pattern: String): String {
+        return getFormat(pattern).format(calendar.time)
+    }
+
+    private fun getFormat(pattern: String): SimpleDateFormat {
         val format = SimpleDateFormat(pattern, getLocale(PERSIAN_CALENDAR).toLocale())
-        format.timeZone = calendar.timeZone
-        return format.format(calendar.time)
+        format.timeZone = TimeZone.GMT_ZONE
+        return format
     }
 
     private fun formatRangeWithoutYear(firstDay: Calendar, lastDay: Calendar): String {
