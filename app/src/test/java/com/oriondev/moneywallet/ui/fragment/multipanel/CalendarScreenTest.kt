@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 
 import androidx.loader.app.LoaderManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 
@@ -28,9 +29,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 import java.util.Calendar
@@ -110,6 +113,29 @@ class CalendarScreenTest {
         }
     }
 
+    @Test
+    fun backFromATransactionOnAWiderScreenReturnsToTheSelectedDay() {
+        TestDatabases.useFreshDatabase(ApplicationProvider.getApplicationContext())
+        insertIncomeAndExpense()
+        ActivityScenario.launch(CalendarActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                showTheDay(activity)
+                calendar(activity).onTransactionClick(1L)
+                awaitTheList(activity)
+            }
+            RuntimeEnvironment.setQualifiers("w560dp-h320dp")
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                awaitTheList(activity)
+                assertEquals(View.GONE, calendar(activity).primaryPanel.visibility)
+                assertTrue(calendar(activity).navigateBack())
+                awaitTheList(activity)
+                assertEquals("MAR 19", text(middleCell(activity, R.id.month_view), R.id.mti_month_lbl))
+                assertEquals("15", text(middleCell(activity, R.id.timeline_view), R.id.mti_timeline_lbl_date))
+            }
+        }
+    }
+
     private fun calendar(activity: CalendarActivity): CalendarMultiPanelFragment {
         for (fragment in activity.supportFragmentManager.fragments) {
             if (fragment is CalendarMultiPanelFragment) {
@@ -154,6 +180,11 @@ class CalendarScreenTest {
         val holder = recyclerView.findViewHolderForAdapterPosition(position)
         assertNotNull("nothing was laid out at position " + position, holder)
         return holder!!.itemView
+    }
+
+    private fun middleCell(activity: CalendarActivity, id: Int): View {
+        val view = activity.findViewById<RecyclerView>(id)
+        return view.findChildViewUnder(view.width / 2f, view.height / 2f)!!
     }
 
     private fun text(row: View, id: Int): String {
