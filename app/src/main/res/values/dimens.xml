@@ -178,6 +178,7 @@
 
     <!-- Month -->
     <dimen name="view_mti_month_width">72dp</dimen>
+    <dimen name="view_mti_month_max_width">144dp</dimen>
     <dimen name="view_mti_month_height">48dp</dimen>
     <dimen name="view_mti_month_lbl_padding_horizontal">8dp</dimen>
     <dimen name="view_mti_month_lbl_padding_vertical">5dp</dimen>

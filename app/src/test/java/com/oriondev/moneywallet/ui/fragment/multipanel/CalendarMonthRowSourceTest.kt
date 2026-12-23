@@ -77,7 +77,7 @@ class CalendarMonthRowSourceTest {
 
         /** Moving the row with the listening form turned off. */
         private const val MOVE_THE_ROW =
-                "mMonthView!!.setSelectedMonth(year, month, false, true)"
+                "month, false, true)"
     }
 
     @Test

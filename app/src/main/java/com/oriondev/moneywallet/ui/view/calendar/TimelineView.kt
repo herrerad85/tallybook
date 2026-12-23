@@ -41,6 +41,7 @@ import java.util.Calendar
 import java.util.Collections
 import java.util.Locale
 
+import com.oriondev.moneywallet.utils.AppCalendar
 import com.oriondev.moneywallet.utils.DateUtils.getCalendarDaysBetween
 
 open class TimelineView : RecyclerView {
@@ -85,6 +86,8 @@ open class TimelineView : RecyclerView {
     private var dayLabelSize = 0f
 
     private val calendar = Calendar.getInstance(Locale.getDefault())
+
+    private val appCalendar = AppCalendar()
 
     private var adapter: TimelineAdapter? = null
     private var layoutManager: LinearLayoutManager? = null
@@ -205,8 +208,9 @@ open class TimelineView : RecyclerView {
         }
         resetCalendar()
         calendar.add(Calendar.DAY_OF_YEAR, position)
-        onMonthScrolledListener!!.onMonthScrolled(calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH))
+        val date = appCalendar.fromGregorian(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH))
+        onMonthScrolledListener!!.onMonthScrolled(date.year, date.month)
     }
 
     private fun resetCalendar() {
@@ -413,7 +417,8 @@ open class TimelineView : RecyclerView {
             val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
             val day = calendar.get(Calendar.DAY_OF_MONTH)
             val isToday = DateUtils.isToday(calendar.timeInMillis)
-            holder.bind(position, year, month, day, dayOfWeek, position == selectedPosition, isToday,
+            val dayNumber = appCalendar.fromGregorian(year, month, day).day
+            holder.bind(position, year, month, day, dayNumber, dayOfWeek, position == selectedPosition, isToday,
                     markedDays.contains(dayKey(year, month, day)))
         }
 
@@ -452,13 +457,13 @@ open class TimelineView : RecyclerView {
             })
         }
 
-        fun bind(position: Int, year: Int, month: Int, day: Int, dayOfWeek: Int, selected: Boolean, isToday: Boolean, marked: Boolean) {
+        fun bind(position: Int, year: Int, month: Int, day: Int, dayNumber: Int, dayOfWeek: Int, selected: Boolean, isToday: Boolean, marked: Boolean) {
             this.position = position
             this.year = year
             this.month = month
             this.day = day
             lblDay.text = dayLabel(dayOfWeek)
-            lblDate.text = String.format(Locale.getDefault(), "%d", day)
+            lblDate.text = String.format(Locale.getDefault(), "%d", dayNumber)
             // The line below has never run here and neither drawable it names is in this project,
             // so the accent color is the only mark on a cell and it marks today and the shown day
             // alike. Weight is what separates them: the shown day is the bold one.
