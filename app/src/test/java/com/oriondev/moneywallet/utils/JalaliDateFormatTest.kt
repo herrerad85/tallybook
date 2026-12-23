@@ -1,5 +1,6 @@
 package com.oriondev.moneywallet.utils
 
+import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
 import android.icu.util.Calendar
 import android.icu.util.ULocale
@@ -274,6 +275,68 @@ class JalaliDateFormatTest {
                     range("2025-11-22 00:00:00", "2025-12-21 23:59:59"),
                     range("2025-11-22 00:00:00", "2025-11-22 23:59:59"),
                     JalaliDateFormat.getShortDay(date)
+            )
+            for (text in shown) {
+                assertFalse("$locale $text", text.contains(era))
+            }
+        }
+    }
+
+    @Test
+    fun aShortDayAndAMonthWithTheirYear() {
+        val day = moment("2026-12-23 00:00:00")
+        assertEquals("Dey 2, 1405", JalaliDateFormat.getShortDayWithYear(day))
+        assertEquals("Dey 1405", JalaliDateFormat.getMonthWithYear(day))
+        assertEquals("Esfand 30, 1403", JalaliDateFormat.getShortDayWithYear(moment("2025-03-20 00:00:00")))
+        assertEquals("Esfand 1403", JalaliDateFormat.getMonthWithYear(moment("2025-03-20 00:00:00")))
+        Locale.setDefault(PERSIAN)
+        assertEquals("۲ دی ۱۴۰۵", JalaliDateFormat.getShortDayWithYear(day))
+        assertEquals("دی ۱۴۰۵", JalaliDateFormat.getMonthWithYear(day))
+    }
+
+    @Test
+    fun aDayInTheMediumAndFullPatternOfItsLanguage() {
+        val day = moment("2026-12-23 00:00:00")
+        assertEquals("Dey 2, 1405", JalaliDateFormat.getDayFormat(DateFormat.MEDIUM)(day))
+        assertEquals("Wednesday, Dey 2, 1405", JalaliDateFormat.getDayFormat(DateFormat.FULL)(day))
+        Locale.setDefault(PERSIAN)
+        assertEquals("۲ دی ۱۴۰۵", JalaliDateFormat.getDayFormat(DateFormat.MEDIUM)(day))
+        assertEquals("چهارشنبه ۲ دی ۱۴۰۵", JalaliDateFormat.getDayFormat(DateFormat.FULL)(day))
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("02.10.1405", JalaliDateFormat.getDayFormat(DateFormat.MEDIUM)(day))
+    }
+
+    @Test
+    fun aDayFormatReadsEachDayWithItsOwnOffset() {
+        val format = JalaliDateFormat.getDayFormat(DateFormat.FULL)
+        assertEquals("Monday, Farvardin 1, 1401", format(moment("2022-03-21 00:00:00")))
+        assertEquals("Tuesday, Farvardin 2, 1401", format(moment("2022-03-22 01:00:00")))
+        assertEquals("Wednesday, Farvardin 31, 1401", format(moment("2022-04-20 00:00:00")))
+        assertEquals("Wednesday, Dey 2, 1405", format(moment("2026-12-23 23:59:59")))
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        assertEquals("Wednesday, Dey 2, 1405", format(moment("2026-12-23 23:59:59")))
+    }
+
+    @Test
+    fun twoDaysShareAYearOnlyWhenItIsTheSameJalaliYear() {
+        val today = moment("2026-12-23 12:00:00")
+        assertTrue(JalaliDateFormat.isSameYear(moment("2026-03-21 00:00:00"), today))
+        assertTrue(JalaliDateFormat.isSameYear(moment("2027-03-20 23:59:59"), today))
+        assertFalse(JalaliDateFormat.isSameYear(moment("2026-03-20 23:59:59"), today))
+        assertFalse(JalaliDateFormat.isSameYear(moment("2027-03-21 00:00:00"), today))
+    }
+
+    @Test
+    fun noLanguageShowsAnEraBesideAYear() {
+        val date = moment("2026-11-22 12:00:00")
+        for (locale in ULocale.getAvailableLocales()) {
+            Locale.setDefault(locale.toLocale())
+            val era = SimpleDateFormat("G", locale.setKeywordValue("calendar", "persian")).format(date)
+            val shown = listOf(
+                    JalaliDateFormat.getShortDayWithYear(date),
+                    JalaliDateFormat.getMonthWithYear(date),
+                    JalaliDateFormat.getDayFormat(DateFormat.MEDIUM)(date),
+                    JalaliDateFormat.getDayFormat(DateFormat.FULL)(date)
             )
             for (text in shown) {
                 assertFalse("$locale $text", text.contains(era))
