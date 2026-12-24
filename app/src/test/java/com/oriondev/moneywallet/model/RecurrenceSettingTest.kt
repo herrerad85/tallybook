@@ -60,6 +60,22 @@ class RecurrenceSettingTest {
         assertEquals(dayOfMonth, calendar.get(Calendar.DAY_OF_MONTH))
     }
 
+    /** Runs the walk once a day from the start date, each time from the date the last run stored. */
+    private fun postedOpeningEveryDay(rule: String, startDate: Date, days: Int): List<String> {
+        val posted: MutableList<String> = ArrayList()
+        var next: Date? = startDate
+        for (i in 0 until days) {
+            val today = DateUtils.addDays(DateUtils.getCalendar(startDate), i)
+            if (next != null && !next.after(today)) {
+                val update = RecurrenceSetting.computeOccurrences(rule, next, today, startDate)
+                posted.addAll(update.getOccurrenceDates().map { sql(it) })
+                next = update.getNextOccurrence()
+            }
+        }
+        assertNull(next)
+        return posted
+    }
+
     // ---------------------------------------------------------------------------------------------
     // instantiability
     // ---------------------------------------------------------------------------------------------
@@ -172,6 +188,40 @@ class RecurrenceSettingTest {
         assertDay(dates[2], 2020, 1, 3)
         assertDay(update.getLastOccurrence(), 2020, 1, 3)
         assertNull(update.getNextOccurrence())
+    }
+
+    @Test
+    fun aCountRuleOpenedEveryDayPostsAsManyAsItsCount() {
+        assertEquals(listOf("2020-02-01", "2020-02-02", "2020-02-03"),
+                postedOpeningEveryDay("FREQ=DAILY;COUNT=3", day(2020, 1, 1), 30))
+    }
+
+    @Test
+    fun aMonthlyCountRuleOnThe31stOpenedEveryDayPostsAsManyAsItsCount() {
+        assertEquals(listOf("2020-01-31", "2020-02-29", "2020-03-31", "2020-04-30"),
+                postedOpeningEveryDay("FREQ=MONTHLY;COUNT=4;BYMONTHDAY=31,-1;BYSETPOS=1", day(2020, 0, 31), 400))
+    }
+
+    @Test
+    fun aWeeklyCountRuleOnTwoDaysOpenedEveryDayPostsAsManyAsItsCount() {
+        assertEquals(listOf("2020-01-01", "2020-01-03", "2020-01-15", "2020-01-17", "2020-01-29"),
+                postedOpeningEveryDay("FREQ=WEEKLY;INTERVAL=2;COUNT=5;BYDAY=WE,FR", day(2020, 0, 1), 120))
+    }
+
+    @Test
+    fun aCountRuleAlreadyPastItsCountStops() {
+        val update = RecurrenceSetting.computeOccurrences(
+                "FREQ=DAILY;COUNT=3", day(2020, 1, 9), day(2020, 1, 10), day(2020, 1, 1))
+        assertTrue(update.getOccurrenceDates().isEmpty())
+        assertNull(update.getNextOccurrence())
+    }
+
+    @Test
+    fun aRuleWithoutACountStillWalksFromTheSeed() {
+        val update = RecurrenceSetting.computeOccurrences(
+                "FREQ=WEEKLY", day(2020, 0, 10), day(2020, 0, 20), day(2020, 0, 1))
+        assertEquals(listOf("2020-01-10", "2020-01-17"), update.getOccurrenceDates().map { sql(it) })
+        assertDay(update.getNextOccurrence(), 2020, 0, 24)
     }
 
     @Test
