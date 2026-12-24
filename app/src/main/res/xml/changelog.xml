@@ -20,6 +20,19 @@
 
 <changelog>
 
+    <version versionName="1.23.0" versionDate="Dec 24, 2026">
+        <change>[b]New![/b] A setting under User interface shows the wallet balance after each transaction, on the list of a single wallet. It starts off.</change>
+        <change>[b]New![/b] Compare months, in the Overview menu, puts two to six months side by side by category, with the average of the earlier months.</change>
+        <change>[b]New![/b] The icon list has 457 more picture icons, and every picture icon has a readable name for search and screen readers.</change>
+        <change>[b]New![/b] Exports can include a Balance column, in CSV, XLS and PDF.</change>
+        <change>[b]New![/b] The PDF export prints landscape pages. Uncheck Landscape pages on the export screen to get portrait back.</change>
+        <change>[b]New![/b] A WebDAV backup can use a client certificate installed on the phone, for servers that ask for one.</change>
+        <change>Words in the PDF report are no longer cut in the middle when the columns fit on the page.</change>
+        <change>Transactions at the same time always come in the same order, the one added later first.</change>
+        <change>The calendar stays on the selected day when you open a transaction, turn the phone and go back.</change>
+        <change>24 icons that a MoneyWallet backup can name no longer show as a question mark.</change>
+    </version>
+
     <version versionName="1.22.0" versionDate="Dec 16, 2026">
         <change>[b]New![/b] A CSV import shows its rows for review first, with the ones it cannot read and the ones already in the wallet marked. Only the rows you leave checked are saved.</change>
         <change>[b]New![/b] An icon can be an emoji. The smiley button in the icon list opens a box where you pick one from your keyboard.</change>
