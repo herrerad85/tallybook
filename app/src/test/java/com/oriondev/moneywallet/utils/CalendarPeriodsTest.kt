@@ -259,6 +259,42 @@ class CalendarPeriodsTest {
                 CalendarPeriods.getNoonOfTheMonthlyPeriodLastDay(at("2026-03-10 23:30:00.000"), 28))
     }
 
+    @Test
+    fun theSameDayOfTheNextJalaliMonthKeepsTheTimeOfDay() {
+        assertNextMonth("2026-12-24 14:35:07.250", "2027-01-23 14:35:07.250")
+        assertNextMonth("2026-06-10 00:00:00.000", "2026-07-11 00:00:00.000")
+        assertNextMonth("2026-08-22 23:59:59.999", "2026-09-22 23:59:59.999")
+        assertNextMonth("2027-03-20 12:00:00.000", "2027-04-18 12:00:00.000")
+    }
+
+    @Test
+    fun aDayTheNextJalaliMonthDoesNotHaveBecomesItsLastDay() {
+        assertNextMonth("2026-09-22 12:00:00.000", "2026-10-22 12:00:00.000")
+        assertNextMonth("2027-02-19 12:00:00.000", "2027-03-20 12:00:00.000")
+        assertNextMonth("2025-02-18 12:00:00.000", "2025-03-20 12:00:00.000")
+        assertNextMonth("2025-03-20 12:00:00.000", "2025-04-19 12:00:00.000")
+    }
+
+    @Test
+    fun inTehranTheNextJalaliMonthIsRightAcrossBothClockChangesOf2022() {
+        assertNextMonth("2022-02-21 12:00:00.000", "2022-03-22 12:00:00.000")
+        assertNextMonth("2022-02-21 00:30:00.000", "2022-03-22 01:30:00.000")
+        assertNextMonth("2022-03-20 23:59:59.999", "2022-04-18 23:59:59.999")
+        assertNextMonth("2022-08-23 00:00:00.000", "2022-09-23 00:00:00.000")
+    }
+
+    @Test
+    fun withGregorianTheNextMonthIsTheGregorianOne() {
+        PreferenceManager.setCurrentCalendar(PreferenceManager.CALENDAR_GREGORIAN)
+        assertNextMonth("2026-12-24 14:35:07.250", "2027-01-24 14:35:07.250")
+        assertNextMonth("2027-01-31 12:00:00.000", "2027-02-28 12:00:00.000")
+        assertNextMonth("2028-01-31 12:00:00.000", "2028-02-29 12:00:00.000")
+    }
+
+    private fun assertNextMonth(date: String, expected: String) {
+        assertEquals(date, expected, text(CalendarPeriods.getSameDayOfNextMonth(at(date))))
+    }
+
     private fun assertMonth(firstDayOfMonth: Int, firstDay: String, lastDay: String) {
         for (day in listOf(firstDay, middle(firstDay, lastDay), lastDay)) {
             for (time in TIMES) {
