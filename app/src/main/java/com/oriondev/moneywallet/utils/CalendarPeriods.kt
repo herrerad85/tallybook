@@ -23,6 +23,7 @@ import com.oriondev.moneywallet.storage.preference.PreferenceManager
 
 import java.util.Calendar
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 import android.icu.util.Calendar as IcuCalendar
 
@@ -112,6 +113,23 @@ object CalendarPeriods {
         }
         val calendar = DateUtils.getCalendar(date)
         return getEndOfDay(date, calendar.getActualMaximum(Calendar.DAY_OF_YEAR) - calendar.get(Calendar.DAY_OF_YEAR))
+    }
+
+    /**
+     * The same day of the next month at the same time of day, or that month's last day when it
+     * has no such day.
+     */
+    @JvmStatic
+    fun getSameDayOfNextMonth(date: Date): Date {
+        val calendar = DateUtils.getCalendar(date)
+        if (!isJalali()) {
+            return DateUtils.addMonths(calendar, 1)
+        }
+        val jalaliCalendar = JalaliDateFormat.getCalendar(date)
+        val start = jalaliCalendar.timeInMillis
+        jalaliCalendar.add(IcuCalendar.MONTH, 1)
+        val days = TimeUnit.MILLISECONDS.toDays(jalaliCalendar.timeInMillis - start)
+        return DateUtils.addDays(calendar, days.toInt())
     }
 
     private fun isJalali(): Boolean {

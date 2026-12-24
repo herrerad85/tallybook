@@ -56,6 +56,7 @@ import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
 import com.oriondev.moneywallet.ui.view.text.Validator;
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
+import com.oriondev.moneywallet.utils.CalendarPeriods;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateFormatter;
 import com.oriondev.moneywallet.utils.DateUtils;
@@ -574,7 +575,7 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
                 type = Contract.BudgetType.EXPENSES;
                 Calendar calendar = Calendar.getInstance();
                 startDate = calendar.getTime();
-                endDate = DateUtils.addMonths(calendar, 1);
+                endDate = CalendarPeriods.getSameDayOfNextMonth(startDate);
                 String[] projection = new String[] {
                         Contract.Wallet.ID,
                         Contract.Wallet.NAME,

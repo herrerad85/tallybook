@@ -37,6 +37,7 @@ import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText
 import com.oriondev.moneywallet.ui.view.text.NonEmptyTextValidator
 import com.oriondev.moneywallet.ui.view.text.Validator
+import com.oriondev.moneywallet.utils.CalendarPeriods
 import com.oriondev.moneywallet.utils.DateFormatter
 import com.oriondev.moneywallet.utils.DateUtils
 import com.oriondev.moneywallet.utils.IconLoader
@@ -178,7 +179,7 @@ class NewEditEventActivity : NewEditItemActivity(), IconPicker.Controller, DateT
         var icon: Icon? = null
         val calendar = Calendar.getInstance()
         var startDate = calendar.time
-        var endDate = DateUtils.addMonths(calendar, 1)
+        var endDate = CalendarPeriods.getSameDayOfNextMonth(startDate)
         val note: String? = null
         // load default values if in edit mode
         if (savedInstanceState == null && getMode() == Mode.EDIT_ITEM) {
