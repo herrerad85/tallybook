@@ -29,8 +29,11 @@ import android.view.View
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.datepicker.MaterialPickerOnPositiveButtonClickListener
 import com.google.android.material.timepicker.MaterialTimePicker
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.fragment.dialog.JalaliDatePickerDialog
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
 import com.oriondev.moneywallet.utils.SecureWindow
 
 import java.util.Calendar
@@ -92,7 +95,7 @@ class DateTimePicker : Fragment() {
         if (savedInstanceState != null) {
             mDateTime = savedInstanceState.getSerializable(SS_CURRENT_DATETIME) as Calendar?
             mRebuildDatePicker = crossedParcel(savedInstanceState)
-                    && childFragmentManager.findFragmentByTag(getDatePickerTag()) != null
+                    && childFragmentManager.findFragmentByTag(getDatePickerTag()) is MaterialDatePicker<*>
         } else {
             val arguments: Bundle? = arguments
             if (arguments != null) {
@@ -158,14 +161,14 @@ class DateTimePicker : Fragment() {
     private fun reattachDatePickerListener() {
         val fragmentManager = childFragmentManager
         @Suppress("UNCHECKED_CAST")
-        val datePicker = fragmentManager.findFragmentByTag(getDatePickerTag()) as MaterialDatePicker<Long>?
+        val datePicker = fragmentManager.findFragmentByTag(getDatePickerTag()) as? MaterialDatePicker<Long>
         if (datePicker != null) {
             datePicker.addOnPositiveButtonClickListener(mDateSetListener)
         }
     }
 
     /**
-     * A picker that came back from a Parcel is closed and a new one opened from mDateTime, which
+     * A MaterialDatePicker that came back from a Parcel is closed and a new one opened from mDateTime, which
      * takes the path that seeds both halves from a single object. A day the user tapped but had not
      * confirmed is lost with it, which is why the in process restore above is kept separate.
      *
@@ -251,6 +254,10 @@ class DateTimePicker : Fragment() {
 
     fun showDatePicker() {
         val calendar = mDateTime ?: Calendar.getInstance()
+        if (PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI) {
+            JalaliDatePickerDialog.newInstance(DateUtils.getSQLDateString(calendar.time)).show(childFragmentManager, getDatePickerTag())
+            return
+        }
         val utc = utcCalendar()
         utc.clear()
         utc.set(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
@@ -272,10 +279,23 @@ class DateTimePicker : Fragment() {
     private val mDateSetListener: MaterialPickerOnPositiveButtonClickListener<Long> = MaterialPickerOnPositiveButtonClickListener { selection ->
         val utc = utcCalendar()
         utc.setTimeInMillis(selection)
+        setDay(utc)
+    }
+
+    /**
+     * The day confirmed in a JalaliDatePickerDialog, as Gregorian yyyy-MM-dd with ASCII digits, set
+     * in the time zone now in force.
+     */
+    internal fun setDay(day: String) {
+        mDateTime = mDateTime?.let { DateUtils.getCalendar(it.time) }
+        setDay(DateUtils.getCalendar(DateUtils.getDateFromSQLDateString(day)))
+    }
+
+    private fun setDay(day: Calendar) {
         if (mDateTime == null) {
             mDateTime = Calendar.getInstance()
         }
-        mDateTime!!.set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+        mDateTime!!.set(day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH))
         fireCallbackSafely()
     }
 

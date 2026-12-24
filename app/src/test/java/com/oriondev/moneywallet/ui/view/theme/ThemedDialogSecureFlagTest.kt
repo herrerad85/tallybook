@@ -6,9 +6,11 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.oriondev.moneywallet.model.LockMode
 import com.oriondev.moneywallet.picker.DateTimePicker
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.JalaliInTehran
 
 import org.junit.After
 import org.junit.Before
@@ -98,6 +100,26 @@ class ThemedDialogSecureFlagTest {
         val rebuilt = shownPicker("TimePicker")
         assertNotSame(shown, rebuilt)
         assertTrue(isSecure(rebuilt.dialog))
+    }
+
+    @Test
+    fun theJalaliDatePickerIsSecureWhileTheLockIsOnAndStillAfterARecreate() = JalaliInTehran.run {
+        PreferenceManager.setCurrentLockMode(LockMode.PIN)
+        val shown = showPicker("DatePicker")
+        assertFalse(shown is MaterialDatePicker<*>)
+        assertTrue(isSecure(shown.dialog))
+        mController.recreate()
+        val rebuilt = shownPicker("DatePicker")
+        assertNotSame(shown, rebuilt)
+        assertTrue(isSecure(rebuilt.dialog))
+    }
+
+    @Test
+    fun theJalaliDatePickerIsNotSecureWhileTheLockIsOff() = JalaliInTehran.run {
+        PreferenceManager.setCurrentLockMode(LockMode.NONE)
+        val shown = showPicker("DatePicker")
+        assertFalse(shown is MaterialDatePicker<*>)
+        assertFalse(isSecure(shown.dialog))
     }
 
     private fun showPicker(picker: String): DialogFragment {
