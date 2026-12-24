@@ -1,0 +1,13 @@
+New:
+* Wallet balance after each transaction (off by default)
+* Compare months by category
+* 457 more picture icons, all with readable names
+* Balance column in exports
+* Landscape pages in the PDF export
+* Client certificates for WebDAV
+
+Fixes:
+* PDF export keeps words whole when the columns fit
+* Steady order for transactions at the same time
+* Calendar stays on the selected day after turning the phone
+* 24 MoneyWallet icons no longer show as a question mark
