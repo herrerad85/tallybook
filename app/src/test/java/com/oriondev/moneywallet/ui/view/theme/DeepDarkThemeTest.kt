@@ -47,11 +47,13 @@ import androidx.test.core.app.ApplicationProvider
 
 import com.andrognito.patternlockview.PatternLockView
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.LockMode
 import com.oriondev.moneywallet.picker.DateTimePicker
 import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.ui.activity.CalculatorActivity
 import com.oriondev.moneywallet.ui.activity.CurrencyConverterActivity
 import com.oriondev.moneywallet.ui.activity.LockActivity
@@ -346,6 +348,29 @@ class DeepDarkThemeTest {
 
                 controller.recreate()
                 assertEquals(picker, density, outline(shownPicker(controller.get(), picker)).strokeWidth, 0f)
+            } finally {
+                controller.close()
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "xxhdpi")
+    fun deepDarkOutlinesTheJalaliDatePickerAgainAfterARecreateAndDarkDoesNot() = JalaliInTehran.run {
+        for ((mode, stroke) in listOf(ThemeEngine.Mode.DARK to 0f, ThemeEngine.Mode.DEEP_DARK to 3f)) {
+            ThemeEngine.setMode(mode)
+            val controller: ActivityController<AppCompatActivity> =
+                    Robolectric.buildActivity(AppCompatActivity::class.java).setup()
+            try {
+                val activity = controller.get()
+                val dateTimePicker = DateTimePicker.createPicker(activity.supportFragmentManager, "dt", null)
+                activity.supportFragmentManager.executePendingTransactions()
+                dateTimePicker.showDatePicker()
+                assertFalse(shownPicker(activity, "DatePicker") is MaterialDatePicker<*>)
+                assertEquals("$mode", stroke, outline(shownPicker(activity, "DatePicker")).strokeWidth, 0f)
+
+                controller.recreate()
+                assertEquals("$mode", stroke, outline(shownPicker(controller.get(), "DatePicker")).strokeWidth, 0f)
             } finally {
                 controller.close()
             }

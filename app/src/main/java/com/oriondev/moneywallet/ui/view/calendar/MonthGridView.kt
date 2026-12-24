@@ -99,6 +99,12 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : LinearLayout(conte
 
     var yearsShown: Boolean = false
 
+    /**
+     * The first and the last day whose years are listed, or null for the years from the one that
+     * holds 1 January 1970 to ten years after this one.
+     */
+    var listedYears: Pair<String, String>? = null
+
     private var mMonthTextView: TextView? = null
     private var mGrid: LinearLayout? = null
     private var mYearList: LinearLayout? = null
@@ -165,6 +171,10 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : LinearLayout(conte
 
     private fun getCalendarDate(day: Calendar): CalendarDate {
         return mAppCalendar.fromGregorian(day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH))
+    }
+
+    private fun getYear(day: String): Int {
+        return getCalendarDate(DateUtils.getCalendar(DateUtils.getDateFromSQLDateString(day))).year
     }
 
     private fun moveMonth(months: Int) {
@@ -276,8 +286,7 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : LinearLayout(conte
     }
 
     /**
-     * From the year that holds 1 January 1970 to ten years after this one, scrolled to the year on
-     * screen.
+     * The listed years, scrolled to the year on screen.
      */
     private fun bindYears() {
         val theme: ITheme = ThemeEngine.getTheme()
@@ -285,8 +294,9 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : LinearLayout(conte
         val digits = NumberFormat.getIntegerInstance()
         digits.setGroupingUsed(false)
         val shown = getCalendarDate(mMonth!!).year
-        val first = mAppCalendar.fromGregorian(FIRST_YEAR, Calendar.JANUARY, 1).year
-        val last = getCalendarDate(today()).year + YEARS_AFTER_THIS
+        val days = listedYears
+        val first = if (days != null) getYear(days.first) else mAppCalendar.fromGregorian(FIRST_YEAR, Calendar.JANUARY, 1).year
+        val last = if (days != null) getYear(days.second) else getCalendarDate(today()).year + YEARS_AFTER_THIS
         mYearList!!.removeAllViews()
         var line: LinearLayout? = null
         var selected: View? = null
