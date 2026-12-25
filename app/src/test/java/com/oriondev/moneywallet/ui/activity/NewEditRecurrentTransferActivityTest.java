@@ -5,9 +5,12 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Looper;
 import android.os.Parcel;
 import android.view.View;
 import android.widget.TextView;
@@ -19,14 +22,18 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.oriondev.moneywallet.R;
 import com.oriondev.moneywallet.model.CurrencyUnit;
+import com.oriondev.moneywallet.model.RecurrenceSetting;
 import com.oriondev.moneywallet.model.Wallet;
 import com.oriondev.moneywallet.picker.CurrencyConverterPicker;
 import com.oriondev.moneywallet.picker.MoneyPicker;
+import com.oriondev.moneywallet.picker.RecurrencePicker;
 import com.oriondev.moneywallet.picker.WalletPicker;
 import com.oriondev.moneywallet.storage.database.Contract;
 import com.oriondev.moneywallet.storage.database.DataContentProvider;
+import com.oriondev.moneywallet.storage.database.SplitLedger;
 import com.oriondev.moneywallet.storage.database.TestDatabases;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
+import com.oriondev.moneywallet.testing.JalaliInTehran;
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.MoneyFormatter;
@@ -43,8 +50,12 @@ import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivity;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+
+import kotlin.Unit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -64,6 +75,8 @@ public class NewEditRecurrentTransferActivityTest {
     private static final String ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}";
 
     private static final long DAY = 24L * 60L * 60L * 1000L;
+
+    private static final String MONTHLY_31_JALALI = "RSCALE=PERSIAN;FREQ=MONTHLY;BYMONTHDAY=31;SKIP=BACKWARD;UNTIL=20260420";
 
     private Context mContext;
     private ContentResolver mResolver;
@@ -518,5 +531,125 @@ public class NewEditRecurrentTransferActivityTest {
         } finally {
             parcel.recycle();
         }
+    }
+
+    @Test
+    public void anEditOfTheAmountKeepsAGregorianRepeatWithTheJalaliCalendarChosen() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            assertAnEditOfTheAmountKeeps("FREQ=MONTHLY;BYMONTHDAY=22;UNTIL=20260422", "2026-02-22", "2026-03-22");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void anEditOfTheAmountKeepsAJalaliRepeatWithTheGregorianCalendarChosen() {
+        assertAnEditOfTheAmountKeeps(MONTHLY_31_JALALI, "2026-02-19", "2026-03-20");
+    }
+
+    @Test
+    public void okInTheRepeatDialogMovesARepeatToTheCalendarChosen() {
+        long recurrence = insertStartedRepeat(MONTHLY_31_JALALI, "2026-02-19", "2026-03-20");
+        try (ActivityScenario<NewEditRecurrentTransferActivity> scenario = ActivityScenario.launch(editIntent(recurrence))) {
+            scenario.onActivity(activity -> {
+                pressInTheRepeatDialog(recurrencePicker(activity), DialogInterface.BUTTON_POSITIVE);
+                saveChanges(activity);
+            });
+        }
+        assertEquals(Arrays.asList("1000", "FREQ=MONTHLY;BYMONTHDAY=22;UNTIL=20260420", "2025-09-22", "2026-02-19", null),
+                storedRepeat(recurrence));
+    }
+
+    @Test
+    public void cancelInTheRepeatDialogAfterARotationKeepsTheRepeat() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            String rule = "FREQ=MONTHLY;BYMONTHDAY=22;UNTIL=20260422";
+            long recurrence = insertStartedRepeat(rule, "2026-02-22", "2026-03-22");
+            try (ActivityScenario<NewEditRecurrentTransferActivity> scenario = ActivityScenario.launch(editIntent(recurrence))) {
+                scenario.onActivity(activity -> {
+                    recurrencePicker(activity).showPicker();
+                    shadowOf(Looper.getMainLooper()).idle();
+                });
+                scenario.recreate();
+                shadowOf(Looper.getMainLooper()).idle();
+                scenario.onActivity(activity -> {
+                    ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+                    shadowOf(Looper.getMainLooper()).idle();
+                    saveChanges(activity);
+                });
+            }
+            assertEquals(Arrays.asList("1000", rule, "2025-09-22", "2026-02-22", "2026-03-22"), storedRepeat(recurrence));
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void aMarkedRuleThatNamesNoDayOpens() {
+        long recurrence = insertStartedRepeat(MONTHLY_31_JALALI, "2026-02-19", "2026-03-20");
+        SplitLedger.database(ApplicationProvider.getApplicationContext()).execSQL(
+                "UPDATE recurrent_transfers SET recurrent_transfer_rule = 'RSCALE=PERSIAN;FREQ=MONTHLY'");
+        try (ActivityScenario<NewEditRecurrentTransferActivity> scenario = ActivityScenario.launch(editIntent(recurrence))) {
+            scenario.onActivity(activity -> assertEquals(RecurrenceSetting.TYPE_DAILY,
+                    recurrencePicker(activity).getCurrentSettings().getType()));
+        }
+    }
+
+    private void assertAnEditOfTheAmountKeeps(String rule, String lastOccurrence, String nextOccurrence) {
+        long recurrence = insertStartedRepeat(rule, lastOccurrence, nextOccurrence);
+        try (ActivityScenario<NewEditRecurrentTransferActivity> scenario = ActivityScenario.launch(editIntent(recurrence))) {
+            scenario.onActivity(activity -> {
+                moneyPicker(activity).setMoney(2000L);
+                saveChanges(activity);
+            });
+        }
+        assertEquals(Arrays.asList("2000", rule, "2025-09-22", lastOccurrence, nextOccurrence), storedRepeat(recurrence));
+    }
+
+    private long insertStartedRepeat(String rule, String lastOccurrence, String nextOccurrence) {
+        ContentValues values = new ContentValues();
+        values.put(Contract.RecurrentTransfer.DESCRIPTION, "Rent share");
+        values.put(Contract.RecurrentTransfer.WALLET_FROM_ID, mWalletA);
+        values.put(Contract.RecurrentTransfer.WALLET_TO_ID, insertWallet("Bank", "EUR"));
+        values.put(Contract.RecurrentTransfer.MONEY_FROM, 1000L);
+        values.put(Contract.RecurrentTransfer.MONEY_TO, 1000L);
+        values.put(Contract.RecurrentTransfer.MONEY_TAX, 0L);
+        values.put(Contract.RecurrentTransfer.CONFIRMED, true);
+        values.put(Contract.RecurrentTransfer.COUNT_IN_TOTAL, true);
+        values.put(Contract.RecurrentTransfer.START_DATE, "2025-09-22");
+        values.put(Contract.RecurrentTransfer.RULE, rule);
+        Uri uri = mResolver.insert(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, values);
+        ContentValues occurrences = new ContentValues();
+        occurrences.put(Contract.RecurrentTransfer.LAST_OCCURRENCE, lastOccurrence);
+        occurrences.put(Contract.RecurrentTransfer.NEXT_OCCURRENCE, nextOccurrence);
+        assertEquals(1, mResolver.update(uri, occurrences, null, null));
+        return ContentUris.parseId(uri);
+    }
+
+    private List<String> storedRepeat(long recurrence) {
+        String[] projection = new String[] {Contract.RecurrentTransfer.MONEY_FROM, Contract.RecurrentTransfer.RULE,
+                Contract.RecurrentTransfer.START_DATE, Contract.RecurrentTransfer.LAST_OCCURRENCE,
+                Contract.RecurrentTransfer.NEXT_OCCURRENCE};
+        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, recurrence);
+        try (Cursor cursor = mResolver.query(uri, projection, null, null, null)) {
+            assertTrue(cursor.moveToFirst());
+            return Arrays.asList(cursor.getString(0), cursor.getString(1), cursor.getString(2), cursor.getString(3), cursor.getString(4));
+        }
+    }
+
+    private static RecurrencePicker recurrencePicker(NewEditRecurrentTransferActivity activity) {
+        return (RecurrencePicker) activity.getSupportFragmentManager()
+                .findFragmentByTag("NewEditRecurrentTransferActivity::Tag::RecurrencePicker");
+    }
+
+    private static void pressInTheRepeatDialog(RecurrencePicker picker, int button) {
+        picker.showPicker();
+        shadowOf(Looper.getMainLooper()).idle();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(button).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static void saveChanges(NewEditRecurrentTransferActivity activity) {
+        Toolbar toolbar = activity.findViewById(R.id.primary_toolbar);
+        toolbar.getMenu().performIdentifierAction(R.id.action_save_changes, 0);
+        assertTrue(activity.isFinishing());
     }
 }

@@ -23,6 +23,7 @@ import android.content.ContentResolver;
 import android.database.Cursor;
 import android.net.Uri;
 
+import com.oriondev.moneywallet.model.RepeatRule;
 import com.oriondev.moneywallet.storage.database.model.Attachment;
 import com.oriondev.moneywallet.storage.database.model.Budget;
 import com.oriondev.moneywallet.storage.database.model.BudgetCategory;
@@ -561,6 +562,22 @@ public class SQLDatabaseExporter {
         Uri uri = SyncContentProvider.CONTENT_SAVING;
         String selection = Schema.Saving.DELETED + " = 0";
         return contentResolver.query(uri, null, selection, null, null);
+    }
+
+    public static boolean hasJalaliRule(ContentResolver contentResolver) {
+        return hasJalaliRule(contentResolver, SyncContentProvider.CONTENT_BUDGET, Schema.Budget.RULE, Schema.Budget.DELETED)
+                || hasJalaliRule(contentResolver, SyncContentProvider.CONTENT_RECURRENT_TRANSACTION,
+                        Schema.RecurrentTransaction.RULE, Schema.RecurrentTransaction.DELETED)
+                || hasJalaliRule(contentResolver, SyncContentProvider.CONTENT_RECURRENT_TRANSFER,
+                        Schema.RecurrentTransfer.RULE, Schema.RecurrentTransfer.DELETED);
+    }
+
+    private static boolean hasJalaliRule(ContentResolver contentResolver, Uri uri, String rule, String deleted) {
+        String selection = deleted + " = 0 AND " + rule + " LIKE ?";
+        String[] selectionArgs = {RepeatRule.JALALI_MARK + "%"};
+        try (Cursor cursor = contentResolver.query(uri, null, selection, selectionArgs, null)) {
+            return cursor.moveToFirst();
+        }
     }
 
     public static Cursor getAllRecurrentTransactions(ContentResolver contentResolver) {

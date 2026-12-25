@@ -773,7 +773,8 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * every month too short to have the one it started on.
      */
     private static RecurrenceSetting monthlyOn(Date startDate) {
-        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, RecurrenceSetting.TYPE_MONTHLY);
+        boolean isJalali = PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI;
+        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, RecurrenceSetting.TYPE_MONTHLY, isJalali);
         builder.setRepeatSameMonthDay();
         return builder.build();
     }
@@ -786,7 +787,7 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      */
     private RecurrenceSetting rebuiltOn(Date startDate) {
         RecurrenceSetting current = mRecurrencePicker.getCurrentSettings();
-        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, current.getType());
+        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, current.getType(), current.isJalali());
         builder.setOffset(current.getOffsetValue());
         if (current.getType() == RecurrenceSetting.TYPE_MONTHLY) {
             builder.setRepeatSameMonthDay();

@@ -7,9 +7,11 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Looper;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.TextView;
@@ -30,6 +32,7 @@ import com.oriondev.moneywallet.picker.DateTimePicker;
 import com.oriondev.moneywallet.picker.MoneyPicker;
 import com.oriondev.moneywallet.picker.RecurrencePicker;
 import com.oriondev.moneywallet.picker.WalletPicker;
+import com.oriondev.moneywallet.service.RecurrenceHandlerIntentService;
 import com.oriondev.moneywallet.storage.database.Contract;
 import com.oriondev.moneywallet.storage.database.DataContentProvider;
 import com.oriondev.moneywallet.storage.database.SplitLedger;
@@ -37,6 +40,7 @@ import com.oriondev.moneywallet.storage.database.SyncContentProvider;
 import com.oriondev.moneywallet.storage.database.TestDatabases;
 import com.oriondev.moneywallet.storage.database.TransferContentValuesBuilder;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
+import com.oriondev.moneywallet.testing.JalaliInTehran;
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateFormatter;
@@ -50,9 +54,11 @@ import org.junit.Test;
 import org.junit.rules.TestRule;
 import org.junit.runner.RunWith;
 import org.junit.runners.model.Statement;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,6 +66,8 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+
+import kotlin.Unit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -91,6 +99,8 @@ public class NewEditBudgetActivityTest {
 
     private static final String APRIL_START = "2019-04-01";
     private static final String APRIL_END = "2019-04-30";
+
+    private static final String MONTHLY_31_JALALI = "RSCALE=PERSIAN;FREQ=MONTHLY;BYMONTHDAY=31;SKIP=BACKWARD";
 
     private static final long BEFORE_MIDNIGHT_MILLIS = 60_000L;
     private static final long AFTER_MIDNIGHT_MILLIS = 10_000L;
@@ -2708,5 +2718,172 @@ public class NewEditBudgetActivityTest {
         cursor.close();
         Collections.sort(ids);
         return ids;
+    }
+
+    @Test
+    public void anEditOfTheAmountKeepsAGregorianBudgetWithTheJalaliCalendarChosen() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            assertAnEditOfTheAmountKeeps("2026-02-22", "2026-03-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22");
+            assertAnEditOfTheAmountKeeps("2025-09-22", "2026-09-21", "FREQ=YEARLY", "2025-09-22");
+            assertAnEditOfTheAmountKeeps("2026-02-28", "2026-04-29", "FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=31,-1;BYSETPOS=1", "2025-08-31");
+            assertAnEditOfTheAmountKeeps("2026-02-22", "2026-02-28", "FREQ=WEEKLY", "2025-09-21");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void anEditOfTheAmountKeepsAJalaliBudgetWithTheGregorianCalendarChosen() {
+        assertAnEditOfTheAmountKeeps("2026-02-19", "2026-03-19", MONTHLY_31_JALALI, "2025-09-22");
+        assertAnEditOfTheAmountKeeps("2026-03-20", "2027-03-19",
+                "RSCALE=PERSIAN;FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=30;SKIP=BACKWARD", "2025-03-20");
+        assertAnEditOfTheAmountKeeps("2026-01-21", "2026-03-20",
+                "RSCALE=PERSIAN;FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1;SKIP=BACKWARD", "2025-09-23");
+    }
+
+    @Test
+    public void okInTheRepeatDialogMovesAGregorianBudgetToTheJalaliCalendarChosen() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                    "2026-02-22", "2026-03-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22", null);
+            pressOkInTheRepeatDialogAndSave(budget);
+            assertRepeatingRow(budget, "2026-02-22", "2026-03-19", MONTHLY_31_JALALI, "2025-09-22");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void okInTheRepeatDialogMovesAJalaliBudgetToTheGregorianCalendarChosen() {
+        long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                "2026-02-19", "2026-03-19", MONTHLY_31_JALALI, "2025-09-22", null);
+        pressOkInTheRepeatDialogAndSave(budget);
+        assertRepeatingRow(budget, "2026-02-19", "2026-02-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22");
+    }
+
+    @Test
+    public void cancelInTheRepeatDialogAfterARotationKeepsTheBudget() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                    "2026-02-22", "2026-03-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22", null);
+            rotateTheRepeatDialogThenPressAndSave(budget, DialogInterface.BUTTON_NEGATIVE);
+            assertRepeatingRow(budget, "2026-02-22", "2026-03-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void okInTheRepeatDialogAfterARotationMovesTheBudgetToTheJalaliCalendarChosen() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                    "2026-02-22", "2026-03-21", "FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22", null);
+            rotateTheRepeatDialogThenPressAndSave(budget, DialogInterface.BUTTON_POSITIVE);
+            assertRepeatingRow(budget, "2026-02-22", "2026-03-19", MONTHLY_31_JALALI, "2025-09-22");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void aNewBudgetRepeatsOnTheJalaliDayWithTheJalaliCalendarChosen() {
+        JalaliInTehran.INSTANCE.run(() -> {
+            PreferenceManager.setCurrentWallet(mContext, mWalletA);
+            try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(newItemIntent())) {
+                scenario.onActivity(activity -> {
+                    startDatePicker(activity).setCurrentDateTime(date("2051-09-22"));
+                    checkBox(activity, R.id.repeat_checkbox).performClick();
+                    moneyPicker(activity).setMoney(250000L);
+                    save(activity);
+                    assertTrue(activity.isFinishing());
+                });
+            }
+            assertRepeatingRow(newestBudget(), "2051-09-22", "2051-10-21", MONTHLY_31_JALALI, "2051-09-22");
+            return Unit.INSTANCE;
+        });
+    }
+
+    @Test
+    public void aBudgetSetToRepeatWithTheJalaliCalendarChosenOpensItsNextPeriods() {
+        long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                "2025-09-22", "2025-09-30", null, null, null);
+        JalaliInTehran.INSTANCE.run(() -> {
+            try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(editIntent(budget))) {
+                scenario.onActivity(activity -> {
+                    checkBox(activity, R.id.repeat_checkbox).performClick();
+                    save(activity);
+                    assertTrue(activity.isFinishing());
+                });
+            }
+            return Unit.INSTANCE;
+        });
+        assertRepeatingRow(budget, "2025-09-22", "2025-10-21", MONTHLY_31_JALALI, "2025-09-22");
+        ReflectionHelpers.callInstanceMethod(Robolectric.buildService(RecurrenceHandlerIntentService.class).create().get(),
+                "onHandleWork", ReflectionHelpers.ClassParameter.from(Intent.class, new Intent()));
+        List<String> periods = new ArrayList<>();
+        try (Cursor cursor = mResolver.query(DataContentProvider.CONTENT_BUDGETS,
+                new String[] {Contract.Budget.START_DATE, Contract.Budget.END_DATE},
+                Contract.Budget.START_DATE + " >= '2025-09-22'", null, Contract.Budget.START_DATE + " ASC")) {
+            while (cursor.moveToNext()) {
+                periods.add(cursor.getString(0) + " " + cursor.getString(1));
+            }
+        }
+        assertEquals(Arrays.asList("2025-09-22 2025-10-21", "2025-10-22 2025-11-20", "2025-11-21 2025-12-20",
+                "2025-12-21 2026-01-19", "2026-01-20 2026-02-18", "2026-02-19 2026-03-19", "2026-03-20 2026-04-19",
+                "2026-04-20 2026-05-20"), periods.subList(0, 8));
+    }
+
+    @Test
+    public void aBudgetWhoseMarkedRuleNamesNoDayOpensOnItsDates() {
+        long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                "2025-09-22", "2025-10-21", "RSCALE=PERSIAN;FREQ=MONTHLY", "2025-09-22", null);
+        try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(editIntent(budget))) {
+            scenario.onActivity(activity -> {
+                assertFalse(checkBox(activity, R.id.repeat_checkbox).isChecked());
+                assertEquals("2025-10-21", DateUtils.getSQLDateString(endDatePicker(activity).getCurrentDateTime()));
+            });
+        }
+    }
+
+    private void assertAnEditOfTheAmountKeeps(String startDate, String endDate, String rule, String ruleStart) {
+        long budget = insertBudget(Contract.BudgetType.EXPENSES, 300000L, "EUR", new long[] {mWalletA}, null,
+                startDate, endDate, rule, ruleStart, null);
+        try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(editIntent(budget))) {
+            scenario.onActivity(activity -> {
+                moneyPicker(activity).setMoney(450000L);
+                save(activity);
+                assertTrue(activity.isFinishing());
+            });
+        }
+        assertRepeatingRow(budget, startDate, endDate, rule, ruleStart);
+        Cursor row = budgetRow(budget);
+        assertEquals(450000L, row.getLong(row.getColumnIndex(Contract.Budget.MONEY)));
+        row.close();
+    }
+
+    private static void pressOkInTheRepeatDialogAndSave(long budget) {
+        try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(editIntent(budget))) {
+            scenario.onActivity(activity -> {
+                recurrencePicker(activity).showPicker();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                save(activity);
+                assertTrue(activity.isFinishing());
+            });
+        }
+    }
+
+    private static void rotateTheRepeatDialogThenPressAndSave(long budget, int button) {
+        try (ActivityScenario<NewEditBudgetActivity> scenario = ActivityScenario.launch(editIntent(budget))) {
+            scenario.onActivity(activity -> {
+                recurrencePicker(activity).showPicker();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+            });
+            scenario.recreate();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            scenario.onActivity(activity -> {
+                ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(button).performClick();
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                save(activity);
+                assertTrue(activity.isFinishing());
+            });
+        }
     }
 }

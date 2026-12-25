@@ -50,11 +50,11 @@ public class JSONDatabaseExporter implements DatabaseExporter {
     }
 
     @Override
-    public void exportHeader() throws ExportException {
+    public void exportHeader(boolean hasJalaliRule) throws ExportException {
         try {
             mWriter.writeName(JSONDatabase.Header.OBJECT);
             JSONObject object = new JSONObject();
-            object.put(JSONDatabase.Header.VERSION_CODE, JSONDatabase.VERSION);
+            object.put(JSONDatabase.Header.VERSION_CODE, hasJalaliRule ? JSONDatabase.JALALI_VERSION : JSONDatabase.VERSION);
             mWriter.writeJSONObject(object);
         } catch (IOException | JSONException e) {
             throw new ExportException(e.getMessage());

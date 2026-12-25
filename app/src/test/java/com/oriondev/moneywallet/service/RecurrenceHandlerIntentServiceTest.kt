@@ -17,12 +17,18 @@ import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.LockMode
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLDatabaseImporter
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
 import com.oriondev.moneywallet.storage.database.SplitLedger
 import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.storage.database.backup.DefaultBackupExporter
+import com.oriondev.moneywallet.storage.database.backup.DefaultBackupImporter
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.ui.notification.NotificationContract
 import com.oriondev.moneywallet.utils.DateUtils
 
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -32,15 +38,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowNotificationManager
 import org.robolectric.util.ReflectionHelpers
 
+import java.io.File
 import java.util.ArrayList
 import java.util.Calendar
 import java.util.Date
+import java.util.zip.ZipFile
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.robolectric.Shadows.shadowOf
 
@@ -58,6 +67,8 @@ class RecurrenceHandlerIntentServiceTest {
         private const val ICON = "{\"type\":\"color\",\"color\":\"#000000\",\"name\":\"T\"}"
 
         private const val DAY = 24L * 60L * 60L * 1000L
+
+        private const val MONTHLY_31_JALALI = "RSCALE=PERSIAN;FREQ=MONTHLY;BYMONTHDAY=31;SKIP=BACKWARD"
     }
 
     private lateinit var mContext: Context
@@ -945,6 +956,250 @@ class RecurrenceHandlerIntentServiceTest {
         values.put(Contract.RecurrentTransfer.CONFIRMED, true)
         values.put(Contract.RecurrentTransfer.COUNT_IN_TOTAL, true)
         values.put(Contract.RecurrentTransfer.START_DATE, futureStart())
+        values.put(Contract.RecurrentTransfer.RULE, rule)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, values)!!)
+    }
+
+    @Test
+    fun aJalaliTransactionPostsOnTheSameJalaliDayOnInsertAndOnALaterRun() {
+        var id = 0L
+        JalaliInTehran.run {
+            id = insertStartedTransaction("$MONTHLY_31_JALALI;UNTIL=20260420")
+        }
+        assertEquals(listOf("2025-09-22", "2025-10-22", "2025-11-21", "2025-12-21", "2026-01-20", "2026-02-19", "2026-03-20", "2026-04-20"),
+                postedTransactionDays())
+        assertEquals("2026-04-20", readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        assertNull(readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+        SplitLedger.database(mContext).execSQL("DELETE FROM transactions WHERE transaction_date > '2026-02-20'")
+        setOccurrences(recurrentTransactionUri(id), Contract.RecurrentTransaction.LAST_OCCURRENCE, "2026-02-19",
+                Contract.RecurrentTransaction.NEXT_OCCURRENCE, "2026-03-20")
+        runTask()
+        assertEquals(listOf("2025-09-22", "2025-10-22", "2025-11-21", "2025-12-21", "2026-01-20", "2026-02-19", "2026-03-20", "2026-04-20"),
+                postedTransactionDays())
+        assertEquals("2026-04-20", readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        assertNull(readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aJalaliTransferPostsOnTheSameJalaliDayOnInsertAndOnALaterRun() {
+        var id = 0L
+        JalaliInTehran.run {
+            id = insertStartedTransfer("$MONTHLY_31_JALALI;COUNT=8")
+        }
+        val expected = listOf("2025-09-22 900", "2025-10-22 900", "2025-11-21 900", "2025-12-21 900",
+                "2026-01-20 900", "2026-02-19 900", "2026-03-20 900", "2026-04-20 900")
+        assertEquals(expected, postedTransfers(mWalletA))
+        assertNull(readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+        SplitLedger.database(mContext).execSQL("DELETE FROM transfers WHERE transfer_date > '2026-02-20'")
+        setOccurrences(recurrentTransferUri(id), Contract.RecurrentTransfer.LAST_OCCURRENCE, "2026-02-19",
+                Contract.RecurrentTransfer.NEXT_OCCURRENCE, "2026-03-20")
+        runTask()
+        assertEquals(expected, postedTransfers(mWalletA))
+        assertEquals("2026-04-20", readString(recurrentTransferUri(id), Contract.RecurrentTransfer.LAST_OCCURRENCE))
+        assertNull(readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aJalaliRepeatEveryFiftyYearsIsNextDueOnTheSameJalaliDay() {
+        val rule = "RSCALE=PERSIAN;FREQ=YEARLY;INTERVAL=50;BYMONTH=6;BYMONTHDAY=31;SKIP=BACKWARD"
+        val transaction = insertStartedTransaction(rule)
+        val transfer = insertStartedTransfer(rule)
+        assertEquals("2025-09-22", readString(recurrentTransactionUri(transaction), Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        assertEquals("2075-09-22", readString(recurrentTransactionUri(transaction), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+        assertEquals("2025-09-22", readString(recurrentTransferUri(transfer), Contract.RecurrentTransfer.LAST_OCCURRENCE))
+        assertEquals("2075-09-22", readString(recurrentTransferUri(transfer), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aJalaliBudgetOpensEveryPeriodWithNoDayMissingOrCoveredTwice() {
+        insertJalaliBudget(MONTHLY_31_JALALI)
+        runTask()
+        assertJalaliPeriods()
+    }
+
+    @Test
+    fun aMarkedRuleThatNamesNoDayStopsWithoutACrash() {
+        val rule = "RSCALE=PERSIAN;FREQ=MONTHLY"
+        assertThrows(SQLiteDataException::class.java) { insertStartedTransaction(rule) }
+        assertThrows(SQLiteDataException::class.java) { insertStartedTransfer(rule) }
+        val transaction = insertRecurrentTransaction("Rent")
+        val transfer = insertRecurrentTransfer("Rent")
+        makeDue(transaction, 5, true)
+        makeDue(transfer, 5, false)
+        SplitLedger.database(mContext).execSQL("UPDATE recurrent_transactions SET recurrent_transaction_rule = '$rule'")
+        SplitLedger.database(mContext).execSQL("UPDATE recurrent_transfers SET recurrent_transfer_rule = '$rule'")
+        insertJalaliBudget(rule)
+        runTask()
+        assertEquals(0, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertEquals(0, countRows(DataContentProvider.CONTENT_TRANSFERS))
+        assertNull(readString(recurrentTransactionUri(transaction), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+        assertNull(readString(recurrentTransferUri(transfer), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+        assertEquals(listOf("2025-09-22 2025-10-21 null"), storedPeriods())
+    }
+
+    @Test
+    fun aJalaliRuleGoesThroughABackup() {
+        val transactionRule = "$MONTHLY_31_JALALI;UNTIL=20260420"
+        val transferRule = "RSCALE=PERSIAN;FREQ=YEARLY;INTERVAL=2;BYMONTH=6;BYMONTHDAY=31;SKIP=BACKWARD;COUNT=1"
+        val transaction = insertStartedTransaction(transactionRule)
+        insertStartedTransfer(transferRule)
+        insertJalaliBudget(MONTHLY_31_JALALI)
+        SplitLedger.database(mContext).execSQL("DELETE FROM transactions WHERE transaction_type = ? AND transaction_date > '2026-02-20'",
+                arrayOf<Any>(Contract.TransactionType.STANDARD))
+        setOccurrences(recurrentTransactionUri(transaction), Contract.RecurrentTransaction.LAST_OCCURRENCE, "2026-02-19",
+                Contract.RecurrentTransaction.NEXT_OCCURRENCE, "2026-03-20")
+        assertEquals(7, exportedVersion())
+        exportAndRestore()
+        assertEquals(transactionRule, readString(DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS, Contract.RecurrentTransaction.RULE))
+        assertEquals(transferRule, readString(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, Contract.RecurrentTransfer.RULE))
+        assertEquals(listOf("2025-09-22 2025-10-21 $MONTHLY_31_JALALI"), storedPeriods())
+        runTask()
+        assertEquals("2026-04-20", readString(DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS, Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        assertJalaliPeriods()
+    }
+
+    @Test
+    fun aJalaliBudgetAloneMarksTheBackup() {
+        insertJalaliBudget(MONTHLY_31_JALALI)
+        assertEquals(7, exportedVersion())
+    }
+
+    @Test
+    fun aJalaliTransactionAloneMarksTheBackup() {
+        insertStartedTransaction(MONTHLY_31_JALALI)
+        assertEquals(7, exportedVersion())
+    }
+
+    @Test
+    fun aJalaliTransferAloneMarksTheBackup() {
+        insertStartedTransfer(MONTHLY_31_JALALI)
+        assertEquals(7, exportedVersion())
+    }
+
+    @Test
+    fun aBackupWithOnlyGregorianRulesKeepsTheOlderVersion() {
+        assertEquals(6, exportedVersion())
+        insertJalaliBudget("FREQ=MONTHLY")
+        insertStartedTransaction("FREQ=MONTHLY")
+        insertStartedTransfer("FREQ=MONTHLY")
+        assertEquals(6, exportedVersion())
+    }
+
+    @Test
+    fun aDeletedJalaliRuleDoesNotMarkTheBackup() {
+        insertJalaliBudget(MONTHLY_31_JALALI)
+        insertStartedTransaction(MONTHLY_31_JALALI)
+        insertStartedTransfer(MONTHLY_31_JALALI)
+        for (table in listOf("budgets", "recurrent_transactions", "recurrent_transfers")) {
+            assertEquals(7, exportedVersion())
+            SplitLedger.database(mContext).execSQL("UPDATE $table SET deleted = 1")
+        }
+        assertEquals(6, exportedVersion())
+    }
+
+    private fun exportedVersion(): Int {
+        val backup = File(mContext.cacheDir, "version.mwbx")
+        val folder = File(mContext.cacheDir, "version_export")
+        assertTrue(folder.mkdirs() || folder.isDirectory)
+        DefaultBackupExporter(mResolver, backup, null).exportDatabase(folder)
+        val json = ZipFile(backup).use { zip ->
+            zip.getInputStream(zip.getEntry("databases/database.json")).use { it.reader().readText() }
+        }
+        assertTrue(backup.delete())
+        return JSONObject(json).getJSONObject("header").getInt("version_code")
+    }
+
+    private fun exportAndRestore() {
+        val backup = File(mContext.cacheDir, "jalali.mwbx")
+        val exportFolder = File(mContext.cacheDir, "jalali_export")
+        val importFolder = File(mContext.cacheDir, "jalali_import")
+        assertTrue(exportFolder.mkdirs() && importFolder.mkdirs())
+        DefaultBackupExporter(mResolver, backup, null).exportDatabase(exportFolder)
+        SplitLedger.database(mContext).execSQL("DELETE FROM recurrent_transactions")
+        SplitLedger.database(mContext).execSQL("DELETE FROM recurrent_transfers")
+        SplitLedger.database(mContext).execSQL("DELETE FROM budgets")
+        try {
+            DefaultBackupImporter(mContext, backup, null).importDatabase(importFolder,
+                    mContext.getDatabasePath(SQLDatabaseImporter.DATABASE_NAME).parentFile!!)
+        } finally {
+            DataContentProvider.closeStagingDatabase()
+        }
+    }
+
+    private fun assertJalaliPeriods() {
+        val periods = storedPeriods().map { it.split(" ") }
+        val starts = listOf("2025-09-22", "2025-10-22", "2025-11-21", "2025-12-21", "2026-01-20", "2026-02-19", "2026-03-20", "2026-04-20",
+                "2026-05-21", "2026-06-21", "2026-07-22", "2026-08-22", "2026-09-22", "2026-10-22", "2026-11-21", "2026-12-21")
+        assertTrue(periods.size >= 8)
+        assertEquals(starts.take(periods.size), periods.take(starts.size).map { it[0] })
+        for ((period, next) in periods.zipWithNext()) {
+            assertEquals(next[0], DateUtils.getSQLDateString(DateUtils.addDays(DateUtils.getCalendar(DateUtils.getDateFromSQLDateString(period[1])), 1)))
+            assertEquals("null", period[2])
+        }
+        assertEquals(MONTHLY_31_JALALI, periods.last()[2])
+        assertTrue(periods.last()[1] >= DateUtils.getSQLDateString(Date()))
+    }
+
+    private fun storedPeriods(): List<String> {
+        val periods: MutableList<String> = ArrayList()
+        mResolver.query(DataContentProvider.CONTENT_BUDGETS, arrayOf(Contract.Budget.START_DATE, Contract.Budget.END_DATE, Contract.Budget.RULE),
+                null, null, Contract.Budget.START_DATE + " ASC")!!.use {
+            while (it.moveToNext()) {
+                periods.add("${it.getString(0)} ${it.getString(1)} ${it.getString(2)}")
+            }
+        }
+        return periods
+    }
+
+    private fun postedTransactionDays(): List<String> {
+        val days: MutableList<String> = ArrayList()
+        mResolver.query(DataContentProvider.CONTENT_TRANSACTIONS, arrayOf(Contract.Transaction.DATE), null, null,
+                Contract.Transaction.DATE + " ASC")!!.use {
+            while (it.moveToNext()) {
+                days.add(it.getString(0).substring(0, 10))
+            }
+        }
+        return days
+    }
+
+    private fun setOccurrences(uri: Uri, lastColumn: String, last: String, nextColumn: String, next: String) {
+        val values = ContentValues()
+        values.put(lastColumn, last)
+        values.put(nextColumn, next)
+        assertEquals(1, mResolver.update(uri, values, null, null))
+    }
+
+    private fun insertJalaliBudget(rule: String) {
+        val values = monthlyBudget(Contract.BudgetType.EXPENSES, 100000L, "2025-09-22", "2025-10-21")
+        values.put(Contract.Budget.RULE, rule)
+        mResolver.insert(DataContentProvider.CONTENT_BUDGETS, values)
+    }
+
+    private fun insertStartedTransaction(rule: String): Long {
+        val values = ContentValues()
+        values.put(Contract.RecurrentTransaction.MONEY, 1000L)
+        values.put(Contract.RecurrentTransaction.DESCRIPTION, "Rent")
+        values.put(Contract.RecurrentTransaction.CATEGORY_ID, mCategory)
+        values.put(Contract.RecurrentTransaction.DIRECTION, Contract.Direction.EXPENSE)
+        values.put(Contract.RecurrentTransaction.WALLET_ID, mWalletA)
+        values.put(Contract.RecurrentTransaction.CONFIRMED, true)
+        values.put(Contract.RecurrentTransaction.COUNT_IN_TOTAL, true)
+        values.put(Contract.RecurrentTransaction.START_DATE, "2025-09-22")
+        values.put(Contract.RecurrentTransaction.RULE, rule)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS, values)!!)
+    }
+
+    private fun insertStartedTransfer(rule: String): Long {
+        val values = ContentValues()
+        values.put(Contract.RecurrentTransfer.DESCRIPTION, "Rent")
+        values.put(Contract.RecurrentTransfer.WALLET_FROM_ID, mWalletA)
+        values.put(Contract.RecurrentTransfer.WALLET_TO_ID, mWalletB)
+        values.put(Contract.RecurrentTransfer.MONEY_FROM, 900L)
+        values.put(Contract.RecurrentTransfer.MONEY_TO, 900L)
+        values.put(Contract.RecurrentTransfer.MONEY_TAX, 0L)
+        values.put(Contract.RecurrentTransfer.CONFIRMED, true)
+        values.put(Contract.RecurrentTransfer.COUNT_IN_TOTAL, true)
+        values.put(Contract.RecurrentTransfer.START_DATE, "2025-09-22")
         values.put(Contract.RecurrentTransfer.RULE, rule)
         return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, values)!!)
     }
