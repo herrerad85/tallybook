@@ -411,7 +411,9 @@ class RecurrenceSetting : Parcelable {
          * verbatim from the loop that `RecurrenceHandlerIntentService` used to run inline.
          *
          * The rfc5545 iterator is seeded from `seedDate` (the stored next occurrence), which per
-         * RFC 5545 is itself the first instance produced. Every instance that is not strictly after
+         * RFC 5545 is itself the first instance produced. A rule with a COUNT is seeded from
+         * `startDate` instead, since the count includes the occurrences already posted, and its
+         * instances before `seedDate` are skipped. Every instance that is not strictly after
          * `now` (that is, `!instance.after(now)`) is collected as due and becomes the new
          * last occurrence; the first instance strictly after `now` becomes the next occurrence
          * and stops the walk. When the rule exhausts (UNTIL / COUNT) or fails to parse, the next
@@ -424,20 +426,25 @@ class RecurrenceSetting : Parcelable {
          * @param rule     the RFC 5545 recurrence rule string stored on the row
          * @param seedDate the stored next occurrence used to seed the iterator (inclusive first instance)
          * @param now      the moment the window closes at, compared at day granularity
+         * @param startDate the date the recurrence starts on, which a COUNT is counted from
          * @return the due occurrence dates and the updated last / next occurrence values
          */
         @JvmStatic
-        fun computeOccurrences(rule: String?, seedDate: Date?, now: Date?): OccurrenceUpdate {
+        fun computeOccurrences(rule: String?, seedDate: Date?, now: Date?, startDate: Date? = seedDate): OccurrenceUpdate {
             val occurrenceDates: MutableList<Date> = ArrayList()
             val currentDateTime = DateUtils.getFixedDateTime(now)
-            val startDateTime = DateUtils.getFixedDateTime(seedDate)
-            var lastOccurrence = DateUtils.getFixedDateTime(seedDate)
+            val seedDateTime = DateUtils.getFixedDateTime(seedDate)
+            var lastOccurrence = seedDateTime
             var nextOccurrence: DateTime? = null
             try {
                 val recurrenceRule = RecurrenceRule(rule)
-                val iterator = recurrenceRule.iterator(startDateTime)
+                val hasCount = recurrenceRule.count != null
+                val iterator = recurrenceRule.iterator(if (hasCount) DateUtils.getFixedDateTime(startDate) else seedDateTime)
                 while (iterator.hasNext()) {
                     val nextInstance = iterator.nextDateTime()
+                    if (nextInstance.before(seedDateTime)) {
+                        continue
+                    }
                     if (!nextInstance.after(currentDateTime)) {
                         occurrenceDates.add(DateUtils.getFixedDate(nextInstance))
                         lastOccurrence = nextInstance

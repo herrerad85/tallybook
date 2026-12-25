@@ -490,6 +490,48 @@ class RecurrenceHandlerIntentServiceTest {
         }
     }
 
+    @Test
+    fun aTransactionSetToRepeatThreeTimesPostsItsLastTwoAndStops() {
+        val id = insertRecurrentTransaction("Rent", "FREQ=DAILY;COUNT=3")
+        startDaysAgo(id, 5, true)
+        makeDue(id, 4, true)
+        runTask()
+        assertEquals(2, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertNull(readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aTransactionPastItsThreeTimesPostsNothingAndStops() {
+        val id = insertRecurrentTransaction("Rent", "FREQ=DAILY;COUNT=3")
+        startDaysAgo(id, 5, true)
+        makeDue(id, 2, true)
+        runTask()
+        assertEquals(0, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertNull(readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+        assertTrue(mNotifications.allNotifications.isEmpty())
+    }
+
+    @Test
+    fun aTransferSetToRepeatThreeTimesPostsItsLastTwoAndStops() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY;COUNT=3")
+        startDaysAgo(id, 5, false)
+        makeDue(id, 4, false)
+        runTask()
+        assertEquals(listOf("${daysAgo(4)} 1000", "${daysAgo(3)} 1000"), postedTransfers(mWalletA))
+        assertNull(readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aTransferPastItsThreeTimesPostsNothingAndStops() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY;COUNT=3")
+        startDaysAgo(id, 5, false)
+        makeDue(id, 2, false)
+        runTask()
+        assertTrue(postedTransfers(mWalletA).isEmpty())
+        assertNull(readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+        assertTrue(mNotifications.allNotifications.isEmpty())
+    }
+
     private fun dailyRows(from: String?, moneyTo: Long): List<String> {
         val rows: MutableList<String> = ArrayList()
         val today = DateUtils.getSQLDateString(Date())
@@ -611,6 +653,10 @@ class RecurrenceHandlerIntentServiceTest {
         return notification
     }
 
+    private fun recurrentTransactionUri(id: Long): Uri {
+        return ContentUris.withAppendedId(DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS, id)
+    }
+
     private fun recurrentTransferUri(id: Long): Uri {
         return ContentUris.withAppendedId(DataContentProvider.CONTENT_RECURRENT_TRANSFERS, id)
     }
@@ -677,6 +723,16 @@ class RecurrenceHandlerIntentServiceTest {
         assertTrue(DateUtils.getDateFromSQLDateString(stored).time < System.currentTimeMillis() - DAY)
     }
 
+    /** Moves the start date back in the table itself, since the provider would post every date due. */
+    private fun startDaysAgo(id: Long, days: Int, transaction: Boolean) {
+        val name = if (transaction) "recurrent_transaction" else "recurrent_transfer"
+        SplitLedger.database(mContext).execSQL("UPDATE ${name}s SET ${name}_start_date = ? WHERE ${name}_id = ?",
+                arrayOf<Any>(daysAgo(days), id))
+        val uri = if (transaction) recurrentTransactionUri(id) else recurrentTransferUri(id)
+        val column = if (transaction) Contract.RecurrentTransaction.START_DATE else Contract.RecurrentTransfer.START_DATE
+        assertEquals(daysAgo(days), readString(uri, column))
+    }
+
     private fun readString(uri: Uri, column: String): String? {
         val cursor = mResolver.query(uri, null, null, null, null)
         assertNotNull(cursor)
@@ -696,6 +752,10 @@ class RecurrenceHandlerIntentServiceTest {
         } finally {
             cursor!!.close()
         }
+    }
+
+    private fun daysAgo(days: Int): String {
+        return DateUtils.getSQLDateString(Date(System.currentTimeMillis() - days * DAY))
     }
 
     private fun futureStart(): String {

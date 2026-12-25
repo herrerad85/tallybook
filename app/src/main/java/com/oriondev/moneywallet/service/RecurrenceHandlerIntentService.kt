@@ -289,8 +289,9 @@ class RecurrenceHandlerIntentService : JobIntentService() {
                 val transactionId = cursor.getLong(cursor.getColumnIndex(Contract.RecurrentTransaction.ID))
                 val firstOccurrenceDateString: String? = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransaction.NEXT_OCCURRENCE))
                 val firstOccurrenceDate = DateUtils.getDateFromSQLDateString(firstOccurrenceDateString)
+                val startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransaction.START_DATE)))
                 val rule: String? = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransaction.RULE))
-                val update = RecurrenceSetting.computeOccurrences(rule, firstOccurrenceDate, Date())
+                val update = RecurrenceSetting.computeOccurrences(rule, firstOccurrenceDate, Date(), startDate)
                 val label = labelOf(cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransaction.DESCRIPTION)),
                         cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransaction.CATEGORY_NAME)))
                 for (occurrenceDate in update.getOccurrenceDates()) {
@@ -337,8 +338,9 @@ class RecurrenceHandlerIntentService : JobIntentService() {
                 val recurrenceId = cursor.getLong(cursor.getColumnIndex(Contract.RecurrentTransfer.ID))
                 val firstOccurrenceDateString: String? = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.NEXT_OCCURRENCE))
                 val firstOccurrenceDate = DateUtils.getDateFromSQLDateString(firstOccurrenceDateString)
+                val startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransfer.START_DATE)))
                 val rule: String? = cursor.getString(cursor.getColumnIndex(Contract.RecurrentTransfer.RULE))
-                val update = RecurrenceSetting.computeOccurrences(rule, firstOccurrenceDate, Date())
+                val update = RecurrenceSetting.computeOccurrences(rule, firstOccurrenceDate, Date(), startDate)
                 val label = labelOf(cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransfer.DESCRIPTION)),
                         getString(R.string.notification_text_recurrence_transfer,
                                 cursor.getString(cursor.getColumnIndexOrThrow(Contract.RecurrentTransfer.WALLET_FROM_NAME)),
