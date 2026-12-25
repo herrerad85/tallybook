@@ -38,6 +38,7 @@ import android.widget.TextView
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.RecurrenceSetting
 import com.oriondev.moneywallet.picker.DateTimePicker
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.view.text.MaterialEditText
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 import com.oriondev.moneywallet.ui.view.theme.ThemedSpinner
@@ -362,7 +363,8 @@ class RecurrencePickerDialog : DialogFragment(), DateTimePicker.Controller {
     fun getCurrentRecurrenceSetting(): RecurrenceSetting {
         val startDate: Date? = mStartDatePicker!!.getCurrentDateTime()
         val type = getCurrentRecurrenceType()
-        val builder = RecurrenceSetting.Builder(startDate, type)
+        val isJalali = PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI
+        val builder = RecurrenceSetting.Builder(startDate, type, isJalali)
         builder.setOffset(getCurrentRecurrenceOffset())
         if (type == RecurrenceSetting.TYPE_WEEKLY && !mOnceAPeriod) {
             builder.setRepeatWeekDay(getCurrentRecurrenceWeekDays())

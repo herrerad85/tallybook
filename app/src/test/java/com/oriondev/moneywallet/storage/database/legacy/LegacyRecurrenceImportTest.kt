@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.database.TestDatabases
+import com.oriondev.moneywallet.testing.JalaliInTehran
 import com.oriondev.moneywallet.utils.DateUtils
 
 import org.junit.Before
@@ -60,6 +61,27 @@ class LegacyRecurrenceImportTest {
         val next = DateUtils.addDays(Calendar.getInstance(), 6)
         val weekday = DateUtils.getCalendar(next).get(Calendar.DAY_OF_WEEK) - 1
         assertEquals(listOf(day(6), day(6)), importRepeat("1;1;0;$weekday;2;0;${day(5)};${day(5)}", null, 0))
+    }
+
+    @Test
+    fun aMonthlyRepeatIsGregorianWithTheJalaliCalendarChosen() = JalaliInTehran.run {
+        importRepeat("2;1;0;;2;0;2025-09-22;2025-09-22", "2025-10-22", 0)
+        assertStoredRepeat("FREQ=MONTHLY;BYMONTHDAY=22", "2025-09-22", "2025-11-22")
+    }
+
+    @Test
+    fun aMonthlyRepeatOnThe31stIsGregorianWithTheJalaliCalendarChosen() = JalaliInTehran.run {
+        importRepeat("2;2;0;;1;5;2025-10-31;2025-10-31", "2025-12-31", 0)
+        assertStoredRepeat("FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=31,-1;BYSETPOS=1;COUNT=5", "2025-10-31", "2026-02-28")
+    }
+
+    private fun assertStoredRepeat(rule: String, start: String, next: String) {
+        val columns = arrayOf(Contract.RecurrentTransaction.RULE, Contract.RecurrentTransaction.START_DATE,
+                Contract.RecurrentTransaction.NEXT_OCCURRENCE)
+        mContext.contentResolver.query(DataContentProvider.CONTENT_RECURRENT_TRANSACTIONS, columns, null, null, null)!!.use {
+            assertTrue(it.moveToFirst())
+            assertEquals(listOf(rule, start, next), listOf(it.getString(0), it.getString(1), it.getString(2)))
+        }
     }
 
     private fun importDaily(start: String, posted: String?, deleted: Int = 0): List<String?> {

@@ -64,7 +64,7 @@ public class DefaultBackupExporter extends AbstractBackupExporter {
             }
             exporter = new JSONDatabaseExporter(new FileOutputStream(tempFile));
             ContentResolver contentResolver = getContentResolver();
-            exporter.exportHeader();
+            exporter.exportHeader(SQLDatabaseExporter.hasJalaliRule(contentResolver));
             exporter.exportCurrencies(SQLDatabaseExporter.getAllCurrencies(contentResolver));
             exporter.exportWallets(SQLDatabaseExporter.getAllWallets(contentResolver));
             exporter.exportCategories(SQLDatabaseExporter.getAllCategories(contentResolver));

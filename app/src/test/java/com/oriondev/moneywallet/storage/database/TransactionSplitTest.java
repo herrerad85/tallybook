@@ -181,7 +181,7 @@ public class TransactionSplitTest {
      */
     @Test
     public void aBackupFromANewerReleaseIsRefusedByItsHeader() throws Exception {
-        File backup = writeBackup(7);
+        File backup = writeBackup(8);
         try {
             restore(backup);
             fail("a backup newer than this release was restored");

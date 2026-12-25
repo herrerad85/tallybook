@@ -27,7 +27,7 @@ import android.database.Cursor;
 
 public interface DatabaseExporter {
 
-    void exportHeader() throws ExportException;
+    void exportHeader(boolean hasJalaliRule) throws ExportException;
 
     void exportCurrencies(Cursor cursor) throws ExportException;
 

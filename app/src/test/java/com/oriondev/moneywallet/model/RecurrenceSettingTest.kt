@@ -20,6 +20,7 @@
 package com.oriondev.moneywallet.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -645,5 +646,16 @@ class RecurrenceSettingTest {
 
     private fun sql(date: Date): String {
         return DateUtils.getSQLDateString(date)
+    }
+
+    @Test
+    fun aGregorianRuleIsBuiltAndReadWithoutAndroid() {
+        val builder = RecurrenceSetting.Builder(day(2026, 0, 31), RecurrenceSetting.TYPE_MONTHLY, false)
+        builder.setRepeatSameMonthDay()
+        val rule = builder.build().getRule()
+        assertEquals("FREQ=MONTHLY;BYMONTHDAY=31,-1;BYSETPOS=1", rule)
+        assertFalse(builder.build().isJalali())
+        assertFalse(RecurrenceSetting.build(day(2026, 0, 31), rule).isJalali())
+        assertDay(RecurrenceSetting(day(2026, 0, 31), rule).getNextOccurrence(day(2026, 0, 31)), 2026, 1, 28)
     }
 }

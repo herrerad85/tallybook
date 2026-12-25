@@ -38,6 +38,7 @@ import com.oriondev.moneywallet.model.ColorIcon;
 import com.oriondev.moneywallet.model.CurrencyUnit;
 import com.oriondev.moneywallet.model.Icon;
 import com.oriondev.moneywallet.model.RecurrenceSetting;
+import com.oriondev.moneywallet.model.RepeatRule;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateUtils;
@@ -46,8 +47,6 @@ import com.oriondev.moneywallet.utils.MoneyFormatter;
 
 import org.dmfs.rfc5545.DateTime;
 import org.dmfs.rfc5545.recur.InvalidRecurrenceRuleException;
-import org.dmfs.rfc5545.recur.RecurrenceRule;
-import org.dmfs.rfc5545.recur.RecurrenceRuleIterator;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -62,6 +61,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -5929,9 +5929,9 @@ import java.util.function.Supplier;
      * @return the id of the new item if inserted, -1 if an error occurs.
      */
     /*package-local*/ long insertRecurrentTransaction(ContentValues contentValues) {
-        RecurrenceRule recurrenceRule;
+        RepeatRule repeatRule;
         try {
-            recurrenceRule = new RecurrenceRule(contentValues.getAsString(Contract.RecurrentTransaction.RULE));
+            repeatRule = new RepeatRule(contentValues.getAsString(Contract.RecurrentTransaction.RULE));
         } catch (InvalidRecurrenceRuleException e) {
             throw new SQLiteDataException(Contract.ErrorCode.INVALID_RECURRENCE_RULE, e.getMessage());
         }
@@ -5964,9 +5964,9 @@ import java.util.function.Supplier;
             DateTime startDateTime = DateUtils.getFixedDateTime(startDate);
             DateTime lastOccurrence = null;
             DateTime nextOccurrence = null;
-            RecurrenceRuleIterator iterator = recurrenceRule.iterator(startDateTime);
+            Iterator<DateTime> iterator = repeatRule.iterator(startDateTime);
             while (iterator.hasNext()) {
-                DateTime nextInstance = iterator.nextDateTime();
+                DateTime nextInstance = iterator.next();
                 if (!nextInstance.after(currentDateTime)) {
                     Date transactionDate = DateUtils.getFixedDate(nextInstance);
                     ContentValues cvt = new ContentValues();
@@ -6022,7 +6022,7 @@ import java.util.function.Supplier;
         String rule = contentValues.getAsString(Contract.RecurrentTransaction.RULE);
         try {
             // parsed for its exception: an invalid rule is refused here as it is on insert
-            new RecurrenceRule(rule);
+            new RepeatRule(rule);
         } catch (InvalidRecurrenceRuleException e) {
             throw new SQLiteDataException(Contract.ErrorCode.INVALID_RECURRENCE_RULE, e.getMessage());
         }
@@ -6143,9 +6143,9 @@ import java.util.function.Supplier;
      * @return the id of the new item if inserted, -1 if an error occurs.
      */
     /*package-local*/ long insertRecurrentTransfer(ContentValues contentValues) {
-        RecurrenceRule recurrenceRule;
+        RepeatRule repeatRule;
         try {
-            recurrenceRule = new RecurrenceRule(contentValues.getAsString(Contract.RecurrentTransfer.RULE));
+            repeatRule = new RepeatRule(contentValues.getAsString(Contract.RecurrentTransfer.RULE));
         } catch (InvalidRecurrenceRuleException e) {
             throw new SQLiteDataException(Contract.ErrorCode.INVALID_RECURRENCE_RULE, e.getMessage());
         }
@@ -6179,11 +6179,11 @@ import java.util.function.Supplier;
             DateTime startDateTime = DateUtils.getFixedDateTime(startDate);
             DateTime lastOccurrence = null;
             DateTime nextOccurrence = null;
-            RecurrenceRuleIterator iterator = recurrenceRule.iterator(startDateTime);
+            Iterator<DateTime> iterator = repeatRule.iterator(startDateTime);
             Long transferCategoryId = getSystemCategoryId(Schema.CategoryTag.TRANSFER);
             Long transferTaxCategoryId = getSystemCategoryId(Schema.CategoryTag.TRANSFER_TAX);
             while (iterator.hasNext()) {
-                DateTime nextInstance = iterator.nextDateTime();
+                DateTime nextInstance = iterator.next();
                 if (!nextInstance.after(currentDateTime)) {
                     Date transactionDate = DateUtils.getFixedDate(nextInstance);
                     // insert source transaction
@@ -6302,7 +6302,7 @@ import java.util.function.Supplier;
         String rule = contentValues.getAsString(Contract.RecurrentTransfer.RULE);
         try {
             // parsed for its exception: an invalid rule is refused here as it is on insert
-            new RecurrenceRule(rule);
+            new RepeatRule(rule);
         } catch (InvalidRecurrenceRuleException e) {
             throw new SQLiteDataException(Contract.ErrorCode.INVALID_RECURRENCE_RULE, e.getMessage());
         }
