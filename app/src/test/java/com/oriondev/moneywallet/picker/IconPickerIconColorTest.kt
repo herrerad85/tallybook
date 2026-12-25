@@ -34,6 +34,7 @@ class IconPickerIconColorTest {
         private const val ABACUS = "{\"type\":\"resource\",\"resource\":\"ic_icon_abacus\"}"
         private const val PINK_ABACUS = "{\"type\":\"resource\",\"resource\":\"ic_icon_abacus\",\"color\":\"#E91E63\"}"
         private const val ANCHOR = "{\"type\":\"resource\",\"resource\":\"ic_icon_anchor\"}"
+        private const val UNSHIPPED = "{\"type\":\"resource\",\"resource\":\"ic_icon_dollar_bill\"}"
         private const val TAG_COLOR_CHOOSER = "IconPicker::Tag::ColorChooserDialog"
         private const val ARG_PRESELECT_COLOR = "ColorChooserDialog::Arguments::PreselectColor"
     }
@@ -112,6 +113,14 @@ class IconPickerIconColorTest {
         withPicker(VectorIcon(JSONObject(ABACUS))) { activity, picker ->
             changeColor(activity, picker)
             assertEquals(0xFF4A90A4.toInt(), startColor(picker))
+        }
+    }
+
+    @Test
+    fun theColorChooserForAnIconTheAppLacksOpensOnTheDiscColorOfTheClosestOne() {
+        withPicker(VectorIcon(JSONObject(UNSHIPPED))) { activity, picker ->
+            changeColor(activity, picker)
+            assertEquals(0xFF8E44AD.toInt(), startColor(picker))
         }
     }
 

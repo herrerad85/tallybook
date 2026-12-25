@@ -34,6 +34,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.drawable.DotMatrixDrawable
+import com.oriondev.moneywallet.utils.IconMatcher
 import com.oriondev.moneywallet.utils.IconRecolor
 import com.oriondev.moneywallet.utils.Utils
 
@@ -82,7 +83,7 @@ class VectorIcon : Icon {
         if (dotMatrix != null) {
             return dotMatrix
         }
-        val drawableId = getDrawableId(context, mResourceName)
+        val drawableId = getDrawableId(context, IconMatcher.resolve(context, mResourceName))
         if (drawableId > 0) {
             val drawable = ContextCompat.getDrawable(context!!, drawableId)
             val colorFilter = getColorFilter(context)
@@ -123,12 +124,12 @@ class VectorIcon : Icon {
     }
 
     private fun getDotMatrix(context: Context?): Drawable? {
-        return if (PreferenceManager.isDotMatrixIconsEnabled()) DotMatrixDrawable.forResource(context, mResourceName, getColorInt()) else null
+        return if (PreferenceManager.isDotMatrixIconsEnabled()) DotMatrixDrawable.forResource(context, IconMatcher.resolve(context, mResourceName), getColorInt()) else null
     }
 
     private fun getColorFilter(context: Context): ColorMatrixColorFilter? {
         val color = getColorInt() ?: return null
-        val discColor = IconRecolor.getDiscColor(context, mResourceName)
+        val discColor = IconRecolor.getDiscColor(context, IconMatcher.resolve(context, mResourceName))
         if (discColor == 0) {
             return null
         }
@@ -141,7 +142,7 @@ class VectorIcon : Icon {
 
     @DrawableRes
     fun getResource(context: Context?): Int {
-        return getDrawableId(context, mResourceName)
+        return getDrawableId(context, IconMatcher.resolve(context, mResourceName))
     }
 
     fun getResourceName(): String? {
