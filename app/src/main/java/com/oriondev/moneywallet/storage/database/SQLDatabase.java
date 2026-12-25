@@ -5962,7 +5962,7 @@ import java.util.function.Supplier;
             Date startDate = DateUtils.getDateFromSQLDateString(startDateString);
             DateTime currentDateTime = DateUtils.getFixedDateTime(new Date());
             DateTime startDateTime = DateUtils.getFixedDateTime(startDate);
-            DateTime lastOccurrence = DateUtils.getFixedDateTime(startDate);
+            DateTime lastOccurrence = null;
             DateTime nextOccurrence = null;
             RecurrenceRuleIterator iterator = recurrenceRule.iterator(startDateTime);
             while (iterator.hasNext()) {
@@ -5992,6 +5992,9 @@ import java.util.function.Supplier;
                     nextOccurrence = nextInstance;
                     break;
                 }
+            }
+            if (lastOccurrence == null) {
+                lastOccurrence = nextOccurrence != null ? nextOccurrence : startDateTime;
             }
             // update the last_occurrence and next_occurrence field using the two calculated values
             // in order to correctly use the recurrence task to add transactions on the fly
@@ -6037,10 +6040,11 @@ import java.util.function.Supplier;
         cv.put(Schema.RecurrentTransaction.COUNT_IN_TOTAL, contentValues.getAsBoolean(Contract.RecurrentTransaction.COUNT_IN_TOTAL));
         cv.put(Schema.RecurrentTransaction.START_DATE, startDate);
         cv.put(Schema.RecurrentTransaction.RULE, rule);
-        cv.put(Schema.RecurrentTransaction.NEXT_OCCURRENCE, resumedNextOccurrence(
+        putResumedOccurrences(cv,
                 Schema.RecurrentTransaction.TABLE, Schema.RecurrentTransaction.ID,
                 Schema.RecurrentTransaction.RULE, Schema.RecurrentTransaction.START_DATE,
-                Schema.RecurrentTransaction.NEXT_OCCURRENCE, transactionId, rule, startDate));
+                Schema.RecurrentTransaction.NEXT_OCCURRENCE, Schema.RecurrentTransaction.LAST_OCCURRENCE,
+                transactionId, rule, startDate);
         cv.put(Schema.RecurrentTransaction.LAST_EDIT, System.currentTimeMillis());
         String where = Schema.RecurrentTransaction.ID + " = ?";
         String[] selectionArgs = new String[] {String.valueOf(transactionId)};
@@ -6173,7 +6177,7 @@ import java.util.function.Supplier;
             Date startDate = DateUtils.getDateFromSQLDateString(startDateString);
             DateTime currentDateTime = DateUtils.getFixedDateTime(new Date());
             DateTime startDateTime = DateUtils.getFixedDateTime(startDate);
-            DateTime lastOccurrence = DateUtils.getFixedDateTime(startDate);
+            DateTime lastOccurrence = null;
             DateTime nextOccurrence = null;
             RecurrenceRuleIterator iterator = recurrenceRule.iterator(startDateTime);
             Long transferCategoryId = getSystemCategoryId(Schema.CategoryTag.TRANSFER);
@@ -6269,6 +6273,9 @@ import java.util.function.Supplier;
                     break;
                 }
             }
+            if (lastOccurrence == null) {
+                lastOccurrence = nextOccurrence != null ? nextOccurrence : startDateTime;
+            }
             // update the last_occurrence and next_occurrence field using the two calculated values
             // in order to correctly use the recurrence task to add transfers on the fly
             ContentValues cvu = new ContentValues();
@@ -6314,10 +6321,11 @@ import java.util.function.Supplier;
         cv.put(Schema.RecurrentTransfer.COUNT_IN_TOTAL, contentValues.getAsBoolean(Contract.RecurrentTransfer.COUNT_IN_TOTAL));
         cv.put(Schema.RecurrentTransfer.START_DATE, startDate);
         cv.put(Schema.RecurrentTransfer.RULE, rule);
-        cv.put(Schema.RecurrentTransfer.NEXT_OCCURRENCE, resumedNextOccurrence(
+        putResumedOccurrences(cv,
                 Schema.RecurrentTransfer.TABLE, Schema.RecurrentTransfer.ID,
                 Schema.RecurrentTransfer.RULE, Schema.RecurrentTransfer.START_DATE,
-                Schema.RecurrentTransfer.NEXT_OCCURRENCE, transferId, rule, startDate));
+                Schema.RecurrentTransfer.NEXT_OCCURRENCE, Schema.RecurrentTransfer.LAST_OCCURRENCE,
+                transferId, rule, startDate);
         cv.put(Schema.RecurrentTransfer.LAST_EDIT, System.currentTimeMillis());
         String where = Schema.RecurrentTransfer.ID + " = ?";
         String[] selectionArgs = new String[] {String.valueOf(transferId)};
@@ -7458,25 +7466,29 @@ import java.util.function.Supplier;
     /**
      * Read the schedule currently stored on a recurrence row and hand it, together with the
      * schedule the editor is saving, to {@link RecurrenceSetting#resumeAfterEdit}, which owns
-     * the decision. Both recurrence tables use this, so the caller names every column.
+     * the decision. Both recurrence tables use this, so the caller names every column. A row that
+     * has not posted yet keeps its last occurrence equal to its next one, which is how
+     * {@link RecurrenceSetting#hasNotPosted} knows it.
      *
+     * @param cv values of the update, which receives the occurrence columns.
      * @param table table holding the row.
      * @param idColumn primary key column of that table.
      * @param ruleColumn rule column of that table.
      * @param startDateColumn start date column of that table.
      * @param nextOccurrenceColumn next occurrence column of that table.
+     * @param lastOccurrenceColumn last occurrence column of that table.
      * @param id id of the row being edited.
      * @param newRule rule the editor is saving.
      * @param newStartDate start date the editor is saving, as an SQL date string.
-     * @return the value the next occurrence column must be set to, null when the rule is exhausted.
      */
-    private String resumedNextOccurrence(String table, String idColumn, String ruleColumn,
-                                         String startDateColumn, String nextOccurrenceColumn,
-                                         long id, String newRule, String newStartDate) {
+    private void putResumedOccurrences(ContentValues cv, String table, String idColumn, String ruleColumn,
+                                       String startDateColumn, String nextOccurrenceColumn,
+                                       String lastOccurrenceColumn, long id, String newRule, String newStartDate) {
         String oldRule = null;
         String oldStartDate = null;
         String oldNextOccurrence = null;
-        String[] projection = new String[] {ruleColumn, startDateColumn, nextOccurrenceColumn};
+        String oldLastOccurrence = null;
+        String[] projection = new String[] {ruleColumn, startDateColumn, nextOccurrenceColumn, lastOccurrenceColumn};
         Cursor cursor = getWritableDatabase().query(table, projection, idColumn + " = ?",
                 new String[] {String.valueOf(id)}, null, null, null);
         if (cursor != null) {
@@ -7484,11 +7496,16 @@ import java.util.function.Supplier;
                 oldRule = cursor.getString(0);
                 oldStartDate = cursor.getString(1);
                 oldNextOccurrence = cursor.isNull(2) ? null : cursor.getString(2);
+                oldLastOccurrence = cursor.getString(3);
             }
             cursor.close();
         }
-        return RecurrenceSetting.resumeAfterEdit(oldRule, oldStartDate, oldNextOccurrence,
-                newRule, newStartDate, new Date());
+        String nextOccurrence = RecurrenceSetting.resumeAfterEdit(oldRule, oldStartDate, oldNextOccurrence,
+                oldLastOccurrence, newRule, newStartDate, new Date());
+        cv.put(nextOccurrenceColumn, nextOccurrence);
+        if (nextOccurrence != null && RecurrenceSetting.hasNotPosted(oldLastOccurrence, oldNextOccurrence)) {
+            cv.put(lastOccurrenceColumn, nextOccurrence);
+        }
     }
 
     /**
