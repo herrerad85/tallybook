@@ -144,7 +144,7 @@ class RecurrenceSetting : Parcelable {
 
     fun getEndDate(): Date? {
         val dateTime: DateTime? = mRecurrenceRule.until
-        return if (dateTime != null) Date(dateTime.timestamp) else mStartDate
+        return if (dateTime != null) DateUtils.getFixedDate(dateTime) else mStartDate
     }
 
     fun getOccurrenceValue(): Int {
@@ -212,7 +212,7 @@ class RecurrenceSetting : Parcelable {
         if (mRecurrenceRule.isInfinite) {
             builder.append(context.getString(R.string.recurrence_hint_repeat_forever))
         } else if (mRecurrenceRule.until != null) {
-            val endDate = Date(mRecurrenceRule.until.timestamp)
+            val endDate = DateUtils.getFixedDate(mRecurrenceRule.until)
             val formattedEndDate = DateFormatter.getFormattedDate(endDate)
             builder.append(context.getString(R.string.recurrence_hint_repeat_until, formattedEndDate))
         } else {
