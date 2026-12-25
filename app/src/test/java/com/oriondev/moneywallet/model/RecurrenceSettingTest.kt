@@ -277,7 +277,7 @@ class RecurrenceSettingTest {
         // the service is behind: the stored pointer is a month in the past and nothing has emitted it
         val owed = sql(day(2020, 1, 10))
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=MONTHLY", sql(day(2020, 0, 10)), owed,
+                "FREQ=MONTHLY", sql(day(2020, 0, 10)), owed, sql(day(2020, 0, 10)),
                 "FREQ=MONTHLY", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertEquals(owed, resumed)
     }
@@ -286,7 +286,7 @@ class RecurrenceSettingTest {
     fun anEditThatLeavesTheScheduleAloneKeepsAFuturePointerToo() {
         val pointer = sql(day(2020, 3, 10))
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=MONTHLY", sql(day(2020, 0, 10)), pointer,
+                "FREQ=MONTHLY", sql(day(2020, 0, 10)), pointer, sql(day(2020, 1, 10)),
                 "FREQ=MONTHLY", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertEquals(pointer, resumed)
     }
@@ -294,7 +294,7 @@ class RecurrenceSettingTest {
     @Test
     fun anEditThatLeavesTheScheduleAloneKeepsAnExhaustedPointer() {
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=DAILY;UNTIL=20200201", sql(day(2020, 0, 10)), null,
+                "FREQ=DAILY;UNTIL=20200201", sql(day(2020, 0, 10)), null, sql(day(2020, 1, 1)),
                 "FREQ=DAILY;UNTIL=20200201", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertNull(resumed)
     }
@@ -303,7 +303,7 @@ class RecurrenceSettingTest {
     fun changingTheRuleMovesThePointerOntoTheNewCadence() {
         // daily would fire tomorrow; monthly keeps the day of month the rule started on
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 2, 6)),
+                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 2, 6)), sql(day(2020, 2, 5)),
                 "FREQ=MONTHLY", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertEquals(sql(day(2020, 2, 10)), resumed)
     }
@@ -311,7 +311,7 @@ class RecurrenceSettingTest {
     @Test
     fun changingOnlyTheStartDateAlsoMovesThePointer() {
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=MONTHLY", sql(day(2020, 0, 10)), sql(day(2020, 2, 10)),
+                "FREQ=MONTHLY", sql(day(2020, 0, 10)), sql(day(2020, 2, 10)), sql(day(2020, 1, 10)),
                 "FREQ=MONTHLY", sql(day(2020, 0, 20)), day(2020, 2, 5))
         assertEquals(sql(day(2020, 2, 20)), resumed)
     }
@@ -320,7 +320,7 @@ class RecurrenceSettingTest {
     @Test
     fun changingTheRuleDropsAnOwedPointer() {
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 1, 10)),
+                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 1, 10)), sql(day(2020, 1, 9)),
                 "FREQ=MONTHLY", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertEquals(sql(day(2020, 2, 10)), resumed)
     }
@@ -328,7 +328,7 @@ class RecurrenceSettingTest {
     @Test
     fun editingOntoAnAlreadyExhaustedRuleLeavesNoNextOccurrence() {
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 2, 6)),
+                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 2, 6)), sql(day(2020, 2, 5)),
                 "FREQ=DAILY;UNTIL=20200201", sql(day(2020, 0, 10)), day(2020, 2, 5))
         assertNull(resumed)
     }
@@ -336,9 +336,84 @@ class RecurrenceSettingTest {
     @Test
     fun editingAScheduleThatHasNotStartedResumesOnItsStartDate() {
         val resumed = RecurrenceSetting.resumeAfterEdit(
-                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 4, 2)),
+                "FREQ=DAILY", sql(day(2020, 0, 10)), sql(day(2020, 4, 2)), sql(day(2020, 4, 1)),
                 "FREQ=MONTHLY", sql(day(2020, 5, 10)), day(2020, 4, 1))
         assertEquals(sql(day(2020, 5, 10)), resumed)
+    }
+
+    @Test
+    fun aRepeatThatHasNotStartedMovedToTodayResumesToday() {
+        assertEquals(sql(day(2020, 0, 10)), moveDailyStart(day(2020, 0, 15), day(2020, 0, 15), day(2020, 0, 15), day(2020, 0, 10)))
+    }
+
+    @Test
+    fun aRepeatThatHasNotStartedMovedBeforeTodayResumesOnItsNewStart() {
+        assertEquals(sql(day(2020, 0, 8)), moveDailyStart(day(2020, 0, 15), day(2020, 0, 15), day(2020, 0, 15), day(2020, 0, 8)))
+    }
+
+    @Test
+    fun aFinishedRepeatStartedAgainTodayResumesToday() {
+        val resumed = RecurrenceSetting.resumeAfterEdit(
+                "FREQ=DAILY;COUNT=3", sql(day(2020, 0, 1)), null, sql(day(2020, 0, 3)),
+                "FREQ=DAILY;COUNT=3", sql(day(2020, 0, 10)), day(2020, 0, 10))
+        assertEquals(sql(day(2020, 0, 10)), resumed)
+    }
+
+    @Test
+    fun aFinishedRepeatMovedBackDoesNotPostItsDaysAgain() {
+        val resumed = RecurrenceSetting.resumeAfterEdit(
+                "FREQ=DAILY;COUNT=3", sql(day(2020, 0, 1)), null, sql(day(2020, 0, 3)),
+                "FREQ=DAILY;COUNT=3", sql(day(2020, 0, 2)), day(2020, 0, 10))
+        assertNull(resumed)
+    }
+
+    @Test
+    fun aStartMovedOntoTheLastPostedDayDoesNotPostItAgain() {
+        assertEquals(sql(day(2020, 0, 11)), moveDailyStart(day(2020, 0, 1), day(2020, 0, 10), day(2020, 0, 11), day(2020, 0, 10)))
+    }
+
+    @Test
+    fun aStartMovedTwiceDoesNotPostAnOldDayAgain() {
+        assertEquals(sql(day(2020, 0, 11)), moveDailyStart(day(2020, 0, 20), day(2020, 0, 9), day(2020, 0, 20), day(2020, 0, 5)))
+    }
+
+    @Test
+    fun aRepeatDueTodayThatHasNotPostedResumesOnItsNewStart() {
+        assertEquals(sql(day(2020, 0, 8)), moveDailyStart(day(2020, 0, 10), day(2020, 0, 10), day(2020, 0, 10), day(2020, 0, 8)))
+    }
+
+    @Test
+    fun aRepeatThatPostedBeforeTheClockWentBackIsNotStartedOver() {
+        assertEquals(sql(day(2020, 0, 11)), moveDailyStart(day(2020, 0, 5), day(2020, 0, 11), day(2020, 0, 12), day(2020, 0, 6)))
+    }
+
+    @Test
+    fun changingOnlyTheRuleOfARepeatThatHasNotPostedDropsItsOwedDates() {
+        val resumed = RecurrenceSetting.resumeAfterEdit(
+                "FREQ=DAILY", sql(day(2020, 0, 5)), sql(day(2020, 0, 5)), sql(day(2020, 0, 5)),
+                "FREQ=DAILY;INTERVAL=2", sql(day(2020, 0, 5)), day(2020, 0, 10))
+        assertEquals(sql(day(2020, 0, 11)), resumed)
+    }
+
+    @Test
+    fun aMovedStartThatIsNotADayOfTheRuleResumesOnTheFirstOneAfterIt() {
+        val resumed = RecurrenceSetting.resumeAfterEdit(
+                "FREQ=WEEKLY;BYDAY=MO", sql(day(2020, 0, 20)), sql(day(2020, 0, 20)), sql(day(2020, 0, 20)),
+                "FREQ=WEEKLY;BYDAY=MO", sql(day(2020, 0, 1)), day(2020, 0, 10))
+        assertEquals(sql(day(2020, 0, 6)), resumed)
+    }
+
+    @Test
+    fun anEditOfARowThatIsGoneStillGetsADate() {
+        val resumed = RecurrenceSetting.resumeAfterEdit(null, null, null, null,
+                "FREQ=DAILY", sql(day(2020, 0, 10)), day(2020, 0, 10))
+        assertEquals(sql(day(2020, 0, 10)), resumed)
+    }
+
+    private fun moveDailyStart(oldStart: Date, last: Date, next: Date, newStart: Date): String? {
+        return RecurrenceSetting.resumeAfterEdit(
+                "FREQ=DAILY", sql(oldStart), sql(next), sql(last),
+                "FREQ=DAILY", sql(newStart), day(2020, 0, 10))
     }
 
     // ---------------------------------------------------------------------------------------------

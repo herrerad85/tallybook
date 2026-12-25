@@ -532,6 +532,132 @@ class RecurrenceHandlerIntentServiceTest {
         assertTrue(mNotifications.allNotifications.isEmpty())
     }
 
+    @Test
+    fun aTransactionThatHasNotStartedMovedToTodayPostsToday() {
+        val id = insertRecurrentTransaction("Rent", "FREQ=DAILY;COUNT=3")
+        moveTransactionStart(id, "FREQ=DAILY;COUNT=3", dayFromToday(0))
+        runTask()
+        assertEquals(1, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertEquals(dayFromToday(0), readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        assertEquals(dayFromToday(1), readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aRunningTransactionWithItsStartMovedPostsNothingAgain() {
+        val id = insertRecurrentTransaction("Rent", "FREQ=DAILY")
+        moveTransactionStart(id, "FREQ=DAILY", dayFromToday(-2))
+        runTask()
+        assertEquals(3, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        for (start in listOf(-4, -1)) {
+            moveTransactionStart(id, "FREQ=DAILY", dayFromToday(start))
+            assertEquals(dayFromToday(1), readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+            assertEquals(dayFromToday(0), readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.LAST_OCCURRENCE))
+        }
+        runTask()
+        assertEquals(3, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+    }
+
+    @Test
+    fun aTransactionMovedLaterAndThenBackPostsFromItsNewStart() {
+        val id = insertRecurrentTransaction("Rent", "FREQ=DAILY;COUNT=3")
+        moveTransactionStart(id, "FREQ=DAILY;COUNT=3", dayFromToday(40))
+        moveTransactionStart(id, "FREQ=DAILY;COUNT=3", dayFromToday(-1))
+        runTask()
+        assertEquals(2, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertEquals(dayFromToday(1), readString(recurrentTransactionUri(id), Contract.RecurrentTransaction.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aTransactionWhoseFirstDateIsAfterItsStartPostsFromItsNewStart() {
+        val id = insertRecurrentTransaction("Rent", weeklyOnTheDayAfterTheFutureStart())
+        moveTransactionStart(id, "FREQ=DAILY", dayFromToday(-1))
+        runTask()
+        assertEquals(2, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+    }
+
+    @Test
+    fun aTransferThatHasNotStartedMovedBackPostsFromItsNewStart() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY")
+        moveTransferStart(id, dayFromToday(-2))
+        runTask()
+        assertEquals(listOf("${dayFromToday(-2)} 1000", "${dayFromToday(-1)} 1000", "${dayFromToday(0)} 1000"), postedTransfers(mWalletA))
+        assertEquals(dayFromToday(1), readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+    }
+
+    @Test
+    fun aTransferMovedLaterAndThenBackPostsFromItsNewStart() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY")
+        moveTransferStart(id, dayFromToday(40))
+        moveTransferStart(id, dayFromToday(-1))
+        runTask()
+        assertEquals(listOf("${dayFromToday(-1)} 1000", "${dayFromToday(0)} 1000"), postedTransfers(mWalletA))
+    }
+
+    @Test
+    fun aTransferWhoseFirstDateIsAfterItsStartPostsFromItsNewStart() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, weeklyOnTheDayAfterTheFutureStart())
+        moveTransferStart(id, dayFromToday(-1))
+        runTask()
+        assertEquals(listOf("${dayFromToday(-1)} 1000", "${dayFromToday(0)} 1000"), postedTransfers(mWalletA))
+    }
+
+    @Test
+    fun aRunningTransferWithItsStartMovedPostsNothingAgain() {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY")
+        moveTransferStart(id, dayFromToday(-2))
+        runTask()
+        val transactions = countRows(DataContentProvider.CONTENT_TRANSACTIONS)
+        for (start in listOf(-4, -1)) {
+            moveTransferStart(id, dayFromToday(start))
+            assertEquals(dayFromToday(1), readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+            assertEquals(dayFromToday(0), readString(recurrentTransferUri(id), Contract.RecurrentTransfer.LAST_OCCURRENCE))
+        }
+        runTask()
+        assertEquals(3, postedTransfers(mWalletA).size)
+        assertEquals(transactions, countRows(DataContentProvider.CONTENT_TRANSACTIONS))
+        assertEquals(dayFromToday(1), readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE))
+    }
+
+    private fun weeklyOnTheDayAfterTheFutureStart(): String {
+        val calendar = DateUtils.getCalendar(DateUtils.getDateFromSQLDateString(futureStart()))
+        calendar.add(Calendar.DAY_OF_MONTH, 1)
+        val days = listOf("SU", "MO", "TU", "WE", "TH", "FR", "SA")
+        return "FREQ=WEEKLY;BYDAY=" + days[calendar.get(Calendar.DAY_OF_WEEK) - 1]
+    }
+
+    private fun moveTransferStart(id: Long, start: String) {
+        val values = ContentValues()
+        values.put(Contract.RecurrentTransfer.DESCRIPTION, "Rent")
+        values.put(Contract.RecurrentTransfer.WALLET_FROM_ID, mWalletA)
+        values.put(Contract.RecurrentTransfer.WALLET_TO_ID, mWalletB)
+        values.put(Contract.RecurrentTransfer.MONEY_FROM, 1000L)
+        values.put(Contract.RecurrentTransfer.MONEY_TO, 1000L)
+        values.put(Contract.RecurrentTransfer.MONEY_TAX, 0L)
+        values.put(Contract.RecurrentTransfer.CONFIRMED, true)
+        values.put(Contract.RecurrentTransfer.COUNT_IN_TOTAL, true)
+        values.put(Contract.RecurrentTransfer.START_DATE, start)
+        values.put(Contract.RecurrentTransfer.RULE, "FREQ=DAILY")
+        assertEquals(1, mResolver.update(recurrentTransferUri(id), values, null, null))
+    }
+
+    private fun moveTransactionStart(id: Long, rule: String, start: String) {
+        val values = ContentValues()
+        values.put(Contract.RecurrentTransaction.MONEY, 1000L)
+        values.put(Contract.RecurrentTransaction.DESCRIPTION, "Rent")
+        values.put(Contract.RecurrentTransaction.CATEGORY_ID, mCategory)
+        values.put(Contract.RecurrentTransaction.DIRECTION, Contract.Direction.EXPENSE)
+        values.put(Contract.RecurrentTransaction.WALLET_ID, mWalletA)
+        values.put(Contract.RecurrentTransaction.CONFIRMED, true)
+        values.put(Contract.RecurrentTransaction.COUNT_IN_TOTAL, true)
+        values.put(Contract.RecurrentTransaction.START_DATE, start)
+        values.put(Contract.RecurrentTransaction.RULE, rule)
+        assertEquals(1, mResolver.update(recurrentTransactionUri(id), values, null, null))
+    }
+
+    private fun dayFromToday(days: Int): String {
+        return DateUtils.getSQLDateString(DateUtils.addDays(Calendar.getInstance(), days))
+    }
+
     private fun dailyRows(from: String?, moneyTo: Long): List<String> {
         val rows: MutableList<String> = ArrayList()
         val today = DateUtils.getSQLDateString(Date())

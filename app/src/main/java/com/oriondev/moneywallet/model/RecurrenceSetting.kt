@@ -473,14 +473,20 @@ class RecurrenceSetting : Parcelable {
          * matters here because the recurrence service only ever walks forward from this pointer, so
          * an occurrence it has been moved past is never written.
          *
-         * When the schedule itself moved, the pointer becomes the first instance of the new rule
-         * after `now`, seeded from the new start date so the rule keeps the anchor its own
+         * When the start date moved and nothing has been posted yet, or nothing on or after the new
+         * start date, the pointer becomes the first instance of the new rule from that date, even
+         * when it has already gone by, so the edited recurrence posts what a new one with the same
+         * schedule would.
+         *
+         * When the schedule moved in any other way, the pointer becomes the first instance of the
+         * new rule after `now`, seeded from the new start date so the rule keeps the anchor its own
          * fields are relative to. Occurrences the old rule left owed are not carried across, since
          * the new rule need not contain them at all.
          *
          * @param oldRule           rule currently stored on the row.
          * @param oldStartDate      start date currently stored on the row.
          * @param oldNextOccurrence pointer currently stored on the row, possibly already past.
+         * @param oldLastOccurrence last occurrence currently stored on the row, see [hasNotPosted].
          * @param newRule           rule the editor is saving.
          * @param newStartDate      start date the editor is saving.
          * @param now               the moment the edit is being saved at.
@@ -488,13 +494,28 @@ class RecurrenceSetting : Parcelable {
          */
         @JvmStatic
         fun resumeAfterEdit(oldRule: String?, oldStartDate: String?, oldNextOccurrence: String?,
-                            newRule: String?, newStartDate: String?, now: Date?): String? {
+                            oldLastOccurrence: String?, newRule: String?, newStartDate: String?, now: Date?): String? {
             if (Objects.equals(oldRule, newRule) && Objects.equals(oldStartDate, newStartDate)) {
                 return oldNextOccurrence
             }
             val startDate = DateUtils.getDateFromSQLDateString(newStartDate)
-            val nextOccurrence = computeOccurrences(newRule, startDate, now).getNextOccurrence()
+            val fromStart = !Objects.equals(oldStartDate, newStartDate)
+                    && (hasNotPosted(oldLastOccurrence, oldNextOccurrence)
+                    || startDate.after(DateUtils.getDateFromSQLDateString(oldLastOccurrence)))
+            val after = if (fromStart) DateUtils.addDays(DateUtils.getCalendar(startDate), -1) else now
+            val nextOccurrence = computeOccurrences(newRule, startDate, after).getNextOccurrence()
             return if (nextOccurrence != null) DateUtils.getSQLDateString(nextOccurrence) else null
+        }
+
+        /**
+         * Whether the stored dates say that a recurrence has not posted anything yet. A recurrence
+         * that has posted always has its next occurrence after its last one, or has none left, so
+         * one that has not is stored with its last occurrence equal to its next one.
+         */
+        @JvmStatic
+        fun hasNotPosted(lastOccurrence: String?, nextOccurrence: String?): Boolean {
+            return lastOccurrence == null || nextOccurrence != null
+                    && !DateUtils.getDateFromSQLDateString(lastOccurrence).before(DateUtils.getDateFromSQLDateString(nextOccurrence))
         }
 
         /**

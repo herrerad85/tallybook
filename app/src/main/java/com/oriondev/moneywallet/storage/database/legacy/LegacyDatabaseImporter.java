@@ -521,9 +521,13 @@ public class LegacyDatabaseImporter implements DatabaseImporter {
                 String encodedInfo = getStringSafely(cursor, LegacyDatabaseSchema.Recurrence.ENCODED_INFO);
                 RecurrenceSetting recurrenceSetting = parseRecurrenceSetting(encodedInfo);
                 transaction.mStartDate = DateUtils.getSQLDateString(recurrenceSetting.getStartDate());
-                transaction.mLastOccurrence = getRecurrenceLastOccurrence(legacyId, transaction.mStartDate);
-                Date nextOccurrence = recurrenceSetting.getNextOccurrence(DateUtils.getDateFromSQLDateString(transaction.mLastOccurrence));
+                String lastPosted = getRecurrenceLastOccurrence(legacyId);
+                Date nextOccurrence = recurrenceSetting.getNextOccurrence(lastPosted != null
+                        ? DateUtils.getDateFromSQLDateString(lastPosted)
+                        : DateUtils.addDays(DateUtils.getCalendar(recurrenceSetting.getStartDate()), -1));
                 transaction.mNextOccurrence = nextOccurrence != null ? DateUtils.getSQLDateString(nextOccurrence) : null;
+                transaction.mLastOccurrence = lastPosted != null ? lastPosted
+                        : nextOccurrence != null ? transaction.mNextOccurrence : transaction.mStartDate;
                 transaction.mRule = recurrenceSetting.getRule();
                 transaction.mUUID = getStringSafely(cursor, LegacyDatabaseSchema.Recurrence.UUID);
                 transaction.mDeleted = getBooleanSafely(cursor, LegacyDatabaseSchema.Recurrence.DELETED);
@@ -598,14 +602,13 @@ public class LegacyDatabaseImporter implements DatabaseImporter {
         return builder.build();
     }
 
-    private String getRecurrenceLastOccurrence(long id, String startDate) {
+    private String getRecurrenceLastOccurrence(long id) {
         // we need to query the maximum value of the transaction date where the date
         // is previous or equals today
         String rawQuery = "SELECT MAX(" + LegacyDatabaseSchema.Transaction.DATE + ") FROM " +
                 LegacyDatabaseSchema.Transaction.TABLE + " WHERE DATE(" +
                 LegacyDatabaseSchema.Transaction.DATE + ") <= DATE('now', 'localtime') AND " +
-                LegacyDatabaseSchema.Transaction.RECURRENCE + " = ? AND " +
-                LegacyDatabaseSchema.Transaction.DELETED + " = 0";
+                LegacyDatabaseSchema.Transaction.RECURRENCE + " = ?";
         String[] selectionArgs = new String[] {String.valueOf(id)};
         Cursor cursor = mDatabase.rawQuery(rawQuery, selectionArgs);
         if (cursor != null) {
@@ -617,7 +620,7 @@ public class LegacyDatabaseImporter implements DatabaseImporter {
             }
             cursor.close();
         }
-        return startDate;
+        return null;
     }
 
     @Override
