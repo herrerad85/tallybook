@@ -6,6 +6,9 @@ import android.graphics.ColorMatrixColorFilter
 import android.os.Parcel
 import androidx.test.core.app.ApplicationProvider
 
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.drawable.DotMatrixDrawable
 import com.oriondev.moneywallet.utils.IconLoader
 import com.oriondev.moneywallet.utils.IconRecolor
 
@@ -18,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class VectorIconTest {
@@ -26,6 +30,9 @@ class VectorIconTest {
 
         private const val UNCOLORED = "{\"type\":\"resource\",\"resource\":\"ic_icon_abacus\"}"
         private const val COLORED = "{\"type\":\"resource\",\"resource\":\"ic_icon_abacus\",\"color\":\"#E91E63\"}"
+        private const val UNSHIPPED = "{\"type\":\"resource\",\"resource\":\"ic_icon_dollar_bill\"}"
+        private const val COLORED_UNSHIPPED = "{\"type\":\"resource\",\"resource\":\"ic_icon_dollar_bill\",\"color\":\"#E91E63\"}"
+        private const val UNMATCHED = "{\"type\":\"resource\",\"resource\":\"ic_icon_paidpack_test\"}"
     }
 
     @Test
@@ -96,6 +103,42 @@ class VectorIconTest {
     @Test
     fun aDarkColorIsDrawnWithTheMatrixThatTurnsTheDiscIntoItUnderAWhiteGlyph() {
         assertDrawnWith(IconRecolor.matrix(0x4A90A4, 0xE91E63, 0xFFFFFF), VectorIcon(JSONObject(COLORED)))
+    }
+
+    @Test
+    fun anIconTheAppLacksIsDrawnAsTheClosestOneAndKeepsItsStoredName() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val icon = VectorIcon(JSONObject(UNSHIPPED))
+        assertEquals(R.drawable.ic_icon_money, icon.getResource(context))
+        assertEquals(R.drawable.ic_icon_money, shadowOf(icon.getDrawable(context)).createdFromResId)
+        assertEquals("ic_icon_dollar_bill", icon.getResourceName())
+        assertEquals(UNSHIPPED, icon.toString())
+    }
+
+    @Test
+    fun anIconTheAppLacksIsColoredFromTheDiscOfTheClosestOne() {
+        assertDrawnWith(IconRecolor.matrix(0x8E44AD, 0xE91E63, 0xFFFFFF), VectorIcon(JSONObject(COLORED_UNSHIPPED)))
+    }
+
+    @Test
+    fun anIconTheAppLacksHasTheClosestDotMatrixGrid() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        PreferenceManager.initialize(context)
+        PreferenceManager.setDotMatrixIconsEnabled(true)
+        try {
+            assertTrue(VectorIcon(JSONObject(UNSHIPPED)).getDrawable(context) is DotMatrixDrawable)
+            assertNull(VectorIcon(JSONObject(UNMATCHED)).getDrawable(context))
+        } finally {
+            PreferenceManager.setDotMatrixIconsEnabled(false)
+        }
+    }
+
+    @Test
+    fun anIconWithNothingCloseIsNotDrawn() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val icon = VectorIcon(JSONObject(UNMATCHED))
+        assertEquals(0, icon.getResource(context))
+        assertNull(icon.getDrawable(context))
     }
 
     private fun assertDrawnWith(expected: FloatArray, icon: VectorIcon) {
