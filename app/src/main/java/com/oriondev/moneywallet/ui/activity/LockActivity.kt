@@ -17,219 +17,217 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.Intent;
-import android.os.Bundle;
-import android.text.TextUtils;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 
-import androidx.biometric.BiometricManager;
-import androidx.biometric.BiometricPrompt;
-import androidx.core.content.ContextCompat;
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 
-import com.andrognito.patternlockview.PatternLockView;
-import com.andrognito.patternlockview.listener.PatternLockViewListener;
-import com.andrognito.patternlockview.utils.PatternLockUtils;
-import com.andrognito.pinlockview.IndicatorDots;
-import com.andrognito.pinlockview.PinLockListener;
-import com.andrognito.pinlockview.PinLockView;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.model.LockMode;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.base.ThemedActivity;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.utils.SystemBars;
-
-import java.util.List;
+import com.andrognito.patternlockview.PatternLockView
+import com.andrognito.patternlockview.listener.PatternLockViewListener
+import com.andrognito.patternlockview.utils.PatternLockUtils
+import com.andrognito.pinlockview.IndicatorDots
+import com.andrognito.pinlockview.PinLockListener
+import com.andrognito.pinlockview.PinLockView
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.model.LockMode
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.base.ThemedActivity
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.utils.SystemBars
 
 /**
  * Created by andrea on 24/07/18.
  */
-public class LockActivity extends ThemedActivity {
+class LockActivity : ThemedActivity() {
 
-    public static final String MODE = "LockActivity::Arguments::Mode";
-    public static final String ACTION = "LockActivity::Arguments::Action";
+    companion object {
 
-    private static final String SS_NEW_CODE = "LockActivity::SavedState::NewCode";
-    private static final String SS_CURRENT_STEP = "LockActivity::SavedState::CurrentStep";
-    private static final String SS_CURRENT_LOCK_MODE = "LockActivity::SavedState::CurrentLockMode";
+        const val MODE = "LockActivity::Arguments::Mode"
+        const val ACTION = "LockActivity::Arguments::Action"
 
-    /**
-     * Default action if not specified, it will prompt the user to insert the key
-     * and return an intent with RESULT_OK if the user entered the correct secret.
-     */
-    public static final int ACTION_UNLOCK = 0;
+        private const val SS_NEW_CODE = "LockActivity::SavedState::NewCode"
+        private const val SS_CURRENT_STEP = "LockActivity::SavedState::CurrentStep"
+        private const val SS_CURRENT_LOCK_MODE = "LockActivity::SavedState::CurrentLockMode"
 
-    /**
-     * This action will prompt the user to insert the current key to verify his
-     * identity, then if the correct secret has been provided, the lock mode will
-     * be set to DISABLED state and an intent with RESULT_OK will be returned.
-     */
-    public static final int ACTION_DISABLE = 1;
+        /**
+         * Default action if not specified, it will prompt the user to insert the key
+         * and return an intent with RESULT_OK if the user entered the correct secret.
+         */
+        const val ACTION_UNLOCK = 0
 
-    /**
-     * This action will prompt the user to create a key using the specified MODE
-     * and will verify it before setting the current lock mode to the specified
-     * mode. An intent with RESULT_OK will be returned if the operation have
-     * success.
-     */
-    public static final int ACTION_ENABLE = 2;
+        /**
+         * This action will prompt the user to insert the current key to verify his
+         * identity, then if the correct secret has been provided, the lock mode will
+         * be set to DISABLED state and an intent with RESULT_OK will be returned.
+         */
+        const val ACTION_DISABLE = 1
 
-    /**
-     * This action will prompt the user to insert the current key to verify his
-     * identity, then if the correct secret has been provided, it will be prompted
-     * to create (and verify) a new key keeping the same lock mode. An intent with
-     * RESULT_OK will be returned if the operation have success.
-     */
-    public static final int ACTION_CHANGE_KEY = 3;
+        /**
+         * This action will prompt the user to create a key using the specified MODE
+         * and will verify it before setting the current lock mode to the specified
+         * mode. An intent with RESULT_OK will be returned if the operation have
+         * success.
+         */
+        const val ACTION_ENABLE = 2
 
-    /**
-     * This action will prompt the user to insert the current key to verify his
-     * identity, then if the correct secret has been provided, it will be prompted
-     * to create (and verify) a new key using the provided MODE. An intent with
-     * RESULT_OK will be returned if the operation have success.
-     */
-    public static final int ACTION_CHANGE_MODE = 4;
+        /**
+         * This action will prompt the user to insert the current key to verify his
+         * identity, then if the correct secret has been provided, it will be prompted
+         * to create (and verify) a new key keeping the same lock mode. An intent with
+         * RESULT_OK will be returned if the operation have success.
+         */
+        const val ACTION_CHANGE_KEY = 3
 
-    private static final int PIN_CODE_LENGTH = 5;
+        /**
+         * This action will prompt the user to insert the current key to verify his
+         * identity, then if the correct secret has been provided, it will be prompted
+         * to create (and verify) a new key using the provided MODE. An intent with
+         * RESULT_OK will be returned if the operation have success.
+         */
+        const val ACTION_CHANGE_MODE = 4
 
-    private static final int STEP_INSERT_OLD_CODE = 1;
-    private static final int STEP_INSERT_NEW_CODE = 2;
-    private static final int STEP_VERIFY_NEW_CODE = 3;
+        private const val PIN_CODE_LENGTH = 5
 
-    public static Intent unlock(Activity activity) {
-        Intent intent = new Intent(activity, LockActivity.class);
-        intent.putExtra(ACTION, ACTION_UNLOCK);
-        return intent;
+        private const val STEP_INSERT_OLD_CODE = 1
+        private const val STEP_INSERT_NEW_CODE = 2
+        private const val STEP_VERIFY_NEW_CODE = 3
+
+        @JvmStatic
+        fun unlock(activity: Activity?): Intent {
+            val intent = Intent(activity, LockActivity::class.java)
+            intent.putExtra(ACTION, ACTION_UNLOCK)
+            return intent
+        }
+
+        @JvmStatic
+        fun enableLock(activity: Activity?, lockMode: LockMode?): Intent {
+            val intent = Intent(activity, LockActivity::class.java)
+            intent.putExtra(MODE, lockMode)
+            intent.putExtra(ACTION, ACTION_ENABLE)
+            return intent
+        }
+
+        @JvmStatic
+        fun disableLock(activity: Activity?): Intent {
+            val intent = Intent(activity, LockActivity::class.java)
+            intent.putExtra(ACTION, ACTION_DISABLE)
+            return intent
+        }
+
+        @JvmStatic
+        fun changeKey(activity: Activity?): Intent {
+            val intent = Intent(activity, LockActivity::class.java)
+            intent.putExtra(ACTION, ACTION_CHANGE_KEY)
+            return intent
+        }
+
+        @JvmStatic
+        fun changeMode(activity: Activity?, lockMode: LockMode?): Intent {
+            val intent = Intent(activity, LockActivity::class.java)
+            intent.putExtra(MODE, lockMode)
+            intent.putExtra(ACTION, ACTION_CHANGE_MODE)
+            return intent
+        }
     }
 
-    public static Intent enableLock(Activity activity, LockMode lockMode) {
-        Intent intent = new Intent(activity, LockActivity.class);
-        intent.putExtra(MODE, lockMode);
-        intent.putExtra(ACTION, ACTION_ENABLE);
-        return intent;
-    }
+    private var mAction = 0
+    private var mTargetLockMode: LockMode? = null
 
-    public static Intent disableLock(Activity activity) {
-        Intent intent = new Intent(activity, LockActivity.class);
-        intent.putExtra(ACTION, ACTION_DISABLE);
-        return intent;
-    }
+    private lateinit var mPinLayout: ViewGroup
+    private lateinit var mSequenceLayout: ViewGroup
+    private lateinit var mFingerprintLayout: ViewGroup
 
-    public static Intent changeKey(Activity activity) {
-        Intent intent = new Intent(activity, LockActivity.class);
-        intent.putExtra(ACTION, ACTION_CHANGE_KEY);
-        return intent;
-    }
+    private lateinit var mPinHelpTextView: TextView
+    private lateinit var mPinLockView: PinLockView
 
-    public static Intent changeMode(Activity activity, LockMode lockMode) {
-        Intent intent = new Intent(activity, LockActivity.class);
-        intent.putExtra(MODE, lockMode);
-        intent.putExtra(ACTION, ACTION_CHANGE_MODE);
-        return intent;
-    }
+    private lateinit var mSequenceHelpTextView: TextView
+    private lateinit var mPatternLockView: PatternLockView
 
-    private int mAction;
-    private LockMode mTargetLockMode;
+    private lateinit var mFingerprintHelpTextView: TextView
 
-    private ViewGroup mPinLayout, mSequenceLayout, mFingerprintLayout;
+    private var mNewCode: String? = null
+    private var mCurrentStep = 0
+    private var mCurrentLockMode: LockMode? = null
+    private lateinit var mBiometricPrompt: BiometricPrompt
+    private lateinit var mPromptInfo: BiometricPrompt.PromptInfo
+    private var mResumed = false
 
-    private TextView mPinHelpTextView;
-    private PinLockView mPinLockView;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        unpackIntent(intent, savedInstanceState)
+        initializeUi(savedInstanceState)
+        mBiometricPrompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+                object : BiometricPrompt.AuthenticationCallback() {
 
-    private TextView mSequenceHelpTextView;
-    private PatternLockView mPatternLockView;
-
-    private TextView mFingerprintHelpTextView;
-
-    private String mNewCode = null;
-    private int mCurrentStep = 0;
-    private LockMode mCurrentLockMode;
-    private BiometricPrompt mBiometricPrompt;
-    private BiometricPrompt.PromptInfo mPromptInfo;
-    private boolean mResumed = false;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        unpackIntent(getIntent(), savedInstanceState);
-        initializeUi(savedInstanceState);
-        mBiometricPrompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
-                new BiometricPrompt.AuthenticationCallback() {
-
-            @Override
-            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
-                onFingerprintScan(true, 0, null);
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                onFingerprintScan(true, 0, null)
             }
 
-            @Override
-            public void onAuthenticationFailed() {
+            override fun onAuthenticationFailed() {
                 // A biometric was presented but not recognized. The system prompt stays open for
                 // retry; just reflect the failed attempt in the in-app help text.
-                onFingerprintScan(false, 0, null);
+                onFingerprintScan(false, 0, null)
             }
 
-            @Override
-            public void onAuthenticationError(int errorCode, CharSequence errString) {
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 // Terminal error (cancel, lockout, hardware issue). Fail soft: show help text and
                 // let the user retry by tapping the fingerprint area. Never crash or disable the lock.
-                onFingerprintScan(false, errorCode, errString);
+                onFingerprintScan(false, errorCode, errString)
             }
 
-        });
-        mPromptInfo = new BiometricPrompt.PromptInfo.Builder()
+        })
+        mPromptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(getString(R.string.app_name))
                 .setNegativeButtonText(getString(android.R.string.cancel))
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-                .build();
+                .build()
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        mResumed = true;
-        maybeShowBiometricPrompt();
+    override fun onResume() {
+        super.onResume()
+        mResumed = true
+        maybeShowBiometricPrompt()
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        mResumed = false;
+    override fun onPause() {
+        super.onPause()
+        mResumed = false
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(SS_NEW_CODE, mNewCode);
-        outState.putInt(SS_CURRENT_STEP, mCurrentStep);
-        outState.putSerializable(SS_CURRENT_LOCK_MODE, mCurrentLockMode);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SS_NEW_CODE, mNewCode)
+        outState.putInt(SS_CURRENT_STEP, mCurrentStep)
+        outState.putSerializable(SS_CURRENT_LOCK_MODE, mCurrentLockMode)
     }
 
-    private void unpackIntent(Intent intent, Bundle savedInstanceState) {
-        mAction = intent.getIntExtra(ACTION, ACTION_UNLOCK);
-        mTargetLockMode = (LockMode) intent.getSerializableExtra(MODE);
+    private fun unpackIntent(intent: Intent, savedInstanceState: Bundle?) {
+        mAction = intent.getIntExtra(ACTION, ACTION_UNLOCK)
+        mTargetLockMode = intent.getSerializableExtra(MODE) as LockMode?
         if (mTargetLockMode == null) {
-            mTargetLockMode = LockMode.NONE;
+            mTargetLockMode = LockMode.NONE
         }
         if (savedInstanceState != null) {
-            mNewCode = savedInstanceState.getString(SS_NEW_CODE);
-            mCurrentStep = savedInstanceState.getInt(SS_CURRENT_STEP);
-            mCurrentLockMode = (LockMode) savedInstanceState.getSerializable(SS_CURRENT_LOCK_MODE);
+            mNewCode = savedInstanceState.getString(SS_NEW_CODE)
+            mCurrentStep = savedInstanceState.getInt(SS_CURRENT_STEP)
+            mCurrentLockMode = savedInstanceState.getSerializable(SS_CURRENT_LOCK_MODE) as LockMode?
         } else {
-            switch (mAction) {
-                case ACTION_UNLOCK:
-                case ACTION_DISABLE:
-                case ACTION_CHANGE_KEY:
-                case ACTION_CHANGE_MODE:
-                    mCurrentLockMode = PreferenceManager.getCurrentLockMode();
-                    break;
-                case ACTION_ENABLE:
-                    mCurrentLockMode = mTargetLockMode;
-                    break;
+            when (mAction) {
+                ACTION_UNLOCK, ACTION_DISABLE, ACTION_CHANGE_KEY, ACTION_CHANGE_MODE -> {
+                    mCurrentLockMode = PreferenceManager.getCurrentLockMode()
+                }
+                ACTION_ENABLE -> {
+                    mCurrentLockMode = mTargetLockMode
+                }
             }
         }
     }
@@ -238,131 +236,115 @@ public class LockActivity extends ThemedActivity {
      * This screen has no toolbar and no list. It paints the primary background over the whole window,
      * so that is what is behind both bars.
      */
-    @Override
-    protected int getColorBehindStatusBar(ITheme theme) {
-        return theme.getColorPrimaryBackground();
+    override fun getColorBehindStatusBar(theme: ITheme): Int {
+        return theme.colorPrimaryBackground
     }
 
-    @Override
-    protected int getColorBehindNavigationBar(ITheme theme) {
-        return theme.getColorPrimaryBackground();
+    override fun getColorBehindNavigationBar(theme: ITheme): Int {
+        return theme.colorPrimaryBackground
     }
 
-    private void initializeUi(Bundle savedInstanceState) {
-        setContentView(R.layout.activity_lock);
-        SystemBars.pad(findViewById(R.id.lock_layout), true, true, true);
-        mPinLayout = findViewById(R.id.pin_layout);
-        mPinHelpTextView = findViewById(R.id.pin_help_text_view);
-        IndicatorDots indicatorDotsView = findViewById(R.id.indicator_dots);
-        mPinLockView = findViewById(R.id.pin_lock_view);
-        mSequenceLayout = findViewById(R.id.sequence_layout);
-        mSequenceHelpTextView = findViewById(R.id.sequence_help_text_view);
-        mPatternLockView = findViewById(R.id.pattern_lock_view);
-        mFingerprintLayout = findViewById(R.id.fingerprint_layout);
-        mFingerprintHelpTextView = findViewById(R.id.fingerprint_help_text_view);
+    private fun initializeUi(savedInstanceState: Bundle?) {
+        setContentView(R.layout.activity_lock)
+        SystemBars.pad(findViewById(R.id.lock_layout), true, true, true)
+        mPinLayout = findViewById(R.id.pin_layout)
+        mPinHelpTextView = findViewById(R.id.pin_help_text_view)
+        val indicatorDotsView = findViewById<IndicatorDots>(R.id.indicator_dots)
+        mPinLockView = findViewById(R.id.pin_lock_view)
+        mSequenceLayout = findViewById(R.id.sequence_layout)
+        mSequenceHelpTextView = findViewById(R.id.sequence_help_text_view)
+        mPatternLockView = findViewById(R.id.pattern_lock_view)
+        mFingerprintLayout = findViewById(R.id.fingerprint_layout)
+        mFingerprintHelpTextView = findViewById(R.id.fingerprint_help_text_view)
         // tapping the fingerprint area re-shows the system biometric prompt (e.g. after a cancel)
-        mFingerprintLayout.setOnClickListener(v -> maybeShowBiometricPrompt());
+        mFingerprintLayout.setOnClickListener { v -> maybeShowBiometricPrompt() }
         // enable ui
-        indicatorDotsView.setPinLength(PIN_CODE_LENGTH);
-        mPinLockView.setPinLength(PIN_CODE_LENGTH);
-        mPinLockView.attachIndicatorDots(indicatorDotsView);
-        mPinLockView.setPinLockListener(new PinLockListener() {
+        indicatorDotsView.setPinLength(PIN_CODE_LENGTH)
+        mPinLockView.setPinLength(PIN_CODE_LENGTH)
+        mPinLockView.attachIndicatorDots(indicatorDotsView)
+        mPinLockView.setPinLockListener(object : PinLockListener {
 
-            @Override
-            public void onComplete(String pin) {
-                onPinCodeComplete(pin);
+            override fun onComplete(pin: String?) {
+                onPinCodeComplete(pin)
             }
 
-            @Override
-            public void onEmpty() {
+            override fun onEmpty() {
                 // not used
             }
 
-            @Override
-            public void onPinChange(int pinLength, String intermediatePin) {
+            override fun onPinChange(pinLength: Int, intermediatePin: String?) {
                 // not used
             }
 
-        });
-        mPatternLockView.addPatternLockListener(new PatternLockViewListener() {
+        })
+        mPatternLockView.addPatternLockListener(object : PatternLockViewListener {
 
-            @Override
-            public void onStarted() {
+            override fun onStarted() {
                 // not used
             }
 
-            @Override
-            public void onProgress(List<PatternLockView.Dot> progressPattern) {
+            override fun onProgress(progressPattern: List<PatternLockView.Dot>?) {
                 // not used
             }
 
-            @Override
-            public void onComplete(List<PatternLockView.Dot> pattern) {
-                onPatternComplete(PatternLockUtils.patternToString(mPatternLockView, pattern));
+            override fun onComplete(pattern: List<PatternLockView.Dot>?) {
+                onPatternComplete(PatternLockUtils.patternToString(mPatternLockView, pattern))
             }
 
-            @Override
-            public void onCleared() {
+            override fun onCleared() {
                 // not used
             }
 
-        });
+        })
         // setup the views
         if (savedInstanceState == null) {
             if (mCurrentLockMode == LockMode.PIN) {
-                switch (mAction) {
-                    case ACTION_UNLOCK:
-                    case ACTION_DISABLE:
-                        mPinHelpTextView.setText(R.string.help_insert_pin_code);
-                        break;
-                    case ACTION_ENABLE:
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPinHelpTextView.setText(R.string.help_create_new_pin_code);
-                        break;
-                    case ACTION_CHANGE_KEY:
-                    case ACTION_CHANGE_MODE:
-                        mCurrentStep = STEP_INSERT_OLD_CODE;
-                        mPinHelpTextView.setText(R.string.help_insert_old_pin_code);
-                        break;
+                when (mAction) {
+                    ACTION_UNLOCK, ACTION_DISABLE -> {
+                        mPinHelpTextView.setText(R.string.help_insert_pin_code)
+                    }
+                    ACTION_ENABLE -> {
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPinHelpTextView.setText(R.string.help_create_new_pin_code)
+                    }
+                    ACTION_CHANGE_KEY, ACTION_CHANGE_MODE -> {
+                        mCurrentStep = STEP_INSERT_OLD_CODE
+                        mPinHelpTextView.setText(R.string.help_insert_old_pin_code)
+                    }
                 }
             } else if (mCurrentLockMode == LockMode.SEQUENCE) {
-                switch (mAction) {
-                    case ACTION_UNLOCK:
-                    case ACTION_DISABLE:
-                        mSequenceHelpTextView.setText(R.string.help_insert_sequence);
-                        break;
-                    case ACTION_ENABLE:
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mSequenceHelpTextView.setText(R.string.help_create_new_sequence);
-                        break;
-                    case ACTION_CHANGE_KEY:
-                    case ACTION_CHANGE_MODE:
-                        mCurrentStep = STEP_INSERT_OLD_CODE;
-                        mSequenceHelpTextView.setText(R.string.help_insert_old_sequence);
-                        break;
+                when (mAction) {
+                    ACTION_UNLOCK, ACTION_DISABLE -> {
+                        mSequenceHelpTextView.setText(R.string.help_insert_sequence)
+                    }
+                    ACTION_ENABLE -> {
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mSequenceHelpTextView.setText(R.string.help_create_new_sequence)
+                    }
+                    ACTION_CHANGE_KEY, ACTION_CHANGE_MODE -> {
+                        mCurrentStep = STEP_INSERT_OLD_CODE
+                        mSequenceHelpTextView.setText(R.string.help_insert_old_sequence)
+                    }
                 }
             } else if (mCurrentLockMode == LockMode.FINGERPRINT) {
-                switch (mAction) {
-                    case ACTION_UNLOCK:
-                    case ACTION_DISABLE:
-                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint);
-                        break;
-                    case ACTION_ENABLE:
-                    case ACTION_CHANGE_KEY:
-                    case ACTION_CHANGE_MODE:
-                        mCurrentStep = STEP_INSERT_OLD_CODE;
-                        mFingerprintHelpTextView.setText(R.string.help_create_fingerprint);
-                        break;
+                when (mAction) {
+                    ACTION_UNLOCK, ACTION_DISABLE -> {
+                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint)
+                    }
+                    ACTION_ENABLE, ACTION_CHANGE_KEY, ACTION_CHANGE_MODE -> {
+                        mCurrentStep = STEP_INSERT_OLD_CODE
+                        mFingerprintHelpTextView.setText(R.string.help_create_fingerprint)
+                    }
                 }
             }
         }
-        showLayout(mCurrentLockMode);
+        showLayout(mCurrentLockMode)
     }
 
-    private void showLayout(LockMode lockMode) {
-        mPinLayout.setVisibility(lockMode == LockMode.PIN ? View.VISIBLE : View.GONE);
-        mSequenceLayout.setVisibility(lockMode == LockMode.SEQUENCE ? View.VISIBLE : View.GONE);
-        mFingerprintLayout.setVisibility(lockMode == LockMode.FINGERPRINT ? View.VISIBLE : View.GONE);
+    private fun showLayout(lockMode: LockMode?) {
+        mPinLayout.visibility = if (lockMode == LockMode.PIN) View.VISIBLE else View.GONE
+        mSequenceLayout.visibility = if (lockMode == LockMode.SEQUENCE) View.VISIBLE else View.GONE
+        mFingerprintLayout.visibility = if (lockMode == LockMode.FINGERPRINT) View.VISIBLE else View.GONE
     }
 
     /**
@@ -371,310 +353,310 @@ public class LockActivity extends ThemedActivity {
      * fingerprint). If biometrics are configured but currently unavailable, it fails soft with the
      * existing help text instead of crashing or disabling the lock.
      */
-    private void maybeShowBiometricPrompt() {
+    private fun maybeShowBiometricPrompt() {
         if (!mResumed || mCurrentLockMode != LockMode.FINGERPRINT || mAction == ACTION_CHANGE_KEY) {
-            return;
+            return
         }
-        int status = BiometricManager.from(this).canAuthenticate(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG);
+        val status = BiometricManager.from(this).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG)
         if (status == BiometricManager.BIOMETRIC_SUCCESS) {
-            mBiometricPrompt.authenticate(mPromptInfo);
+            mBiometricPrompt.authenticate(mPromptInfo)
         } else {
-            mFingerprintHelpTextView.setText(R.string.help_fingerprint_not_initialized);
+            mFingerprintHelpTextView.setText(R.string.help_fingerprint_not_initialized)
         }
     }
 
-    private void onPinCodeComplete(String code) {
-        switch (mAction) {
-            case ACTION_UNLOCK:
+    private fun onPinCodeComplete(code: String?) {
+        when (mAction) {
+            ACTION_UNLOCK -> {
                 if (TextUtils.equals(code, PreferenceManager.getCurrentLockCode())) {
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mPinLockView.resetPinLockView();
-                    mPinHelpTextView.setText(R.string.help_insert_pin_code_failed);
+                    mPinLockView.resetPinLockView()
+                    mPinHelpTextView.setText(R.string.help_insert_pin_code_failed)
                 }
-                break;
-            case ACTION_DISABLE:
+            }
+            ACTION_DISABLE -> {
                 if (TextUtils.equals(code, PreferenceManager.getCurrentLockCode())) {
-                    PreferenceManager.setCurrentLockMode(LockMode.NONE);
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    PreferenceManager.setCurrentLockCode(null);
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setCurrentLockMode(LockMode.NONE)
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    PreferenceManager.setCurrentLockCode(null)
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mPinLockView.resetPinLockView();
-                    mPinHelpTextView.setText(R.string.help_insert_pin_code_failed);
+                    mPinLockView.resetPinLockView()
+                    mPinHelpTextView.setText(R.string.help_insert_pin_code_failed)
                 }
-                break;
-            case ACTION_ENABLE:
+            }
+            ACTION_ENABLE -> {
                 if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = code;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPinLockView.resetPinLockView();
-                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code);
+                    mNewCode = code
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPinLockView.resetPinLockView()
+                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, code)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.PIN);
-                        PreferenceManager.setCurrentLockCode(code);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.PIN)
+                        PreferenceManager.setCurrentLockCode(code)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPinLockView.resetPinLockView();
-                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPinLockView.resetPinLockView()
+                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed)
                     }
                 }
-                break;
-            case ACTION_CHANGE_KEY:
+            }
+            ACTION_CHANGE_KEY -> {
                 if (mCurrentStep == STEP_INSERT_OLD_CODE) {
                     if (TextUtils.equals(code, PreferenceManager.getCurrentLockCode())) {
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPinLockView.resetPinLockView();
-                        mPinHelpTextView.setText(R.string.help_create_new_pin_code);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPinLockView.resetPinLockView()
+                        mPinHelpTextView.setText(R.string.help_create_new_pin_code)
                     } else {
-                        mPinLockView.resetPinLockView();
-                        mPinHelpTextView.setText(R.string.help_insert_pin_code_failed);
+                        mPinLockView.resetPinLockView()
+                        mPinHelpTextView.setText(R.string.help_insert_pin_code_failed)
                     }
                 } else if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = code;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPinLockView.resetPinLockView();
-                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code);
+                    mNewCode = code
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPinLockView.resetPinLockView()
+                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, code)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.PIN);
-                        PreferenceManager.setCurrentLockCode(code);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.PIN)
+                        PreferenceManager.setCurrentLockCode(code)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPinLockView.resetPinLockView();
-                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPinLockView.resetPinLockView()
+                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed)
                     }
                 }
-                break;
-            case ACTION_CHANGE_MODE:
+            }
+            ACTION_CHANGE_MODE -> {
                 if (mCurrentStep == STEP_INSERT_OLD_CODE) {
                     if (TextUtils.equals(code, PreferenceManager.getCurrentLockCode())) {
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mCurrentLockMode = mTargetLockMode;
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mCurrentLockMode = mTargetLockMode
                         if (mCurrentLockMode == LockMode.SEQUENCE) {
-                            mSequenceHelpTextView.setText(R.string.help_create_new_sequence);
+                            mSequenceHelpTextView.setText(R.string.help_create_new_sequence)
                         } else if (mCurrentLockMode == LockMode.FINGERPRINT) {
-                            mFingerprintHelpTextView.setText(R.string.help_create_fingerprint);
+                            mFingerprintHelpTextView.setText(R.string.help_create_fingerprint)
                         }
-                        showLayout(mCurrentLockMode);
-                        maybeShowBiometricPrompt();
+                        showLayout(mCurrentLockMode)
+                        maybeShowBiometricPrompt()
                     } else {
-                        mPinHelpTextView.setText(R.string.help_insert_pin_code_failed);
+                        mPinHelpTextView.setText(R.string.help_insert_pin_code_failed)
                     }
-                    mPinLockView.resetPinLockView();
+                    mPinLockView.resetPinLockView()
                 } else if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = code;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPinLockView.resetPinLockView();
-                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code);
+                    mNewCode = code
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPinLockView.resetPinLockView()
+                    mPinHelpTextView.setText(R.string.help_verify_created_pin_code)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, code)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.PIN);
-                        PreferenceManager.setCurrentLockCode(code);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.PIN)
+                        PreferenceManager.setCurrentLockCode(code)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPinLockView.resetPinLockView();
-                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPinLockView.resetPinLockView()
+                        mPinHelpTextView.setText(R.string.help_verify_created_pin_code_failed)
                     }
                 }
-                break;
+            }
         }
     }
 
-    private void onPatternComplete(String pattern) {
-        switch (mAction) {
-            case ACTION_UNLOCK:
+    private fun onPatternComplete(pattern: String?) {
+        when (mAction) {
+            ACTION_UNLOCK -> {
                 if (TextUtils.equals(pattern, PreferenceManager.getCurrentLockCode())) {
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                    mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed);
+                    mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                    mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed)
                 }
-                break;
-            case ACTION_DISABLE:
+            }
+            ACTION_DISABLE -> {
                 if (TextUtils.equals(pattern, PreferenceManager.getCurrentLockCode())) {
-                    PreferenceManager.setCurrentLockMode(LockMode.NONE);
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    PreferenceManager.setCurrentLockCode(null);
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setCurrentLockMode(LockMode.NONE)
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    PreferenceManager.setCurrentLockCode(null)
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                    mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed);
+                    mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                    mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed)
                 }
-                break;
-            case ACTION_ENABLE:
+            }
+            ACTION_ENABLE -> {
                 if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = pattern;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPatternLockView.clearPattern();
-                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence);
+                    mNewCode = pattern
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPatternLockView.clearPattern()
+                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, pattern)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE);
-                        PreferenceManager.setCurrentLockCode(pattern);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE)
+                        PreferenceManager.setCurrentLockCode(pattern)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed)
                     }
                 }
-                break;
-            case ACTION_CHANGE_KEY:
+            }
+            ACTION_CHANGE_KEY -> {
                 if (mCurrentStep == STEP_INSERT_OLD_CODE) {
                     if (TextUtils.equals(pattern, PreferenceManager.getCurrentLockCode())) {
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPatternLockView.clearPattern();
-                        mSequenceHelpTextView.setText(R.string.help_create_new_sequence);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPatternLockView.clearPattern()
+                        mSequenceHelpTextView.setText(R.string.help_create_new_sequence)
                     } else {
-                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                        mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed);
+                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                        mSequenceHelpTextView.setText(R.string.help_insert_sequence_failed)
                     }
                 } else if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = pattern;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPatternLockView.clearPattern();
-                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence);
+                    mNewCode = pattern
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPatternLockView.clearPattern()
+                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, pattern)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE);
-                        PreferenceManager.setCurrentLockCode(pattern);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE)
+                        PreferenceManager.setCurrentLockCode(pattern)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed)
                     }
                 }
-                break;
-            case ACTION_CHANGE_MODE:
+            }
+            ACTION_CHANGE_MODE -> {
                 if (mCurrentStep == STEP_INSERT_OLD_CODE) {
                     if (TextUtils.equals(pattern, PreferenceManager.getCurrentLockCode())) {
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mCurrentLockMode = mTargetLockMode;
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mCurrentLockMode = mTargetLockMode
                         if (mCurrentLockMode == LockMode.PIN) {
-                            mPinHelpTextView.setText(R.string.help_create_new_pin_code);
+                            mPinHelpTextView.setText(R.string.help_create_new_pin_code)
                         } else if (mCurrentLockMode == LockMode.FINGERPRINT) {
-                            mFingerprintHelpTextView.setText(R.string.help_create_fingerprint);
+                            mFingerprintHelpTextView.setText(R.string.help_create_fingerprint)
                         }
-                        mPatternLockView.clearPattern();
-                        showLayout(mCurrentLockMode);
-                        maybeShowBiometricPrompt();
+                        mPatternLockView.clearPattern()
+                        showLayout(mCurrentLockMode)
+                        maybeShowBiometricPrompt()
                     } else {
-                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                        mSequenceHelpTextView.setText(R.string.help_insert_pin_code_failed);
+                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                        mSequenceHelpTextView.setText(R.string.help_insert_pin_code_failed)
                     }
                 } else if (mCurrentStep == STEP_INSERT_NEW_CODE) {
-                    mNewCode = pattern;
-                    mCurrentStep = STEP_VERIFY_NEW_CODE;
-                    mPatternLockView.clearPattern();
-                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence);
+                    mNewCode = pattern
+                    mCurrentStep = STEP_VERIFY_NEW_CODE
+                    mPatternLockView.clearPattern()
+                    mSequenceHelpTextView.setText(R.string.help_verify_created_sequence)
                 } else if (mCurrentStep == STEP_VERIFY_NEW_CODE) {
                     if (TextUtils.equals(mNewCode, pattern)) {
-                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE);
-                        PreferenceManager.setCurrentLockCode(pattern);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.SEQUENCE)
+                        PreferenceManager.setCurrentLockCode(pattern)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG);
-                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mPatternLockView.setViewMode(PatternLockView.PatternViewMode.WRONG)
+                        mSequenceHelpTextView.setText(R.string.help_verify_created_sequence_failed)
                     }
                 }
-                break;
+            }
         }
     }
 
-    private void onFingerprintScan(boolean recognized, int errorType, CharSequence message) {
-        switch (mAction) {
-            case ACTION_UNLOCK:
+    private fun onFingerprintScan(recognized: Boolean, errorType: Int, message: CharSequence?) {
+        when (mAction) {
+            ACTION_UNLOCK -> {
                 if (recognized) {
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed);
+                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed)
                 }
-                break;
-            case ACTION_DISABLE:
+            }
+            ACTION_DISABLE -> {
                 if (recognized) {
-                    PreferenceManager.setCurrentLockMode(LockMode.NONE);
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    PreferenceManager.setCurrentLockCode(null);
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setCurrentLockMode(LockMode.NONE)
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    PreferenceManager.setCurrentLockCode(null)
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed);
+                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed)
                 }
-                break;
-            case ACTION_ENABLE:
+            }
+            ACTION_ENABLE -> {
                 if (recognized) {
-                    PreferenceManager.setCurrentLockMode(LockMode.FINGERPRINT);
-                    PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                    setResult(RESULT_OK);
-                    finish();
+                    PreferenceManager.setCurrentLockMode(LockMode.FINGERPRINT)
+                    PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                    setResult(RESULT_OK)
+                    finish()
                 } else {
-                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed);
+                    mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed)
                 }
-                break;
-            case ACTION_CHANGE_KEY:
+            }
+            ACTION_CHANGE_KEY -> {
                 // not supported, use android settings to change or add another fingerprint
-                break;
-            case ACTION_CHANGE_MODE:
+            }
+            ACTION_CHANGE_MODE -> {
                 if (mCurrentStep == STEP_INSERT_OLD_CODE) {
                     if (recognized) {
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mCurrentLockMode = mTargetLockMode;
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mCurrentLockMode = mTargetLockMode
                         if (mCurrentLockMode == LockMode.PIN) {
-                            mPinHelpTextView.setText(R.string.help_create_new_pin_code);
+                            mPinHelpTextView.setText(R.string.help_create_new_pin_code)
                         } else if (mCurrentLockMode == LockMode.SEQUENCE) {
-                            mSequenceHelpTextView.setText(R.string.help_create_new_sequence);
+                            mSequenceHelpTextView.setText(R.string.help_create_new_sequence)
                         }
-                        showLayout(mCurrentLockMode);
+                        showLayout(mCurrentLockMode)
                     } else {
-                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed);
+                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed)
                     }
                 } else if (mCurrentStep == STEP_INSERT_NEW_CODE) {
                     if (recognized) {
-                        PreferenceManager.setCurrentLockMode(LockMode.FINGERPRINT);
-                        PreferenceManager.setLastLockTime(System.currentTimeMillis());
-                        setResult(RESULT_OK);
-                        finish();
+                        PreferenceManager.setCurrentLockMode(LockMode.FINGERPRINT)
+                        PreferenceManager.setLastLockTime(System.currentTimeMillis())
+                        setResult(RESULT_OK)
+                        finish()
                     } else {
                         // the user has inserted two different codes, simply alert him and restart
-                        mCurrentStep = STEP_INSERT_NEW_CODE;
-                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed);
+                        mCurrentStep = STEP_INSERT_NEW_CODE
+                        mFingerprintHelpTextView.setText(R.string.help_insert_fingerprint_failed)
                     }
                 }
-                break;
+            }
         }
     }
 }
