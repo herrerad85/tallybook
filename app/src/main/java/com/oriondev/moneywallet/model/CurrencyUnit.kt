@@ -84,6 +84,8 @@ class CurrencyUnit : Parcelable {
 
     companion object {
 
+        private val FLAG_OF_OLDER_CODE = mapOf("STN" to "STD", "VES" to "VEF", "SLE" to "SLL", "ZWG" to "ZWD")
+
         @JvmField
         val CREATOR: Parcelable.Creator<CurrencyUnit> = object : Parcelable.Creator<CurrencyUnit> {
 
@@ -100,7 +102,8 @@ class CurrencyUnit : Parcelable {
         @JvmStatic
         @DrawableRes
         fun getCurrencyFlag(context: Context?, iso: String?): Int {
-            val resourceName = "ic_flag_" + iso!!.lowercase(Locale.ENGLISH)
+            val flagIso = FLAG_OF_OLDER_CODE[iso!!] ?: iso
+            val resourceName = "ic_flag_" + flagIso.lowercase(Locale.ENGLISH)
             return getIconResourceId(context, resourceName)
         }
 

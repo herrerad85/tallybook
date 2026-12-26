@@ -480,6 +480,11 @@
     "decimals": 0
   },
   {
+    "name": "Mauritanian Ouguiya (since 2018)",
+    "symbol": "UM",
+    "code": "MRU"
+  },
+  {
     "name": "Mauritius Rupee",
     "symbol": "₨",
     "code": "MUR"
@@ -650,6 +655,11 @@
     "decimals": 0
   },
   {
+    "name": "Sierra Leonean Leone (since 2022)",
+    "symbol": "Le",
+    "code": "SLE"
+  },
+  {
     "name": "Somali Shilling",
     "symbol": "Sh",
     "code": "SOS",
@@ -661,10 +671,20 @@
     "code": "SRD"
   },
   {
+    "name": "South Sudanese Pound",
+    "symbol": "£",
+    "code": "SSP"
+  },
+  {
     "name": "São Tomé and Príncipe Dobra",
     "symbol": "Db",
     "code": "STD",
     "decimals": 0
+  },
+  {
+    "name": "São Tomé and Príncipe Dobra (since 2018)",
+    "symbol": "Db",
+    "code": "STN"
   },
   {
     "name": "El Salvador Colon US Dollar",
@@ -761,6 +781,11 @@
     "code": "VEF"
   },
   {
+    "name": "Venezuelan Bolívar (since 2018)",
+    "symbol": "Bs",
+    "code": "VES"
+  },
+  {
     "name": "Vietnamese Dong",
     "symbol": "₫",
     "code": "VND",
@@ -786,6 +811,11 @@
     "name": "East Caribbean Dollar",
     "symbol": "$",
     "code": "XCD"
+  },
+  {
+    "name": "Caribbean Guilder",
+    "symbol": "Cg",
+    "code": "XCG"
   },
   {
     "name": "SDR",
@@ -821,5 +851,10 @@
     "name": "Zimbabwe Dollar",
     "code": "ZWD",
     "decimals": 0
+  },
+  {
+    "name": "Zimbabwe Gold",
+    "symbol": "ZiG",
+    "code": "ZWG"
   }
 ]

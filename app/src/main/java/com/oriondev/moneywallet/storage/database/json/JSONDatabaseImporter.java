@@ -56,6 +56,8 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * This class is an implementation of DatabaseImporter and it is able to read and parse a stream
@@ -104,13 +106,20 @@ public class JSONDatabaseImporter implements DatabaseImporter {
         if (mVersion >= 2) {
             try {
                 if (JSONDatabase.Currency.ARRAY.equals(mReader.readName())) {
+                    Set<String> carried = new HashSet<>();
+                    boolean anyLive = false;
                     mReader.beginArray();
                     while (mReader.hasArrayAnotherObject()) {
                         JSONObject object = mReader.readObject();
                         Currency currency = mFactory.getCurrency(object);
                         SQLDatabaseImporter.insert(contentResolver, currency);
+                        carried.add(currency.mIso);
+                        anyLive |= !currency.mDeleted;
                     }
                     mReader.endArray();
+                    if (anyLive) {
+                        SQLDatabaseImporter.insertAddedCurrencies(contentResolver, carried);
+                    }
                 } else {
                     throw new ImportException("Wrong array name (expected = 'currencies')");
                 }

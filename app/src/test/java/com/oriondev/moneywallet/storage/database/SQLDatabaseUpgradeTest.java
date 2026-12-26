@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.oriondev.moneywallet.storage.database.model.Currency;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -199,7 +201,7 @@ public class SQLDatabaseUpgradeTest {
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
         // written out so that the next version bump has to come through here
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(0L, count(upgraded, "pragma_foreign_key_check", null));
         assertSchemaMatchesAFreshInstall(upgraded);
@@ -320,7 +322,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(0L, count(upgraded, "pragma_foreign_key_check", null));
         assertEquals(2L, count(upgraded, Schema.CategoryRule.TABLE, null));
@@ -347,7 +349,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(2L, count(upgraded, Schema.Wallet.TABLE, "wallet_group IS NULL"));
         helper.close();
@@ -371,7 +373,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(1L, count(upgraded, Schema.Wallet.TABLE, "wallet_group = 'Savings'"));
         assertEquals(1L, count(upgraded, Schema.Wallet.TABLE,
@@ -397,7 +399,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(0L, count(upgraded, "pragma_foreign_key_check", null));
         assertEquals(0L, count(upgraded, "transaction_splits", null));
@@ -426,7 +428,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(0L, count(upgraded, "pragma_foreign_key_check", null));
         assertEquals(2L, count(upgraded, "transaction_splits", null));
@@ -454,7 +456,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(Long.valueOf(Contract.TransactionType.STANDARD), typeOf(upgraded, 910));
         assertEquals(Long.valueOf(Contract.TransactionType.TRANSFER), typeOf(upgraded, 911));
         assertEquals(Long.valueOf(Contract.TransactionType.DEBT), typeOf(upgraded, 912));
@@ -480,7 +482,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(11L, count(upgraded, Schema.Category.TABLE,
                 "category_type = " + Schema.CategoryType.SYSTEM));
         assertEquals(1L, count(upgraded, Schema.Category.TABLE,
@@ -506,10 +508,97 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(11L, count(upgraded, Schema.Category.TABLE, null));
         assertEquals(11L, count(upgraded, Schema.Category.TABLE, "last_edit = " + EDIT));
         helper.close();
+    }
+
+    @Test
+    public void aLedgerFromBeforeTheAddedCurrenciesGetsThem() {
+        writeCurrenciesAtVersionEleven(true);
+
+        SQLDatabase helper = new SQLDatabase(mContext, NAME);
+        SQLiteDatabase upgraded = helper.getWritableDatabase();
+
+        assertEquals(12, upgraded.getVersion());
+        assertEquals(9L, count(upgraded, Schema.Currency.TABLE, null));
+        assertEquals(7L, count(upgraded, Schema.Currency.TABLE,
+                "currency_iso IN ('MRU', 'SLE', 'SSP', 'STN', 'VES', 'XCG', 'ZWG') " +
+                        "AND currency_decimals = 2 AND currency_favourite = 0 AND deleted = 0 " +
+                        "AND uuid = 'currency_' || currency_iso"));
+        assertEquals(1L, count(upgraded, Schema.Currency.TABLE, "currency_iso = 'EUR' " +
+                "AND currency_name = 'EUR' AND currency_decimals = 2 AND last_edit = " + EDIT));
+        assertEquals(1L, count(upgraded, Schema.Currency.TABLE, "currency_iso = 'STD' " +
+                "AND currency_name = 'STD' AND currency_decimals = 0 AND last_edit = " + EDIT));
+        helper.close();
+    }
+
+    @Test
+    public void aLedgerWithNoCurrencyStaysEmptyForTheDefaultSet() {
+        writeCurrenciesAtVersionEleven(false);
+
+        SQLDatabase helper = new SQLDatabase(mContext, NAME);
+        SQLiteDatabase upgraded = helper.getWritableDatabase();
+
+        assertEquals(12, upgraded.getVersion());
+        assertEquals(0L, count(upgraded, Schema.Currency.TABLE, null));
+        helper.close();
+    }
+
+    @Test
+    public void aCurrencyMadeByHandSurvivesTheUpgradeRunningTwice() {
+        writeCurrenciesAtVersionEleven(true);
+        SQLiteDatabase old = mContext.openOrCreateDatabase(NAME, Context.MODE_PRIVATE, null);
+        insertCurrency(old, "VES", 0);
+        old.close();
+
+        for (int run = 0; run < 2; run++) {
+            SQLDatabase helper = new SQLDatabase(mContext, NAME);
+            SQLiteDatabase upgraded = helper.getWritableDatabase();
+            assertEquals(12, upgraded.getVersion());
+            assertEquals(9L, count(upgraded, Schema.Currency.TABLE, null));
+            assertEquals(1L, count(upgraded, Schema.Currency.TABLE, "currency_iso = 'VES' " +
+                    "AND currency_name = 'VES' AND currency_decimals = 0 AND last_edit = " + EDIT));
+            upgraded.execSQL("UPDATE currencies SET last_edit = " + EDIT);
+            upgraded.setVersion(11);
+            helper.close();
+        }
+
+        SQLiteDatabase after = mContext.openOrCreateDatabase(NAME, Context.MODE_PRIVATE, null);
+        assertEquals(9L, count(after, Schema.Currency.TABLE, "last_edit = " + EDIT));
+        after.close();
+    }
+
+    @Test
+    public void theAssetFileAgreesWithTheAddedCurrencies() throws Exception {
+        JSONArray shipped = readShippedCurrencies();
+        assertEquals(164, shipped.length());
+        assertEquals(7, AddedCurrencies.list().size());
+        for (Currency added : AddedCurrencies.list()) {
+            int found = 0;
+            for (int i = 0; i < shipped.length(); i++) {
+                JSONObject currency = shipped.getJSONObject(i);
+                if (added.mIso.equals(currency.getString("code"))) {
+                    found++;
+                    assertEquals(added.mName, currency.getString("name"));
+                    assertEquals(added.mSymbol, currency.getString("symbol"));
+                    assertEquals(added.mDecimals, currency.optInt("decimals", 2));
+                }
+            }
+            assertEquals(added.mIso, 1, found);
+        }
+    }
+
+    private void writeCurrenciesAtVersionEleven(boolean seeded) {
+        SQLDatabase writer = new SQLDatabase(mContext, NAME);
+        SQLiteDatabase old = writer.getWritableDatabase();
+        if (seeded) {
+            insertCurrency(old, "EUR", 2);
+            insertCurrency(old, "STD", 0);
+        }
+        old.setVersion(11);
+        writer.close();
     }
 
     private void insertSplit(SQLiteDatabase db, long id, long transaction, long category,
@@ -581,7 +670,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals("ok", text(upgraded, "PRAGMA integrity_check"));
         assertEquals(0L, count(upgraded, "pragma_foreign_key_check", null));
         assertEquals(7L, count(upgraded, Schema.BudgetCategory.TABLE, null));
@@ -648,18 +737,7 @@ public class SQLDatabaseUpgradeTest {
      */
     @Test
     public void theAssetFileAgreesWithTheCurrenciesTheStepMoves() throws Exception {
-        StringBuilder json = new StringBuilder();
-        InputStream stream = mContext.getAssets().open("resources/currencies.json");
-        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
-        try {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                json.append(line);
-            }
-        } finally {
-            reader.close();
-        }
-        JSONArray shipped = new JSONArray(json.toString());
+        JSONArray shipped = readShippedCurrencies();
         for (String iso : SQLDatabase.CURRENCIES_MOVED_TO_TWO_DECIMALS) {
             boolean found = false;
             for (int i = 0; i < shipped.length(); i++) {
@@ -687,7 +765,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(Long.valueOf(2L), decimalsOf(upgraded, "AMD"));
         assertEquals(Long.valueOf(15000000L), startMoneyOf(upgraded, 901));
         assertEquals(Long.valueOf(150000L), moneyOf(upgraded, 910));
@@ -770,7 +848,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase second = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = second.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(Long.valueOf(2L), decimalsOf(upgraded, "AMD"));
         assertEquals(Long.valueOf(15000000L), startMoneyOf(upgraded, 901));
         assertEquals(Long.valueOf(150000L), moneyOf(upgraded, 910));
@@ -793,7 +871,7 @@ public class SQLDatabaseUpgradeTest {
         SQLDatabase helper = new SQLDatabase(mContext, NAME);
         SQLiteDatabase upgraded = helper.getWritableDatabase();
 
-        assertEquals(11, upgraded.getVersion());
+        assertEquals(12, upgraded.getVersion());
         assertEquals(Long.valueOf(150000L), moneyOf(upgraded, 910));
         // two tables the rescale reaches after the parts, so a step that stopped at the missing
         // table would leave these where they were
@@ -867,6 +945,21 @@ public class SQLDatabaseUpgradeTest {
         insertRecurrentTransfer(old, 981, 902, 901, 3300L, 3400L, 500L);
         old.setVersion(5);
         writer.close();
+    }
+
+    private JSONArray readShippedCurrencies() throws Exception {
+        StringBuilder json = new StringBuilder();
+        InputStream stream = mContext.getAssets().open("resources/currencies.json");
+        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+        try {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                json.append(line);
+            }
+        } finally {
+            reader.close();
+        }
+        return new JSONArray(json.toString());
     }
 
     private void insertCurrency(SQLiteDatabase db, String iso, int decimals) {
