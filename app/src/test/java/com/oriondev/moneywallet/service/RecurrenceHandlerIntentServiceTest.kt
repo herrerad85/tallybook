@@ -502,6 +502,16 @@ class RecurrenceHandlerIntentServiceTest {
     }
 
     @Test
+    fun aTransferPostedAgainAfterAStoppedRunMovesTheMoneyOnce() {
+        assertPostedAgainMovesTheMoneyOnce(0L, 2)
+    }
+
+    @Test
+    fun aTransferWithAFeePostedAgainAfterAStoppedRunMovesTheMoneyOnce() {
+        assertPostedAgainMovesTheMoneyOnce(50L, 3)
+    }
+
+    @Test
     fun aTransactionSetToRepeatThreeTimesPostsItsLastTwoAndStops() {
         val id = insertRecurrentTransaction("Rent", "FREQ=DAILY;COUNT=3")
         startDaysAgo(id, 5, true)
@@ -773,6 +783,61 @@ class RecurrenceHandlerIntentServiceTest {
         return values
     }
 
+    private fun assertPostedAgainMovesTheMoneyOnce(fee: Long, rowsPerDay: Int) {
+        val id = insertRecurrentTransfer("Rent", mWalletA, mWalletB, 1000L, 1000L, "FREQ=DAILY", fee)
+        makeDue(id, 3, false)
+        runTask()
+        val posted = postedTransfers(mWalletA)
+        val days = posted.size
+        assertTrue(days >= 2)
+        assertMoneyMoved(days, fee, rowsPerDay)
+        (mContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
+        makeDue(id, 3, false)
+        runTask()
+        assertEquals(posted, postedTransfers(mWalletA))
+        assertMoneyMoved(days, fee, rowsPerDay)
+        assertTrue(mNotifications.allNotifications.isEmpty())
+        removeLastTransfer()
+        assertEquals(posted.dropLast(1), postedTransfers(mWalletA))
+        assertMoneyMoved(days - 1, fee, rowsPerDay)
+        makeDue(id, 3, false)
+        runTask()
+        assertEquals(posted, postedTransfers(mWalletA))
+        assertMoneyMoved(days, fee, rowsPerDay)
+        assertEquals(mContext.getString(R.string.notification_title_recurrence_added), title(recurrenceNotification()))
+        assertTrue(readString(recurrentTransferUri(id), Contract.RecurrentTransfer.NEXT_OCCURRENCE)!!.compareTo(dayFromToday(0)) > 0)
+    }
+
+    private fun assertMoneyMoved(days: Int, fee: Long, rowsPerDay: Int) {
+        assertEquals((days * rowsPerDay).toString(), storedValue("SELECT COUNT(*) FROM transactions"))
+        assertEquals((-days * (1000L + fee)).toString(), walletBalance(mWalletA))
+        assertEquals((days * 1000L).toString(), walletBalance(mWalletB))
+    }
+
+    private fun removeLastTransfer() {
+        val last = arrayOf<Any?>(storedValue("SELECT MAX(transfer_id) FROM transfers"))
+        val database = SplitLedger.database(mContext)
+        database.execSQL("DELETE FROM transactions WHERE transaction_id IN (" +
+                "SELECT transfer_transaction_from FROM transfers WHERE transfer_id = ?1 UNION " +
+                "SELECT transfer_transaction_to FROM transfers WHERE transfer_id = ?1 UNION " +
+                "SELECT transfer_transaction_tax FROM transfers WHERE transfer_id = ?1)", last)
+        database.execSQL("DELETE FROM transfers WHERE transfer_id = ?", last)
+    }
+
+    private fun walletBalance(id: Long): String? {
+        return readString(ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, id), Contract.Wallet.TOTAL_MONEY)
+    }
+
+    private fun storedValue(sql: String): String? {
+        val cursor = SplitLedger.database(mContext).rawQuery(sql, null)
+        try {
+            assertTrue(cursor.moveToFirst())
+            return cursor.getString(0)
+        } finally {
+            cursor.close()
+        }
+    }
+
     private fun runTask() {
         val service = Robolectric.buildService(RecurrenceHandlerIntentService::class.java).create().get()
         ReflectionHelpers.callInstanceMethod<Any>(service, "onHandleWork", ReflectionHelpers.ClassParameter.from(Intent::class.java, Intent()))
@@ -945,14 +1010,14 @@ class RecurrenceHandlerIntentServiceTest {
         return insertRecurrentTransfer(description, mWalletA, mWalletB, 1000L, 1000L, "FREQ=MONTHLY")
     }
 
-    private fun insertRecurrentTransfer(description: String, from: Long, to: Long, moneyFrom: Long, moneyTo: Long, rule: String): Long {
+    private fun insertRecurrentTransfer(description: String, from: Long, to: Long, moneyFrom: Long, moneyTo: Long, rule: String, fee: Long = 0L): Long {
         val values = ContentValues()
         values.put(Contract.RecurrentTransfer.DESCRIPTION, description)
         values.put(Contract.RecurrentTransfer.WALLET_FROM_ID, from)
         values.put(Contract.RecurrentTransfer.WALLET_TO_ID, to)
         values.put(Contract.RecurrentTransfer.MONEY_FROM, moneyFrom)
         values.put(Contract.RecurrentTransfer.MONEY_TO, moneyTo)
-        values.put(Contract.RecurrentTransfer.MONEY_TAX, 0L)
+        values.put(Contract.RecurrentTransfer.MONEY_TAX, fee)
         values.put(Contract.RecurrentTransfer.CONFIRMED, true)
         values.put(Contract.RecurrentTransfer.COUNT_IN_TOTAL, true)
         values.put(Contract.RecurrentTransfer.START_DATE, futureStart())
