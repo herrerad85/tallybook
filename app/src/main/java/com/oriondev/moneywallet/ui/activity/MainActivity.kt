@@ -17,191 +17,195 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.res.ColorStateList;
-import android.database.Cursor;
-import android.graphics.Color;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
-import android.net.Uri;
-import android.os.Bundle;
-import android.text.TextUtils;
-import androidx.annotation.DrawableRes;
-import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
-import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
-import androidx.core.graphics.drawable.DrawableCompat;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.loader.app.LoaderManager;
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.appcompat.widget.Toolbar;
-import android.view.Gravity;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.Space;
-import android.widget.TextView;
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.ColorStateList
+import android.database.Cursor
+import android.graphics.Color
+import android.graphics.PorterDuff
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.os.Bundle
+import android.text.TextUtils
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
+import androidx.fragment.app.Fragment
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.appcompat.widget.Toolbar
+import android.view.Gravity
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.widget.ImageView
+import android.widget.Space
+import android.widget.TextView
 
-import com.google.android.material.navigation.NavigationView;
-import com.google.android.material.shape.MaterialShapeDrawable;
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.LocalAction;
-import com.oriondev.moneywallet.model.ColorIcon;
-import com.oriondev.moneywallet.model.ExchangeRate;
-import com.oriondev.moneywallet.model.MainCurrencyTotal;
-import com.oriondev.moneywallet.model.Money;
-import com.oriondev.moneywallet.model.WalletAccount;
-import com.oriondev.moneywallet.service.BackupHandlerIntentService;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.preference.BackendManager;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.activity.base.BaseActivity;
-import com.oriondev.moneywallet.ui.fragment.base.NavigableFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.BudgetMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.CategoryMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.DebtMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.EventMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.ModelMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.PersonMultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.PlaceMultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.RecurrenceMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.SavingMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.SettingMultiPanelFragment;
-import com.oriondev.moneywallet.ui.fragment.multipanel.TransactionMultiPanelViewPagerFragment;
-import com.oriondev.moneywallet.ui.fragment.singlepanel.OverviewSinglePanelFragment;
-import com.oriondev.moneywallet.ui.view.theme.ITheme;
-import com.oriondev.moneywallet.ui.view.theme.ThemeEngine;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.ui.view.theme.ThemedRecyclerView;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
-import com.oriondev.moneywallet.utils.SystemBars;
+import com.google.android.material.navigation.NavigationView
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.LocalAction
+import com.oriondev.moneywallet.model.ColorIcon
+import com.oriondev.moneywallet.model.MainCurrencyTotal
+import com.oriondev.moneywallet.model.Money
+import com.oriondev.moneywallet.model.WalletAccount
+import com.oriondev.moneywallet.service.BackupHandlerIntentService
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.preference.BackendManager
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.base.BaseActivity
+import com.oriondev.moneywallet.ui.fragment.base.NavigableFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.BudgetMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.CategoryMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.DebtMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.EventMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.ModelMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.PersonMultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.PlaceMultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.RecurrenceMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.SavingMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.SettingMultiPanelFragment
+import com.oriondev.moneywallet.ui.fragment.multipanel.TransactionMultiPanelViewPagerFragment
+import com.oriondev.moneywallet.ui.fragment.singlepanel.OverviewSinglePanelFragment
+import com.oriondev.moneywallet.ui.view.theme.ITheme
+import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.ui.view.theme.ThemedRecyclerView
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
+import com.oriondev.moneywallet.utils.SystemBars
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
+import java.util.ArrayList
+import java.util.Comparator
+import java.util.Locale
+import java.util.TreeMap
 
-public class MainActivity extends BaseActivity implements DrawerController, NavigationView.OnNavigationItemSelectedListener, LoaderManager.LoaderCallbacks<Cursor>  {
+class MainActivity : BaseActivity(), DrawerController, NavigationView.OnNavigationItemSelectedListener, LoaderManager.LoaderCallbacks<Cursor> {
 
-    private static final String SAVED_SELECTION = "MainActivity::current_selection";
+    companion object {
 
-    private static final int LOADER_WALLETS = 1;
+        private const val SAVED_SELECTION = "MainActivity::current_selection"
 
-    // The drawer menu holds the sections in the first three groups and the wallet list in the
-    // last one; the header arrow swaps which of the two is visible.
-    private static final int GROUP_SECTIONS = 1;
-    private static final int GROUP_TOOLS = 2;
-    private static final int GROUP_SETTINGS = 3;
-    private static final int GROUP_WALLETS = 4;
+        private const val LOADER_WALLETS = 1
 
-    // The hidden drawer entries are stored in preferences by these values, so never renumber
-    // or reuse one.
-    /*package-local*/ static final int ID_SECTION_TRANSACTIONS = 0;
-    /*package-local*/ static final int ID_SECTION_CATEGORIES = 1;
-    /*package-local*/ static final int ID_SECTION_OVERVIEW = 2;
-    /*package-local*/ static final int ID_SECTION_DEBTS = 3;
-    /*package-local*/ static final int ID_SECTION_BUDGETS = 4;
-    /*package-local*/ static final int ID_SECTION_SAVINGS = 5;
-    /*package-local*/ static final int ID_SECTION_EVENTS = 6;
-    /*package-local*/ static final int ID_SECTION_RECURRENCES = 7;
-    /*package-local*/ static final int ID_SECTION_MODELS = 8;
-    /*package-local*/ static final int ID_SECTION_PLACES = 9;
-    /*package-local*/ static final int ID_SECTION_PEOPLE = 10;
-    /*package-local*/ static final int ID_SECTION_CALCULATOR = 11;
-    /*package-local*/ static final int ID_SECTION_CONVERTER = 12;
-    /*package-local*/ static final int ID_SECTION_RECENTLY_DELETED = 13;
-    /*package-local*/ static final int ID_SECTION_SETTING = 15;
-    /*package-local*/ static final int ID_SECTION_ABOUT = 17;
+        // The drawer menu holds the sections in the first three groups and the wallet list in the
+        // last one; the header arrow swaps which of the two is visible.
+        private const val GROUP_SECTIONS = 1
+        private const val GROUP_TOOLS = 2
+        private const val GROUP_SETTINGS = 3
+        private const val GROUP_WALLETS = 4
 
-    // The entries the user can hide, in drawer order. Transactions is left out because it is the
-    // start screen and where back lands, and Settings because it is the way to show them again.
-    public static final int[] HIDEABLE_ENTRY_IDS = {
-            ID_SECTION_CATEGORIES, ID_SECTION_OVERVIEW, ID_SECTION_DEBTS, ID_SECTION_BUDGETS,
-            ID_SECTION_SAVINGS, ID_SECTION_EVENTS, ID_SECTION_RECURRENCES, ID_SECTION_MODELS,
-            ID_SECTION_PLACES, ID_SECTION_PEOPLE, ID_SECTION_CALCULATOR, ID_SECTION_CONVERTER,
-            ID_SECTION_RECENTLY_DELETED, ID_SECTION_ABOUT
-    };
-    public static final int[] HIDEABLE_ENTRY_NAMES = {
-            R.string.menu_category, R.string.menu_overview, R.string.menu_debt, R.string.menu_budget,
-            R.string.menu_saving, R.string.menu_event, R.string.menu_recurrences, R.string.menu_models,
-            R.string.menu_place, R.string.menu_people, R.string.menu_calculator, R.string.menu_converter,
-            R.string.menu_recently_deleted, R.string.menu_about
-    };
+        // The hidden drawer entries are stored in preferences by these values, so never renumber
+        // or reuse one.
+        const val ID_SECTION_TRANSACTIONS = 0
+        const val ID_SECTION_CATEGORIES = 1
+        const val ID_SECTION_OVERVIEW = 2
+        internal const val ID_SECTION_DEBTS = 3
+        const val ID_SECTION_BUDGETS = 4
+        internal const val ID_SECTION_SAVINGS = 5
+        internal const val ID_SECTION_EVENTS = 6
+        internal const val ID_SECTION_RECURRENCES = 7
+        internal const val ID_SECTION_MODELS = 8
+        internal const val ID_SECTION_PLACES = 9
+        internal const val ID_SECTION_PEOPLE = 10
+        const val ID_SECTION_CALCULATOR = 11
+        internal const val ID_SECTION_CONVERTER = 12
+        internal const val ID_SECTION_RECENTLY_DELETED = 13
+        const val ID_SECTION_SETTING = 15
+        const val ID_SECTION_ABOUT = 17
 
-    /*package-local*/ static final int ID_ACTION_NEW_WALLET = 18;
-    /*package-local*/ static final int ID_ACTION_MANAGE_WALLET = 19;
-    // Every account group header takes this plus its position in the drawn order.
-    /*package-local*/ static final int ID_GROUP_FIRST = 20;
-    // Every wallet entry takes this plus the wallet's own id, so a row bound before a reload
-    // still names its wallet.
-    /*package-local*/ static final int ID_WALLET_FIRST = 100;
+        // The entries the user can hide, in drawer order. Transactions is left out because it is the
+        // start screen and where back lands, and Settings because it is the way to show them again.
+        @JvmField
+        val HIDEABLE_ENTRY_IDS = intArrayOf(
+                ID_SECTION_CATEGORIES, ID_SECTION_OVERVIEW, ID_SECTION_DEBTS, ID_SECTION_BUDGETS,
+                ID_SECTION_SAVINGS, ID_SECTION_EVENTS, ID_SECTION_RECURRENCES, ID_SECTION_MODELS,
+                ID_SECTION_PLACES, ID_SECTION_PEOPLE, ID_SECTION_CALCULATOR, ID_SECTION_CONVERTER,
+                ID_SECTION_RECENTLY_DELETED, ID_SECTION_ABOUT
+        )
+        @JvmField
+        val HIDEABLE_ENTRY_NAMES = intArrayOf(
+                R.string.menu_category, R.string.menu_overview, R.string.menu_debt, R.string.menu_budget,
+                R.string.menu_saving, R.string.menu_event, R.string.menu_recurrences, R.string.menu_models,
+                R.string.menu_place, R.string.menu_people, R.string.menu_calculator, R.string.menu_converter,
+                R.string.menu_recently_deleted, R.string.menu_about
+        )
 
-    // Alphabetical, ignoring case, and never merging two names that differ only by case: the
-    // TreeMap would drop one of them and draw its wallets under the other's heading.
-    /*package-local*/ static final Comparator<String> GROUP_NAME_ORDER = (first, second) -> {
-        int result = first.compareToIgnoreCase(second);
-        return result != 0 ? result : first.compareTo(second);
-    };
+        const val ID_ACTION_NEW_WALLET = 18
+        const val ID_ACTION_MANAGE_WALLET = 19
+        // Every account group header takes this plus its position in the drawn order.
+        const val ID_GROUP_FIRST = 20
+        // Every wallet entry takes this plus the wallet's own id, so a row bound before a reload
+        // still names its wallet.
+        const val ID_WALLET_FIRST = 100
 
-    private final MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
-    private final MoneyFormatter mWalletListFormatter = MoneyFormatter.getInstance();
-    private final List<WalletAccount> mWallets = new ArrayList<>();
+        // Alphabetical, ignoring case, and never merging two names that differ only by case: the
+        // TreeMap would drop one of them and draw its wallets under the other's heading.
+        internal val GROUP_NAME_ORDER: Comparator<String> = Comparator { first, second ->
+            val result = first.compareTo(second, ignoreCase = true)
+            if (result != 0) result else first.compareTo(second)
+        }
 
-    private DrawerLayout mDrawerLayout;
-    private NavigationView mNavigationView;
-    private ActionBarDrawerToggle mDrawerToggle;
-    private View mHeaderView;
+        private fun checkedStates(checkedColor: Int, color: Int): ColorStateList {
+            return ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(checkedColor, color))
+        }
 
-    private ImageView mWalletIconView;
-    private ImageView mFirstWalletView;
-    private ImageView mSecondWalletView;
-    private TextView mWalletNameView;
-    private TextView mWalletMoneyView;
-    private TextView mWalletMissingRateView;
-    private ImageView mWalletListArrowView;
+        private fun walletItemId(wallet: WalletAccount): Int {
+            return ID_WALLET_FIRST + wallet.getId().toInt()
+        }
+    }
 
-    private WalletAccount mCurrentWallet;
-    private List<String> mMissingRates;
-    private boolean mWalletListShown;
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+    private val mWalletListFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+    private val mWallets: MutableList<WalletAccount> = ArrayList()
 
-    private int mCurrentSelection;
-    private Fragment mCurrentFragment;
+    private lateinit var mDrawerLayout: DrawerLayout
+    private lateinit var mNavigationView: NavigationView
+    private var mDrawerToggle: ActionBarDrawerToggle? = null
+    private lateinit var mHeaderView: View
 
-    private Cursor mCursor;
+    private lateinit var mWalletIconView: ImageView
+    private lateinit var mFirstWalletView: ImageView
+    private lateinit var mSecondWalletView: ImageView
+    private lateinit var mWalletNameView: TextView
+    private lateinit var mWalletMoneyView: TextView
+    private lateinit var mWalletMissingRateView: TextView
+    private lateinit var mWalletListArrowView: ImageView
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        mWalletListFormatter.setDivider("\n");
-        initializeUi();
-        loadUi(savedInstanceState);
-        registerReceiver();
+    private var mCurrentWallet: WalletAccount? = null
+    private var mMissingRates: List<String?>? = null
+    private var mWalletListShown = false
+
+    private var mCurrentSelection = 0
+    private var mCurrentFragment: Fragment? = null
+
+    private var mCursor: Cursor? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        mWalletListFormatter.setDivider("\n")
+        initializeUi()
+        loadUi(savedInstanceState)
+        registerReceiver()
         if (savedInstanceState == null && BackendManager.hasUnseenAutoBackupFailure()) {
-            showAutoBackupFailureDialog();
+            showAutoBackupFailureDialog()
         }
     }
 
@@ -209,117 +213,112 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * The failure is only marked seen when the user answers, so a dialog lost to a rotation is
      * shown again at the next launch.
      */
-    private void showAutoBackupFailureDialog() {
+    private fun showAutoBackupFailureDialog() {
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.title_warning)
                 .setMessage(R.string.message_auto_backup_disabled_at_launch)
-                .setPositiveButton(R.string.action_open, new DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.action_open, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        BackendManager.markAutoBackupFailuresSeen();
-                        Intent intent = new Intent(MainActivity.this, BackupListActivity.class);
-                        intent.putExtra(BackupListActivity.BACKUP_MODE, BackupListActivity.FULL);
-                        startActivity(intent);
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        BackendManager.markAutoBackupFailuresSeen()
+                        val intent = Intent(this@MainActivity, BackupListActivity::class.java)
+                        intent.putExtra(BackupListActivity.BACKUP_MODE, BackupListActivity.FULL)
+                        startActivity(intent)
                     }
 
                 })
-                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                .setNegativeButton(android.R.string.cancel, object : DialogInterface.OnClickListener {
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        BackendManager.markAutoBackupFailuresSeen();
+                    override fun onClick(dialog: DialogInterface?, which: Int) {
+                        BackendManager.markAutoBackupFailuresSeen()
                     }
 
                 })
-                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                .setOnCancelListener(object : DialogInterface.OnCancelListener {
 
-                    @Override
-                    public void onCancel(DialogInterface dialog) {
-                        BackendManager.markAutoBackupFailuresSeen();
+                    override fun onCancel(dialog: DialogInterface?) {
+                        BackendManager.markAutoBackupFailuresSeen()
                     }
 
                 })
-                .show();
+                .show()
     }
 
     /**
      * Initialize all the ui elements of the activity.
      */
-    private void initializeUi() {
-        setContentView(R.layout.activity_main);
-        initializeNavigationDrawer();
+    private fun initializeUi() {
+        setContentView(R.layout.activity_main)
+        initializeNavigationDrawer()
     }
 
     /**
      * This method must be called during the initialization of the activity in order to
      * setup the account header and the navigation drawer.
      */
-    private void initializeNavigationDrawer() {
-        mDrawerLayout = findViewById(R.id.drawer_layout);
+    private fun initializeNavigationDrawer() {
+        mDrawerLayout = findViewById(R.id.drawer_layout)
         // Here and not beside the toggle in setToolbar, which every section calls, so a listener
         // added there would be added again on each one and never taken off.
-        mDrawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+        mDrawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
 
-            @Override
-            public void onDrawerOpened(View drawerView) {
-                onThemeSystemBarIcons(ThemeEngine.getTheme());
+            override fun onDrawerOpened(drawerView: View) {
+                onThemeSystemBarIcons(ThemeEngine.getTheme())
             }
 
-            @Override
-            public void onDrawerClosed(View drawerView) {
-                onThemeSystemBarIcons(ThemeEngine.getTheme());
+            override fun onDrawerClosed(drawerView: View) {
+                onThemeSystemBarIcons(ThemeEngine.getTheme())
             }
 
-        });
-        mNavigationView = findViewById(R.id.navigation_view);
-        SystemBars.padDrawerStart(mDrawerLayout, mNavigationView);
-        for (int i = 0; i < mNavigationView.getChildCount(); i++) {
-            View child = mNavigationView.getChildAt(i);
-            if (child instanceof RecyclerView) {
-                ((RecyclerView) child).setClipToPadding(true);
+        })
+        mNavigationView = findViewById(R.id.navigation_view)
+        SystemBars.padDrawerStart(mDrawerLayout, mNavigationView)
+        for (i in 0 until mNavigationView.childCount) {
+            val child = mNavigationView.getChildAt(i)
+            if (child is RecyclerView) {
+                child.clipToPadding = true
             }
         }
-        mNavigationView.setNavigationItemSelectedListener(this);
+        mNavigationView.setNavigationItemSelectedListener(this)
         // the section icons are tinted one by one below, so the wallet icons keep their colors
-        mNavigationView.setItemIconTintList(null);
-        Menu menu = mNavigationView.getMenu();
+        mNavigationView.itemIconTintList = null
+        val menu = mNavigationView.menu
         // A hidden entry is never added, since showWalletList makes every entry of a group
         // visible again.
-        Set<String> hidden = PreferenceManager.getHiddenDrawerEntries();
-        addEntry(menu, GROUP_SECTIONS, ID_SECTION_TRANSACTIONS, R.drawable.ic_shopping_cart_24dp, R.string.menu_transaction);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_CATEGORIES, R.drawable.ic_table_large_24dp, R.string.menu_category);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_OVERVIEW, R.drawable.ic_equalizer_24dp, R.string.menu_overview);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_DEBTS, R.drawable.ic_debt_24dp, R.string.menu_debt);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_BUDGETS, R.drawable.ic_budget_24dp, R.string.menu_budget);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_SAVINGS, R.drawable.ic_saving_24dp, R.string.menu_saving);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_EVENTS, R.drawable.ic_assistant_photo_24dp, R.string.menu_event);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_RECURRENCES, R.drawable.ic_restore_24dp, R.string.menu_recurrences);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_MODELS, R.drawable.ic_bookmark_black_24dp, R.string.menu_models);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_PLACES, R.drawable.ic_place_24dp, R.string.menu_place);
-        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_PEOPLE, R.drawable.ic_people_black_24dp, R.string.menu_people);
-        menu.setGroupCheckable(GROUP_SECTIONS, true, false);
-        addEntryUnlessHidden(menu, hidden, GROUP_TOOLS, ID_SECTION_CALCULATOR, R.drawable.ic_calculator_24dp, R.string.menu_calculator);
-        addEntryUnlessHidden(menu, hidden, GROUP_TOOLS, ID_SECTION_CONVERTER, R.drawable.ic_converter_24dp, R.string.menu_converter);
-        addEntry(menu, GROUP_SETTINGS, ID_SECTION_SETTING, R.drawable.ic_settings_24dp, R.string.menu_setting).setCheckable(true);
-        addEntryUnlessHidden(menu, hidden, GROUP_SETTINGS, ID_SECTION_RECENTLY_DELETED, R.drawable.ic_delete_black_24dp, R.string.menu_recently_deleted);
-        addEntryUnlessHidden(menu, hidden, GROUP_SETTINGS, ID_SECTION_ABOUT, R.drawable.ic_info_outline_24dp, R.string.menu_about);
-        mHeaderView = mNavigationView.getHeaderView(0);
+        val hidden: Set<String> = PreferenceManager.getHiddenDrawerEntries()
+        addEntry(menu, GROUP_SECTIONS, ID_SECTION_TRANSACTIONS, R.drawable.ic_shopping_cart_24dp, R.string.menu_transaction)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_CATEGORIES, R.drawable.ic_table_large_24dp, R.string.menu_category)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_OVERVIEW, R.drawable.ic_equalizer_24dp, R.string.menu_overview)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_DEBTS, R.drawable.ic_debt_24dp, R.string.menu_debt)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_BUDGETS, R.drawable.ic_budget_24dp, R.string.menu_budget)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_SAVINGS, R.drawable.ic_saving_24dp, R.string.menu_saving)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_EVENTS, R.drawable.ic_assistant_photo_24dp, R.string.menu_event)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_RECURRENCES, R.drawable.ic_restore_24dp, R.string.menu_recurrences)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_MODELS, R.drawable.ic_bookmark_black_24dp, R.string.menu_models)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_PLACES, R.drawable.ic_place_24dp, R.string.menu_place)
+        addEntryUnlessHidden(menu, hidden, GROUP_SECTIONS, ID_SECTION_PEOPLE, R.drawable.ic_people_black_24dp, R.string.menu_people)
+        menu.setGroupCheckable(GROUP_SECTIONS, true, false)
+        addEntryUnlessHidden(menu, hidden, GROUP_TOOLS, ID_SECTION_CALCULATOR, R.drawable.ic_calculator_24dp, R.string.menu_calculator)
+        addEntryUnlessHidden(menu, hidden, GROUP_TOOLS, ID_SECTION_CONVERTER, R.drawable.ic_converter_24dp, R.string.menu_converter)
+        addEntry(menu, GROUP_SETTINGS, ID_SECTION_SETTING, R.drawable.ic_settings_24dp, R.string.menu_setting).setCheckable(true)
+        addEntryUnlessHidden(menu, hidden, GROUP_SETTINGS, ID_SECTION_RECENTLY_DELETED, R.drawable.ic_delete_black_24dp, R.string.menu_recently_deleted)
+        addEntryUnlessHidden(menu, hidden, GROUP_SETTINGS, ID_SECTION_ABOUT, R.drawable.ic_info_outline_24dp, R.string.menu_about)
+        mHeaderView = mNavigationView.getHeaderView(0)
         // Top only, to match the menu below it. The navigation view pads its own list from the
         // top and bottom and leaves the sides to its inset scrims, so a header that also took
         // the sides would sit inset from the rows under it.
-        SystemBars.pad(mHeaderView, true, false, false);
-        mHeaderView.setOnClickListener(view -> showWalletList(!mWalletListShown));
-        mWalletIconView = mHeaderView.findViewById(R.id.wallet_icon_image_view);
-        mFirstWalletView = mHeaderView.findViewById(R.id.first_wallet_image_view);
-        mSecondWalletView = mHeaderView.findViewById(R.id.second_wallet_image_view);
-        mWalletNameView = mHeaderView.findViewById(R.id.wallet_name_text_view);
-        mWalletMoneyView = mHeaderView.findViewById(R.id.wallet_money_text_view);
-        mWalletMissingRateView = mHeaderView.findViewById(R.id.wallet_missing_rate_text_view);
-        mWalletListArrowView = mHeaderView.findViewById(R.id.wallet_list_arrow_image_view);
-        View.OnClickListener quickSwitch = view -> switchWallet((WalletAccount) view.getTag(view.getId()));
-        mFirstWalletView.setOnClickListener(quickSwitch);
-        mSecondWalletView.setOnClickListener(quickSwitch);
+        SystemBars.pad(mHeaderView, true, false, false)
+        mHeaderView.setOnClickListener { view -> showWalletList(!mWalletListShown) }
+        mWalletIconView = mHeaderView.findViewById(R.id.wallet_icon_image_view)
+        mFirstWalletView = mHeaderView.findViewById(R.id.first_wallet_image_view)
+        mSecondWalletView = mHeaderView.findViewById(R.id.second_wallet_image_view)
+        mWalletNameView = mHeaderView.findViewById(R.id.wallet_name_text_view)
+        mWalletMoneyView = mHeaderView.findViewById(R.id.wallet_money_text_view)
+        mWalletMissingRateView = mHeaderView.findViewById(R.id.wallet_missing_rate_text_view)
+        mWalletListArrowView = mHeaderView.findViewById(R.id.wallet_list_arrow_image_view)
+        val quickSwitch = View.OnClickListener { view -> switchWallet(view.getTag(view.id) as WalletAccount?) }
+        mFirstWalletView.setOnClickListener(quickSwitch)
+        mSecondWalletView.setOnClickListener(quickSwitch)
     }
 
     /**
@@ -331,43 +330,39 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * @param name string resource of the name of the entry.
      * @return the created entry.
      */
-    private MenuItem addEntry(Menu menu, int group, int identifier, @DrawableRes int icon, @StringRes int name) {
-        MenuItem item = menu.add(group, identifier, Menu.NONE, name).setIcon(icon).setActionView(new Space(this));
-        tintEntry(item, ThemeEngine.getTheme());
-        return item;
+    private fun addEntry(menu: Menu, group: Int, identifier: Int, @DrawableRes icon: Int, @StringRes name: Int): MenuItem {
+        val item = menu.add(group, identifier, Menu.NONE, name).setIcon(icon).setActionView(Space(this))
+        tintEntry(item, ThemeEngine.getTheme())
+        return item
     }
 
-    private void addEntryUnlessHidden(Menu menu, Set<String> hidden, int group, int identifier, @DrawableRes int icon, @StringRes int name) {
-        if (!hidden.contains(String.valueOf(identifier))) {
-            addEntry(menu, group, identifier, icon, name);
+    private fun addEntryUnlessHidden(menu: Menu, hidden: Set<String>, group: Int, identifier: Int, @DrawableRes icon: Int, @StringRes name: Int) {
+        if (!hidden.contains(identifier.toString())) {
+            addEntry(menu, group, identifier, icon, name)
         }
     }
 
-    private void tintEntry(MenuItem item, ITheme theme) {
-        Drawable icon = DrawableCompat.wrap(item.getIcon()).mutate();
-        DrawableCompat.setTintList(icon, checkedStates(theme.getDrawerSelectedIconColor(), theme.getDrawerIconColor()));
-        item.setIcon(icon);
+    private fun tintEntry(item: MenuItem, theme: ITheme) {
+        val icon = DrawableCompat.wrap(item.icon!!).mutate()
+        DrawableCompat.setTintList(icon, checkedStates(theme.drawerSelectedIconColor, theme.drawerIconColor))
+        item.setIcon(icon)
     }
 
-    private static ColorStateList checkedStates(int checkedColor, int color) {
-        return new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {checkedColor, color});
-    }
-
-    private void loadUi(Bundle savedInstanceState) {
-        int selection = ID_SECTION_TRANSACTIONS;
+    private fun loadUi(savedInstanceState: Bundle?) {
+        var selection = ID_SECTION_TRANSACTIONS
         if (savedInstanceState != null) {
-            selection = savedInstanceState.getInt(SAVED_SELECTION, ID_SECTION_TRANSACTIONS);
+            selection = savedInstanceState.getInt(SAVED_SELECTION, ID_SECTION_TRANSACTIONS)
         }
         // TODO maybe we can let the user to specify a preference for the first section to load
-        selectSection(selection);
-        getSupportLoaderManager().restartLoader(LOADER_WALLETS, null, this);
+        selectSection(selection)
+        supportLoaderManager.restartLoader(LOADER_WALLETS, null, this)
     }
 
-    private void registerReceiver() {
-        IntentFilter filter = new IntentFilter(LocalAction.ACTION_BACKUP_SERVICE_FINISHED);
-        filter.addAction(LocalAction.ACTION_MAIN_CURRENCY_CHANGED);
-        filter.addAction(LocalAction.ACTION_EXCHANGE_RATES_UPDATED);
-        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, filter);
+    private fun registerReceiver() {
+        val filter = IntentFilter(LocalAction.ACTION_BACKUP_SERVICE_FINISHED)
+        filter.addAction(LocalAction.ACTION_MAIN_CURRENCY_CHANGED)
+        filter.addAction(LocalAction.ACTION_EXCHANGE_RATES_UPDATED)
+        LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, filter)
     }
 
     /**
@@ -376,26 +371,24 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * the lifecycle internally, no need to save his state here.
      * @param savedState of the current instance of the activity.
      */
-    @Override
-    protected void onSaveInstanceState(Bundle savedState) {
-        super.onSaveInstanceState(savedState);
-        savedState.putInt(SAVED_SELECTION, mCurrentSelection);
+    override fun onSaveInstanceState(savedState: Bundle) {
+        super.onSaveInstanceState(savedState)
+        savedState.putInt(SAVED_SELECTION, mCurrentSelection)
     }
 
     /**
      * Override this method to check when the back button is pressed if the drawer is open.
      * If open it will be closed.
      */
-    @Override
-    public void onBackPressed() {
+    override fun onBackPressed() {
         if (mDrawerLayout.isDrawerOpen(GravityCompat.START)) {
-            closeDrawer();
-        } else if (mCurrentFragment instanceof NavigableFragment) {
-            if (!((NavigableFragment) mCurrentFragment).navigateBack() && !selectTransactionsSection()) {
-                super.onBackPressed();
+            closeDrawer()
+        } else if (mCurrentFragment is NavigableFragment) {
+            if (!(mCurrentFragment as NavigableFragment).navigateBack() && !selectTransactionsSection()) {
+                super.onBackPressed()
             }
         } else if (!selectTransactionsSection()) {
-            super.onBackPressed();
+            super.onBackPressed()
         }
     }
 
@@ -407,32 +400,31 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * The fragment transaction is committed, not run, so the previous section is still on
      * screen when this returns.
      */
-    private boolean selectTransactionsSection() {
+    private fun selectTransactionsSection(): Boolean {
         if (mCurrentSelection == ID_SECTION_TRANSACTIONS) {
-            return false;
+            return false
         }
-        selectSection(ID_SECTION_TRANSACTIONS);
-        return true;
+        selectSection(ID_SECTION_TRANSACTIONS)
+        return true
     }
 
     /**
      * Highlight a section in the drawer and load its fragment.
      * @param identifier of the section.
      */
-    private void selectSection(int identifier) {
-        mCurrentSelection = identifier;
-        mNavigationView.setCheckedItem(identifier);
-        loadSection(identifier);
+    private fun selectSection(identifier: Int) {
+        mCurrentSelection = identifier
+        mNavigationView.setCheckedItem(identifier)
+        loadSection(identifier)
     }
 
-    private void closeDrawer() {
-        mDrawerLayout.closeDrawer(GravityCompat.START);
+    private fun closeDrawer() {
+        mDrawerLayout.closeDrawer(GravityCompat.START)
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+    override fun onDestroy() {
+        super.onDestroy()
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver)
     }
 
     /**
@@ -440,24 +432,22 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * draws the drawer icon on it and opens the drawer from it is rebuilt on each one.
      * @param toolbar to set as main toolbar.
      */
-    @Override
-    public void setToolbar(Toolbar toolbar) {
+    override fun setToolbar(toolbar: Toolbar?) {
         if (mDrawerToggle != null) {
-            mDrawerLayout.removeDrawerListener(mDrawerToggle);
+            mDrawerLayout.removeDrawerListener(mDrawerToggle!!)
         }
-        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, toolbar,
-                R.string.description_navigation_drawer_open, R.string.description_navigation_drawer_close);
-        mDrawerLayout.addDrawerListener(mDrawerToggle);
-        mDrawerToggle.syncState();
+        mDrawerToggle = ActionBarDrawerToggle(this, mDrawerLayout, toolbar,
+                R.string.description_navigation_drawer_open, R.string.description_navigation_drawer_close)
+        mDrawerLayout.addDrawerListener(mDrawerToggle!!)
+        mDrawerToggle!!.syncState()
     }
 
     /**
      * Set the lock mode for the activity drawer.
      * @param lockMode to set to the navigation drawer.
      */
-    @Override
-    public void setDrawerLockMode(int lockMode) {
-        mDrawerLayout.setDrawerLockMode(lockMode);
+    override fun setDrawerLockMode(lockMode: Int) {
+        mDrawerLayout.setDrawerLockMode(lockMode)
     }
 
     /**
@@ -466,45 +456,45 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * @param item tapped.
      * @return true if the entry should be highlighted, which is only right for a section.
      */
-    @Override
-    public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-        int identifier = item.getItemId();
-        if (item.getGroupId() == GROUP_WALLETS) {
+    override fun onNavigationItemSelected(item: MenuItem): Boolean {
+        val identifier = item.itemId
+        if (item.groupId == GROUP_WALLETS) {
             if (identifier == ID_ACTION_NEW_WALLET) {
-                startActivity(new Intent(this, NewEditWalletActivity.class));
+                startActivity(Intent(this, NewEditWalletActivity::class.java))
             } else if (identifier == ID_ACTION_MANAGE_WALLET) {
-                startActivity(new Intent(this, WalletListActivity.class));
+                startActivity(Intent(this, WalletListActivity::class.java))
             } else {
-                WalletAccount wallet = findWallet(identifier - ID_WALLET_FIRST);
+                val wallet = findWallet((identifier - ID_WALLET_FIRST).toLong())
                 if (wallet != null) {
-                    switchWallet(wallet);
-                    return false;
+                    switchWallet(wallet)
+                    return false
                 }
             }
-            showWalletList(false);
-            closeDrawer();
-            return false;
+            showWalletList(false)
+            closeDrawer()
+            return false
         }
-        switch (identifier) {
-            case ID_SECTION_CALCULATOR:
-                startActivity(new Intent(this, CalculatorActivity.class));
-                break;
-            case ID_SECTION_CONVERTER:
-                startActivity(new Intent(this, CurrencyConverterActivity.class));
-                break;
-            case ID_SECTION_RECENTLY_DELETED:
-                startActivity(new Intent(this, RecentlyDeletedActivity.class));
-                break;
-            case ID_SECTION_ABOUT:
-                startActivity(new Intent(this, AboutActivity.class));
-                break;
-            default:
-                selectSection(identifier);
-                closeDrawer();
-                return true;
+        when (identifier) {
+            ID_SECTION_CALCULATOR -> {
+                startActivity(Intent(this, CalculatorActivity::class.java))
+            }
+            ID_SECTION_CONVERTER -> {
+                startActivity(Intent(this, CurrencyConverterActivity::class.java))
+            }
+            ID_SECTION_RECENTLY_DELETED -> {
+                startActivity(Intent(this, RecentlyDeletedActivity::class.java))
+            }
+            ID_SECTION_ABOUT -> {
+                startActivity(Intent(this, AboutActivity::class.java))
+            }
+            else -> {
+                selectSection(identifier)
+                closeDrawer()
+                return true
+            }
         }
-        closeDrawer();
-        return false;
+        closeDrawer()
+        return false
     }
 
     /**
@@ -512,13 +502,13 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * filters by is written, and the drawer goes back to the sections and closes.
      * @param wallet to switch to.
      */
-    private void switchWallet(WalletAccount wallet) {
-        mCurrentWallet = wallet;
-        PreferenceManager.setCurrentWallet(this, wallet.getId(), wallet.getName());
-        bindHeader();
-        buildWalletMenu();
-        showWalletList(false);
-        closeDrawer();
+    private fun switchWallet(wallet: WalletAccount?) {
+        mCurrentWallet = wallet
+        PreferenceManager.setCurrentWallet(this, wallet!!.getId(), wallet.getName())
+        bindHeader()
+        buildWalletMenu()
+        showWalletList(false)
+        closeDrawer()
     }
 
     /**
@@ -526,21 +516,21 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * current wallet while the list is shown, the current section otherwise.
      * @param show true for the wallet list.
      */
-    private void showWalletList(boolean show) {
-        mWalletListShown = show;
-        Menu menu = mNavigationView.getMenu();
-        menu.setGroupVisible(GROUP_SECTIONS, !show);
-        menu.setGroupVisible(GROUP_TOOLS, !show);
-        menu.setGroupVisible(GROUP_SETTINGS, !show);
-        menu.setGroupVisible(GROUP_WALLETS, show);
+    private fun showWalletList(show: Boolean) {
+        mWalletListShown = show
+        val menu = mNavigationView.menu
+        menu.setGroupVisible(GROUP_SECTIONS, !show)
+        menu.setGroupVisible(GROUP_TOOLS, !show)
+        menu.setGroupVisible(GROUP_SETTINGS, !show)
+        menu.setGroupVisible(GROUP_WALLETS, show)
         if (show) {
             if (mCurrentWallet != null) {
-                mNavigationView.setCheckedItem(walletItemId(mCurrentWallet));
+                mNavigationView.setCheckedItem(walletItemId(mCurrentWallet!!))
             }
         } else {
-            mNavigationView.setCheckedItem(mCurrentSelection);
+            mNavigationView.setCheckedItem(mCurrentSelection)
         }
-        mWalletListArrowView.animate().rotation(show ? 180 : 0).start();
+        mWalletListArrowView.animate().rotation(if (show) 180f else 0f).start()
     }
 
     /**
@@ -549,17 +539,17 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * reuse it without spending time in recreating a new one.
      * @param identifier of the section.
      */
-    private void loadSection(int identifier) {
+    private fun loadSection(identifier: Int) {
         // The outgoing screen may have left the icons set for a scrolled panel, and nothing
         // else runs on this path.
-        resetStatusBarIconsToAppBar();
-        FragmentManager manager = getSupportFragmentManager();
-        String tag = getTagById(identifier);
-        mCurrentFragment = manager.findFragmentByTag(tag);
+        resetStatusBarIconsToAppBar()
+        val manager = supportFragmentManager
+        val tag = getTagById(identifier)
+        mCurrentFragment = manager.findFragmentByTag(tag)
         if (mCurrentFragment == null) {
-            mCurrentFragment = buildFragmentById(identifier);
+            mCurrentFragment = buildFragmentById(identifier)
         }
-        manager.beginTransaction().replace(R.id.fragment_container, mCurrentFragment, tag).commit();
+        manager.beginTransaction().replace(R.id.fragment_container, mCurrentFragment!!, tag).commit()
     }
 
     /**
@@ -567,8 +557,8 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * @param identifier of the drawer item.
      * @return a unique tag.
      */
-    private String getTagById(int identifier) {
-        return String.format(Locale.ENGLISH, "MainActivity::drawer::%d", identifier);
+    private fun getTagById(identifier: Int): String {
+        return String.format(Locale.ENGLISH, "MainActivity::drawer::%d", identifier)
     }
 
     /**
@@ -578,34 +568,34 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * @throws IllegalArgumentException if the provided id is not a
      * valid section identifier.
      */
-    private Fragment buildFragmentById(int identifier) {
-        switch (identifier) {
-            case ID_SECTION_TRANSACTIONS:
-                return new TransactionMultiPanelViewPagerFragment();
-            case ID_SECTION_CATEGORIES:
-                return new CategoryMultiPanelViewPagerFragment();
-            case ID_SECTION_OVERVIEW:
-                return new OverviewSinglePanelFragment();
-            case ID_SECTION_DEBTS:
-                return new DebtMultiPanelViewPagerFragment();
-            case ID_SECTION_BUDGETS:
-                return new BudgetMultiPanelViewPagerFragment();
-            case ID_SECTION_SAVINGS:
-                return new SavingMultiPanelViewPagerFragment();
-            case ID_SECTION_EVENTS:
-                return new EventMultiPanelViewPagerFragment();
-            case ID_SECTION_RECURRENCES:
-                return new RecurrenceMultiPanelViewPagerFragment();
-            case ID_SECTION_MODELS:
-                return new ModelMultiPanelViewPagerFragment();
-            case ID_SECTION_PLACES:
-                return new PlaceMultiPanelFragment();
-            case ID_SECTION_PEOPLE:
-                return new PersonMultiPanelFragment();
-            case ID_SECTION_SETTING:
-                return new SettingMultiPanelFragment();
-            default:
-                throw new IllegalArgumentException("Invalid section id: " + identifier);
+    private fun buildFragmentById(identifier: Int): Fragment {
+        when (identifier) {
+            ID_SECTION_TRANSACTIONS ->
+                return TransactionMultiPanelViewPagerFragment()
+            ID_SECTION_CATEGORIES ->
+                return CategoryMultiPanelViewPagerFragment()
+            ID_SECTION_OVERVIEW ->
+                return OverviewSinglePanelFragment()
+            ID_SECTION_DEBTS ->
+                return DebtMultiPanelViewPagerFragment()
+            ID_SECTION_BUDGETS ->
+                return BudgetMultiPanelViewPagerFragment()
+            ID_SECTION_SAVINGS ->
+                return SavingMultiPanelViewPagerFragment()
+            ID_SECTION_EVENTS ->
+                return EventMultiPanelViewPagerFragment()
+            ID_SECTION_RECURRENCES ->
+                return RecurrenceMultiPanelViewPagerFragment()
+            ID_SECTION_MODELS ->
+                return ModelMultiPanelViewPagerFragment()
+            ID_SECTION_PLACES ->
+                return PlaceMultiPanelFragment()
+            ID_SECTION_PEOPLE ->
+                return PersonMultiPanelFragment()
+            ID_SECTION_SETTING ->
+                return SettingMultiPanelFragment()
+            else ->
+                throw IllegalArgumentException("Invalid section id: " + identifier)
         }
     }
 
@@ -615,10 +605,8 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * @param args bundle of arguments.
      * @return the cursor loader that will retrieve the content from the database.
      */
-    @NonNull
-    @Override
-    public Loader<Cursor> onCreateLoader(int id, Bundle args) {
-        String[] projection = new String[] {
+    override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+        val projection = arrayOf(
                 Contract.Wallet.ID,
                 Contract.Wallet.NAME,
                 Contract.Wallet.ICON,
@@ -628,84 +616,83 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
                 Contract.Wallet.TOTAL_MONEY,
                 Contract.Wallet.ARCHIVED,
                 Contract.Wallet.GROUP
-        };
-        Uri uri = DataContentProvider.CONTENT_WALLETS;
-        String sortOrder = Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC";
-        return new CursorLoader(this, uri, projection, null, null, sortOrder);
+        )
+        val uri = DataContentProvider.CONTENT_WALLETS
+        val sortOrder = Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC"
+        return CursorLoader(this, uri, projection, null, null, sortOrder)
     }
 
-    @Override
-    public void onLoadFinished(@NonNull Loader<Cursor> loader, Cursor cursor) {
-        mCursor = cursor;
-        mWallets.clear();
-        mMissingRates = null;
-        Money total = new Money();
+    override fun onLoadFinished(loader: Loader<Cursor>, cursor: Cursor?) {
+        mCursor = cursor
+        mWallets.clear()
+        mMissingRates = null
+        var total = Money()
         if (cursor != null) {
-            int indexWalletId = cursor.getColumnIndex(Contract.Wallet.ID);
-            int indexWalletName = cursor.getColumnIndex(Contract.Wallet.NAME);
-            int indexWalletIcon = cursor.getColumnIndex(Contract.Wallet.ICON);
-            int indexCurrency = cursor.getColumnIndex(Contract.Wallet.CURRENCY);
-            int indexWalletInitial = cursor.getColumnIndex(Contract.Wallet.START_MONEY);
-            int indexWalletTotal = cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY);
-            int indexWalletArchived = cursor.getColumnIndex(Contract.Wallet.ARCHIVED);
-            int indexInTotal = cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL);
-            int indexWalletGroup = cursor.getColumnIndex(Contract.Wallet.GROUP);
-            for (int i = 0; i < cursor.getCount(); i++) {
-                cursor.moveToPosition(i);
-                String currency = cursor.getString(indexCurrency);
-                long money = cursor.getLong(indexWalletInitial) + cursor.getLong(indexWalletTotal);
+            val indexWalletId = cursor.getColumnIndex(Contract.Wallet.ID)
+            val indexWalletName = cursor.getColumnIndex(Contract.Wallet.NAME)
+            val indexWalletIcon = cursor.getColumnIndex(Contract.Wallet.ICON)
+            val indexCurrency = cursor.getColumnIndex(Contract.Wallet.CURRENCY)
+            val indexWalletInitial = cursor.getColumnIndex(Contract.Wallet.START_MONEY)
+            val indexWalletTotal = cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY)
+            val indexWalletArchived = cursor.getColumnIndex(Contract.Wallet.ARCHIVED)
+            val indexInTotal = cursor.getColumnIndex(Contract.Wallet.COUNT_IN_TOTAL)
+            val indexWalletGroup = cursor.getColumnIndex(Contract.Wallet.GROUP)
+            for (i in 0 until cursor.count) {
+                cursor.moveToPosition(i)
+                val currency: String? = cursor.getString(indexCurrency)
+                val money = cursor.getLong(indexWalletInitial) + cursor.getLong(indexWalletTotal)
                 if (cursor.getInt(indexWalletArchived) == 0) {
-                    mWallets.add(new WalletAccount(
+                    mWallets.add(WalletAccount(
                             cursor.getLong(indexWalletId),
                             cursor.getString(indexWalletName),
                             IconLoader.parse(cursor.getString(indexWalletIcon)),
-                            new Money(currency, money),
+                            Money(currency, money),
                             cursor.getString(indexWalletGroup)
-                    ));
+                    ))
                 }
                 // an archived wallet stays out of the list but still counts toward the total
                 if (cursor.getInt(indexInTotal) == 1) {
-                    total.addMoney(currency, money);
+                    total.addMoney(currency, money)
                 }
             }
         }
-        if (!mWallets.isEmpty() && total.getNumberOfCurrencies() > 0) {
-            String name = getString(R.string.total_wallet_name);
-            String mainCurrency = PreferenceManager.getMainCurrency();
+        if (!mWallets.isEmpty() && total.numberOfCurrencies > 0) {
+            val name = getString(R.string.total_wallet_name)
+            val mainCurrency = PreferenceManager.getMainCurrency()
             if (CurrencyManager.getCurrency(mainCurrency) != null) {
-                MainCurrencyTotal converted = MainCurrencyTotal.of(total, mainCurrency, (from, to) -> {
-                    ExchangeRate rate = CurrencyManager.getExchangeRate(CurrencyManager.getCurrency(from), CurrencyManager.getCurrency(to));
-                    return rate != null ? rate.getRate() : null;
-                }, iso -> CurrencyManager.getExchangeRateCache().hasUsableRate(iso), iso -> CurrencyManager.getDecimals(CurrencyManager.getCurrency(iso)));
-                if (converted instanceof MainCurrencyTotal.Converted) {
-                    total = new Money(mainCurrency, ((MainCurrencyTotal.Converted) converted).getMinorUnits());
+                val converted = MainCurrencyTotal.of(total, mainCurrency, { from, to ->
+                    val rate = CurrencyManager.getExchangeRate(CurrencyManager.getCurrency(from), CurrencyManager.getCurrency(to))
+                    if (rate != null) rate.getRate() else null
+                }, { iso -> CurrencyManager.getExchangeRateCache().hasUsableRate(iso) }, { iso -> CurrencyManager.getDecimals(CurrencyManager.getCurrency(iso)) })
+                if (converted is MainCurrencyTotal.Converted) {
+                    total = Money(mainCurrency, converted.minorUnits)
                 } else {
-                    mMissingRates = ((MainCurrencyTotal.MissingRates) converted).getCurrencies();
+                    mMissingRates = (converted as MainCurrencyTotal.MissingRates).currencies
                 }
             }
-            mWallets.add(new WalletAccount(PreferenceManager.TOTAL_WALLET_ID, name, new ColorIcon("#000000", name.substring(0, 1)), total));
+            mWallets.add(WalletAccount(PreferenceManager.TOTAL_WALLET_ID, name, ColorIcon("#000000", name.substring(0, 1)), total))
         }
-        long currentWalletId = PreferenceManager.getCurrentWallet();
-        mCurrentWallet = findWallet(currentWalletId);
+        val currentWalletId = PreferenceManager.getCurrentWallet()
+        mCurrentWallet = findWallet(currentWalletId)
         if (mCurrentWallet == null && !mWallets.isEmpty()) {
             // the header falls back to the first wallet. Only when no wallet has ever been chosen
             // is that choice written as the current one, which also broadcasts the change
-            mCurrentWallet = mWallets.get(0);
+            mCurrentWallet = mWallets.get(0)
             if (currentWalletId == PreferenceManager.NO_CURRENT_WALLET) {
-                PreferenceManager.setCurrentWallet(this, mCurrentWallet.getId(), mCurrentWallet.getName());
+                PreferenceManager.setCurrentWallet(this, mCurrentWallet!!.getId(), mCurrentWallet!!.getName())
             }
         }
-        buildWalletMenu();
-        bindHeader();
+        buildWalletMenu()
+        bindHeader()
     }
 
-    private WalletAccount findWallet(long id) {
-        for (WalletAccount wallet : mWallets) {
+    private fun findWallet(id: Long): WalletAccount? {
+        for (wallet in mWallets) {
             if (wallet.getId() == id) {
-                return wallet;
+                return wallet
             }
         }
-        return null;
+        return null
     }
 
     /**
@@ -717,180 +704,173 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * last entry of it and belongs to no group, so a database where nobody has named a group comes
      * out as the menu built before groups existed.
      */
-    private void buildWalletMenu() {
-        ITheme theme = ThemeEngine.getTheme();
-        Menu menu = mNavigationView.getMenu();
-        menu.removeGroup(GROUP_WALLETS);
-        Map<String, List<WalletAccount>> groups = new TreeMap<>(GROUP_NAME_ORDER);
-        List<WalletAccount> ungrouped = new ArrayList<>();
-        for (WalletAccount wallet : mWallets) {
+    private fun buildWalletMenu() {
+        val theme = ThemeEngine.getTheme()
+        val menu = mNavigationView.menu
+        menu.removeGroup(GROUP_WALLETS)
+        val groups: MutableMap<String, MutableList<WalletAccount>> = TreeMap(GROUP_NAME_ORDER)
+        val ungrouped: MutableList<WalletAccount> = ArrayList()
+        for (wallet in mWallets) {
             if (TextUtils.isEmpty(wallet.getGroup())) {
-                ungrouped.add(wallet);
+                ungrouped.add(wallet)
             } else {
-                List<WalletAccount> members = groups.get(wallet.getGroup());
+                var members = groups.get(wallet.getGroup()!!)
                 if (members == null) {
-                    members = new ArrayList<>();
-                    groups.put(wallet.getGroup(), members);
+                    members = ArrayList()
+                    groups.put(wallet.getGroup()!!, members)
                 }
-                members.add(wallet);
+                members.add(wallet)
             }
         }
-        int headerId = ID_GROUP_FIRST;
-        for (Map.Entry<String, List<WalletAccount>> group : groups.entrySet()) {
-            Money subtotal = new Money();
-            for (WalletAccount wallet : group.getValue()) {
-                subtotal.addMoney(wallet.getMoney());
+        var headerId = ID_GROUP_FIRST
+        for (group in groups.entries) {
+            val subtotal = Money()
+            for (wallet in group.value) {
+                subtotal.addMoney(wallet.getMoney())
             }
             // the row is disabled so that it cannot be tapped or checked; the library binds an
             // action view and the title color of a disabled row exactly as it binds an enabled one
-            menu.add(GROUP_WALLETS, headerId++, Menu.NONE, group.getKey())
-                    .setActionView(buildMoneyView(subtotal, theme.getDrawerTextColor()))
-                    .setEnabled(false);
-            for (WalletAccount wallet : group.getValue()) {
-                addWalletEntry(menu, wallet, theme);
+            menu.add(GROUP_WALLETS, headerId++, Menu.NONE, group.key)
+                    .setActionView(buildMoneyView(subtotal, theme.drawerTextColor))
+                    .setEnabled(false)
+            for (wallet in group.value) {
+                addWalletEntry(menu, wallet, theme)
             }
         }
-        for (WalletAccount wallet : ungrouped) {
-            addWalletEntry(menu, wallet, theme);
+        for (wallet in ungrouped) {
+            addWalletEntry(menu, wallet, theme)
         }
-        addEntry(menu, GROUP_WALLETS, ID_ACTION_NEW_WALLET, R.drawable.ic_add_24dp, R.string.action_new_wallet);
-        addEntry(menu, GROUP_WALLETS, ID_ACTION_MANAGE_WALLET, R.drawable.ic_settings_24dp, R.string.action_manage_wallets);
-        menu.setGroupVisible(GROUP_WALLETS, mWalletListShown);
+        addEntry(menu, GROUP_WALLETS, ID_ACTION_NEW_WALLET, R.drawable.ic_add_24dp, R.string.action_new_wallet)
+        addEntry(menu, GROUP_WALLETS, ID_ACTION_MANAGE_WALLET, R.drawable.ic_settings_24dp, R.string.action_manage_wallets)
+        menu.setGroupVisible(GROUP_WALLETS, mWalletListShown)
         if (mWalletListShown && mCurrentWallet != null) {
-            mNavigationView.setCheckedItem(walletItemId(mCurrentWallet));
+            mNavigationView.setCheckedItem(walletItemId(mCurrentWallet!!))
         }
     }
 
-    private void addWalletEntry(Menu menu, WalletAccount wallet, ITheme theme) {
-        int textColor = wallet == mCurrentWallet ? theme.getDrawerSelectedTextColor() : theme.getDrawerTextColor();
+    private fun addWalletEntry(menu: Menu, wallet: WalletAccount, theme: ITheme) {
+        val textColor = if (wallet === mCurrentWallet) theme.drawerSelectedTextColor else theme.drawerTextColor
         menu.add(GROUP_WALLETS, walletItemId(wallet), Menu.NONE, wallet.getName())
                 .setIcon(wallet.getIcon().getDrawable(this))
                 .setActionView(buildMoneyView(wallet.getMoney(), textColor))
-                .setCheckable(true);
+                .setCheckable(true)
     }
 
-    private TextView buildMoneyView(Money money, int textColor) {
-        TextView moneyView = new TextView(this);
-        moneyView.setText(mWalletListFormatter.getNotTintedString(money));
-        moneyView.setTextColor(textColor);
-        moneyView.setGravity(Gravity.CENTER_VERTICAL);
-        moneyView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
-        return moneyView;
-    }
-
-    private static int walletItemId(WalletAccount wallet) {
-        return ID_WALLET_FIRST + (int) wallet.getId();
+    private fun buildMoneyView(money: Money, textColor: Int): TextView {
+        val moneyView = TextView(this)
+        moneyView.text = mWalletListFormatter.getNotTintedString(money)
+        moneyView.setTextColor(textColor)
+        moneyView.gravity = Gravity.CENTER_VERTICAL
+        moneyView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+        return moneyView
     }
 
     /**
      * Show the current wallet in the header, and the first two other wallets as the one tap
      * switches at its top end.
      */
-    private void bindHeader() {
+    private fun bindHeader() {
         if (mCurrentWallet != null) {
-            IconLoader.loadInto(mCurrentWallet.getIcon(), mWalletIconView);
-            mWalletIconView.setVisibility(View.VISIBLE);
-            mWalletNameView.setText(mCurrentWallet.getName());
-            mWalletMoneyView.setText(mMoneyFormatter.getNotTintedString(mCurrentWallet.getMoney()));
+            IconLoader.loadInto(mCurrentWallet!!.getIcon(), mWalletIconView)
+            mWalletIconView.visibility = View.VISIBLE
+            mWalletNameView.text = mCurrentWallet!!.getName()
+            mWalletMoneyView.text = mMoneyFormatter.getNotTintedString(mCurrentWallet!!.getMoney())
         } else {
-            mWalletIconView.setVisibility(View.INVISIBLE);
-            mWalletNameView.setText(R.string.msg_no_wallet_found);
-            mWalletMoneyView.setText(R.string.msg_add_one_wallet);
+            mWalletIconView.visibility = View.INVISIBLE
+            mWalletNameView.setText(R.string.msg_no_wallet_found)
+            mWalletMoneyView.setText(R.string.msg_add_one_wallet)
         }
-        if (mMissingRates != null && mCurrentWallet != null && mCurrentWallet.getId() == PreferenceManager.TOTAL_WALLET_ID) {
-            mWalletMissingRateView.setText(getString(R.string.message_no_exchange_rate_for, TextUtils.join(", ", mMissingRates)));
-            mWalletMissingRateView.setVisibility(View.VISIBLE);
+        if (mMissingRates != null && mCurrentWallet != null && mCurrentWallet!!.getId() == PreferenceManager.TOTAL_WALLET_ID) {
+            mWalletMissingRateView.text = getString(R.string.message_no_exchange_rate_for, TextUtils.join(", ", mMissingRates!!))
+            mWalletMissingRateView.visibility = View.VISIBLE
         } else {
-            mWalletMissingRateView.setVisibility(View.GONE);
+            mWalletMissingRateView.visibility = View.GONE
         }
-        List<WalletAccount> others = new ArrayList<>(mWallets);
-        others.remove(mCurrentWallet);
-        bindQuickSwitch(mFirstWalletView, others.size() > 0 ? others.get(0) : null);
-        bindQuickSwitch(mSecondWalletView, others.size() > 1 ? others.get(1) : null);
+        val others: MutableList<WalletAccount> = ArrayList(mWallets)
+        others.remove(mCurrentWallet)
+        bindQuickSwitch(mFirstWalletView, if (others.size > 0) others.get(0) else null)
+        bindQuickSwitch(mSecondWalletView, if (others.size > 1) others.get(1) else null)
     }
 
-    private void bindQuickSwitch(ImageView view, WalletAccount wallet) {
+    private fun bindQuickSwitch(view: ImageView, wallet: WalletAccount?) {
         // keyed, because Glide keeps its own request in the plain tag of any view it loads into
-        view.setTag(view.getId(), wallet);
-        view.setVisibility(wallet != null ? View.VISIBLE : View.GONE);
+        view.setTag(view.id, wallet)
+        view.visibility = if (wallet != null) View.VISIBLE else View.GONE
         if (wallet != null) {
-            IconLoader.loadInto(wallet.getIcon(), view);
-            view.setContentDescription(wallet.getName());
+            IconLoader.loadInto(wallet.getIcon(), view)
+            view.contentDescription = wallet.getName()
         }
     }
 
-    @Override
-    public void onLoaderReset(@NonNull Loader<Cursor> loader) {
+    override fun onLoaderReset(loader: Loader<Cursor>) {
         if (mCursor != null) {
-            if (!mCursor.isClosed()) {
-                mCursor.close();
+            if (!mCursor!!.isClosed) {
+                mCursor!!.close()
             }
-            mCursor = null;
+            mCursor = null
         }
     }
 
-    @Override
-    protected void onThemeSetup(ITheme theme) {
-        super.onThemeSetup(theme);
-        applyNavigationDrawerTheme(theme);
+    override fun onThemeSetup(theme: ITheme) {
+        super.onThemeSetup(theme)
+        applyNavigationDrawerTheme(theme)
     }
 
     /**
      * The theme setup rebuilds the wallet menu but not the header, so the header is bound again.
      */
-    @Override
-    public void onThemeChanged(ITheme theme) {
-        super.onThemeChanged(theme);
-        bindHeader();
+    override fun onThemeChanged(theme: ITheme?) {
+        super.onThemeChanged(theme)
+        bindHeader()
     }
 
-    private void applyNavigationDrawerTheme(ITheme theme) {
-        applyNavigationDrawerHeaderTheme(theme);
-        applyNavigationDrawerBodyTheme(theme);
+    private fun applyNavigationDrawerTheme(theme: ITheme) {
+        applyNavigationDrawerHeaderTheme(theme)
+        applyNavigationDrawerBodyTheme(theme)
     }
 
-    private void applyNavigationDrawerHeaderTheme(ITheme theme) {
-        int backgroundColor = theme.getColorPrimaryBackground();
-        int textColor = theme.getBestTextColor(backgroundColor);
-        mHeaderView.setBackgroundColor(backgroundColor);
-        mWalletNameView.setTextColor(textColor);
-        mWalletMoneyView.setTextColor(textColor);
-        mWalletMissingRateView.setTextColor(textColor);
-        mWalletListArrowView.setColorFilter(textColor, PorterDuff.Mode.SRC_ATOP);
+    private fun applyNavigationDrawerHeaderTheme(theme: ITheme) {
+        val backgroundColor = theme.colorPrimaryBackground
+        val textColor = theme.getBestTextColor(backgroundColor)
+        mHeaderView.setBackgroundColor(backgroundColor)
+        mWalletNameView.setTextColor(textColor)
+        mWalletMoneyView.setTextColor(textColor)
+        mWalletMissingRateView.setTextColor(textColor)
+        mWalletListArrowView.setColorFilter(textColor, PorterDuff.Mode.SRC_ATOP)
         // a thin ring keeps the wallet icon visible when its color is the header's own
-        GradientDrawable ring = new GradientDrawable();
-        ring.setShape(GradientDrawable.OVAL);
-        ring.setStroke(Math.round(getResources().getDisplayMetrics().density), ColorUtils.setAlphaComponent(textColor, 0x66));
-        mWalletIconView.setBackground(ring);
+        val ring = GradientDrawable()
+        ring.shape = GradientDrawable.OVAL
+        ring.setStroke(Math.round(resources.displayMetrics.density), ColorUtils.setAlphaComponent(textColor, 0x66))
+        mWalletIconView.background = ring
     }
 
-    private void applyNavigationDrawerBodyTheme(ITheme theme) {
+    private fun applyNavigationDrawerBodyTheme(theme: ITheme) {
         // the library gives the drawer its outline, and with it its shadow, only while the background
         // is still the shape drawable it built, so that drawable is recolored and not replaced
-        Drawable background = mNavigationView.getBackground();
-        if (background instanceof MaterialShapeDrawable) {
-            ((MaterialShapeDrawable) background).setFillColor(ColorStateList.valueOf(theme.getDrawerBackgroundColor()));
+        val background = mNavigationView.background
+        if (background is MaterialShapeDrawable) {
+            background.fillColor = ColorStateList.valueOf(theme.drawerBackgroundColor)
         } else {
-            mNavigationView.setBackgroundColor(theme.getDrawerBackgroundColor());
+            mNavigationView.setBackgroundColor(theme.drawerBackgroundColor)
         }
-        mNavigationView.setItemTextColor(checkedStates(theme.getDrawerSelectedTextColor(), theme.getDrawerTextColor()));
+        mNavigationView.itemTextColor = checkedStates(theme.drawerSelectedTextColor, theme.drawerTextColor)
         // the row's own foreground is the theme's ripple, so the background only marks the open entry
-        StateListDrawable checkedBackground = new StateListDrawable();
-        checkedBackground.addState(new int[] {android.R.attr.state_checked}, new ColorDrawable(theme.getDrawerSelectedItemColor()));
-        checkedBackground.addState(new int[0], new ColorDrawable(Color.TRANSPARENT));
-        mNavigationView.setItemBackground(checkedBackground);
-        Menu menu = mNavigationView.getMenu();
-        for (int i = 0; i < menu.size(); i++) {
-            MenuItem item = menu.getItem(i);
-            if (item.getGroupId() != GROUP_WALLETS) {
-                tintEntry(item, theme);
+        val checkedBackground = StateListDrawable()
+        checkedBackground.addState(intArrayOf(android.R.attr.state_checked), ColorDrawable(theme.drawerSelectedItemColor))
+        checkedBackground.addState(IntArray(0), ColorDrawable(Color.TRANSPARENT))
+        mNavigationView.itemBackground = checkedBackground
+        val menu = mNavigationView.menu
+        for (i in 0 until menu.size()) {
+            val item = menu.getItem(i)
+            if (item.groupId != GROUP_WALLETS) {
+                tintEntry(item, theme)
             }
         }
-        buildWalletMenu();
-        for (int i = 0; i < mNavigationView.getChildCount(); i++) {
-            View child = mNavigationView.getChildAt(i);
-            if (child instanceof RecyclerView) {
-                ThemedRecyclerView.applyTheme((RecyclerView) child, theme);
+        buildWalletMenu()
+        for (i in 0 until mNavigationView.childCount) {
+            val child = mNavigationView.getChildAt(i)
+            if (child is RecyclerView) {
+                ThemedRecyclerView.applyTheme(child, theme)
             }
         }
     }
@@ -902,31 +882,29 @@ public class MainActivity extends BaseActivity implements DrawerController, Navi
      * the theme and the scrim does not. The drawer is asked directly, because a drawer restored
      * already open after a rotation never fires the opened callback.
      */
-    @Override
-    protected int getColorBehindStatusBar(ITheme theme) {
+    override fun getColorBehindStatusBar(theme: ITheme): Int {
         if (!mDrawerLayout.isDrawerOpen(GravityCompat.START)) {
-            return super.getColorBehindStatusBar(theme);
+            return super.getColorBehindStatusBar(theme)
         }
-        int scrim = ContextCompat.getColor(this, R.color.system_bar_scrim_dark);
-        return ColorUtils.compositeColors(scrim, theme.getDrawerBackgroundColor());
+        val scrim = ContextCompat.getColor(this, R.color.system_bar_scrim_dark)
+        return ColorUtils.compositeColors(scrim, theme.drawerBackgroundColor)
     }
 
-    private BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
+    private val mBroadcastReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        override fun onReceive(context: Context, intent: Intent?) {
             if (intent != null) {
-                if (LocalAction.ACTION_MAIN_CURRENCY_CHANGED.equals(intent.getAction())
-                        || LocalAction.ACTION_EXCHANGE_RATES_UPDATED.equals(intent.getAction())) {
-                    getSupportLoaderManager().restartLoader(LOADER_WALLETS, null, MainActivity.this);
-                } else if (LocalAction.ACTION_BACKUP_SERVICE_FINISHED.equals(intent.getAction())) {
-                    int action = intent.getIntExtra(BackupHandlerIntentService.ACTION, 0);
+                if (LocalAction.ACTION_MAIN_CURRENCY_CHANGED == intent.action
+                        || LocalAction.ACTION_EXCHANGE_RATES_UPDATED == intent.action) {
+                    supportLoaderManager.restartLoader(LOADER_WALLETS, null, this@MainActivity)
+                } else if (LocalAction.ACTION_BACKUP_SERVICE_FINISHED == intent.action) {
+                    val action = intent.getIntExtra(BackupHandlerIntentService.ACTION, 0)
                     if (action == BackupHandlerIntentService.ACTION_RESTORE) {
-                        getSupportLoaderManager().restartLoader(LOADER_WALLETS, null, MainActivity.this);
+                        supportLoaderManager.restartLoader(LOADER_WALLETS, null, this@MainActivity)
                     }
                 }
             }
         }
 
-    };
+    }
 }
