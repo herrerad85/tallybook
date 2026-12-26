@@ -2447,6 +2447,14 @@ import java.util.function.Supplier;
                     getWritableDatabase().insert(Schema.TransferAttachment.TABLE, null, cva);
                 }
             }
+        } else {
+            for (Long transactionId : new Long[] {transaction1, transaction2, transaction3}) {
+                if (transactionId != null) {
+                    String where = Schema.Transaction.ID + " = ?";
+                    String[] whereArgs = new String[] {String.valueOf(transactionId)};
+                    getWritableDatabase().delete(Schema.Transaction.TABLE, where, whereArgs);
+                }
+            }
         }
         return transferId;
     }
