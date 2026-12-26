@@ -34,7 +34,7 @@ import java.io.Serializable
  * It carries the six pieces of state the editor holds across a recreate. They travel as one
  * object under one bundle key, so the keys cannot collide with each other.
  */
-class TransactionEditorRules : Serializable {
+internal class TransactionEditorRules : Serializable {
 
     companion object {
 
@@ -58,14 +58,12 @@ class TransactionEditorRules : Serializable {
         const val SAVING_WITHDRAW_EVERYTHING = 3
 
         /** Whether a category this row is filed under makes it a payment and not a debt's own row. */
-        @JvmStatic
         fun isDebtPaymentTag(categoryTag: String?): Boolean {
             return Contract.CategoryTag.PAID_DEBT == categoryTag
                     || Contract.CategoryTag.PAID_CREDIT == categoryTag
         }
 
         /** Whether a category this row is filed under keeps it in the currency of its debt. */
-        @JvmStatic
         fun isHeldToDebtCurrency(categoryTag: String?): Boolean {
             return isDebtPaymentTag(categoryTag)
                     || Contract.CategoryTag.DEBT_INTEREST == categoryTag
@@ -76,7 +74,6 @@ class TransactionEditorRules : Serializable {
          * The kind of debt an action names, for a launch that carries no debt row of its own. Answers
          * null for anything else, which is what a crafted intent naming no action gives.
          */
-        @JvmStatic
         fun debtTypeFor(debtAction: Int): Contract.DebtType? {
             when (debtAction) {
                 DEBT_PAY, DEBT_PAY_IN_FULL, DEBT_ADD_INTEREST_PAID ->
@@ -89,7 +86,6 @@ class TransactionEditorRules : Serializable {
         }
 
         /** Only the in full actions open on an amount; pay and receive open on nothing. */
-        @JvmStatic
         fun settlesInFull(debtAction: Int): Boolean {
             return debtAction == DEBT_PAY_IN_FULL || debtAction == DEBT_RECEIVE_IN_FULL
         }
@@ -98,7 +94,6 @@ class TransactionEditorRules : Serializable {
          * What settling in full opens on, which is the figure the debt card shows as left to settle.
          * A debt's payments sum negative, hence the abs, and one paid past its target offers nothing.
          */
-        @JvmStatic
         fun settleDebtPrefill(target: Long, progress: Long): Long {
             return Math.max(target - Math.abs(progress), 0L)
         }
@@ -108,7 +103,6 @@ class TransactionEditorRules : Serializable {
          * comes from the debt row when it loads, so an interest action filed against a debt of the
          * other kind still lands under that debt's own interest category.
          */
-        @JvmStatic
         fun debtCategoryTag(debtType: Contract.DebtType?, debtAction: Int): String? {
             if (debtType == null) {
                 return null
@@ -131,7 +125,6 @@ class TransactionEditorRules : Serializable {
          * the other, where a break left the tag null and the query below crashed the editor as it
          * opened.
          */
-        @JvmStatic
         fun savingCategoryTag(savingAction: Int): String? {
             when (savingAction) {
                 SAVING_DEPOSIT ->
@@ -144,7 +137,6 @@ class TransactionEditorRules : Serializable {
         }
 
         /** Only withdraw everything empties the saving, so only it marks the saving complete. */
-        @JvmStatic
         fun completesTheSaving(savingAction: Int): Boolean {
             return savingAction == SAVING_WITHDRAW_EVERYTHING
         }
@@ -153,7 +145,6 @@ class TransactionEditorRules : Serializable {
          * The most a withdrawal may take. Held at nothing, since a saving already under zero on some
          * date from here on gives a negative figure and no amount at all would clear it.
          */
-        @JvmStatic
         fun withdrawLimit(lowestBalance: Long): Long {
             return Math.max(lowestBalance, 0L)
         }
@@ -163,13 +154,11 @@ class TransactionEditorRules : Serializable {
          * is pressed, since the row it writes is dated now. A saving whose rows do not come back
          * offers nothing.
          */
-        @JvmStatic
         fun withdrawEverythingPrefill(lowestBalance: Long?): Long {
             return if (lowestBalance != null) withdrawLimit(lowestBalance) else 0L
         }
 
         /** Whether an amount clears the ceiling. */
-        @JvmStatic
         fun isWithinLimit(money: Long, limit: Long): Boolean {
             return money <= limit
         }
@@ -178,7 +167,6 @@ class TransactionEditorRules : Serializable {
          * Whether a save is refused for having no amount: an amount of nothing on screen, unless the
          * row being edited is already stored at nothing.
          */
-        @JvmStatic
         fun isAmountMissing(money: Long, storedMoney: Long?): Boolean {
             return money == 0L && (storedMoney == null || storedMoney != 0L)
         }
@@ -189,7 +177,6 @@ class TransactionEditorRules : Serializable {
          * steps aside instead of comparing amounts that do not mean the same thing. A saving that
          * gives back no row at all leaves its currency null and stops here too.
          */
-        @JvmStatic
         fun ceilingApplies(savingCurrencyIso: String?, walletCurrencyIso: String?): Boolean {
             return savingCurrencyIso != null && walletCurrencyIso != null
                     && savingCurrencyIso == walletCurrencyIso
@@ -204,14 +191,12 @@ class TransactionEditorRules : Serializable {
          * holds, and deleting one would be the only way out. Moving a stored row earlier is a new
          * drain on the dates it moves across and is held to the ceiling like any other.
          */
-        @JvmStatic
         fun isStoredWithdrawalKeptOrLowered(money: Long, date: String,
                                             storedMoney: Long, storedDate: String?): Boolean {
             return money <= storedMoney && date.compareTo(storedDate!!) >= 0
         }
 
         /** A withdrawal is the income half of the pair, since it pays money into the wallet. */
-        @JvmStatic
         fun isWithdrawal(direction: Int): Boolean {
             return direction == Contract.Direction.INCOME
         }
@@ -222,13 +207,11 @@ class TransactionEditorRules : Serializable {
          * whether it is confirmed or not, for the mirror reason, that leaving it out hands out a
          * ceiling it can then take the saving under.
          */
-        @JvmStatic
         fun countsTowardBalance(row: SavingRow): Boolean {
             return isWithdrawal(row.direction) || row.confirmed
         }
 
         /** A withdrawal takes the saving down and a deposit puts money in. */
-        @JvmStatic
         fun signedAmount(row: SavingRow): Long {
             return if (isWithdrawal(row.direction)) -row.money else row.money
         }
@@ -247,7 +230,6 @@ class TransactionEditorRules : Serializable {
          * the row would be held against itself. A new row names nothing, since the id of a new item
          * is minus one and no row carries it.
          */
-        @JvmStatic
         fun lowestSavingBalanceFrom(startMoney: Long, rows: List<SavingRow>,
                                     excludedId: Long, from: String): Long {
             val counted: MutableList<SavingRow> = ArrayList()
@@ -377,7 +359,7 @@ class TransactionEditorRules : Serializable {
     }
 
     /** One row filed against a saving, as the walk above needs it. */
-    class SavingRow(@JvmField val id: Long, @JvmField val date: String?, @JvmField val money: Long,
-                    @JvmField val direction: Int, @JvmField val confirmed: Boolean)
+    class SavingRow(val id: Long, val date: String?, val money: Long,
+                    val direction: Int, val confirmed: Boolean)
 
 }
