@@ -17,53 +17,50 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.view.View;
+import androidx.test.core.app.ActivityScenario
 
-import androidx.fragment.app.Fragment;
-import androidx.test.core.app.ActivityScenario;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.RuntimeEnvironment;
-import org.robolectric.annotation.Config;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 
 /**
  * About must keep its content through a recreate that swaps the panel layout, which changes the
  * id of the panel container.
  */
-@RunWith(RobolectricTestRunner.class)
-public class AboutActivityRotationTest {
+@RunWith(RobolectricTestRunner::class)
+class AboutActivityRotationTest {
 
     @Test
     @Config(qualifiers = "w400dp-h800dp")
-    public void contentSurvivesGoingToTheCard() {
-        checkRecreate("w700dp-h500dp");
+    fun contentSurvivesGoingToTheCard() {
+        checkRecreate("w700dp-h500dp")
     }
 
     @Test
     @Config(qualifiers = "w700dp-h500dp")
-    public void contentSurvivesLeavingTheCard() {
-        checkRecreate("w400dp-h800dp");
+    fun contentSurvivesLeavingTheCard() {
+        checkRecreate("w400dp-h800dp")
     }
 
-    private static void checkRecreate(String newQualifiers) {
-        try (ActivityScenario<AboutActivity> scenario = ActivityScenario.launch(AboutActivity.class)) {
-            RuntimeEnvironment.setQualifiers(newQualifiers);
-            scenario.recreate();
-            scenario.onActivity(activity -> {
-                assertEquals(1, activity.getSupportFragmentManager().getFragments().size());
-                Fragment fragment = activity.getSupportFragmentManager().getFragments().get(0);
-                View view = fragment.requireView();
-                assertNotNull(view.getParent());
-                assertTrue(view.isAttachedToWindow());
-            });
+    private fun checkRecreate(newQualifiers: String) {
+        ActivityScenario.launch(AboutActivity::class.java).use { scenario ->
+            RuntimeEnvironment.setQualifiers(newQualifiers)
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                assertEquals(1, activity.supportFragmentManager.fragments.size)
+                val fragment = activity.supportFragmentManager.fragments[0]
+                val view = fragment.requireView()
+                assertNotNull(view.parent)
+                assertTrue(view.isAttachedToWindow)
+            }
         }
     }
 }
