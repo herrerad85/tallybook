@@ -63,6 +63,11 @@
             android:summary="@string/setting_summary_ui_custom_digits" />
 
         <com.oriondev.moneywallet.ui.preference.ThemedListPreference
+            android:key="calendar"
+            android:title="@string/title_activity_calendar"
+            android:persistent="false" />
+
+        <com.oriondev.moneywallet.ui.preference.ThemedListPreference
             android:key="date_format"
             android:title="@string/setting_title_ui_date_format"
             android:persistent="false" />
