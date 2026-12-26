@@ -17,475 +17,444 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.app.Activity;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.net.Uri;
-import android.os.Bundle;
-import android.text.TextUtils;
-import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentManager;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.ContentUris
+import android.content.ContentValues
+import android.database.Cursor
+import android.net.Uri
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.TextView
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.broadcast.RecurrenceBroadcastReceiver;
-import com.oriondev.moneywallet.model.Category;
-import com.oriondev.moneywallet.model.CurrencyUnit;
-import com.oriondev.moneywallet.model.RecurrenceSetting;
-import com.oriondev.moneywallet.model.Wallet;
-import com.oriondev.moneywallet.picker.BudgetTypePicker;
-import com.oriondev.moneywallet.picker.CategoryPicker;
-import com.oriondev.moneywallet.picker.DateTimePicker;
-import com.oriondev.moneywallet.picker.MoneyPicker;
-import com.oriondev.moneywallet.picker.RecurrencePicker;
-import com.oriondev.moneywallet.picker.WalletPicker;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.SQLiteDataException;
-import com.oriondev.moneywallet.storage.database.SyncContentProvider;
-import com.oriondev.moneywallet.storage.preference.PreferenceManager;
-import com.oriondev.moneywallet.ui.view.text.MaterialEditText;
-import com.oriondev.moneywallet.ui.view.text.Validator;
-import com.oriondev.moneywallet.ui.view.theme.ThemedDialog;
-import com.oriondev.moneywallet.utils.CalendarPeriods;
-import com.oriondev.moneywallet.utils.CurrencyManager;
-import com.oriondev.moneywallet.utils.DateFormatter;
-import com.oriondev.moneywallet.utils.DateUtils;
-import com.oriondev.moneywallet.utils.DefaultWallet;
-import com.oriondev.moneywallet.utils.IconLoader;
-import com.oriondev.moneywallet.utils.MoneyFormatter;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.broadcast.RecurrenceBroadcastReceiver
+import com.oriondev.moneywallet.model.Category
+import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.RecurrenceSetting
+import com.oriondev.moneywallet.model.Wallet
+import com.oriondev.moneywallet.picker.BudgetTypePicker
+import com.oriondev.moneywallet.picker.CategoryPicker
+import com.oriondev.moneywallet.picker.DateTimePicker
+import com.oriondev.moneywallet.picker.MoneyPicker
+import com.oriondev.moneywallet.picker.RecurrencePicker
+import com.oriondev.moneywallet.picker.WalletPicker
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.SQLiteDataException
+import com.oriondev.moneywallet.storage.database.SyncContentProvider
+import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.view.text.MaterialEditText
+import com.oriondev.moneywallet.ui.view.text.Validator
+import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CalendarPeriods
+import com.oriondev.moneywallet.utils.CurrencyManager
+import com.oriondev.moneywallet.utils.DateFormatter
+import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.DefaultWallet
+import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.MoneyFormatter
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.Calendar
+import java.util.Date
 
 /**
  * Created by andrea on 06/03/18.
  */
-public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyPicker.Controller,
-                                                                        BudgetTypePicker.Controller,
-                                                                        CategoryPicker.MultiCategoryController,
-                                                                        DateTimePicker.Controller,
-                                                                        RecurrencePicker.Controller,
-                                                                        WalletPicker.MultiWalletController {
+class NewEditBudgetActivity : NewEditItemActivity(), MoneyPicker.Controller,
+                                                    BudgetTypePicker.Controller,
+                                                    CategoryPicker.MultiCategoryController,
+                                                    DateTimePicker.Controller,
+                                                    RecurrencePicker.Controller,
+                                                    WalletPicker.MultiWalletController {
 
-    private static final String TAG_MONEY_PICKER = "NewEditBudgetActivity::Tag::MoneyPicker";
-    private static final String TAG_BUDGET_TYPE_PICKER = "NewEditBudgetActivity::Tag::BudgetTypePicker";
-    private static final String TAG_CATEGORY_PICKER = "NewEditBudgetActivity::Tag::CategoryPicker";
-    private static final String TAG_START_DATE_PICKER = "NewEditBudgetActivity::Tag::StartDatePicker";
-    private static final String TAG_END_DATE_PICKER = "NewEditBudgetActivity::Tag::EndDatePicker";
-    private static final String TAG_WALLETS_PICKER = "NewEditBudgetActivity::Tag::WalletsPicker";
-    private static final String TAG_RECURRENCE_PICKER = "NewEditBudgetActivity::Tag::RecurrencePicker";
+    companion object {
 
-    private static final String SS_ANCHORED = "NewEditBudgetActivity::SavedState::Anchored";
+        private const val TAG_MONEY_PICKER = "NewEditBudgetActivity::Tag::MoneyPicker"
+        private const val TAG_BUDGET_TYPE_PICKER = "NewEditBudgetActivity::Tag::BudgetTypePicker"
+        private const val TAG_CATEGORY_PICKER = "NewEditBudgetActivity::Tag::CategoryPicker"
+        private const val TAG_START_DATE_PICKER = "NewEditBudgetActivity::Tag::StartDatePicker"
+        private const val TAG_END_DATE_PICKER = "NewEditBudgetActivity::Tag::EndDatePicker"
+        private const val TAG_WALLETS_PICKER = "NewEditBudgetActivity::Tag::WalletsPicker"
+        private const val TAG_RECURRENCE_PICKER = "NewEditBudgetActivity::Tag::RecurrencePicker"
 
-    private static final String SS_CLOSED_PERIOD = "NewEditBudgetActivity::SavedState::ClosedPeriod";
+        private const val SS_ANCHORED = "NewEditBudgetActivity::SavedState::Anchored"
 
-    private static final String SS_LIMIT_BEFORE_FOLLOW = "NewEditBudgetActivity::SavedState::LimitBeforeFollow";
+        private const val SS_CLOSED_PERIOD = "NewEditBudgetActivity::SavedState::ClosedPeriod"
 
-    private static final float DIMMED_ALPHA = 0.5f;
+        private const val SS_LIMIT_BEFORE_FOLLOW = "NewEditBudgetActivity::SavedState::LimitBeforeFollow"
 
-    private static final int AVERAGE_PERIODS = 3;
+        private const val DIMMED_ALPHA = 0.5f
 
-    private TextView mCurrencyTextView;
-    private TextView mMoneyTextView;
-    private TextView mAverageLimitTextView;
-    private MaterialEditText mTypeEditText;
-    private MaterialEditText mCategoryEditText;
-    private CheckBox mRepeatCheckBox;
-    private CheckBox mFollowCheckBox;
-    private MaterialEditText mRecurrenceEditText;
-    private MaterialEditText mStartDateEditText;
-    private MaterialEditText mEndDateEditText;
-    private MaterialEditText mWalletsEditText;
+        private const val AVERAGE_PERIODS = 3
 
-    private MoneyPicker mMoneyPicker;
-    private BudgetTypePicker mBudgetTypePicker;
-    private CategoryPicker mCategoryPicker;
-    private RecurrencePicker mRecurrencePicker;
-    private DateTimePicker mStartDatePicker;
-    private DateTimePicker mEndDatePicker;
-    private WalletPicker mWalletsPicker;
+        /**
+         * The given text with the characters LIKE reads as wildcards taken literally, against the
+         * backslash escape {@link Contract#LATER_PERIOD_OF_CHAIN_SELECTION} names.
+         */
+        private fun likeLiteral(text: String): String {
+            return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        }
 
-    private boolean mAnchored;
-
-    private boolean mClosedPeriod;
-
-    private Long mLimitBeforeFollow;
-
-    private long mAverageLimit;
-
-    private MoneyFormatter mMoneyFormatter = MoneyFormatter.getInstance();
-
-    @Override
-    protected void onCreateHeaderView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        mMoneyFormatter.setHideAmountsEnabled(false);
-        View view = inflater.inflate(R.layout.layout_header_new_edit_money_item, parent, true);
-        mCurrencyTextView = view.findViewById(R.id.currency_text_view);
-        mMoneyTextView = view.findViewById(R.id.money_text_view);
-        // attach a listener to the views
-        mMoneyTextView.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-            public void onClick(View view) {
-                mMoneyPicker.showPicker();
-            }
-
-        });
+        /**
+         * A monthly schedule anchored to the given day, built the way the recurrence dialog builds
+         * one. The plain constructor writes a bare FREQ=MONTHLY, which names no day and so skips
+         * every month too short to have the one it started on.
+         */
+        private fun monthlyOn(startDate: Date?): RecurrenceSetting {
+            val isJalali = PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI
+            val builder = RecurrenceSetting.Builder(startDate, RecurrenceSetting.TYPE_MONTHLY, isJalali)
+            builder.setRepeatSameMonthDay()
+            return builder.build()
+        }
     }
 
-    @Override
-    protected void onCreatePanelView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.layout_panel_new_edit_budget, parent, true);
-        mAverageLimitTextView = view.findViewById(R.id.average_limit_text_view);
-        mTypeEditText = view.findViewById(R.id.type_edit_text);
-        mCategoryEditText = view.findViewById(R.id.category_edit_text);
-        mRepeatCheckBox = view.findViewById(R.id.repeat_checkbox);
-        mFollowCheckBox = view.findViewById(R.id.follow_category_budgets_checkbox);
-        mRecurrenceEditText = view.findViewById(R.id.recurrence_edit_text);
-        mStartDateEditText = view.findViewById(R.id.start_date_edit_text);
-        mEndDateEditText = view.findViewById(R.id.end_date_edit_text);
-        mWalletsEditText = view.findViewById(R.id.wallets_edit_text);
+    private var mCurrencyTextView: TextView? = null
+    private var mMoneyTextView: TextView? = null
+    private var mAverageLimitTextView: TextView? = null
+    private var mTypeEditText: MaterialEditText? = null
+    private var mCategoryEditText: MaterialEditText? = null
+    private var mRepeatCheckBox: CheckBox? = null
+    private var mFollowCheckBox: CheckBox? = null
+    private var mRecurrenceEditText: MaterialEditText? = null
+    private var mStartDateEditText: MaterialEditText? = null
+    private var mEndDateEditText: MaterialEditText? = null
+    private var mWalletsEditText: MaterialEditText? = null
+
+    private var mMoneyPicker: MoneyPicker? = null
+    private var mBudgetTypePicker: BudgetTypePicker? = null
+    private var mCategoryPicker: CategoryPicker? = null
+    private var mRecurrencePicker: RecurrencePicker? = null
+    private var mStartDatePicker: DateTimePicker? = null
+    private var mEndDatePicker: DateTimePicker? = null
+    private var mWalletsPicker: WalletPicker? = null
+
+    private var mAnchored: Boolean = false
+
+    private var mClosedPeriod: Boolean = false
+
+    private var mLimitBeforeFollow: Long? = null
+
+    private var mAverageLimit: Long = 0L
+
+    private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
+
+    override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        mMoneyFormatter.setHideAmountsEnabled(false)
+        val view = inflater!!.inflate(R.layout.layout_header_new_edit_money_item, parent, true)
+        mCurrencyTextView = view.findViewById(R.id.currency_text_view)
+        mMoneyTextView = view.findViewById(R.id.money_text_view)
+        // attach a listener to the views
+        mMoneyTextView!!.setOnClickListener(object : View.OnClickListener {
+
+            override fun onClick(view: View) {
+                mMoneyPicker!!.showPicker()
+            }
+
+        })
+    }
+
+    override fun onCreatePanelView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
+        val view = inflater!!.inflate(R.layout.layout_panel_new_edit_budget, parent, true)
+        mAverageLimitTextView = view.findViewById(R.id.average_limit_text_view)
+        mTypeEditText = view.findViewById(R.id.type_edit_text)
+        mCategoryEditText = view.findViewById(R.id.category_edit_text)
+        mRepeatCheckBox = view.findViewById(R.id.repeat_checkbox)
+        mFollowCheckBox = view.findViewById(R.id.follow_category_budgets_checkbox)
+        mRecurrenceEditText = view.findViewById(R.id.recurrence_edit_text)
+        mStartDateEditText = view.findViewById(R.id.start_date_edit_text)
+        mEndDateEditText = view.findViewById(R.id.end_date_edit_text)
+        mWalletsEditText = view.findViewById(R.id.wallets_edit_text)
         // disable unused edit text
-        mTypeEditText.setTextViewMode(true);
-        mCategoryEditText.setTextViewMode(true);
-        mRecurrenceEditText.setTextViewMode(true);
-        mStartDateEditText.setTextViewMode(true);
-        mEndDateEditText.setTextViewMode(true);
-        mWalletsEditText.setTextViewMode(true);
+        mTypeEditText!!.setTextViewMode(true)
+        mCategoryEditText!!.setTextViewMode(true)
+        mRecurrenceEditText!!.setTextViewMode(true)
+        mStartDateEditText!!.setTextViewMode(true)
+        mEndDateEditText!!.setTextViewMode(true)
+        mWalletsEditText!!.setTextViewMode(true)
         // a repeating budget works out its own end date, and a new one its start date too, so the
         // two date fields are replaced by the recurrence. The listener also runs when the
         // framework restores the check box.
-        mRepeatCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        mRepeatCheckBox!!.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mRecurrenceEditText.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-                mStartDateEditText.setVisibility(isChecked ? View.GONE : View.VISIBLE);
-                mEndDateEditText.setVisibility(isChecked ? View.GONE : View.VISIBLE);
-                if (mFollowCheckBox.isChecked()) {
-                    showCategorySum();
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mRecurrenceEditText!!.setVisibility(if (isChecked) View.VISIBLE else View.GONE)
+                mStartDateEditText!!.setVisibility(if (isChecked) View.GONE else View.VISIBLE)
+                mEndDateEditText!!.setVisibility(if (isChecked) View.GONE else View.VISIBLE)
+                if (mFollowCheckBox!!.isChecked) {
+                    showCategorySum()
                 }
-                showAverageLimit();
+                showAverageLimit()
             }
 
-        });
-        mRepeatCheckBox.setOnClickListener(new View.OnClickListener() {
+        })
+        mRepeatCheckBox!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
+            override fun onClick(v: View) {
                 // The day the schedule is anchored to is taken from the start date field only
                 // when nothing else has named one. A budget that arrived with an anchor keeps it,
                 // because the field beside this box shows the start of whichever period the
                 // budget has rolled into, and anchoring to that would move a budget that repeats
                 // on the 31st onto the 28th the moment it had been through February. A day
                 // already chosen in the recurrence dialog is kept for the same reason.
-                Date startDate = mStartDatePicker.getCurrentDateTime();
-                if (mRepeatCheckBox.isChecked() && startDate != null
-                        && !mAnchored && !mRecurrencePicker.isChosen()) {
-                    mRecurrencePicker.setCurrentSettings(rebuiltOn(startDate));
+                val startDate = mStartDatePicker!!.getCurrentDateTime()
+                if (mRepeatCheckBox!!.isChecked && startDate != null
+                        && !mAnchored && !mRecurrencePicker!!.isChosen()) {
+                    mRecurrencePicker!!.setCurrentSettings(rebuiltOn(startDate))
                 }
             }
 
-        });
-        mFollowCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        })
+        mFollowCheckBox!!.setOnCheckedChangeListener(object : CompoundButton.OnCheckedChangeListener {
 
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                mMoneyTextView.setEnabled(!isChecked);
-                mMoneyTextView.setAlpha(isChecked ? DIMMED_ALPHA : 1f);
-                mCurrencyTextView.setAlpha(isChecked ? DIMMED_ALPHA : 1f);
+            override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+                mMoneyTextView!!.setEnabled(!isChecked)
+                mMoneyTextView!!.setAlpha(if (isChecked) DIMMED_ALPHA else 1f)
+                mCurrencyTextView!!.setAlpha(if (isChecked) DIMMED_ALPHA else 1f)
                 if (isChecked) {
                     if (mLimitBeforeFollow == null) {
-                        mLimitBeforeFollow = mMoneyPicker.getCurrentMoney();
+                        mLimitBeforeFollow = mMoneyPicker!!.getCurrentMoney()
                     }
-                    showCategorySum();
+                    showCategorySum()
                 } else if (mLimitBeforeFollow != null) {
-                    mMoneyPicker.setMoney(mLimitBeforeFollow);
-                    mLimitBeforeFollow = null;
+                    mMoneyPicker!!.setMoney(mLimitBeforeFollow!!)
+                    mLimitBeforeFollow = null
                 }
-                showAverageLimit();
+                showAverageLimit()
             }
 
-        });
-        mAverageLimitTextView.setOnClickListener(new View.OnClickListener() {
+        })
+        mAverageLimitTextView!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mMoneyPicker.setMoney(mAverageLimit);
+            override fun onClick(v: View) {
+                mMoneyPicker!!.setMoney(mAverageLimit)
             }
 
-        });
+        })
         // setup validators
-        mTypeEditText.addValidator(new Validator() {
+        mTypeEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_budget_type);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_budget_type)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mBudgetTypePicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mBudgetTypePicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mWalletsEditText.addValidator(new Validator() {
+        })
+        mWalletsEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_multiple_wallets);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_multiple_wallets)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mWalletsPicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mWalletsPicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
+        })
         // before the one below, because a wallet naming a currency this installation does not
         // have has no currency to compare and the comparison there would pass it through.
         // Validators run in order and stop at the first refusal, so this is also what decides the
         // message the user is shown
-        mWalletsEditText.addValidator(new Validator() {
+        mWalletsEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_currency_not_valid);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_currency_not_valid)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                for (Wallet wallet : mWalletsPicker.getCurrentWallets()) {
-                    if (wallet.getCurrency() == null) {
-                        return false;
+            override fun isValid(charSequence: CharSequence): Boolean {
+                for (wallet in mWalletsPicker!!.getCurrentWallets()!!) {
+                    if (wallet!!.currency == null) {
+                        return false
                     }
                 }
-                return true;
+                return true
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mWalletsEditText.addValidator(new Validator() {
+        })
+        mWalletsEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_invalid_multiple_wallets);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_invalid_multiple_wallets)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                CurrencyUnit currencyUnit = null;
-                Wallet[] wallets = mWalletsPicker.getCurrentWallets();
-                for (Wallet wallet : wallets) {
+            override fun isValid(charSequence: CharSequence): Boolean {
+                var currencyUnit: CurrencyUnit? = null
+                val wallets = mWalletsPicker!!.getCurrentWallets()
+                for (wallet in wallets!!) {
                     if (currencyUnit == null) {
-                        currencyUnit = wallet.getCurrency();
-                    } else if (!currencyUnit.equals(wallet.getCurrency())) {
-                        return false;
+                        currencyUnit = wallet!!.currency
+                    } else if (!currencyUnit.equals(wallet!!.currency)) {
+                        return false
                     }
                 }
-                return true;
+                return true
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mRecurrenceEditText.addValidator(new Validator() {
+        })
+        mRecurrenceEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_invalid_budget_recurrence);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_invalid_budget_recurrence)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return getRepeatingPeriod() != null;
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return getRepeatingPeriod() != null
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mStartDateEditText.addValidator(new Validator() {
+        })
+        mStartDateEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_start_date);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_start_date)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mStartDatePicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mStartDatePicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mEndDateEditText.addValidator(new Validator() {
+        })
+        mEndDateEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_end_date);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_end_date)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mEndDatePicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mEndDatePicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mStartDateEditText.addValidator(new Validator() {
+        })
+        mStartDateEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_invalid_date_range);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_invalid_date_range)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                Date start = mStartDatePicker.getCurrentDateTime();
-                Date end = mEndDatePicker.getCurrentDateTime();
-                return start != null && end != null && start.getTime() <= end.getTime();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                val start = mStartDatePicker!!.getCurrentDateTime()
+                val end = mEndDatePicker!!.getCurrentDateTime()
+                return start != null && end != null && start.time <= end.time
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
-        mCategoryEditText.addValidator(new Validator() {
+        })
+        mCategoryEditText!!.addValidator(object : Validator {
 
-            @NonNull
-            @Override
-            public String getErrorMessage() {
-                return getString(R.string.error_input_missing_categories);
+            override fun getErrorMessage(): String {
+                return getString(R.string.error_input_missing_categories)
             }
 
-            @Override
-            public boolean isValid(@NonNull CharSequence charSequence) {
-                return mCategoryPicker.isSelected();
+            override fun isValid(charSequence: CharSequence): Boolean {
+                return mCategoryPicker!!.isSelected()
             }
 
-            @Override
-            public boolean autoValidate() {
-                return false;
+            override fun autoValidate(): Boolean {
+                return false
             }
 
-        });
+        })
         // setup listeners
-        mTypeEditText.setOnClickListener(new View.OnClickListener() {
+        mTypeEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mBudgetTypePicker.showPicker();
+            override fun onClick(v: View) {
+                mBudgetTypePicker!!.showPicker()
             }
 
-        });
-        mCategoryEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mCategoryEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mCategoryPicker.showMultiPicker();
+            override fun onClick(v: View) {
+                mCategoryPicker!!.showMultiPicker()
             }
 
-        });
-        mRecurrenceEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mRecurrenceEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mRecurrencePicker.showPicker();
+            override fun onClick(v: View) {
+                mRecurrencePicker!!.showPicker()
             }
 
-        });
-        mStartDateEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mStartDateEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mStartDatePicker.showDatePicker();
+            override fun onClick(v: View) {
+                mStartDatePicker!!.showDatePicker()
             }
 
-        });
-        mEndDateEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mEndDateEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mEndDatePicker.showDatePicker();
+            override fun onClick(v: View) {
+                mEndDatePicker!!.showDatePicker()
             }
 
-        });
-        mWalletsEditText.setOnClickListener(new View.OnClickListener() {
+        })
+        mWalletsEditText!!.setOnClickListener(object : View.OnClickListener {
 
-            @Override
-            public void onClick(View v) {
-                mWalletsPicker.showMultiWalletPicker();
+            override fun onClick(v: View) {
+                mWalletsPicker!!.showMultiWalletPicker()
             }
 
-        });
+        })
     }
 
-    @Override
-    protected void onViewCreated(Bundle savedInstanceState) {
-        super.onViewCreated(savedInstanceState);
-        long money = 0L;
-        long storedMoney = 0L;
-        Contract.BudgetType type = null;
-        Category[] categories = null;
-        Date startDate = null;
-        Date endDate = null;
-        String rule = null;
-        Date ruleStart = null;
-        Wallet[] wallets = null;
-        boolean follows = false;
+    override fun onViewCreated(savedInstanceState: Bundle?) {
+        super.onViewCreated(savedInstanceState)
+        var money = 0L
+        var storedMoney = 0L
+        var type: Contract.BudgetType? = null
+        var categories: Array<Category?>? = null
+        var startDate: Date? = null
+        var endDate: Date? = null
+        var rule: String? = null
+        var ruleStart: Date? = null
+        var wallets: Array<Wallet?>? = null
+        var follows = false
         if (savedInstanceState == null) {
-            ContentResolver contentResolver = getContentResolver();
+            val contentResolver = contentResolver
             if (getMode() == Mode.EDIT_ITEM) {
-                Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId());
-                String[] projection = new String[] {
+                var uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId())
+                var projection = arrayOf(
                         Contract.Budget.TYPE,
                         Contract.Budget.CATEGORY_ID,
                         Contract.Budget.CATEGORY_NAME,
@@ -498,107 +467,111 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
                         Contract.Budget.RULE,
                         Contract.Budget.RULE_START,
                         Contract.Budget.TAG
-                };
-                Cursor cursor = contentResolver.query(uri, projection, null, null, null);
+                )
+                var cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        type = Contract.BudgetType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Budget.TYPE)));
-                        money = cursor.getLong(cursor.getColumnIndex(Contract.Budget.SHOWN_MONEY));
-                        storedMoney = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Budget.MONEY));
-                        startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Budget.START_DATE)));
-                        endDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Budget.END_DATE)));
-                        rule = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE));
-                        String ruleStartString = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE_START));
+                        type = Contract.BudgetType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Budget.TYPE)))
+                        money = cursor.getLong(cursor.getColumnIndex(Contract.Budget.SHOWN_MONEY))
+                        storedMoney = cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Budget.MONEY))
+                        startDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Budget.START_DATE)))
+                        endDate = DateUtils.getDateFromSQLDateString(cursor.getString(cursor.getColumnIndex(Contract.Budget.END_DATE)))
+                        rule = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE))
+                        val ruleStartString: String? = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE_START))
                         if (ruleStartString != null) {
-                            ruleStart = DateUtils.getDateFromSQLDateString(ruleStartString);
+                            ruleStart = DateUtils.getDateFromSQLDateString(ruleStartString)
                         }
-                        follows = Contract.Budget.TAG_FOLLOWS_CATEGORIES.equals(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Budget.TAG)));
+                        follows = Contract.Budget.TAG_FOLLOWS_CATEGORIES.equals(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Budget.TAG)))
                     }
-                    cursor.close();
+                    cursor.close()
                 }
                 // The budget row names its categories in one column of ids and one of joined
                 // names, neither of which rebuilds the objects the picker holds, so they are
                 // asked for on their own. This is the same reason the wallets are queried again
                 // below.
                 if (type == Contract.BudgetType.CATEGORY) {
-                    Uri categoriesUri = Uri.withAppendedPath(uri, "categories");
-                    String[] categoryProjection = new String[] {
+                    val categoriesUri = Uri.withAppendedPath(uri, "categories")
+                    val categoryProjection = arrayOf(
                             Contract.Category.ID,
                             Contract.Category.NAME,
                             Contract.Category.ICON,
                             Contract.Category.TYPE
-                    };
+                    )
                     // lowest id first, which is the order a budget row hands its categories
                     // over in, so the one that ends up back in Contract.Budget.CATEGORY_ID on a
                     // save is the same one that was there before the edit
-                    Cursor categoryCursor = contentResolver.query(categoriesUri, categoryProjection, null, null, Contract.Category.ID + " ASC");
+                    val categoryCursor = contentResolver.query(categoriesUri, categoryProjection, null, null, Contract.Category.ID + " ASC")
                     if (categoryCursor != null) {
-                        categories = new Category[categoryCursor.getCount()];
-                        for (int i = 0; categoryCursor.moveToPosition(i); i++) {
-                            categories[i] = new Category(
+                        categories = arrayOfNulls<Category>(categoryCursor.count)
+                        var i = 0
+                        while (categoryCursor.moveToPosition(i)) {
+                            categories[i] = Category(
                                     categoryCursor.getLong(categoryCursor.getColumnIndex(Contract.Category.ID)),
                                     categoryCursor.getString(categoryCursor.getColumnIndex(Contract.Category.NAME)),
                                     IconLoader.parse(categoryCursor.getString(categoryCursor.getColumnIndex(Contract.Category.ICON))),
                                     Contract.CategoryType.fromValue(categoryCursor.getInt(categoryCursor.getColumnIndex(Contract.Category.TYPE)))
-                            );
+                            )
+                            i++
                         }
-                        categoryCursor.close();
+                        categoryCursor.close()
                     }
                 }
                 // the previous cursor contains only a column with the list of ids of linked wallets.
                 // we need instead to buildMaterialDialog the full wallet object so we must perform a separated
                 // query to the database to obtain the full cursor.
-                uri = Uri.withAppendedPath(uri, "wallets");
-                projection = new String[] {
+                uri = Uri.withAppendedPath(uri, "wallets")
+                projection = arrayOf(
                         Contract.Wallet.ID,
                         Contract.Wallet.NAME,
                         Contract.Wallet.ICON,
                         Contract.Wallet.CURRENCY,
                         Contract.Wallet.START_MONEY
-                };
-                cursor = contentResolver.query(uri, projection, null, null, null);
+                )
+                cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        wallets = new Wallet[cursor.getCount()];
-                        for (int i = 0; cursor.moveToPosition(i) && i < cursor.getCount(); i++) {
-                            wallets[i] = new Wallet(
+                        wallets = arrayOfNulls<Wallet>(cursor.count)
+                        var i = 0
+                        while (cursor.moveToPosition(i) && i < cursor.count) {
+                            wallets[i] = Wallet(
                                     cursor.getLong(cursor.getColumnIndex(Contract.Wallet.ID)),
                                     cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)),
                                     IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON))),
                                     CurrencyManager.getCurrency(cursor.getString(cursor.getColumnIndex(Contract.Wallet.CURRENCY))),
-                                    cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY)), 0);
+                                    cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY)), 0L)
+                            i++
                         }
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             } else {
-                type = Contract.BudgetType.EXPENSES;
-                Calendar calendar = Calendar.getInstance();
-                startDate = calendar.getTime();
-                endDate = CalendarPeriods.getSameDayOfNextMonth(startDate);
-                String[] projection = new String[] {
+                type = Contract.BudgetType.EXPENSES
+                val calendar = Calendar.getInstance()
+                startDate = calendar.time
+                endDate = CalendarPeriods.getSameDayOfNextMonth(startDate)
+                val projection = arrayOf(
                         Contract.Wallet.ID,
                         Contract.Wallet.NAME,
                         Contract.Wallet.ICON,
                         Contract.Wallet.CURRENCY,
                         Contract.Wallet.START_MONEY,
                         Contract.Wallet.TOTAL_MONEY
-                };
-                long currentWallet = DefaultWallet.resolveNewItemWallet(contentResolver);
-                Cursor cursor;
+                )
+                val currentWallet = DefaultWallet.resolveNewItemWallet(contentResolver)
+                val cursor: Cursor?
                 if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
-                    Uri uri = DataContentProvider.CONTENT_WALLETS;
+                    val uri = DataContentProvider.CONTENT_WALLETS
                     cursor = contentResolver.query(uri, projection,
                             Contract.Wallet.ARCHIVED + " = 0", null,
-                            Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC");
+                            Contract.Wallet.INDEX + " ASC, " + Contract.Wallet.NAME + " COLLATE LOCALIZED ASC")
                 } else {
-                    Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, currentWallet);
-                    cursor = contentResolver.query(uri, projection, null, null, null);
+                    val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_WALLETS, currentWallet)
+                    cursor = contentResolver.query(uri, projection, null, null, null)
                 }
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
-                        wallets = new Wallet[] {
-                                new Wallet(
+                        wallets = arrayOf(
+                                Wallet(
                                         cursor.getLong(cursor.getColumnIndex(Contract.Wallet.ID)),
                                         cursor.getString(cursor.getColumnIndex(Contract.Wallet.NAME)),
                                         IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Wallet.ICON))),
@@ -606,41 +579,42 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
                                         cursor.getLong(cursor.getColumnIndex(Contract.Wallet.START_MONEY)),
                                         cursor.getLong(cursor.getColumnIndex(Contract.Wallet.TOTAL_MONEY))
                                 )
-                        };
+                        )
                     }
-                    cursor.close();
+                    cursor.close()
                 }
             }
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, null, money);
-        mBudgetTypePicker = BudgetTypePicker.createPicker(fragmentManager, TAG_BUDGET_TYPE_PICKER, type);
-        mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CATEGORY_PICKER, categories);
-        mStartDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_START_DATE_PICKER, startDate);
-        mEndDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_END_DATE_PICKER, endDate);
-        mWalletsPicker = WalletPicker.createPicker(fragmentManager, TAG_WALLETS_PICKER, wallets);
-        Date recurrenceStartDate = ruleStart != null ? ruleStart : (startDate != null ? startDate : new Date());
-        boolean repeats = rule != null && RecurrenceSetting.periodEnd(rule, recurrenceStartDate, recurrenceStartDate) != null;
-        RecurrenceSetting recurrenceSetting = repeats
-                ? new RecurrenceSetting(recurrenceStartDate, rule)
-                : monthlyOn(recurrenceStartDate);
+        val fragmentManager = supportFragmentManager
+        mMoneyPicker = MoneyPicker.createPicker(fragmentManager, TAG_MONEY_PICKER, null, money)
+        mBudgetTypePicker = BudgetTypePicker.createPicker(fragmentManager, TAG_BUDGET_TYPE_PICKER, type)
+        mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CATEGORY_PICKER, categories)
+        mStartDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_START_DATE_PICKER, startDate)
+        mEndDatePicker = DateTimePicker.createPicker(fragmentManager, TAG_END_DATE_PICKER, endDate)
+        mWalletsPicker = WalletPicker.createPicker(fragmentManager, TAG_WALLETS_PICKER, wallets)
+        val recurrenceStartDate = if (ruleStart != null) ruleStart else (if (startDate != null) startDate else Date())
+        val repeats = rule != null && RecurrenceSetting.periodEnd(rule, recurrenceStartDate, recurrenceStartDate) != null
+        val recurrenceSetting = if (repeats)
+                RecurrenceSetting(recurrenceStartDate, rule)
+        else
+                monthlyOn(recurrenceStartDate)
         // a budget period ends the day before the next repeat, so a recurrence that stops after a
         // date or a number of times would leave the last period with no end at all
-        mRecurrencePicker = RecurrencePicker.createPicker(fragmentManager, TAG_RECURRENCE_PICKER, recurrenceSetting, false, true);
+        mRecurrencePicker = RecurrencePicker.createPicker(fragmentManager, TAG_RECURRENCE_PICKER, recurrenceSetting, false, true)
         if (savedInstanceState == null) {
-            mAnchored = ruleStart != null;
-            mRepeatCheckBox.setChecked(repeats);
+            mAnchored = ruleStart != null
+            mRepeatCheckBox!!.setChecked(repeats)
             if (follows) {
-                mLimitBeforeFollow = storedMoney;
+                mLimitBeforeFollow = storedMoney
             }
-            mFollowCheckBox.setChecked(follows);
-            mClosedPeriod = !repeats && isSupersededPeriod();
+            mFollowCheckBox!!.setChecked(follows)
+            mClosedPeriod = !repeats && isSupersededPeriod()
         } else {
-            mAnchored = savedInstanceState.getBoolean(SS_ANCHORED, false);
-            mClosedPeriod = savedInstanceState.getBoolean(SS_CLOSED_PERIOD, false);
-            mLimitBeforeFollow = savedInstanceState.containsKey(SS_LIMIT_BEFORE_FOLLOW) ? savedInstanceState.getLong(SS_LIMIT_BEFORE_FOLLOW) : null;
+            mAnchored = savedInstanceState.getBoolean(SS_ANCHORED, false)
+            mClosedPeriod = savedInstanceState.getBoolean(SS_CLOSED_PERIOD, false)
+            mLimitBeforeFollow = if (savedInstanceState.containsKey(SS_LIMIT_BEFORE_FOLLOW)) savedInstanceState.getLong(SS_LIMIT_BEFORE_FOLLOW) else null
         }
         // A period a repeating budget has already moved past is history. Offering to repeat this
         // one either puts a second schedule on the same chain, so that from the next period on the
@@ -650,7 +624,7 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
         // to. This is applied on every start and not only the first, because a view does not carry
         // whether it was hidden across a rotation, and the box would come back visible.
         if (mClosedPeriod) {
-            mRepeatCheckBox.setVisibility(View.GONE);
+            mRepeatCheckBox!!.setVisibility(View.GONE)
         }
     }
 
@@ -665,35 +639,27 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      *
      * @return true when another budget of this chain comes later.
      */
-    private boolean isSupersededPeriod() {
+    private fun isSupersededPeriod(): Boolean {
         if (getMode() != Mode.EDIT_ITEM) {
-            return false;
+            return false
         }
-        String uuid = storedColumn(Contract.BUDGET_UUID);
+        val uuid = storedColumn(Contract.BUDGET_UUID)
         if (uuid == null) {
-            return false;
+            return false
         }
-        String chain = Contract.budgetChainOf(uuid);
-        String[] selectionArgs = new String[] {String.valueOf(getItemId()),
-                likeLiteral(chain) + ":%", uuid};
-        Cursor cursor = getContentResolver().query(SyncContentProvider.CONTENT_BUDGET,
-                new String[] {Contract.Budget.ID}, Contract.LATER_PERIOD_OF_CHAIN_SELECTION, selectionArgs, null);
+        val chain = Contract.budgetChainOf(uuid)
+        val selectionArgs = arrayOf<String?>(getItemId().toString(),
+                likeLiteral(chain) + ":%", uuid)
+        val cursor = contentResolver.query(SyncContentProvider.CONTENT_BUDGET,
+                arrayOf(Contract.Budget.ID), Contract.LATER_PERIOD_OF_CHAIN_SELECTION, selectionArgs, null)
         if (cursor != null) {
             try {
-                return cursor.moveToFirst();
+                return cursor.moveToFirst()
             } finally {
-                cursor.close();
+                cursor.close()
             }
         }
-        return false;
-    }
-
-    /**
-     * The given text with the characters LIKE reads as wildcards taken literally, against the
-     * backslash escape {@link Contract#LATER_PERIOD_OF_CHAIN_SELECTION} names.
-     */
-    private static String likeLiteral(String text) {
-        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return false
     }
 
     /**
@@ -703,8 +669,8 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * anchor from the row would let a budget anchored to the 1st be saved with a rule that says
      * the 8th, and it would move onto the 8th while the anchor said otherwise.
      */
-    private RecurrenceSetting scheduleToSave() {
-        return rebuiltOn(anchorToSave());
+    private fun scheduleToSave(): RecurrenceSetting {
+        return rebuiltOn(anchorToSave())
     }
 
     /**
@@ -723,38 +689,38 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * schedule saved beside it. Only a budget being created from nothing takes its anchor from
      * the dialog, and there the period it lands on is worked out from the schedule itself.
      */
-    private Date anchorToSave() {
+    private fun anchorToSave(): Date? {
         if (getMode() == Mode.EDIT_ITEM) {
-            String stored = storedColumn(Contract.Budget.RULE_START);
+            val stored = storedColumn(Contract.Budget.RULE_START)
             if (stored != null) {
-                return DateUtils.getDateFromSQLDateString(stored);
+                return DateUtils.getDateFromSQLDateString(stored)
             }
-            Date fieldStart = mStartDatePicker.getCurrentDateTime();
+            val fieldStart = mStartDatePicker!!.getCurrentDateTime()
             if (fieldStart != null) {
-                return fieldStart;
+                return fieldStart
             }
         }
-        return mRecurrencePicker.getCurrentSettings().getStartDate();
+        return mRecurrencePicker!!.getCurrentSettings()!!.getStartDate()
     }
 
     /**
      * One column of this budget as stored right now, read from the table rather than from the
      * editor's own fields, because the roll may have moved this budget on since it opened.
      */
-    private String storedColumn(String column) {
-        Cursor cursor = getContentResolver().query(SyncContentProvider.CONTENT_BUDGET,
-                new String[] {column}, Contract.Budget.ID + " = ?",
-                new String[] {String.valueOf(getItemId())}, null);
+    private fun storedColumn(column: String?): String? {
+        val cursor = contentResolver.query(SyncContentProvider.CONTENT_BUDGET,
+                arrayOf(column), Contract.Budget.ID + " = ?",
+                arrayOf(getItemId().toString()), null)
         if (cursor != null) {
             try {
                 if (cursor.moveToFirst()) {
-                    return cursor.getString(cursor.getColumnIndex(column));
+                    return cursor.getString(cursor.getColumnIndex(column))
                 }
             } finally {
-                cursor.close();
+                cursor.close()
             }
         }
-        return null;
+        return null
     }
 
     /**
@@ -762,21 +728,9 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * or null when that recurrence produces no period at all. A schedule anchored in the past
      * saves the period it is in now, so nothing is left for the roll forward to catch up on.
      */
-    private Date[] getRepeatingPeriod() {
-        RecurrenceSetting recurrenceSetting = mRecurrencePicker.getCurrentSettings();
-        return RecurrenceSetting.periodOn(recurrenceSetting.getRule(), recurrenceSetting.getStartDate(), new Date());
-    }
-
-    /**
-     * A monthly schedule anchored to the given day, built the way the recurrence dialog builds
-     * one. The plain constructor writes a bare FREQ=MONTHLY, which names no day and so skips
-     * every month too short to have the one it started on.
-     */
-    private static RecurrenceSetting monthlyOn(Date startDate) {
-        boolean isJalali = PreferenceManager.getCurrentCalendar() == PreferenceManager.CALENDAR_JALALI;
-        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, RecurrenceSetting.TYPE_MONTHLY, isJalali);
-        builder.setRepeatSameMonthDay();
-        return builder.build();
+    private fun getRepeatingPeriod(): Array<Date>? {
+        val recurrenceSetting = mRecurrencePicker!!.getCurrentSettings()
+        return RecurrenceSetting.periodOn(recurrenceSetting!!.getRule(), recurrenceSetting.getStartDate(), Date())
     }
 
     /**
@@ -785,16 +739,16 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * month are worked out from the new day, so a schedule built on the 24th and then anchored to
      * the 1st repeats on the 1st, instead of reading as the 1st and repeating on the 24th.
      */
-    private RecurrenceSetting rebuiltOn(Date startDate) {
-        RecurrenceSetting current = mRecurrencePicker.getCurrentSettings();
-        RecurrenceSetting.Builder builder = new RecurrenceSetting.Builder(startDate, current.getType(), current.isJalali());
-        builder.setOffset(current.getOffsetValue());
+    private fun rebuiltOn(startDate: Date?): RecurrenceSetting {
+        val current = mRecurrencePicker!!.getCurrentSettings()
+        val builder = RecurrenceSetting.Builder(startDate, current!!.getType(), current.isJalali())
+        builder.setOffset(current.getOffsetValue())
         if (current.getType() == RecurrenceSetting.TYPE_MONTHLY) {
-            builder.setRepeatSameMonthDay();
+            builder.setRepeatSameMonthDay()
         } else if (current.getType() == RecurrenceSetting.TYPE_YEARLY) {
-            builder.setRepeatSameYearDay();
+            builder.setRepeatSameYearDay()
         }
-        return builder.build();
+        return builder.build()
     }
 
     /**
@@ -828,193 +782,189 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
      * direction, and a period that moves back over one the roll has already closed counts every
      * transaction in the overlap against both.
      */
-    private Date[] periodToSave(Mode mode) {
-        RecurrenceSetting schedule = scheduleToSave();
-        String rule = schedule.getRule();
-        Date anchor = schedule.getStartDate();
+    private fun periodToSave(mode: Mode?): Array<out Date?>? {
+        val schedule = scheduleToSave()
+        val rule = schedule.getRule()
+        val anchor = schedule.getStartDate()
         if (mode == Mode.EDIT_ITEM) {
-            Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId());
-            String[] projection = new String[] {Contract.Budget.START_DATE, Contract.Budget.END_DATE,
-                    Contract.Budget.RULE, Contract.Budget.RULE_START};
-            Cursor cursor = getContentResolver().query(uri, projection, null, null, null);
+            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId())
+            val projection = arrayOf(Contract.Budget.START_DATE, Contract.Budget.END_DATE,
+                    Contract.Budget.RULE, Contract.Budget.RULE_START)
+            val cursor = contentResolver.query(uri, projection, null, null, null)
             if (cursor != null) {
                 try {
                     if (cursor.moveToFirst()) {
-                        String storedStart = cursor.getString(cursor.getColumnIndex(Contract.Budget.START_DATE));
-                        String storedEnd = cursor.getString(cursor.getColumnIndex(Contract.Budget.END_DATE));
-                        String storedRule = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE));
-                        String storedRuleStart = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE_START));
-                        boolean scheduleHeld = TextUtils.equals(rule, storedRule)
-                                && TextUtils.equals(DateUtils.getSQLDateString(anchor), storedRuleStart);
+                        val storedStart: String? = cursor.getString(cursor.getColumnIndex(Contract.Budget.START_DATE))
+                        val storedEnd: String? = cursor.getString(cursor.getColumnIndex(Contract.Budget.END_DATE))
+                        val storedRule: String? = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE))
+                        val storedRuleStart: String? = cursor.getString(cursor.getColumnIndex(Contract.Budget.RULE_START))
+                        val scheduleHeld = TextUtils.equals(rule, storedRule)
+                                && TextUtils.equals(DateUtils.getSQLDateString(anchor), storedRuleStart)
                         if (scheduleHeld) {
-                            return new Date[] {
+                            return arrayOf(
                                     DateUtils.getDateFromSQLDateString(storedStart),
                                     DateUtils.getDateFromSQLDateString(storedEnd)
-                            };
+                            )
                         }
-                        Date fieldStart = mStartDatePicker.getCurrentDateTime();
-                        Date periodStart = fieldStart != null ? fieldStart : DateUtils.getDateFromSQLDateString(storedStart);
+                        val fieldStart = mStartDatePicker!!.getCurrentDateTime()
+                        val periodStart = if (fieldStart != null) fieldStart else DateUtils.getDateFromSQLDateString(storedStart)
                         // Changing how often a budget repeats leaves one period between the old
                         // schedule and the new: it runs from the day the budget already starts on
                         // to the day before the new schedule first comes round, and carries the
                         // whole amount however long that is. Only a full period after it is on the
                         // new schedule.
-                        Date periodEnd = periodStart != null ? RecurrenceSetting.periodEnd(rule, anchor, periodStart) : null;
+                        val periodEnd = if (periodStart != null) RecurrenceSetting.periodEnd(rule, anchor, periodStart) else null
                         if (periodEnd != null) {
-                            return new Date[] {periodStart, periodEnd};
+                            return arrayOf(periodStart, periodEnd)
                         }
                         // nothing here can say where this period should end, so it keeps the dates
                         // it has. Falling through would land it on the period the schedule is in
                         // today, which is the one thing an existing budget must never be given.
-                        return new Date[] {
+                        return arrayOf(
                                 DateUtils.getDateFromSQLDateString(storedStart),
                                 DateUtils.getDateFromSQLDateString(storedEnd)
-                        };
+                        )
                     }
                 } finally {
-                    cursor.close();
+                    cursor.close()
                 }
             }
         }
-        return getRepeatingPeriod();
+        return getRepeatingPeriod()
     }
 
-    private void showCategorySum() {
-        if (mRepeatCheckBox.isChecked() && mRecurrencePicker.getCurrentSettings() == null) {
-            return;
+    private fun showCategorySum() {
+        if (mRepeatCheckBox!!.isChecked && mRecurrencePicker!!.getCurrentSettings() == null) {
+            return
         }
-        Date[] period = mRepeatCheckBox.isChecked() ? periodToSave(getMode()) : new Date[] {
-                mStartDatePicker.getCurrentDateTime(), mEndDatePicker.getCurrentDateTime()};
+        val period: Array<out Date?>? = if (mRepeatCheckBox!!.isChecked) periodToSave(getMode()) else arrayOf(
+                mStartDatePicker!!.getCurrentDateTime(), mEndDatePicker!!.getCurrentDateTime())
         if (period == null || period[0] == null || period[1] == null) {
-            return;
+            return
         }
-        String[] selectionArgs = new String[] {DateUtils.getSQLDateString(period[0]),
-                DateUtils.getSQLDateString(period[1]), Contract.getObjectIds(mWalletsPicker.getCurrentWallets())};
-        Cursor cursor = getContentResolver().query(DataContentProvider.CONTENT_BUDGET_CATEGORY_SUM,
-                null, null, selectionArgs, null);
+        val selectionArgs = arrayOf<String?>(DateUtils.getSQLDateString(period[0]),
+                DateUtils.getSQLDateString(period[1]), Contract.getObjectIds(mWalletsPicker!!.getCurrentWallets()))
+        val cursor = contentResolver.query(DataContentProvider.CONTENT_BUDGET_CATEGORY_SUM,
+                null, null, selectionArgs, null)
         if (cursor != null) {
             try {
                 if (cursor.moveToFirst() && !cursor.isNull(0)) {
-                    mMoneyPicker.setMoney(cursor.getLong(0));
+                    mMoneyPicker!!.setMoney(cursor.getLong(0))
                 } else if (mLimitBeforeFollow != null) {
-                    mMoneyPicker.setMoney(mLimitBeforeFollow);
+                    mMoneyPicker!!.setMoney(mLimitBeforeFollow!!)
                 }
             } finally {
-                cursor.close();
+                cursor.close()
             }
         }
     }
 
-    private void showAverageLimit() {
-        mAverageLimitTextView.setVisibility(View.GONE);
-        if (!mRepeatCheckBox.isChecked() || mFollowCheckBox.isChecked() || mRecurrencePicker == null
-                || mRecurrencePicker.getCurrentSettings() == null || mBudgetTypePicker.getCurrentType() == null) {
-            return;
+    private fun showAverageLimit() {
+        mAverageLimitTextView!!.setVisibility(View.GONE)
+        if (!mRepeatCheckBox!!.isChecked || mFollowCheckBox!!.isChecked || mRecurrencePicker == null
+                || mRecurrencePicker!!.getCurrentSettings() == null || mBudgetTypePicker!!.getCurrentType() == null) {
+            return
         }
-        Wallet[] wallets = mWalletsPicker.getCurrentWallets();
-        if (wallets == null || wallets.length == 0) {
-            return;
+        val wallets = mWalletsPicker!!.getCurrentWallets()
+        if (wallets == null || wallets.size == 0) {
+            return
         }
-        Date[] period = periodToSave(getMode());
+        val period = periodToSave(getMode())
         if (period == null || period[0] == null) {
-            return;
+            return
         }
-        Date today = new Date();
-        Date date = DateUtils.getCalendarDaysBetween(today, period[0]) > 0 ? today : period[0];
-        RecurrenceSetting schedule = scheduleToSave();
-        List<Date[]> periods = RecurrenceSetting.periodsBefore(schedule.getRule(), schedule.getStartDate(),
-                date, AVERAGE_PERIODS);
+        val today = Date()
+        val date = if (DateUtils.getCalendarDaysBetween(today, period[0]) > 0) today else period[0]
+        val schedule = scheduleToSave()
+        val periods = RecurrenceSetting.periodsBefore(schedule.getRule(), schedule.getStartDate(),
+                date, AVERAGE_PERIODS)
         if (periods.isEmpty()) {
-            return;
+            return
         }
-        String[] selectionArgs = new String[3 + 2 * periods.size()];
-        selectionArgs[0] = String.valueOf(mBudgetTypePicker.getCurrentType().getValue());
-        selectionArgs[1] = Contract.getObjectIds(mCategoryPicker.getCurrentCategories());
-        selectionArgs[2] = Contract.getObjectIds(wallets);
-        for (int i = 0; i < periods.size(); i++) {
-            selectionArgs[3 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[0]);
-            selectionArgs[4 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[1]);
+        val selectionArgs = arrayOfNulls<String>(3 + 2 * periods.size)
+        selectionArgs[0] = mBudgetTypePicker!!.getCurrentType()!!.value.toString()
+        selectionArgs[1] = Contract.getObjectIds(mCategoryPicker!!.getCurrentCategories())
+        selectionArgs[2] = Contract.getObjectIds(wallets)
+        for (i in 0 until periods.size) {
+            selectionArgs[3 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[0])
+            selectionArgs[4 + 2 * i] = DateUtils.getSQLDateString(periods.get(i)[1])
         }
-        long progress = 0L;
-        Cursor cursor = getContentResolver().query(DataContentProvider.CONTENT_BUDGET_PERIOD_PROGRESS,
-                null, null, selectionArgs, null);
+        var progress = 0L
+        val cursor = contentResolver.query(DataContentProvider.CONTENT_BUDGET_PERIOD_PROGRESS,
+                null, null, selectionArgs, null)
         if (cursor != null) {
             try {
                 while (cursor.moveToNext()) {
-                    progress += cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Budget.PROGRESS));
+                    progress += cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Budget.PROGRESS))
                 }
             } finally {
-                cursor.close();
+                cursor.close()
             }
         }
-        mAverageLimit = (progress + AVERAGE_PERIODS / 2) / AVERAGE_PERIODS;
+        mAverageLimit = (progress + AVERAGE_PERIODS / 2) / AVERAGE_PERIODS
         if (mAverageLimit > 0L) {
-            mAverageLimitTextView.setText(getString(R.string.hint_budget_average_limit,
-                    MoneyFormatter.getInstance().getNotTintedString(wallets[0].getCurrency(), mAverageLimit,
-                            MoneyFormatter.CurrencyMode.ALWAYS_SHOWN)));
-            mAverageLimitTextView.setVisibility(View.VISIBLE);
+            mAverageLimitTextView!!.setText(getString(R.string.hint_budget_average_limit,
+                    MoneyFormatter.getInstance().getNotTintedString(wallets[0]!!.currency, mAverageLimit,
+                            MoneyFormatter.CurrencyMode.ALWAYS_SHOWN)))
+            mAverageLimitTextView!!.setVisibility(View.VISIBLE)
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean(SS_ANCHORED, mAnchored);
-        outState.putBoolean(SS_CLOSED_PERIOD, mClosedPeriod);
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SS_ANCHORED, mAnchored)
+        outState.putBoolean(SS_CLOSED_PERIOD, mClosedPeriod)
         if (mLimitBeforeFollow != null) {
-            outState.putLong(SS_LIMIT_BEFORE_FOLLOW, mLimitBeforeFollow);
+            outState.putLong(SS_LIMIT_BEFORE_FOLLOW, mLimitBeforeFollow!!)
         }
     }
 
-    @Override
-    protected int getActivityTileRes(Mode mode) {
-        switch (mode) {
-            case NEW_ITEM:
-                return R.string.title_activity_new_budget;
-            case EDIT_ITEM:
-                return R.string.title_activity_edit_budget;
-            default:
-                return -1;
+    override fun getActivityTileRes(mode: Mode?): Int {
+        when (mode) {
+            Mode.NEW_ITEM ->
+                return R.string.title_activity_new_budget
+            Mode.EDIT_ITEM ->
+                return R.string.title_activity_edit_budget
+            else ->
+                return -1
         }
     }
 
-    @Override
-    protected String[] getFieldValues() {
-        RecurrenceSetting recurrenceSetting = mRecurrencePicker.getCurrentSettings();
-        return new String[] {
-                String.valueOf(mMoneyPicker.getCurrentMoney()),
-                String.valueOf(mBudgetTypePicker.getCurrentType()),
-                Contract.getObjectIds(mCategoryPicker.getCurrentCategories()),
-                String.valueOf(mRepeatCheckBox.isChecked()),
-                String.valueOf(mFollowCheckBox.isChecked()),
-                recurrenceSetting != null ? recurrenceSetting.getRule() : null,
-                recurrenceSetting != null ? String.valueOf(recurrenceSetting.getStartDate()) : null,
-                String.valueOf(mStartDatePicker.getCurrentDateTime()),
-                String.valueOf(mEndDatePicker.getCurrentDateTime()),
-                Contract.getObjectIds(mWalletsPicker.getCurrentWallets())
-        };
+    override fun getFieldValues(): Array<String?>? {
+        val recurrenceSetting = mRecurrencePicker!!.getCurrentSettings()
+        return arrayOf(
+                mMoneyPicker!!.getCurrentMoney().toString(),
+                mBudgetTypePicker!!.getCurrentType().toString(),
+                Contract.getObjectIds(mCategoryPicker!!.getCurrentCategories()),
+                mRepeatCheckBox!!.isChecked.toString(),
+                mFollowCheckBox!!.isChecked.toString(),
+                if (recurrenceSetting != null) recurrenceSetting.getRule() else null,
+                if (recurrenceSetting != null) recurrenceSetting.getStartDate().toString() else null,
+                mStartDatePicker!!.getCurrentDateTime().toString(),
+                mEndDatePicker!!.getCurrentDateTime().toString(),
+                Contract.getObjectIds(mWalletsPicker!!.getCurrentWallets())
+        )
     }
 
-    private boolean validate() {
-        boolean datesValid = mRepeatCheckBox.isChecked() ? mRecurrenceEditText.validate()
-                : mStartDateEditText.validate() && mEndDateEditText.validate();
-        return mTypeEditText.validate() && mWalletsEditText.validate() && datesValid &&
-                (mBudgetTypePicker.getCurrentType() != Contract.BudgetType.CATEGORY ||
-                        mCategoryEditText.validate());
+    private fun validate(): Boolean {
+        val datesValid = if (mRepeatCheckBox!!.isChecked) mRecurrenceEditText!!.validate()
+                else mStartDateEditText!!.validate() && mEndDateEditText!!.validate()
+        return mTypeEditText!!.validate() && mWalletsEditText!!.validate() && datesValid &&
+                (mBudgetTypePicker!!.getCurrentType() != Contract.BudgetType.CATEGORY ||
+                        mCategoryEditText!!.validate())
     }
 
-    @Override
-    protected void onSaveChanges(Mode mode) {
+    override fun onSaveChanges(mode: Mode?) {
         if (validate()) {
-            ContentValues contentValues = new ContentValues();
-            contentValues.put(Contract.Budget.TYPE, mBudgetTypePicker.getCurrentType().getValue());
-            if (mBudgetTypePicker.getCurrentType() == Contract.BudgetType.CATEGORY) {
-                contentValues.put(Contract.Budget.CATEGORY_IDS, Contract.getObjectIds(mCategoryPicker.getCurrentCategories()));
+            val contentValues = ContentValues()
+            contentValues.put(Contract.Budget.TYPE, mBudgetTypePicker!!.getCurrentType()!!.value)
+            if (mBudgetTypePicker!!.getCurrentType() == Contract.BudgetType.CATEGORY) {
+                contentValues.put(Contract.Budget.CATEGORY_IDS, Contract.getObjectIds(mCategoryPicker!!.getCurrentCategories()))
             } else {
-                contentValues.putNull(Contract.Budget.CATEGORY_IDS);
-                contentValues.putNull(Contract.Budget.CATEGORY_ID);
+                contentValues.putNull(Contract.Budget.CATEGORY_IDS)
+                contentValues.putNull(Contract.Budget.CATEGORY_ID)
             }
-            if (mRepeatCheckBox.isChecked() && isSupersededPeriod()) {
+            if (mRepeatCheckBox!!.isChecked && isSupersededPeriod()) {
                 // the roll opened a later period of this chain while the editor was open, so this
                 // budget is history now. Writing a schedule onto it would put a second one on the
                 // chain, and every period after this would open twice.
@@ -1022,174 +972,168 @@ public class NewEditBudgetActivity extends NewEditItemActivity implements MoneyP
                         .setTitle(R.string.title_warning)
                         .setMessage(R.string.message_budget_period_superseded)
                         .setPositiveButton(android.R.string.ok, null)
-                        .show();
-                return;
+                        .show()
+                return
             }
-            if (mRepeatCheckBox.isChecked()) {
-                Date[] period = periodToSave(mode);
-                contentValues.put(Contract.Budget.START_DATE, DateUtils.getSQLDateString(period[0]));
-                contentValues.put(Contract.Budget.END_DATE, DateUtils.getSQLDateString(period[1]));
-                RecurrenceSetting schedule = scheduleToSave();
-                contentValues.put(Contract.Budget.RULE, schedule.getRule());
-                contentValues.put(Contract.Budget.RULE_START, DateUtils.getSQLDateString(schedule.getStartDate()));
+            if (mRepeatCheckBox!!.isChecked) {
+                val period = periodToSave(mode)
+                contentValues.put(Contract.Budget.START_DATE, DateUtils.getSQLDateString(period!![0]))
+                contentValues.put(Contract.Budget.END_DATE, DateUtils.getSQLDateString(period[1]))
+                val schedule = scheduleToSave()
+                contentValues.put(Contract.Budget.RULE, schedule.getRule())
+                contentValues.put(Contract.Budget.RULE_START, DateUtils.getSQLDateString(schedule.getStartDate()))
             } else {
-                contentValues.put(Contract.Budget.START_DATE, DateUtils.getSQLDateString(mStartDatePicker.getCurrentDateTime()));
-                contentValues.put(Contract.Budget.END_DATE, DateUtils.getSQLDateString(mEndDatePicker.getCurrentDateTime()));
-                contentValues.putNull(Contract.Budget.RULE);
+                contentValues.put(Contract.Budget.START_DATE, DateUtils.getSQLDateString(mStartDatePicker!!.getCurrentDateTime()))
+                contentValues.put(Contract.Budget.END_DATE, DateUtils.getSQLDateString(mEndDatePicker!!.getCurrentDateTime()))
+                contentValues.putNull(Contract.Budget.RULE)
                 // updateBudget writes a column whose key is present even when null, so this nulled
                 // the day the chain was counted from on a period the chain had already moved past
                 if (!isSupersededPeriod()) {
-                    contentValues.putNull(Contract.Budget.RULE_START);
+                    contentValues.putNull(Contract.Budget.RULE_START)
                 }
             }
-            if (mFollowCheckBox.isChecked() && mLimitBeforeFollow != null && mLimitBeforeFollow != 0L) {
-                contentValues.put(Contract.Budget.MONEY, mLimitBeforeFollow);
+            if (mFollowCheckBox!!.isChecked && mLimitBeforeFollow != null && mLimitBeforeFollow != 0L) {
+                contentValues.put(Contract.Budget.MONEY, mLimitBeforeFollow)
             } else {
-                contentValues.put(Contract.Budget.MONEY, mMoneyPicker.getCurrentMoney());
+                contentValues.put(Contract.Budget.MONEY, mMoneyPicker!!.getCurrentMoney())
             }
-            contentValues.put(Contract.Budget.TAG, mFollowCheckBox.isChecked() ? Contract.Budget.TAG_FOLLOWS_CATEGORIES : null);
-            contentValues.put(Contract.Budget.WALLET_IDS, Contract.getObjectIds(mWalletsPicker.getCurrentWallets()));
-            ContentResolver contentResolver = getContentResolver();
+            contentValues.put(Contract.Budget.TAG, if (mFollowCheckBox!!.isChecked) Contract.Budget.TAG_FOLLOWS_CATEGORIES else null)
+            contentValues.put(Contract.Budget.WALLET_IDS, Contract.getObjectIds(mWalletsPicker!!.getCurrentWallets()))
+            val contentResolver = contentResolver
             try {
-                switch (mode) {
-                    case NEW_ITEM:
-                        contentResolver.insert(DataContentProvider.CONTENT_BUDGETS, contentValues);
-                        break;
-                    case EDIT_ITEM:
-                        Uri uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId());
-                        contentResolver.update(uri, contentValues, null, null);
-                        break;
+                when (mode!!) {
+                    Mode.NEW_ITEM -> {
+                        contentResolver.insert(DataContentProvider.CONTENT_BUDGETS, contentValues)
+                    }
+                    Mode.EDIT_ITEM -> {
+                        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_BUDGETS, getItemId())
+                        contentResolver.update(uri, contentValues, null, null)
+                    }
                 }
-            } catch (SQLiteDataException e) {
-                int contentRes = 0;
-                switch (e.getErrorCode()) {
-                    case Contract.ErrorCode.WALLETS_NOT_FOUND:
-                        contentRes = R.string.error_input_missing_multiple_wallets;
-                        break;
-                    case Contract.ErrorCode.WALLETS_NOT_CONSISTENT:
-                        contentRes = R.string.error_input_invalid_multiple_wallets;
-                        break;
+            } catch (e: SQLiteDataException) {
+                var contentRes = 0
+                when (e.errorCode) {
+                    Contract.ErrorCode.WALLETS_NOT_FOUND -> {
+                        contentRes = R.string.error_input_missing_multiple_wallets
+                    }
+                    Contract.ErrorCode.WALLETS_NOT_CONSISTENT -> {
+                        contentRes = R.string.error_input_invalid_multiple_wallets
+                    }
                 }
                 if (contentRes != 0) {
                     ThemedDialog.buildMaterialDialog(this)
                             .setTitle(R.string.title_error)
                             .setMessage(contentRes)
                             .setPositiveButton(android.R.string.ok, null)
-                            .show();
+                            .show()
                 }
-                return;
+                return
             }
-            RecurrenceBroadcastReceiver.scheduleRecurrenceTask(this);
-            setResult(Activity.RESULT_OK);
-            finish();
+            RecurrenceBroadcastReceiver.scheduleRecurrenceTask(this)
+            setResult(Activity.RESULT_OK)
+            finish()
         }
     }
 
-    @Override
-    public void onMoneyChanged(String tag, CurrencyUnit currency, long money) {
-        mMoneyTextView.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN));
+    override fun onMoneyChanged(tag: String?, currency: CurrencyUnit?, money: Long) {
+        mMoneyTextView!!.setText(mMoneyFormatter.getNotTintedString(currency, money, MoneyFormatter.CurrencyMode.ALWAYS_HIDDEN))
         if (currency != null) {
-            mCurrencyTextView.setText(currency.getSymbol());
+            mCurrencyTextView!!.setText(currency.symbol)
         } else {
-            mCurrencyTextView.setText("?");
+            mCurrencyTextView!!.setText("?")
         }
     }
 
-    @Override
-    public void onTypeChanged(String tag, Contract.BudgetType type) {
-        switch (type) {
-            case INCOMES:
-                mTypeEditText.setText(R.string.hint_incomes);
-                mCategoryEditText.setVisibility(View.GONE);
-                mFollowCheckBox.setChecked(false);
-                mFollowCheckBox.setVisibility(View.GONE);
-                break;
-            case EXPENSES:
-                mTypeEditText.setText(R.string.hint_expenses);
-                mCategoryEditText.setVisibility(View.GONE);
-                mFollowCheckBox.setVisibility(View.VISIBLE);
-                break;
-            case CATEGORY:
-                mTypeEditText.setText(R.string.hint_category);
-                mCategoryEditText.setVisibility(View.VISIBLE);
-                mFollowCheckBox.setChecked(false);
-                mFollowCheckBox.setVisibility(View.GONE);
-                break;
-        }
-        showAverageLimit();
-    }
-
-    @Override
-    public void onCategoryListChanged(String tag, Category[] categories) {
-        if (categories != null && categories.length > 0) {
-            StringBuilder builder = new StringBuilder();
-            for (Category category : categories) {
-                if (builder.length() > 0) {
-                    builder.append(", ");
-                }
-                builder.append(category.getName());
+    override fun onTypeChanged(tag: String?, type: Contract.BudgetType?) {
+        when (type!!) {
+            Contract.BudgetType.INCOMES -> {
+                mTypeEditText!!.setText(R.string.hint_incomes)
+                mCategoryEditText!!.setVisibility(View.GONE)
+                mFollowCheckBox!!.setChecked(false)
+                mFollowCheckBox!!.setVisibility(View.GONE)
             }
-            mCategoryEditText.setText(builder.toString());
+            Contract.BudgetType.EXPENSES -> {
+                mTypeEditText!!.setText(R.string.hint_expenses)
+                mCategoryEditText!!.setVisibility(View.GONE)
+                mFollowCheckBox!!.setVisibility(View.VISIBLE)
+            }
+            Contract.BudgetType.CATEGORY -> {
+                mTypeEditText!!.setText(R.string.hint_category)
+                mCategoryEditText!!.setVisibility(View.VISIBLE)
+                mFollowCheckBox!!.setChecked(false)
+                mFollowCheckBox!!.setVisibility(View.GONE)
+            }
+        }
+        showAverageLimit()
+    }
+
+    override fun onCategoryListChanged(tag: String?, categories: Array<Category?>?) {
+        if (categories != null && categories.size > 0) {
+            val builder = StringBuilder()
+            for (category in categories) {
+                if (builder.length > 0) {
+                    builder.append(", ")
+                }
+                builder.append(category!!.name)
+            }
+            mCategoryEditText!!.setText(builder.toString())
         } else {
-            mCategoryEditText.setText(null);
+            mCategoryEditText!!.setText(null)
         }
-        showAverageLimit();
+        showAverageLimit()
     }
 
-    @Override
-    public void onDateTimeChanged(String tag, Date date) {
-        switch (tag) {
-            case TAG_START_DATE_PICKER:
+    override fun onDateTimeChanged(tag: String?, date: Date?) {
+        when (tag) {
+            TAG_START_DATE_PICKER -> {
                 if (date != null) {
-                    DateFormatter.applyDate(mStartDateEditText, date);
+                    DateFormatter.applyDate(mStartDateEditText, date)
                 } else {
-                    mStartDateEditText.setText(null);
+                    mStartDateEditText!!.setText(null)
                 }
-                break;
-            case TAG_END_DATE_PICKER:
+            }
+            TAG_END_DATE_PICKER -> {
                 if (date != null) {
-                    DateFormatter.applyDate(mEndDateEditText, date);
+                    DateFormatter.applyDate(mEndDateEditText, date)
                 } else {
-                    mEndDateEditText.setText(null);
+                    mEndDateEditText!!.setText(null)
                 }
-                break;
+            }
         }
-        if (mFollowCheckBox.isChecked()) {
-            showCategorySum();
+        if (mFollowCheckBox!!.isChecked) {
+            showCategorySum()
         }
-        showAverageLimit();
+        showAverageLimit()
     }
 
-    @Override
-    public void onRecurrenceSettingChanged(String tag, RecurrenceSetting recurrenceSetting) {
+    override fun onRecurrenceSettingChanged(tag: String?, recurrenceSetting: RecurrenceSetting?) {
         // what the schedule will be once it is saved, which is not always what the dialog just
         // handed back: a budget that is already anchored keeps the day it is anchored to
-        mRecurrenceEditText.setText(scheduleToSave().getUserReadableString(this));
-        if (mFollowCheckBox.isChecked()) {
-            showCategorySum();
+        mRecurrenceEditText!!.setText(scheduleToSave().getUserReadableString(this))
+        if (mFollowCheckBox!!.isChecked) {
+            showCategorySum()
         }
-        showAverageLimit();
+        showAverageLimit()
     }
 
-    @Override
-    public void onWalletListChanged(String tag, Wallet[] wallets) {
-        if (wallets != null && wallets.length > 0) {
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < wallets.length; i++) {
+    override fun onWalletListChanged(tag: String?, wallets: Array<Wallet?>?) {
+        if (wallets != null && wallets.size > 0) {
+            val builder = StringBuilder()
+            for (i in 0 until wallets.size) {
                 if (i != 0) {
-                    builder.append(", ");
+                    builder.append(", ")
                 }
-                builder.append(wallets[i].getName());
+                builder.append(wallets[i]!!.name)
             }
-            mWalletsEditText.setText(builder);
-            mMoneyPicker.setCurrency(wallets[0].getCurrency());
+            mWalletsEditText!!.setText(builder)
+            mMoneyPicker!!.setCurrency(wallets[0]!!.currency)
         } else {
-            mWalletsEditText.setText(null);
-            mMoneyPicker.setCurrency(null);
+            mWalletsEditText!!.setText(null)
+            mMoneyPicker!!.setCurrency(null)
         }
-        if (mFollowCheckBox.isChecked()) {
-            showCategorySum();
+        if (mFollowCheckBox!!.isChecked) {
+            showCategorySum()
         }
-        showAverageLimit();
+        showAverageLimit()
     }
 }
