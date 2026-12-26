@@ -174,4 +174,7 @@ Add **Wallet balance** from your home screen's widgets and choose a wallet. It s
 - **Settings, User interface, Theme** offers Light, Dark, Deep dark and Follow system, which switches between Light and Dark with your phone's dark mode.
 - On phones that support it, **Use system colors** takes the app's colors from your wallpaper, and **Color primary** and **Color accent** are hidden while it is on. **Income color** and **Expense color** set the colors for money coming in and going out.
 - **Settings, User interface, Open the calculator first** starts each new transaction on the calculator, and **Default wallet** picks the wallet it starts in.
+- **Settings, User interface, Calendar** offers Gregorian Calendar and Persian Calendar, also called Jalali or Solar Hijri. Dates, month and year headers, the calendar screen, the date picker, and new monthly or yearly recurrences and budgets follow it. So does a PDF export, while CSV and XLS exports keep Gregorian dates.
+- The recurrences and repeating budgets you already have stay on the calendar they were made with. To move one, edit it, tap **Recurrence**, press OK and save. After moving a recurrence, check the next date on its card, because one month can be added twice or skipped. A running budget moved this way first gets one short period with the whole limit.
+- Tallybook 1.23.0 and older cannot restore a backup that holds a recurrence or a repeating budget on the Persian calendar.
 - The Converter shows **Unknown** until it has a rate. **Settings, Utilities, Update exchange rates** downloads them.

@@ -50,6 +50,7 @@ import com.oriondev.moneywallet.ui.preference.ThemedListPreference
 import com.oriondev.moneywallet.ui.view.theme.ITheme
 import com.oriondev.moneywallet.ui.view.theme.ThemeEngine
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
+import com.oriondev.moneywallet.utils.CalendarNames
 import com.oriondev.moneywallet.utils.DateFormatter
 
 import java.text.DateFormatSymbols
@@ -81,6 +82,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
     private var mColorIncomePreference: ColorPreference? = null
     private var mColorExpensePreference: ColorPreference? = null
     private var mCustomDigitsSetupPreference: Preference? = null
+    private var mCalendarPreference: ThemedListPreference? = null
     private var mDateFormatPreference: ThemedListPreference? = null
     private var mTimeFormatPreference: Preference? = null
     private var mFirstDayWeekPreference: ThemedListPreference? = null
@@ -108,6 +110,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
         mColorIncomePreference = findPreference<ColorPreference>("income_color")
         mColorExpensePreference = findPreference<ColorPreference>("expense_color")
         mCustomDigitsSetupPreference = findPreference<Preference>("custom_digits")
+        mCalendarPreference = findPreference<ThemedListPreference>("calendar")
         mDateFormatPreference = findPreference<ThemedListPreference>("date_format")
         mTimeFormatPreference = findPreference<Preference>("time_format")
         mFirstDayWeekPreference = findPreference<ThemedListPreference>("first_day_week")
@@ -144,6 +147,9 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
             }
 
         })
+        val calendars = arrayOf(PreferenceManager.CALENDAR_GREGORIAN, PreferenceManager.CALENDAR_JALALI)
+        mCalendarPreference!!.setEntries(calendars.map { CalendarNames.getName(it) }.toTypedArray())
+        mCalendarPreference!!.setEntryValues(calendars.map { it.toString() }.toTypedArray())
         // setup date format preference: we use a dynamic version that render the current
         // datetime of the device using all the available datetime patterns to help the
         // user to decide which is better for him
@@ -209,6 +215,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
         mThemeTypePreference!!.setEntries(R.array.theme_types)
         mThemeTypePreference!!.setEntryValues(arrayOf(THEME_TYPE_LIGHT, THEME_TYPE_DARK, THEME_TYPE_DEEP_DARK, THEME_TYPE_SYSTEM))
         // setup current values
+        setupCurrentCalendar()
         setupCurrentDateFormat()
         setupCurrentTimeFormat()
         setupCurrentFirstDayOfWeek()
@@ -226,6 +233,17 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
 
             override fun onPreferenceClick(preference: Preference): Boolean {
                 mCustomDigitSetupDialog!!.show(childFragmentManager, TAG_CUSTOM_DIGIT)
+                return false
+            }
+
+        })
+        mCalendarPreference!!.setOnPreferenceChangeListener(object : Preference.OnPreferenceChangeListener {
+
+            override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
+                PreferenceManager.setCurrentCalendar(Integer.parseInt(newValue as String?))
+                setupCurrentCalendar()
+                setupCurrentDateFormat()
+                setupDateFormatEntries()
                 return false
             }
 
@@ -512,6 +530,12 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
             }
         }
         return label
+    }
+
+    private fun setupCurrentCalendar() {
+        val calendar = PreferenceManager.getCurrentCalendar()
+        mCalendarPreference!!.setValue(calendar.toString())
+        mCalendarPreference!!.setSummary(CalendarNames.getName(calendar))
     }
 
     private fun setupCurrentDateFormat() {
