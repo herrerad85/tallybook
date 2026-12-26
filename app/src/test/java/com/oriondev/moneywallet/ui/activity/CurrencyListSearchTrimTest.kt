@@ -17,50 +17,45 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
-import android.widget.EditText;
+import android.content.ContentValues
+import android.content.Context
+import android.widget.EditText
 
-import androidx.loader.content.CursorLoader;
-import androidx.test.core.app.ApplicationProvider;
+import androidx.loader.content.CursorLoader
+import androidx.test.core.app.ApplicationProvider
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.storage.database.Contract;
-import com.oriondev.moneywallet.storage.database.DataContentProvider;
-import com.oriondev.moneywallet.storage.database.TestDatabases;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
+import com.oriondev.moneywallet.storage.database.TestDatabases
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.android.controller.ActivityController;
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 
 /**
  * The search field keeps what was typed, spaces and all, but the currencies are looked up
  * without the spaces a keyboard adds around a suggested word.
  */
-@RunWith(RobolectricTestRunner.class)
-public class CurrencyListSearchTrimTest {
+@RunWith(RobolectricTestRunner::class)
+class CurrencyListSearchTrimTest {
 
-    private ActivityController<CurrencyListActivity> mController;
+    private var mController: ActivityController<CurrencyListActivity>? = null
 
     @Before
-    public void setUp() {
-        Context context = ApplicationProvider.getApplicationContext();
-        TestDatabases.useFreshDatabase(context);
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        TestDatabases.useFreshDatabase(context)
     }
 
     /**
@@ -68,49 +63,49 @@ public class CurrencyListSearchTrimTest {
      * here would be recreated by a later test's mode change.
      */
     @After
-    public void tearDown() {
-        if (mController != null && !mController.get().isDestroyed()) {
-            mController.destroy();
+    fun tearDown() {
+        if (mController != null && !mController!!.get().isDestroyed) {
+            mController!!.destroy()
         }
     }
 
     @Test
-    public void spacesAroundTheQueryAreLeftOutOfTheLookup() {
-        CursorLoader loader = loaderFor(" euro ");
-        assertArrayEquals(new String[] {"euro", "euro"}, loader.getSelectionArgs());
+    fun spacesAroundTheQueryAreLeftOutOfTheLookup() {
+        val loader = loaderFor(" euro ")
+        assertArrayEquals(arrayOf("euro", "euro"), loader.selectionArgs)
     }
 
     @Test
-    public void aQueryOfOnlySpacesListsEveryCurrency() {
-        CursorLoader loader = loaderFor("   ");
-        assertNull(loader.getSelection());
+    fun aQueryOfOnlySpacesListsEveryCurrency() {
+        val loader = loaderFor("   ")
+        assertNull(loader.selection)
     }
 
     @Test
-    public void aCustomCurrencyNamedInLowercaseIsListedAmongTheBuiltInNamesByItsFirstLetter() {
-        ContentValues values = new ContentValues();
-        values.put(Contract.Currency.ISO, "XEC");
-        values.put(Contract.Currency.NAME, "euro coin");
-        values.put(Contract.Currency.SYMBOL, "ec");
-        values.put(Contract.Currency.DECIMALS, 2);
-        ApplicationProvider.getApplicationContext().getContentResolver()
-                .insert(DataContentProvider.CONTENT_CURRENCIES, values);
-        List<String> listed = new ArrayList<>();
-        try (Cursor cursor = loaderFor("").loadInBackground()) {
+    fun aCustomCurrencyNamedInLowercaseIsListedAmongTheBuiltInNamesByItsFirstLetter() {
+        val values = ContentValues()
+        values.put(Contract.Currency.ISO, "XEC")
+        values.put(Contract.Currency.NAME, "euro coin")
+        values.put(Contract.Currency.SYMBOL, "ec")
+        values.put(Contract.Currency.DECIMALS, 2)
+        ApplicationProvider.getApplicationContext<Context>().contentResolver
+                .insert(DataContentProvider.CONTENT_CURRENCIES, values)
+        val listed: MutableList<String> = ArrayList()
+        loaderFor("").loadInBackground()!!.use { cursor ->
             while (cursor.moveToNext()) {
-                listed.add(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Currency.NAME)));
+                listed.add(cursor.getString(cursor.getColumnIndexOrThrow(Contract.Currency.NAME)))
             }
         }
-        int custom = listed.indexOf("euro coin");
-        assertEquals(Arrays.asList("Euro", "euro coin", "Falkland Islands Pound"),
-                listed.subList(custom - 1, custom + 2));
+        val custom = listed.indexOf("euro coin")
+        assertEquals(listOf("Euro", "euro coin", "Falkland Islands Pound"),
+                listed.subList(custom - 1, custom + 2))
     }
 
-    private CursorLoader loaderFor(String typed) {
-        mController = Robolectric.buildActivity(CurrencyListActivity.class).setup();
-        CurrencyListActivity activity = mController.get();
-        EditText search = activity.findViewById(R.id.search_edit_text);
-        search.setText(typed);
-        return (CursorLoader) activity.onCreateLoader(0, null);
+    private fun loaderFor(typed: String): CursorLoader {
+        mController = Robolectric.buildActivity(CurrencyListActivity::class.java).setup()
+        val activity = mController!!.get()
+        val search = activity.findViewById<EditText>(R.id.search_edit_text)
+        search.setText(typed)
+        return activity.onCreateLoader(0, null) as CursorLoader
     }
 }
