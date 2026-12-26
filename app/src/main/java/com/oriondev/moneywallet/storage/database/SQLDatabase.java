@@ -39,6 +39,7 @@ import com.oriondev.moneywallet.model.CurrencyUnit;
 import com.oriondev.moneywallet.model.Icon;
 import com.oriondev.moneywallet.model.RecurrenceSetting;
 import com.oriondev.moneywallet.model.RepeatRule;
+import com.oriondev.moneywallet.storage.database.model.Currency;
 import com.oriondev.moneywallet.storage.preference.PreferenceManager;
 import com.oriondev.moneywallet.utils.CurrencyManager;
 import com.oriondev.moneywallet.utils.DateUtils;
@@ -80,7 +81,7 @@ import java.util.function.Supplier;
     private static final String TAG = "SQLDatabase";
 
     /*package-local*/ static final String DATABASE_NAME = "database.db";
-    private static final int DATABASE_VERSION = 11;
+    private static final int DATABASE_VERSION = 12;
 
     /**
      * The currencies whose shipped decimals were taken from the number of digits a country
@@ -500,6 +501,9 @@ import java.util.function.Supplier;
         if (oldVersion < 11) {
             addSystemCategories(db);
         }
+        if (oldVersion < 12) {
+            addCurrencies(db);
+        }
     }
 
     /**
@@ -580,6 +584,16 @@ import java.util.function.Supplier;
             contentValues.put(Schema.Category.LAST_EDIT, System.currentTimeMillis());
             contentValues.put(Schema.Category.DELETED, false);
             db.insertWithOnConflict(Schema.Category.TABLE, null, contentValues, SQLiteDatabase.CONFLICT_IGNORE);
+        }
+    }
+
+    private void addCurrencies(SQLiteDatabase db) {
+        if (DatabaseUtils.queryNumEntries(db, Schema.Currency.TABLE, Schema.Currency.DELETED + " = 0") == 0) {
+            return;
+        }
+        for (Currency currency : AddedCurrencies.list()) {
+            db.insertWithOnConflict(Schema.Currency.TABLE, null,
+                    SQLDatabaseImporter.toContentValues(currency), SQLiteDatabase.CONFLICT_IGNORE);
         }
     }
 

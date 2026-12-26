@@ -25,6 +25,7 @@ import android.content.ContentValues;
 import android.net.Uri;
 
 import com.oriondev.moneywallet.storage.database.model.*;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -41,6 +42,20 @@ public class SQLDatabaseImporter {
     public static final String STAGING_DATABASE_NAME = "database.staging";
 
     public static long insert(ContentResolver contentResolver, Currency currency) {
+        Uri uri = SyncContentProvider.CONTENT_CURRENCIES;
+        uri = contentResolver.insert(uri, toContentValues(currency));
+        return ContentUris.parseId(uri);
+    }
+
+    public static void insertAddedCurrencies(ContentResolver contentResolver, Set<String> carried) {
+        for (Currency currency : AddedCurrencies.list()) {
+            if (!carried.contains(currency.mIso)) {
+                insert(contentResolver, currency);
+            }
+        }
+    }
+
+    /*package-local*/ static ContentValues toContentValues(Currency currency) {
         ContentValues contentValues = new ContentValues();
         contentValues.put(Schema.Currency.ISO, currency.mIso);
         contentValues.put(Schema.Currency.NAME, currency.mName);
@@ -50,9 +65,7 @@ public class SQLDatabaseImporter {
         contentValues.put(Schema.Currency.UUID, currency.mUUID);
         contentValues.put(Schema.Currency.LAST_EDIT, currency.mLastEdit);
         contentValues.put(Schema.Currency.DELETED, currency.mDeleted);
-        Uri uri = SyncContentProvider.CONTENT_CURRENCIES;
-        uri = contentResolver.insert(uri, contentValues);
-        return ContentUris.parseId(uri);
+        return contentValues;
     }
 
     public static long insert(ContentResolver contentResolver, Wallet wallet) {
