@@ -17,85 +17,83 @@
  * along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.oriondev.moneywallet.ui.activity;
+package com.oriondev.moneywallet.ui.activity
 
-import android.os.Looper;
-import android.view.View;
+import android.os.Looper
+import android.view.View
 
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.test.core.app.ActivityScenario;
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.test.core.app.ActivityScenario
 
-import com.oriondev.moneywallet.R;
-import com.oriondev.moneywallet.ui.adapter.recycler.IconAdapter;
-import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView;
+import com.oriondev.moneywallet.R
+import com.oriondev.moneywallet.ui.adapter.recycler.IconAdapter
+import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.Config;
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-import java.lang.reflect.Field;
-import java.time.Duration;
+import java.time.Duration
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
 
 /**
  * The icon grid has as many columns as fit across the list. On a phone on its side the panel
  * spans the whole display, on a tablet it is a card of at most 540dp or 640dp, and a side
  * navigation bar or a cutout takes its width out of the list on top of that.
  */
-@RunWith(RobolectricTestRunner.class)
-public class IconListSpanCountTest {
+@RunWith(RobolectricTestRunner::class)
+class IconListSpanCountTest {
 
     @Test
     @Config(qualifiers = "w832dp-h384dp-land")
-    public void aLandscapePhoneFillsItsWidthWithIcons() throws Exception {
-        assertEquals((int) (832f / iconWidth()), spanCount(1f, 0, 0));
+    fun aLandscapePhoneFillsItsWidthWithIcons() {
+        assertEquals((832f / iconWidth()).toInt(), spanCount(1f, 0, 0))
     }
 
     @Test
     @Config(qualifiers = "w914dp-h411dp-land")
-    public void aWiderLandscapePhoneFillsItsWidthWithIcons() throws Exception {
-        assertEquals(14, spanCount(1f, 0, 0));
+    fun aWiderLandscapePhoneFillsItsWidthWithIcons() {
+        assertEquals(14, spanCount(1f, 0, 0))
     }
 
     @Test
     @Config(qualifiers = "w832dp-h384dp-land-xxhdpi")
-    public void aDenserLandscapePhoneFillsItsWidthWithIcons() throws Exception {
-        assertEquals((int) (832f / iconWidth()), spanCount(3f, 0, 0));
+    fun aDenserLandscapePhoneFillsItsWidthWithIcons() {
+        assertEquals((832f / iconWidth()).toInt(), spanCount(3f, 0, 0))
     }
 
     @Test
     @Config(qualifiers = "w832dp-h384dp-land")
-    public void aSideNavigationBarTakesItsWidthFromTheIcons() throws Exception {
-        assertEquals((832 - 2 * 48) / iconWidth(), spanCount(1f, 48, 48));
+    fun aSideNavigationBarTakesItsWidthFromTheIcons() {
+        assertEquals((832 - 2 * 48) / iconWidth(), spanCount(1f, 48, 48))
     }
 
     @Test
     @Config(qualifiers = "w832dp-h384dp-land-xxhdpi")
-    public void aSideNavigationBarOnOneSideTakesItsWidthFromTheIcons() throws Exception {
-        assertEquals((832 - 48) / iconWidth(), spanCount(3f, 0, 48));
+    fun aSideNavigationBarOnOneSideTakesItsWidthFromTheIcons() {
+        assertEquals((832 - 48) / iconWidth(), spanCount(3f, 0, 48))
     }
 
     @Test
     @Config(qualifiers = "w700dp-h600dp")
-    public void aSmallTabletFitsTheIconsInItsCard() throws Exception {
-        assertEquals(540 / iconWidth(), spanCount(1f, 0, 0));
+    fun aSmallTabletFitsTheIconsInItsCard() {
+        assertEquals(540 / iconWidth(), spanCount(1f, 0, 0))
     }
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp")
-    public void aLargeTabletFitsTheIconsInItsCard() throws Exception {
-        assertEquals(640 / iconWidth(), spanCount(1f, 0, 0));
+    fun aLargeTabletFitsTheIconsInItsCard() {
+        assertEquals(640 / iconWidth(), spanCount(1f, 0, 0))
     }
 
-    private static int iconWidth() throws Exception {
-        Field field = IconListActivity.class.getDeclaredField("ICON_WIDTH_DP");
-        field.setAccessible(true);
-        return field.getInt(null);
+    private fun iconWidth(): Int {
+        val field = IconListActivity::class.java.getDeclaredField("ICON_WIDTH_DP")
+        field.isAccessible = true
+        return field.getInt(null)
     }
 
     /**
@@ -103,40 +101,40 @@ public class IconListSpanCountTest {
      * right of the list has grown by the given widths in dp, and checked against the cells on
      * screen.
      */
-    private static int spanCount(float density, int extraLeftDp, int extraRightDp) {
-        int[] spanCount = new int[1];
-        try (ActivityScenario<IconListActivity> scenario = ActivityScenario.launch(IconListActivity.class)) {
-            scenario.onActivity(activity -> {
-                assertEquals(density, activity.getResources().getDisplayMetrics().density, 0f);
-                AdvancedRecyclerView advancedRecyclerView = activity.findViewById(R.id.advanced_recycler_view);
-                RecyclerView list = advancedRecyclerView.getRecyclerView();
-                long deadline = System.currentTimeMillis() + 10000;
-                while (list.getVisibility() != View.VISIBLE || list.getChildCount() == 0) {
-                    assertTrue("the icons are on screen", System.currentTimeMillis() < deadline);
-                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16));
+    private fun spanCount(density: Float, extraLeftDp: Int, extraRightDp: Int): Int {
+        val spanCount = IntArray(1)
+        ActivityScenario.launch(IconListActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals(density, activity.resources.displayMetrics.density, 0f)
+                val advancedRecyclerView = activity.findViewById<AdvancedRecyclerView>(R.id.advanced_recycler_view)
+                val list = advancedRecyclerView.getRecyclerView()!!
+                val deadline = System.currentTimeMillis() + 10000
+                while (list.visibility != View.VISIBLE || list.childCount == 0) {
+                    assertTrue("the icons are on screen", System.currentTimeMillis() < deadline)
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
                 }
-                int paddingLeft = list.getPaddingLeft() + Math.round(extraLeftDp * density);
-                int paddingRight = list.getPaddingRight() + Math.round(extraRightDp * density);
-                list.setPadding(paddingLeft, list.getPaddingTop(), paddingRight, list.getPaddingBottom());
-                for (int frame = 0; frame < 3; frame++) {
-                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16));
+                val paddingLeft = list.paddingLeft + Math.round(extraLeftDp * density)
+                val paddingRight = list.paddingRight + Math.round(extraRightDp * density)
+                list.setPadding(paddingLeft, list.paddingTop, paddingRight, list.paddingBottom)
+                for (frame in 0 until 3) {
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
                 }
-                assertEquals(paddingLeft, list.getPaddingLeft());
-                assertEquals(paddingRight, list.getPaddingRight());
-                spanCount[0] = ((GridLayoutManager) list.getLayoutManager()).getSpanCount();
-                IconAdapter adapter = (IconAdapter) list.getAdapter();
-                int contentWidth = list.getWidth() - paddingLeft - paddingRight;
-                for (int index = 0; index < list.getChildCount(); index++) {
-                    View child = list.getChildAt(index);
+                assertEquals(paddingLeft, list.paddingLeft)
+                assertEquals(paddingRight, list.paddingRight)
+                spanCount[0] = (list.layoutManager as GridLayoutManager).spanCount
+                val adapter = list.adapter as IconAdapter
+                val contentWidth = list.width - paddingLeft - paddingRight
+                for (index in 0 until list.childCount) {
+                    val child = list.getChildAt(index)
                     if (adapter.isHeader(list.getChildAdapterPosition(child))) {
-                        assertEquals("a header fills its row", contentWidth, child.getWidth());
+                        assertEquals("a header fills its row", contentWidth, child.width)
                     } else {
-                        int spanIndex = ((GridLayoutManager.LayoutParams) child.getLayoutParams()).getSpanIndex();
-                        assertEquals("an icon sits in its column", paddingLeft + spanIndex * contentWidth / (float) spanCount[0], child.getLeft(), 1);
+                        val spanIndex = (child.layoutParams as GridLayoutManager.LayoutParams).spanIndex
+                        assertEquals("an icon sits in its column", paddingLeft + spanIndex * contentWidth / spanCount[0].toFloat(), child.left.toFloat(), 1f)
                     }
                 }
-            });
+            }
         }
-        return spanCount[0];
+        return spanCount[0]
     }
 }
