@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (c) 2018.
   ~
@@ -15,14 +16,12 @@
   ~
   ~ You should have received a copy of the GNU General Public License
   ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="menu_transaction">"Transacciones "</string>
-    <string name="menu_category">"Categorías "</string>
-    <string name="menu_overview">"Resumen "</string>
+  --><resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="menu_transaction">Transacciones</string>
+    <string name="menu_category">Categorías</string>
+    <string name="menu_overview">Resumen</string>
     <string name="menu_debt">"Deudas"</string>
-    <string name="menu_budget">"Presupuestos "</string>
+    <string name="menu_budget">Presupuestos</string>
     <string name="menu_saving">"Ahorros"</string>
     <string name="menu_event">"Eventos"</string>
     <string name="menu_recurrences">"Recurrentes"</string>
@@ -535,7 +534,7 @@
     <string name="keyboard_addition">"+"</string>
     <string name="keyboard_subtraction">"−"</string>
     <string name="keyboard_equal">"="</string>
-    <string name="keyboard_commit">">"</string>
+    <string name="keyboard_commit">"&gt;"</string>
     <string name="recurrence_type_daily">"Diaria"</string>
     <string name="recurrence_type_weekly">"Semanal"</string>
     <string name="recurrence_type_monthly">"Mensual"</string>
@@ -582,4 +581,22 @@
     <string name="notification_channel_name_reminder">"Recordatorio"</string>
     <string name="notification_channel_name_exchange_rate">"Tipos de cambio"</string>
     <string name="notification_channel_name_error">"Error"</string>
+    <string name="app_name">Libro de recuento</string>
+    <string name="menu_recently_deleted">Eliminado recientemente</string>
+    <string name="action_new_wallet_group">Nuevo grupo</string>
+    <string name="wallet_group_none">Sin grupo</string>
+    <string name="action_pay_debt_in_full">Pagar todo</string>
+    <string name="action_receive_debt_in_full">Recibir completo</string>
+    <string name="action_add_debt_interest">Agregar interés</string>
+    <string name="action_choose">Elegir</string>
+    <string name="action_move">Mover</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="action_delete_forever">Eliminar para siempre</string>
+    <string name="action_empty">Vacío</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_discard">Desechar</string>
+    <string name="action_keep_editing">Sigue editando</string>
+    <string name="hint_webdav_url">Dirección del servidor</string>
+    <string name="hint_webdav_password">Contraseña</string>
+    <string name="hint_webdav_username">Nombre de usuario</string>
 </resources>
