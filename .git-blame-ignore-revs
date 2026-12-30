@@ -992,3 +992,41 @@ e78b04d846fa3c58f8be15827ce67e7201e5d443
 03b6f8d5ccbb39d2d76a5a352831a847bcbb11da
 # Convert TutorialActivity to Kotlin
 da2fbc99193fe5ba71b8c69d51b085e0a7da7951
+# Convert NewEditDebtActivityTest to Kotlin
+0214e85702caf9d15ba245bb25236dae60bd01c0
+# Convert NewEditRecurrentTransactionActivityTest to Kotlin
+dcae13e038ecc539cd5535ccd200e701e8cb5ff6
+# Convert NewEditRecurrentTransferActivityTest to Kotlin
+8c4da9a603c99c8cdfa7960250efd60928167db9
+# Convert NewEditSavingActivityTest to Kotlin
+972808988d85440f22159a45c5f58b03c8af8946
+# Convert NewEditTransferModelActivityTest to Kotlin
+daeaeea676dbedd6e94ec00a83bbda05ef3b5311
+# Convert NewEditWalletActivityTest to Kotlin
+2b6a5f1eb39444a8e3065549f72a31eeb175fc6a
+# Convert AboutActivityRotationTest to Kotlin
+13851cdf20f11f8d431aec2b1380b257b5689561
+# Convert CategorySortOrderTest to Kotlin
+54bfbd4524bdc6589253fdcf4c353a1faf95edd7
+# Convert CurrencyListSearchTrimTest to Kotlin
+82f32c3fb85219b2293fab3b91723df58ee412ee
+# Convert IconListSpanCountTest to Kotlin
+2668928d31495cf99acef5b61a2ace93dffd6b6a
+# Convert LauncherActivityTest to Kotlin
+8989d6965e2a9e898c19a422f937fb57e7fad249
+# Convert TransactionEditorRulesTest to Kotlin
+c81d4a35eb62f7cc77202092101aafd8424d2ecd
+# Convert WalletSortOrderTest to Kotlin
+9f448b7c8f775a0329004a749ef3f00039e26caf
+# Convert LockActivity to Kotlin
+de0f5e8156c931d122ac989e45d138f8f38800eb
+# Convert MainActivity to Kotlin
+f484f22b0ca52b11addfc072317b1381a3139510
+# Convert ImportExportActivity to Kotlin
+14f01b27184b45acb7211c363ac823a360ccf7be
+# Convert NewEditBudgetActivity to Kotlin
+779286c8d77e6592f6ec9fcf710f88ed01bfd653
+# Convert NewEditTransferActivity to Kotlin
+d5b34aad2830cc8ada1524902a21f723ae32420d
+# Convert NewEditTransactionActivity to Kotlin
+21b6bee448f42fffa305d327c2bbe2f9e0ceeffd
