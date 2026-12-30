@@ -1,0 +1,10 @@
+New:
+* Persian (Jalali) calendar, in Settings, User interface
+* Seven currencies: MRU, SLE, SSP, STN, VES, XCG, ZWG
+
+Fixes:
+* MoneyWallet icons the app doesn't have show the closest one
+* A recurrence ends after the number of times you set
+* A recurrence starts on its new date when moved back
+* Its end date no longer shows a day early
+* A recurring transfer no longer moves the money twice if the app is stopped
