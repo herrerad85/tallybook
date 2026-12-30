@@ -39,6 +39,7 @@ import com.oriondev.moneywallet.ui.activity.IconListActivity
 import com.oriondev.moneywallet.ui.fragment.dialog.ColorChooserDialog
 import com.oriondev.moneywallet.ui.fragment.dialog.EmojiInputDialog
 import com.oriondev.moneywallet.utils.IconLoader
+import com.oriondev.moneywallet.utils.IconMatcher
 import com.oriondev.moneywallet.utils.IconRecolor
 import com.oriondev.moneywallet.utils.Utils
 
@@ -221,7 +222,7 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback, EmojiInputDialog.Cal
             if (color != null) {
                 return color.toColorInt()
             }
-            val discColor = IconRecolor.getDiscColor(requireContext(), currentIcon.getResourceName())
+            val discColor = IconRecolor.getDiscColor(requireContext(), IconMatcher.resolve(requireContext(), currentIcon.getResourceName()))
             if (discColor != 0) {
                 return discColor
             }
