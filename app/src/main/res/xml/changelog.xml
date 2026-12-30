@@ -20,6 +20,18 @@
 
 <changelog>
 
+    <version versionName="1.24.0" versionDate="Dec 30, 2026">
+        <change>[b]New![/b] A Calendar setting under User interface switches the app to the Persian (Jalali) calendar, in lists, the date picker, monthly and yearly recurrences and the PDF export. CSV and XLS exports keep Gregorian dates.</change>
+        <change>A backup with a recurrence or repeating budget on the Persian calendar can't be restored in 1.23.0 or older.</change>
+        <change>[b]New![/b] Seven currencies that were missing: MRU, SLE, SSP, STN, VES, XCG and ZWG.</change>
+        <change>An icon from a MoneyWallet backup that the app doesn't have is drawn as the closest one it does have, not as a question mark.</change>
+        <change>A recurrence set to end after a number of times now ends there. It used to keep going.</change>
+        <change>A recurrence that hasn't added anything yet starts on its new date when you move the start date back.</change>
+        <change>The end date of a recurrence no longer shows a day early, or moves a day earlier when you save it, in time zones west of UTC.</change>
+        <change>A recurring transfer no longer moves the money twice when the app is stopped while adding it.</change>
+        <change>Restoring an old .mwb backup keeps the first date of a recurrence, and no longer adds back its latest entries if you had deleted them.</change>
+    </version>
+
     <version versionName="1.23.0" versionDate="Dec 24, 2026">
         <change>[b]New![/b] A setting under User interface shows the wallet balance after each transaction, on the list of a single wallet. It starts off.</change>
         <change>[b]New![/b] Compare months, in the Overview menu, puts two to six months side by side by category, with the average of the earlier months.</change>
