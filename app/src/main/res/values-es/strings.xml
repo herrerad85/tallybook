@@ -599,4 +599,5 @@
     <string name="hint_webdav_url">Dirección del servidor</string>
     <string name="hint_webdav_password">Contraseña</string>
     <string name="hint_webdav_username">Nombre de usuario</string>
+    <string name="label_webdav_client_certificate_none">Certificado de cliente: ninguno (opcional)</string>
 </resources>
