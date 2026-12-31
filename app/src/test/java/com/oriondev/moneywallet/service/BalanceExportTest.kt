@@ -48,8 +48,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 import java.io.File
-import java.io.FileReader
 import java.io.FileWriter
+import java.io.StringReader
 import java.math.BigDecimal
 import java.util.Date
 
@@ -86,7 +86,7 @@ class BalanceExportTest {
     }
 
     private fun csv(file: File): List<Array<String>> {
-        CSVReader(FileReader(file)).use { reader ->
+        CSVReader(StringReader(file.readText().removePrefix("\uFEFF"))).use { reader ->
             return reader.readAll()
         }
     }

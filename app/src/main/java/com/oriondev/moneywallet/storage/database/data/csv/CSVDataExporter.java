@@ -11,8 +11,11 @@ import com.oriondev.moneywallet.storage.database.data.Constants;
 import com.oriondev.moneywallet.utils.MoneyFormatter;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,6 +29,8 @@ public class CSVDataExporter extends AbstractDataExporter {
     // multiple people are joined with a bare comma (not ", ") because an exported CSV is parsed
     // back by CSVDataImporter, which splits the people cell on this exact separator.
     private static final String PEOPLE_SEPARATOR = ",";
+
+    private static final char BYTE_ORDER_MARK = '\uFEFF';
 
     /**
      * The transactions a CSV export writes, every one but a transfer leg. CSV is the only format
@@ -47,7 +52,9 @@ public class CSVDataExporter extends AbstractDataExporter {
     public CSVDataExporter(Context context, File folder) throws IOException {
         super(context, folder);
         mOutputFile = new File(folder, getDefaultFileName(".csv"));
-        mWriter = new CSVWriter(new FileWriter(mOutputFile));
+        Writer writer = new OutputStreamWriter(new FileOutputStream(mOutputFile), StandardCharsets.UTF_8);
+        writer.write(BYTE_ORDER_MARK);
+        mWriter = new CSVWriter(writer);
         mMoneyFormatter = MoneyFormatter.getInstance();
         mMoneyFormatter.setCurrencyEnabled(false);
         mMoneyFormatter.setRoundDecimalsEnabled(false);
