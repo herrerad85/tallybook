@@ -16646,17 +16646,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.header_debts_archived` appears to be unused"
-        errorLine1="    &lt;string name=&quot;header_debts_archived&quot;>&quot;Archived&quot;&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="345"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.title_changelog` appears to be unused"
         errorLine1="    &lt;string name=&quot;title_changelog&quot;>&quot;Changelog&quot;&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">

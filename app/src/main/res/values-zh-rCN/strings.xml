@@ -41,6 +41,7 @@
     <string name="menu_budget_tab_expired">"已过期"</string>
     <!-- Savings -->
     <string name="menu_saving_tab_completed">"已完成"</string>
+    <string name="header_debts_completed">"已完成"</string>
     <!-- Events -->
     <!-- Models -->
     <string name="action_new_wallet">"新的钱包"</string>

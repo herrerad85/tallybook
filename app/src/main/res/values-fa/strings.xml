@@ -280,6 +280,7 @@
 
     <string name="header_debts_to_pay">"برای پرداخت:"</string>
     <string name="header_debts_to_receive">"برای دریافت:"</string>
+    <string name="header_debts_completed">"کامل شده"</string>
     <string name="header_debts_archived">"آرشیو شده"</string>
 
     <string name="message_no_currency_found">"هیچ ارزی پیدا نشد"</string>

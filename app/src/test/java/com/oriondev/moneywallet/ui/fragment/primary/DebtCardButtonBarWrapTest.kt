@@ -69,7 +69,7 @@ class DebtCardButtonBarWrapTest {
                 Contract.Debt.ARCHIVED,
                 Contract.Debt.PLACE_ID,
                 Contract.Debt.PLACE_NAME,
-                DebtHeaderCursor.COLUMN_IS_SETTLED
+                DebtHeaderCursor.COLUMN_GROUP
         )
     }
 

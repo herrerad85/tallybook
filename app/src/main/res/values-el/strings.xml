@@ -307,6 +307,7 @@
 
     <string name="header_debts_to_pay">"Οφειλές που πρέπει να πληρώσεις:"</string>
     <string name="header_debts_to_receive">"Πιστώσεις που πρέπει να λάβεις:"</string>
+    <string name="header_debts_completed">"Ολοκληρωμένα"</string>
     <string name="header_debts_archived">"Αρχειοθετημένα"</string>
 
     <string name="message_no_currency_found">"Δεν βρέθηκε νόμισμα"</string>

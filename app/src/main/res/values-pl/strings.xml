@@ -308,6 +308,7 @@
 
     <string name="header_debts_to_pay">"Do zapłaty:"</string>
     <string name="header_debts_to_receive">"Do otrzymania:"</string>
+    <string name="header_debts_completed">"Ukończone"</string>
     <string name="header_debts_archived">"Archiwowany"</string>
 
     <string name="message_no_currency_found">"Nie znaleziono waluty"</string>

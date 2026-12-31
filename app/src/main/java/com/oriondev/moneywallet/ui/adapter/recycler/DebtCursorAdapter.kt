@@ -115,11 +115,12 @@ class DebtCursorAdapter : AbstractCursorAdapter<RecyclerView.ViewHolder> {
                     }
                 }
             }
+            DebtHeaderCursor.HEADER_PAID_OFF -> {
+                holder.mLeftTextView.setText(R.string.header_debts_completed)
+                holder.mRightTextView.text = null
+            }
             DebtHeaderCursor.HEADER_ARCHIVED -> {
-                // the group holds debts archived by hand, which may still have money outstanding,
-                // and debts simply paid off in full. Neither Archived nor Completed is true of
-                // both, so it is named for what they share: no longer needing attention.
-                holder.mLeftTextView.setText(R.string.header_debts_finished)
+                holder.mLeftTextView.setText(R.string.header_debts_archived)
                 holder.mRightTextView.text = null
             }
         }

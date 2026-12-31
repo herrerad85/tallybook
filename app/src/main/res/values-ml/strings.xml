@@ -262,6 +262,7 @@
     <string name="adapter_tax_money">"നികുതി:"</string>
     <string name="header_debts_to_pay">"അടയ്ക്കാൻ:"</string>
     <string name="header_debts_to_receive">"സ്വീകരിക്കാന്:"</string>
+    <string name="header_debts_completed">"പൂർത്തിയായി"</string>
     <string name="header_debts_archived">"ശേഖരിച്ചു"</string>
     <string name="message_no_currency_found">"കറൻസികളൊന്നും കണ്ടെത്തിയില്ല"</string>
     <string name="message_no_wallet_found">"വാലറ്റൊന്നും കണ്ടെത്തിയില്ല"</string>

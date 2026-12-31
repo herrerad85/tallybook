@@ -42,28 +42,23 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
     public final static int TYPE_ITEM = 1;
 
     public static final int HEADER_CURRENT = 0;
-    public static final int HEADER_ARCHIVED = 1;
+    public static final int HEADER_PAID_OFF = 1;
+    public static final int HEADER_ARCHIVED = 2;
 
     /**
-     * A debt counts as finished once it has been archived by hand or paid off in full. Archiving
-     * was the only thing the app treated as finished, which left a debt you had finished paying
-     * sitting in the group that still needs attention.
-     * <p>
-     * The query selects this expression under {@link #COLUMN_IS_SETTLED} and orders by it, and the
-     * grouping below reads that same column back rather than recomputing the rule. Recomputing it
-     * in Java would be a second copy that could drift, and this class throws when the grouping
-     * disagrees with the order, so the drift would surface as a crash rather than a mis-sort.
-     * <p>
-     * A debt for no money is not finished, it is unfinished data entry. Filing it away as finished
-     * is how it would be lost.
+     * The group a debt is listed under: {@link #HEADER_CURRENT}, {@link #HEADER_PAID_OFF} or
+     * {@link #HEADER_ARCHIVED}. An archived debt is in the last one however much of it is paid, and
+     * a debt for no money is never paid off. The query behind this cursor has to select it as
+     * {@link #COLUMN_GROUP} and sort by it, ascending.
      */
-    public static final String SQL_IS_SETTLED = "(CASE WHEN " + Contract.Debt.ARCHIVED + " = 1 OR "
-            + "(" + Contract.Debt.MONEY + " + " + Contract.Debt.ADDED + " <> 0 AND "
+    public static final String SQL_GROUP = "(CASE WHEN " + Contract.Debt.ARCHIVED + " = 1"
+            + " THEN " + HEADER_ARCHIVED
+            + " WHEN (" + Contract.Debt.MONEY + " + " + Contract.Debt.ADDED + " <> 0 AND "
             + "ABS(COALESCE(" + Contract.Debt.PROGRESS + ", 0)) >= ABS(" + Contract.Debt.MONEY + " + "
             + Contract.Debt.ADDED + "))"
-            + " THEN 1 ELSE 0 END)";
+            + " THEN " + HEADER_PAID_OFF + " ELSE " + HEADER_CURRENT + " END)";
 
-    public static final String COLUMN_IS_SETTLED = "debt_is_settled";
+    public static final String COLUMN_GROUP = "debt_group";
 
     private final int mIndexDebtType;
     private final Contract.DebtType mDebtType;
@@ -81,29 +76,21 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
         int indexDebtMoney = cursor.getColumnIndex(Contract.Debt.MONEY);
         int indexDebtProgress = cursor.getColumnIndex(Contract.Debt.PROGRESS);
         int indexDebtAdded = cursor.getColumnIndex(Contract.Debt.ADDED);
-        int indexIsSettled = cursor.getColumnIndex(COLUMN_IS_SETTLED);
+        int indexGroup = cursor.getColumnIndex(COLUMN_GROUP);
         if (cursor.moveToFirst()) {
             Header header = null;
             do {
-                boolean settled = cursor.getInt(indexIsSettled) == 1;
-                if (header != null) {
-                    // check the header state
-                    if (!settled && header.mType == 1) {
-                        throw new IllegalStateException("SQL query has failed to sort the items.");
-                    }
-                    if (header.mType == 0 && settled) {
-                        // we can store the previous header and create a new one
-                        header = new Header(HEADER_ARCHIVED);
-                        addHeader(header);
-                    }
-                } else {
-                    // initialize the header based on current item
-                    header = new Header(!settled ? HEADER_CURRENT : HEADER_ARCHIVED);
+                int group = cursor.getInt(indexGroup);
+                if (header != null && group < header.mType) {
+                    throw new IllegalStateException("SQL query has failed to sort the items.");
+                }
+                if (header == null || group > header.mType) {
+                    header = new Header(group);
                     addHeader(header);
                 }
                 addItem(cursor.getPosition());
                 // if current header than sum the remaining money
-                if (!settled) {
+                if (group == HEADER_CURRENT) {
                     String currency = cursor.getString(indexDebtCurrency);
                     long money = cursor.getLong(indexDebtMoney)
                             + (indexDebtAdded >= 0 ? cursor.getLong(indexDebtAdded) : 0L);
