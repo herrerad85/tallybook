@@ -308,6 +308,7 @@
 
     <string name="header_debts_to_pay">"Há pagar:"</string>
     <string name="header_debts_to_receive">"Há receber:"</string>
+    <string name="header_debts_completed">"Concluído"</string>
     <string name="header_debts_archived">"Arquivado"</string>
 
     <string name="message_no_currency_found">"Nenhuma moeda encontrada"</string>

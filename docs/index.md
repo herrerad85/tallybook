@@ -113,7 +113,8 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 **Debts** has two tabs, Debt for money you owe and Credit for money owed to you. The + button creates the kind on the tab you are viewing. Cards offer **Pay** and **Pay in full**, or **Receive** and **Receive in full**.
 
 - Saving a new one asks whether to add a master transaction. Yes records the borrowed money arriving in the wallet, or the lent money leaving it. No leaves the balance alone.
-- **Show finished only** in the toolbar switches both tabs to settled debts.
+- Each tab lists the ones still open first, then **Completed** for those paid in full, then **Archived**. An archived one stays under **Archived** however much of it is paid.
+- **Show finished only** in the toolbar hides the open ones on both tabs.
 
 ## Recurrences
 

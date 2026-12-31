@@ -70,7 +70,7 @@ class DebtCardButtonsTest {
         private const val SECOND_DEBT_ID = 43L
         private const val THIRD_DEBT_ID = 44L
 
-        /** The projection DebtListFragment loads, in its order, ending on the settled expression. */
+        /** The projection DebtListFragment loads, in its order, ending on the group expression. */
         private val COLUMNS = arrayOf(
                 Contract.Debt.ID,
                 Contract.Debt.TYPE,
@@ -84,7 +84,7 @@ class DebtCardButtonsTest {
                 Contract.Debt.ARCHIVED,
                 Contract.Debt.PLACE_ID,
                 Contract.Debt.PLACE_NAME,
-                DebtHeaderCursor.COLUMN_IS_SETTLED
+                DebtHeaderCursor.COLUMN_GROUP
         )
     }
 
@@ -317,7 +317,10 @@ class DebtCardButtonsTest {
         for (id in longArrayOf(DEBT_ID, SECOND_DEBT_ID, THIRD_DEBT_ID)) {
             cursor.addRow(arrayOf<Any?>(
                     id, debtType.value, ICON, "Rent", money, progress, interest, "EUR", null,
-                    if (archived) 1 else 0, null, null, if (settled) 1 else 0
+                    if (archived) 1 else 0, null, null,
+                    if (archived) DebtHeaderCursor.HEADER_ARCHIVED
+                    else if (settled) DebtHeaderCursor.HEADER_PAID_OFF
+                    else DebtHeaderCursor.HEADER_CURRENT
             ))
         }
         return cursor

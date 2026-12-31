@@ -213,11 +213,11 @@ class DebtLinkedTransactionTest {
         val debt = insertDebt(Contract.DebtType.DEBT, 0L, master = false)
         linked(debt, Contract.Direction.INCOME, 50L)
 
-        assertEquals(0L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_IS_SETTLED])
+        assertEquals(0L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_GROUP])
 
         linked(debt, Contract.Direction.EXPENSE, 50L)
 
-        assertEquals(1L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_IS_SETTLED])
+        assertEquals(1L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_GROUP])
     }
 
     @Test
@@ -225,11 +225,11 @@ class DebtLinkedTransactionTest {
         val debt = insertDebt(Contract.DebtType.DEBT, 100L)
         paid(debt, Contract.DebtType.DEBT, 100L)
 
-        assertEquals(1L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_IS_SETTLED])
+        assertEquals(1L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_GROUP])
 
         linked(debt, Contract.Direction.INCOME, 10L)
 
-        assertEquals(0L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_IS_SETTLED])
+        assertEquals(0L, listedRow(Contract.DebtType.DEBT, debt)[DebtHeaderCursor.COLUMN_GROUP])
     }
 
     @Test
@@ -461,7 +461,7 @@ class DebtLinkedTransactionTest {
             if (cursor.getInt(DebtHeaderCursor.INDEX_ITEM_TYPE) == DebtHeaderCursor.TYPE_ITEM
                     && cursor.getLong(cursor.getColumnIndexOrThrow(Contract.Debt.ID)) == debt) {
                 rows.add(listOf(Contract.Debt.MONEY, Contract.Debt.PROGRESS, Contract.Debt.ADDED,
-                        DebtHeaderCursor.COLUMN_IS_SETTLED).associateWith { column ->
+                        DebtHeaderCursor.COLUMN_GROUP).associateWith { column ->
                     val index = cursor.getColumnIndexOrThrow(column)
                     if (cursor.isNull(index)) null else cursor.getLong(index)
                 })

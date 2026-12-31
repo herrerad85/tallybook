@@ -41,6 +41,7 @@
     <string name="menu_budget_tab_expired">"Po splatnosti"</string>
     <!-- Savings -->
     <string name="menu_saving_tab_completed">"Dokončené"</string>
+    <string name="header_debts_completed">"Dokončené"</string>
     <!-- Events -->
     <!-- Models -->
     <string name="action_new_wallet">"Nová peňaženka"</string>

@@ -272,6 +272,7 @@
     <string name="adapter_tax_money">"Impuestos:"</string>
     <string name="header_debts_to_pay">"A pagar:"</string>
     <string name="header_debts_to_receive">"A recibir:"</string>
+    <string name="header_debts_completed">"Completadas"</string>
     <string name="header_debts_archived">"Archivadas"</string>
     <string name="message_no_currency_found">"No se encontró ninguna divisa"</string>
     <string name="message_no_wallet_found">"No se encontró ninguna cartera"</string>

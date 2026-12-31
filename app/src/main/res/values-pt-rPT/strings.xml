@@ -41,6 +41,7 @@
     <string name="menu_budget_tab_expired">"Expirado"</string>
     <!-- Savings -->
     <string name="menu_saving_tab_completed">"Completo"</string>
+    <string name="header_debts_completed">"Completo"</string>
     <!-- Events -->
     <!-- Models -->
     <string name="action_new_wallet">"Nova carteira"</string>

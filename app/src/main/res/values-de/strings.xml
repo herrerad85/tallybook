@@ -281,6 +281,7 @@
     <string name="error_input_missing_output_folder">Wähle den Ausgabeordner</string>
     <string name="error_input_missing_start_date">Wähle das Anfangsdatum</string>
     <string name="error_input_name_not_valid">Kein gültiger Name</string>
+    <string name="header_debts_completed">"Abgeschlossen"</string>
     <string name="header_debts_archived">Archiviert</string>
     <string name="header_debts_to_pay">Zu Bezahlen:</string>
     <string name="header_debts_to_receive">Zu Erhalten:</string>

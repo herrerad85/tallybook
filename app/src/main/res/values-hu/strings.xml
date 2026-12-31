@@ -114,6 +114,7 @@
     <string name="error_input_missing_start_date">Válassz egy kezdeti dátumot</string>
     <string name="error_input_missing_wallet">Válassz egy pénztárcát</string>
     <string name="error_input_name_not_valid">Érvénytelen név</string>
+    <string name="header_debts_completed">Befejezett</string>
     <string name="header_debts_archived">Archiválva</string>
     <string name="header_debts_to_pay">Fizetni:</string>
     <string name="header_debts_to_receive">Kapni:</string>

@@ -40,6 +40,7 @@
     <string name="menu_budget_tab_expired">"Expirat"</string>
     <!-- Savings -->
     <string name="menu_saving_tab_completed">"Complet"</string>
+    <string name="header_debts_completed">"Complet"</string>
     <!-- Events -->
     <!-- Models -->
     <string name="action_new_wallet">"Portofel nou"</string>

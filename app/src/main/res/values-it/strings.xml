@@ -307,6 +307,7 @@
 
     <string name="header_debts_to_pay">"Da pagare:"</string>
     <string name="header_debts_to_receive">"Da ricevere:"</string>
+    <string name="header_debts_completed">"Completato"</string>
     <string name="header_debts_archived">"Archiviato"</string>
 
     <string name="message_no_currency_found">"Valuta non trovata"</string>

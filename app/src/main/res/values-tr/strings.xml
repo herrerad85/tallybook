@@ -273,6 +273,7 @@
     <string name="adapter_tax_money"> "Vergi:" </string>
     <string name="header_debts_to_pay"> "Ödeme yapmak için:" </string>
     <string name="header_debts_to_receive"> "Almak için:" </string>
+    <string name="header_debts_completed"> "Tamamlandı" </string>
     <string name="header_debts_archived"> "Arşivlendi" </string>
     <string name="message_no_currency_found"> "Para birimi bulunamadı" </string>
     <string name="message_no_wallet_found"> "Cüzdan bulunamadı" </string>

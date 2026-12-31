@@ -273,6 +273,7 @@
     <string name="adapter_tax_money">Комиссии:</string>
     <string name="header_debts_to_pay">К оплате:</string>
     <string name="header_debts_to_receive">К получению:</string>
+    <string name="header_debts_completed">"Завершенные"</string>
     <string name="header_debts_archived">Архивировано</string>
     <string name="message_no_currency_found">Валюта не найдена</string>
     <string name="message_no_wallet_found">"Счёт не найден"</string>
