@@ -42,6 +42,7 @@ import com.oriondev.moneywallet.picker.ColorPicker
 import com.oriondev.moneywallet.storage.database.Contract
 import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
+import com.oriondev.moneywallet.ui.activity.ItemIconListActivity
 import com.oriondev.moneywallet.ui.activity.MainActivity
 import com.oriondev.moneywallet.utils.SystemBars
 import com.oriondev.moneywallet.ui.fragment.dialog.CustomDigitSetupDialog
@@ -93,6 +94,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
     private var mDefaultWalletPreference: Preference? = null
     private var mAutoOpenCalculatorPreference: SwitchPreferenceCompat? = null
     private var mDotMatrixIconsPreference: SwitchPreferenceCompat? = null
+    private var mItemIconsPreference: Preference? = null
     private var mSystemColorsPreference: SwitchPreferenceCompat? = null
     private var mColorPrimaryPreference: ColorPreference? = null
     private var mColorAccentPreference: ColorPreference? = null
@@ -121,6 +123,7 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
         mDefaultWalletPreference = findPreference<Preference>("default_wallet")
         mAutoOpenCalculatorPreference = findPreference<SwitchPreferenceCompat>("auto_open_calculator")
         mDotMatrixIconsPreference = findPreference<SwitchPreferenceCompat>("dot_matrix_icons")
+        mItemIconsPreference = findPreference<Preference>("item_icons")
         mSystemColorsPreference = findPreference<SwitchPreferenceCompat>("system_colors")
         mColorPrimaryPreference = findPreference<ColorPreference>("theme_color_primary")
         mColorAccentPreference = findPreference<ColorPreference>("theme_color_accent")
@@ -349,6 +352,14 @@ class UserInterfaceSettingFragment : PreferenceFragmentCompat(), ColorPicker.Con
                 // activity rebuilds it the way a rotation does and comes back to this screen.
                 requireActivity().recreate()
                 return true
+            }
+
+        })
+        mItemIconsPreference!!.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+
+            override fun onPreferenceClick(preference: Preference): Boolean {
+                startActivity(Intent(activity, ItemIconListActivity::class.java))
+                return false
             }
 
         })

@@ -49,6 +49,12 @@
             android:summary="@string/setting_summary_ui_dot_matrix_icons"
             android:persistent="false" />
 
+        <com.oriondev.moneywallet.ui.preference.ThemedPreference
+            android:key="item_icons"
+            android:title="@string/title_activity_icon_list"
+            android:summary="@string/setting_summary_ui_item_icons"
+            android:persistent="false" />
+
         <com.oriondev.moneywallet.ui.preference.ColorPreference
             android:key="income_color"
             android:title="@string/setting_title_ui_income_color" />
