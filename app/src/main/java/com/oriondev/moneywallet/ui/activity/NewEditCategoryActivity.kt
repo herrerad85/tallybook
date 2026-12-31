@@ -73,6 +73,8 @@ class NewEditCategoryActivity : NewEditItemActivity(), IconPicker.Controller, Ca
     private var mIconPicker: IconPicker? = null
     private var mCategoryPicker: CategoryPicker? = null
 
+    private var mCategoryRulesEditor: CategoryRulesEditor? = null
+
     private var mIsSystemCategory = false
 
     override fun onCreateHeaderView(inflater: LayoutInflater?, parent: ViewGroup?, savedInstanceState: Bundle?) {
@@ -191,6 +193,20 @@ class NewEditCategoryActivity : NewEditItemActivity(), IconPicker.Controller, Ca
         }
         // configure pickers
         mIconPicker!!.listenOn(mNameEditText)
+        if (getMode() == Mode.EDIT_ITEM && !mIsSystemCategory) {
+            mCategoryRulesEditor = CategoryRulesEditor(this, findViewById(R.id.category_rules_layout), getItemId())
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mCategoryRulesEditor?.showRules()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (mCategoryRulesEditor?.onActivityResult(requestCode, resultCode, data) != true) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun getActivityTileRes(mode: Mode?): Int {

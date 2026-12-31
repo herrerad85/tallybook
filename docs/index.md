@@ -50,6 +50,7 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 - A category can have a **Parent category** of the same type, one level deep only.
 - **Settings, Utilities, Automatic categories** fills in the category of a new transaction when its description contains a rule's text, ignoring case. A category you picked yourself is never replaced.
+- Editing a saved category lists the words that pick it, where you can add, change or remove them. These changes are kept even if you leave without saving the category. Adding a word that already picks another category moves it here.
 - Deleting a category that transactions, budgets, recurrences or models use offers to move them to another category of the same type, then deletes it. A category with subcategories, or one a split transaction uses as a part, still cannot be deleted.
 
 ## The transactions list and the day strip
