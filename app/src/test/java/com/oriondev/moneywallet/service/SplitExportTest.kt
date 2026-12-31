@@ -44,6 +44,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
+import java.io.StringReader
 import java.math.BigDecimal
 import java.util.ArrayList
 import java.util.Arrays
@@ -750,7 +751,7 @@ class SplitExportTest {
 
     @Throws(Exception::class)
     private fun readRows(file: File): MutableList<Array<String>> {
-        CSVReader(FileReader(file)).use { reader ->
+        CSVReader(StringReader(file.readText().removePrefix("\uFEFF"))).use { reader ->
             return ArrayList(reader.readAll())
         }
     }
