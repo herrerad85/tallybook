@@ -17,6 +17,7 @@ import com.oriondev.moneywallet.model.Icon
 import com.oriondev.moneywallet.model.VectorIcon
 import com.oriondev.moneywallet.ui.activity.IconListActivity
 import com.oriondev.moneywallet.ui.fragment.dialog.EmojiInputDialog
+import com.oriondev.moneywallet.utils.IconLoader
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -99,6 +100,22 @@ class IconPickerEmojiTest {
             assertEquals("R", JSONObject(icon.toString()).getString("name"))
             assertFalse(JSONObject(icon.toString()).has("emoji"))
             assertEquals(0xFFE91E63.toInt(), icon.getColor())
+        }
+    }
+
+    @Test
+    fun removingAnIconGivesTheLettersThatTypingTheNameGives() {
+        for (name in listOf("Food $PIZZA", "$PIZZA Food", PIZZA, "Eating out", "rent", "")) {
+            withPicker(emoji()) { activity, picker ->
+                val editText = EditText(activity)
+                editText.setText(name)
+                picker.listenOn(editText)
+                deliverAction(activity, picker, IconListActivity.ACTION_REMOVE_ICON)
+                val removed = picker.getCurrentIcon().toString()
+                editText.setText(name)
+                assertEquals(name, picker.getCurrentIcon().toString(), removed)
+                assertEquals(name, IconLoader.getColorIconString(name), JSONObject(removed).getString("name"))
+            }
         }
     }
 

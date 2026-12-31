@@ -91,6 +91,15 @@ class NewEditCategoryActivityTest {
     }
 
     @Test
+    fun aNameThatEndsInAnEmojiIsSavedWithAnIconTheAppCanRead() {
+        ActivityScenario.launch<NewEditCategoryActivity>(namedIntent("Snacks 🎁")).use { scenario ->
+            scenario.onActivity { save(it) }
+        }
+        val icon = storedValue(storedId("Snacks 🎁"), Contract.Category.ICON).toString()
+        assertEquals("S🎁", (IconLoader.parse(icon) as ColorIcon).getName())
+    }
+
+    @Test
     fun aNameFromThePickerLeftAloneClosesOnBackWithoutAsking() {
         ActivityScenario.launch<NewEditCategoryActivity>(namedIntent("Coffee")).use { scenario ->
             scenario.onActivity { activity ->

@@ -233,10 +233,8 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback, EmojiInputDialog.Cal
     private fun restoreColorIcon() {
         val currentIcon = mCurrentIcon
         if (currentIcon !is ColorIcon || currentIcon.isEmoji()) {
-            val bindEditText = mBindEditText
-            var text = if (bindEditText != null) bindEditText.text.toString() else "?"
-            text = if (text.isEmpty()) "?" else text
-            mCurrentIcon = ColorIcon(mLastBackgroundColor, text.substring(0, 1))
+            val text = IconLoader.getColorIconString(mBindEditText?.text?.toString())
+            mCurrentIcon = ColorIcon(mLastBackgroundColor, text)
             fireCallbackSafely()
         }
     }
