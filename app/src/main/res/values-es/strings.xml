@@ -601,4 +601,27 @@
     <string name="hint_webdav_password">Contraseña</string>
     <string name="hint_webdav_username">Nombre de usuario</string>
     <string name="label_webdav_client_certificate_none">Certificado de cliente: ninguno (opcional)</string>
+    <string name="label_webdav_client_certificate">Certificado del cliente: %1$s</string>
+    <string name="action_connect">Conectar</string>
+    <string name="hint_category_rule_pattern">Texto a buscar</string>
+    <string name="hint_category_rule_from_description">Descripciones que contienen “%1$s” siempre obtienen esta categoría.</string>
+    <string name="hint_categories">Categorías</string>
+    <string name="hint_show_category_report_off_parent">Esta categoría no está incluida en los informes, porque %1$s no lo está.</string>
+    <string name="hint_split">Dividir</string>
+    <string name="hint_search_amount">Cantidad</string>
+    <string name="hint_search_amount_to">Otra cantidad</string>
+    <string name="search_value_amount_exactly">= %1$s</string>
+    <string name="hint_budget_repeat">Repetir este presupuesto</string>
+    <string name="hint_category_budgets">Presupuestos por categoría</string>
+    <string name="hint_category_budget_limit">%1$s: %2$s</string>
+    <string name="hint_category_budgets_counted">Cuentas categorías presupuestos con las mismas fechas, dentro de estas carteras.</string>
+    <string name="hint_budget_follow_category_budgets">Utilice los presupuestos de la categoría que contiene como límite.</string>
+    <string name="hint_debt">Deuda</string>
+    <string name="hint_split_into_categories">Dividir entre categorías</string>
+    <string name="hint_split_add_part">Agregar una pieza</string>
+    <string name="hint_received">Recibió</string>
+    <string name="hint_transfers">Transferencias</string>
+    <string name="hint_balance_currency">Saldo, %1$s</string>
+    <string name="hint_balance">Saldo</string>
+    <string name="split_not_counted">Estas partes no se contabilizan hasta que se corrigen en el editor.</string>
 </resources>
