@@ -327,6 +327,7 @@
     <string name="title_activity_category_sort">"Sort categories"</string>
     <string name="title_activity_category_rule_sort">"Sort rules"</string>
     <string name="title_activity_icon_list">"Icons"</string>
+    <string name="title_missing_icons">"Missing icons"</string>
     <string name="title_activity_backup_services">"Backup services"</string>
     <string name="title_activity_about">"About"</string>
     <string name="title_activity_recently_deleted">"Recently deleted"</string>
@@ -706,6 +707,7 @@
     <string name="snackbar_message_transaction_deleted">"Transaction deleted"</string>
     <string name="snackbar_message_transfer_deleted">"Transfer deleted"</string>
     <string name="snackbar_message_category_deleted">"Category deleted"</string>
+    <string name="snackbar_message_icon_changed">"Icon changed"</string>
     <plurals name="snackbar_message_transactions_deleted">
         <item quantity="one">"%d transaction deleted"</item>
         <item quantity="other">"%d transactions deleted"</item>
@@ -757,6 +759,7 @@
     <string name="setting_default_wallet_archived">"%1$s (archived)"</string>
     <string name="setting_title_ui_dot_matrix_icons">"Dot matrix icons"</string>
     <string name="setting_summary_ui_dot_matrix_icons">"Draw category icons as dots on a round tile instead of the classic style"</string>
+    <string name="setting_summary_ui_item_icons">"See every icon and replace the missing ones"</string>
     <string name="setting_title_ui_income_color">"Income color"</string>
     <string name="setting_title_ui_expense_color">"Expense color"</string>
     <string name="setting_title_ui_custom_digits">"Display style of digits"</string>

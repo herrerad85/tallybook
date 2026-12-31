@@ -170,6 +170,11 @@ class IconPicker : Fragment(), ColorChooserDialog.Callback, EmojiInputDialog.Cal
 
     fun setCurrentIcon(icon: Icon?) {
         mCurrentIcon = icon
+        mLastBackgroundColor = when (icon) {
+            is ColorIcon -> Utils.getHexColor(icon.getColor())
+            is VectorIcon -> icon.getColor() ?: DEFAULT_BACKGROUND_COLOR
+            else -> DEFAULT_BACKGROUND_COLOR
+        }
         fireCallbackSafely()
     }
 

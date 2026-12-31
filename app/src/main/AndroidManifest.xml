@@ -99,6 +99,7 @@
         <activity android:name=".ui.activity.CategorySortActivity" />
         <activity android:name=".ui.activity.CategoryRuleSortActivity" />
         <activity android:name=".ui.activity.IconListActivity" />
+        <activity android:name=".ui.activity.ItemIconListActivity" />
         <activity
             android:name=".ui.activity.CalculatorActivity"
             android:windowSoftInputMode="stateAlwaysHidden" />
