@@ -42,6 +42,7 @@
     <string name="description_swap_currencies">"Swap currencies"</string>
     <string name="description_selector_icon">"Selector icon"</string>
     <string name="description_remove_icon">"Remove icon"</string>
+    <string name="description_remove_category_rule">"Remove “%1$s”"</string>
     <string name="description_file_icon">"File icon"</string>
     <string name="description_attachment_icon">"Attachment icon"</string>
     <string name="description_backspace_icon">"Backspace icon"</string>

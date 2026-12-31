@@ -46,6 +46,7 @@ class NewEditCategoryRuleActivity : NewEditItemActivity(), CategoryPicker.Contro
 
     companion object {
 
+        const val CATEGORY_ID = "NewEditCategoryRuleActivity::CategoryId"
         const val RESULT_RULE_ID = "NewEditCategoryRuleActivity::Result::RuleId"
 
         private const val TAG_CATEGORY_PICKER = "NewEditCategoryRuleActivity::Tag::CategoryPicker"
@@ -81,6 +82,22 @@ class NewEditCategoryRuleActivity : NewEditItemActivity(), CategoryPicker.Contro
                 cursor.close()
             }
             return category
+        }
+
+        private fun placeRule(contentResolver: ContentResolver, contentValues: ContentValues): Long? {
+            val pattern = contentValues.getAsString(Contract.CategoryRule.PATTERN)
+            val categoryId = contentValues.getAsLong(Contract.CategoryRule.CATEGORY_ID)
+            val extras = Bundle()
+            extras.putString(DataContentProvider.KEY_PATTERN, pattern)
+            extras.putLong(DataContentProvider.KEY_CATEGORY_ID, categoryId)
+            contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_PLACE_CATEGORY_RULE, null, extras)
+            val selection = "lower(" + Contract.CategoryRule.PATTERN + ") = lower(?) AND " +
+                    Contract.CategoryRule.CATEGORY_ID + " = ?"
+            val sortBy = Contract.CategoryRule.INDEX + " ASC, " + Contract.CategoryRule.ID + " ASC"
+            return contentResolver.query(DataContentProvider.CONTENT_CATEGORY_RULES, arrayOf(Contract.CategoryRule.ID),
+                    selection, arrayOf(pattern, categoryId.toString()), sortBy)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getLong(0) else null
+            }
         }
     }
 
@@ -142,6 +159,8 @@ class NewEditCategoryRuleActivity : NewEditItemActivity(), CategoryPicker.Contro
                 }
                 cursor.close()
             }
+        } else if (savedInstanceState == null && intent.hasExtra(CATEGORY_ID)) {
+            category = readCategory(contentResolver, intent.getLongExtra(CATEGORY_ID, 0L))
         }
         val fragmentManager = supportFragmentManager
         mCategoryPicker = CategoryPicker.createPicker(fragmentManager, TAG_CATEGORY_PICKER, category)
@@ -174,11 +193,13 @@ class NewEditCategoryRuleActivity : NewEditItemActivity(), CategoryPicker.Contro
             var data: Intent? = null
             when (mode!!) {
                 Mode.NEW_ITEM -> {
+                    val placedId = if (intent.hasExtra(CATEGORY_ID)) placeRule(contentResolver, contentValues) else null
                     // no index is named, so the insert appends the rule after the ones stored
-                    val ruleUri = contentResolver.insert(DataContentProvider.CONTENT_CATEGORY_RULES, contentValues)
-                    if (ruleUri != null) {
+                    val ruleId = placedId ?: contentResolver.insert(DataContentProvider.CONTENT_CATEGORY_RULES, contentValues)
+                            ?.let { ContentUris.parseId(it) }
+                    if (ruleId != null) {
                         data = Intent()
-                        data.putExtra(RESULT_RULE_ID, ContentUris.parseId(ruleUri))
+                        data.putExtra(RESULT_RULE_ID, ruleId)
                     }
                 }
                 Mode.EDIT_ITEM -> {

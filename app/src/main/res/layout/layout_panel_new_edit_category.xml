@@ -74,4 +74,37 @@
         android:checked="true"
         tools:ignore="RtlSymmetry" />
 
+    <LinearLayout
+        android:id="@+id/category_rules_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/material_activity_body_edit_text_margin_bottom"
+        android:orientation="vertical"
+        android:visibility="gone" >
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/material_activity_body_check_box_top_bottom_margin"
+            android:layout_marginStart="@dimen/material_activity_body_check_box_start_end_margin"
+            android:layout_marginEnd="@dimen/material_activity_body_check_box_start_end_margin"
+            android:text="@string/hint_category_rule_list"
+            app:theme_textColor="textColorSecondary" />
+
+        <LinearLayout
+            android:id="@+id/category_rule_list_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.oriondev.moneywallet.ui.view.theme.ThemedMaterialEditText
+            android:id="@+id/add_category_rule_edit_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_category_rule_add"
+            android:inputType="textMultiLine"
+            app:met_leftIcon="@drawable/ic_add_24dp" />
+
+    </LinearLayout>
+
 </merge>
