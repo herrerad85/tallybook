@@ -29,6 +29,7 @@ import com.oriondev.moneywallet.model.VectorIcon
 import org.json.JSONException
 import org.json.JSONObject
 
+import java.text.BreakIterator
 import java.util.Locale
 
 /**
@@ -46,13 +47,23 @@ object IconLoader {
         if (!TextUtils.isEmpty(trimmed)) {
             val parts = trimmed!!.split(" ").dropLastWhile { it.isEmpty() }
             if (parts.size >= 2 && !parts[0].isEmpty() && !parts[1].isEmpty()) {
-                val builder = parts[0][0].toString() + parts[1][0]
+                val builder = firstCharacter(parts[0]) + firstCharacter(parts[1])
                 return builder.uppercase(Locale.getDefault())
             } else {
-                return trimmed.substring(0, 1).uppercase(Locale.getDefault())
+                return firstCharacter(trimmed).uppercase(Locale.getDefault())
             }
         }
         return "?"
+    }
+
+    private fun firstCharacter(word: String): String {
+        val first = word.codePointAt(0)
+        if (Character.isLetter(first)) {
+            return String(Character.toChars(first))
+        }
+        val characters = BreakIterator.getCharacterInstance()
+        characters.setText(word)
+        return word.substring(0, characters.next())
     }
 
     @JvmStatic
