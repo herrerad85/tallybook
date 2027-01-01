@@ -52,11 +52,19 @@ class DebtListFragment : CursorListFragment(), DebtCursorAdapter.ActionListener 
     companion object {
 
         private const val ARG_DEBT_TYPE = "DebtListFragment::Arguments::DebtType"
+        private const val ARG_PERSON_ID = "DebtListFragment::Arguments::PersonId"
 
+        /**
+         * For a person the list holds their debts from every wallet, whatever the wallet and the
+         * finished only setting in use.
+         */
         @JvmStatic
-        fun newInstance(debtType: Contract.DebtType): DebtListFragment {
+        fun newInstance(debtType: Contract.DebtType, personId: Long? = null): DebtListFragment {
             val arguments = Bundle()
             arguments.putSerializable(ARG_DEBT_TYPE, debtType)
+            if (personId != null) {
+                arguments.putLong(ARG_PERSON_ID, personId)
+            }
             val fragment = DebtListFragment()
             fragment.arguments = arguments
             return fragment
@@ -100,7 +108,10 @@ class DebtListFragment : CursorListFragment(), DebtCursorAdapter.ActionListener 
             var selection: String
             val selectionArgs: Array<String>?
             val currentWallet = PreferenceManager.getCurrentWallet()
-            if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
+            if (hasPerson()) {
+                selection = Contract.Debt.PEOPLE_IDS + " LIKE ?"
+                selectionArgs = arrayOf("%<" + arguments.getLong(ARG_PERSON_ID) + ">%")
+            } else if (currentWallet == PreferenceManager.TOTAL_WALLET_ID) {
                 selection = Contract.Debt.WALLET_COUNT_IN_TOTAL + " = 1"
                 selectionArgs = null
             } else {
@@ -110,7 +121,7 @@ class DebtListFragment : CursorListFragment(), DebtCursorAdapter.ActionListener 
             selection += " AND " + Contract.Debt.TYPE + " = " + debtType.value.toString()
             // read once and used for both, so an empty list cannot claim there are no debts at all
             // while the query that emptied it was only asking for the finished ones
-            val finishedOnly = PreferenceManager.isDebtFinishedOnlyEnabled()
+            val finishedOnly = !hasPerson() && PreferenceManager.isDebtFinishedOnlyEnabled()
             if (finishedOnly) {
                 // the same expression the sort and the grouping use, so the filter cannot decide a
                 // debt is finished while the header above it says otherwise
@@ -197,6 +208,11 @@ class DebtListFragment : CursorListFragment(), DebtCursorAdapter.ActionListener 
         // this fragment content is dependant on the current
         // wallet when the loader is created, so the query
         // operation must be recreated from the beginning.
-        return true
+        return !hasPerson()
+    }
+
+    private fun hasPerson(): Boolean {
+        val arguments: Bundle? = arguments
+        return arguments != null && arguments.containsKey(ARG_PERSON_ID)
     }
 }

@@ -92,17 +92,20 @@ public class DebtHeaderCursor extends AbstractHeaderCursor<DebtHeaderCursor.Head
                 // if current header than sum the remaining money
                 if (group == HEADER_CURRENT) {
                     String currency = cursor.getString(indexDebtCurrency);
-                    long money = cursor.getLong(indexDebtMoney)
-                            + (indexDebtAdded >= 0 ? cursor.getLong(indexDebtAdded) : 0L);
+                    long money = cursor.getLong(indexDebtMoney);
+                    long added = indexDebtAdded >= 0 ? cursor.getLong(indexDebtAdded) : 0L;
                     long progress = cursor.getLong(indexDebtProgress);
-                    // clamped, not merely expected to be positive: a debt saved for no money is
-                    // treated as unsettled and can still have payments against it, and paying more
-                    // than is owed must not subtract from what is owed on everything else
-                    long modulus = Math.max(0, Math.abs(money) - Math.abs(progress));
-                    header.addMoney(currency, modulus);
+                    header.addMoney(currency, getMoneyLeft(money, added, progress));
                 }
             } while (cursor.moveToNext());
         }
+    }
+
+    public static long getMoneyLeft(long money, long added, long progress) {
+        // clamped, not merely expected to be positive: a debt saved for no money is
+        // treated as unsettled and can still have payments against it, and paying more
+        // than is owed must not subtract from what is owed on everything else
+        return Math.max(0, Math.abs(money + added) - Math.abs(progress));
     }
 
     @Override

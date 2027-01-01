@@ -113,6 +113,7 @@
         <activity android:name=".ui.activity.MapActivity" />
         <activity android:name=".ui.activity.PeriodDetailActivity" />
         <activity android:name=".ui.activity.TransactionListActivity" />
+        <activity android:name=".ui.activity.DebtListActivity" />
         <activity android:name=".ui.activity.LockActivity" />
         <activity android:name=".ui.activity.BackendExplorerActivity" />
         <activity android:name=".ui.activity.ImportExportActivity" />

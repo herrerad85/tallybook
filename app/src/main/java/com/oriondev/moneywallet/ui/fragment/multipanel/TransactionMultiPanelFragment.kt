@@ -31,7 +31,9 @@ import androidx.loader.app.LoaderManager
 import androidx.loader.content.CursorLoader
 import androidx.loader.content.Loader
 import androidx.recyclerview.widget.LinearLayoutManager
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.Category
@@ -47,12 +49,14 @@ import com.oriondev.moneywallet.storage.wrapper.TransactionHeaderCursor
 import com.oriondev.moneywallet.ui.adapter.recycler.AbstractCursorAdapter
 import com.oriondev.moneywallet.ui.adapter.recycler.TransactionCursorAdapter
 import com.oriondev.moneywallet.ui.fragment.base.MultiPanelCursorListItemFragment
+import com.oriondev.moneywallet.ui.fragment.base.PersonBalanceStrip
 import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
 import com.oriondev.moneywallet.ui.fragment.base.TransactionSelectionMode
 import com.oriondev.moneywallet.ui.fragment.base.TransactionSwipeCallback
 import com.oriondev.moneywallet.ui.fragment.secondary.TransactionItemFragment
 import com.oriondev.moneywallet.ui.view.AdvancedRecyclerView
 import com.oriondev.moneywallet.utils.DateUtils
+import com.oriondev.moneywallet.utils.SystemBars
 
 import java.util.Date
 
@@ -168,6 +172,19 @@ class TransactionMultiPanelFragment : MultiPanelCursorListItemFragment(), Transa
 
     override fun getSecondaryFragmentTag(): String {
         return SECONDARY_PANEL_TAG
+    }
+
+    override fun onCreatePrimaryPanel(inflater: LayoutInflater, primaryPanel: ViewGroup, savedInstanceState: Bundle?) {
+        val arguments: Bundle? = arguments
+        if (arguments == null || arguments.getSerializable(FILTER_TYPE) !== FilterType.PERSON) {
+            super.onCreatePrimaryPanel(inflater, primaryPanel, savedInstanceState)
+            return
+        }
+        inflater.inflate(R.layout.layout_person_transactions_primary_panel, primaryPanel, true)
+        val strip = primaryPanel.findViewById<View>(R.id.person_balance_layout)
+        SystemBars.pad(strip, false, resources.getBoolean(R.bool.panel_fills_window), false)
+        PersonBalanceStrip(this, strip).showPerson(arguments.getLong(FILTER_ID))
+        super.onCreatePrimaryPanel(inflater, primaryPanel.findViewById(R.id.person_transactions_frame_layout), savedInstanceState)
     }
 
     override fun onPrepareRecyclerView(recyclerView: AdvancedRecyclerView?) {

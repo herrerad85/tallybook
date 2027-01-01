@@ -21,14 +21,21 @@ package com.oriondev.moneywallet.ui.fragment.multipanel
 
 import android.app.Activity
 import android.content.BroadcastReceiver
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.database.Cursor
+import android.os.Bundle
 import android.view.MenuItem
 
 import androidx.annotation.MenuRes
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
+import androidx.loader.app.LoaderManager
+import androidx.loader.content.CursorLoader
+import androidx.loader.content.Loader
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager.widget.PagerAdapter
 
@@ -36,6 +43,7 @@ import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.broadcast.LocalAction
 import com.oriondev.moneywallet.broadcast.Message
 import com.oriondev.moneywallet.storage.database.Contract
+import com.oriondev.moneywallet.storage.database.DataContentProvider
 import com.oriondev.moneywallet.storage.preference.PreferenceManager
 import com.oriondev.moneywallet.ui.activity.NewEditDebtActivity
 import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
@@ -53,10 +61,39 @@ class DebtMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
     companion object {
 
         private const val SECONDARY_FRAGMENT_TAG = "DebtMultiPanelViewPagerFragment::Tag::SecondaryPanelFragment"
+
+        private const val ARG_PERSON_ID = "DebtMultiPanelViewPagerFragment::Arguments::PersonId"
+        private const val ARG_DEBT_TYPE = "DebtMultiPanelViewPagerFragment::Arguments::DebtType"
+
+        private const val PERSON_LOADER_ID = 60004
+
+        /**
+         * The debts of one person, from every wallet, opened on the tab of the given type.
+         */
+        @JvmStatic
+        fun newInstance(personId: Long, debtType: Contract.DebtType?): DebtMultiPanelViewPagerFragment {
+            val arguments = Bundle()
+            arguments.putLong(ARG_PERSON_ID, personId)
+            arguments.putSerializable(ARG_DEBT_TYPE, debtType)
+            val fragment = DebtMultiPanelViewPagerFragment()
+            fragment.arguments = arguments
+            return fragment
+        }
     }
 
     override fun onCreatePagerAdapter(fragmentManager: FragmentManager): PagerAdapter {
-        return DebtViewPagerAdapter(fragmentManager, activity)
+        return DebtViewPagerAdapter(fragmentManager, activity, getPersonId())
+    }
+
+    override fun getDefaultViewPagerPosition(): Int {
+        val arguments: Bundle? = arguments
+        val debtType: Any? = if (arguments != null) arguments.getSerializable(ARG_DEBT_TYPE) else null
+        return if (debtType === Contract.DebtType.CREDIT) 1 else 0
+    }
+
+    private fun getPersonId(): Long? {
+        val arguments: Bundle? = arguments
+        return if (arguments != null) arguments.getLong(ARG_PERSON_ID) else null
     }
 
     override fun getTitleRes(): Int {
@@ -64,22 +101,44 @@ class DebtMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
     }
 
     override fun showsCurrentWallet(): Boolean {
-        return true
+        return getPersonId() == null
     }
 
     @MenuRes
     override fun onInflateMenu(): Int {
-        return R.menu.menu_debt_multipanel_fragment
+        return if (getPersonId() == null) R.menu.menu_debt_multipanel_fragment else 0
     }
 
     override fun setupPrimaryToolbar(toolbar: Toolbar?) {
         super.setupPrimaryToolbar(toolbar)
+        if (getPersonId() != null) {
+            toolbar!!.setSubtitle(R.string.all_wallets)
+            LoaderManager.getInstance(this).initLoader(PERSON_LOADER_ID, null, mPersonCallbacks)
+        }
         // the menu is inflated fresh each time the toolbar is set up, so the tick has to be read
         // back from the stored value rather than left at whatever the resource declares
         val item: MenuItem? = toolbar!!.menu.findItem(R.id.action_show_finished_debts_only)
         if (item != null) {
             item.setChecked(PreferenceManager.isDebtFinishedOnlyEnabled())
         }
+    }
+
+    private val mPersonCallbacks: LoaderManager.LoaderCallbacks<Cursor> = object : LoaderManager.LoaderCallbacks<Cursor> {
+
+        override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
+            val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_PEOPLE, getPersonId()!!)
+            return CursorLoader(requireActivity(), uri, arrayOf(Contract.Person.NAME), null, null, null)
+        }
+
+        override fun onLoadFinished(loader: Loader<Cursor>, data: Cursor?) {
+            if (data != null && data.moveToFirst()) {
+                primaryToolbar!!.title = data.getString(data.getColumnIndexOrThrow(Contract.Person.NAME))
+            }
+        }
+
+        override fun onLoaderReset(loader: Loader<Cursor>) {
+        }
+
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
@@ -108,6 +167,10 @@ class DebtMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
         val intent = Intent(activity, NewEditDebtActivity::class.java)
         intent.putExtra(NewEditItemActivity.MODE, NewEditItemActivity.Mode.NEW_ITEM)
         intent.putExtra(NewEditDebtActivity.TYPE, getCurrentDebtType())
+        val personId = getPersonId()
+        if (personId != null) {
+            intent.putExtra(NewEditDebtActivity.PERSON_ID, personId)
+        }
         startActivity(intent)
     }
 
@@ -144,7 +207,8 @@ class DebtMultiPanelViewPagerFragment : MultiPanelViewPagerItemFragment() {
     private var mItemClickReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 
         override fun onReceive(context: Context, intent: Intent?) {
-            if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_DEBT) {
+            if (intent != null && intent.getIntExtra(Message.ITEM_TYPE, 0) == Message.TYPE_DEBT
+                    && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                 showItemId(intent.getLongExtra(Message.ITEM_ID, 0L))
                 showSecondaryPanel()
             }
