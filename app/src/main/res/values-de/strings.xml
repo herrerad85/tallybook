@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (c) 2018.
   ~
@@ -15,9 +16,7 @@
   ~
   ~ You should have received a copy of the GNU General Public License
   ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+  --><resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="menu_transaction">"Transaktionen"</string>
     <string name="menu_category">"Kategorien"</string>
     <string name="menu_overview">"Verlauf"</string>
@@ -201,7 +200,7 @@
     <string name="keyboard_9">9</string>
     <string name="keyboard_addition">+</string>
     <string name="keyboard_clear">C</string>
-    <string name="keyboard_commit">></string>
+    <string name="keyboard_commit">&gt;</string>
     <string name="keyboard_division">÷</string>
     <string name="keyboard_equal">=</string>
     <string name="keyboard_multiplication">×</string>
@@ -256,7 +255,7 @@
     <string name="dialog_change_log_title">Protokoll ändern</string>
     <string name="dialog_color_picker_title">Farbe wählen</string>
     <string name="dialog_color_picker_title_icon_picker_background_color">Farbe auswählen</string>
-    <string name="dialog_data_format_picker_title">Datumsformat</string>
+    <string name="dialog_data_format_picker_title">Datenformat</string>
     <string name="dialog_event_picker_title">Ereignisse</string>
     <string name="dialog_export_optional_columns_title">Optionale Spalten</string>
     <string name="dialog_overview_setting_title">Erweiterte Einstellungen</string>

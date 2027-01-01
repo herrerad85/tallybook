@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (c) 2018.
   ~
@@ -15,14 +16,12 @@
   ~
   ~ You should have received a copy of the GNU General Public License
   ~ along with MoneyWallet.  If not, see <http://www.gnu.org/licenses/>.
-  -->
-
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="menu_transaction">"Transacciones "</string>
-    <string name="menu_category">"Categorías "</string>
-    <string name="menu_overview">"Resumen "</string>
+  --><resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="menu_transaction">Transacciones</string>
+    <string name="menu_category">Categorías</string>
+    <string name="menu_overview">Resumen</string>
     <string name="menu_debt">"Deudas"</string>
-    <string name="menu_budget">"Presupuestos "</string>
+    <string name="menu_budget">Presupuestos</string>
     <string name="menu_saving">"Ahorros"</string>
     <string name="menu_event">"Eventos"</string>
     <string name="menu_recurrences">"Recurrentes"</string>
@@ -536,7 +535,7 @@
     <string name="keyboard_addition">"+"</string>
     <string name="keyboard_subtraction">"−"</string>
     <string name="keyboard_equal">"="</string>
-    <string name="keyboard_commit">">"</string>
+    <string name="keyboard_commit">"&gt;"</string>
     <string name="recurrence_type_daily">"Diaria"</string>
     <string name="recurrence_type_weekly">"Semanal"</string>
     <string name="recurrence_type_monthly">"Mensual"</string>
@@ -583,4 +582,46 @@
     <string name="notification_channel_name_reminder">"Recordatorio"</string>
     <string name="notification_channel_name_exchange_rate">"Tipos de cambio"</string>
     <string name="notification_channel_name_error">"Error"</string>
+    <string name="app_name">Tallybook</string>
+    <string name="menu_recently_deleted">Eliminado recientemente</string>
+    <string name="action_new_wallet_group">Nuevo grupo</string>
+    <string name="wallet_group_none">Sin grupo</string>
+    <string name="action_pay_debt_in_full">Pagar todo</string>
+    <string name="action_receive_debt_in_full">Recibir completo</string>
+    <string name="action_add_debt_interest">Agregar interés</string>
+    <string name="action_choose">Elegir</string>
+    <string name="action_move">Mover</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="action_delete_forever">Eliminar para siempre</string>
+    <string name="action_empty">Vaciar</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_discard">Desechar</string>
+    <string name="action_keep_editing">Sigue editando</string>
+    <string name="hint_webdav_url">Dirección del servidor</string>
+    <string name="hint_webdav_password">Contraseña</string>
+    <string name="hint_webdav_username">Nombre de usuario</string>
+    <string name="label_webdav_client_certificate_none">Certificado de cliente: ninguno (opcional)</string>
+    <string name="label_webdav_client_certificate">Certificado del cliente: %1$s</string>
+    <string name="action_connect">Conectar</string>
+    <string name="hint_category_rule_pattern">Texto a buscar</string>
+    <string name="hint_category_rule_from_description">Descripciones que contienen “%1$s” siempre obtienen esta categoría.</string>
+    <string name="hint_categories">Categorías</string>
+    <string name="hint_show_category_report_off_parent">Esta categoría no está incluida en los informes, porque %1$s no lo está.</string>
+    <string name="hint_split">Dividir</string>
+    <string name="hint_search_amount">Cantidad</string>
+    <string name="hint_search_amount_to">Otra cantidad</string>
+    <string name="search_value_amount_exactly">= %1$s</string>
+    <string name="hint_budget_repeat">Repetir este presupuesto</string>
+    <string name="hint_category_budgets">Presupuestos por categoría</string>
+    <string name="hint_category_budget_limit">%1$s: %2$s</string>
+    <string name="hint_category_budgets_counted">Cuenta los presupuestos por categoría con las mismas fechas, dentro de estas carteras</string>
+    <string name="hint_budget_follow_category_budgets">Utilice los presupuestos de la categoría que contiene como límite.</string>
+    <string name="hint_debt">Deuda</string>
+    <string name="hint_split_into_categories">Dividir entre categorías</string>
+    <string name="hint_split_add_part">Agregar una parte</string>
+    <string name="hint_received">Recibido</string>
+    <string name="hint_transfers">Transferencias</string>
+    <string name="hint_balance_currency">Saldo, %1$s</string>
+    <string name="hint_balance">Saldo</string>
+    <string name="split_not_counted">Estas partes no se contabilizan hasta que se corrigen en el editor.</string>
 </resources>
