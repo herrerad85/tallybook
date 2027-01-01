@@ -35,6 +35,7 @@ import android.widget.TextView
 
 import com.oriondev.moneywallet.R
 import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.DebtOverpayment
 import com.oriondev.moneywallet.model.Icon
 import com.oriondev.moneywallet.model.Person
 import com.oriondev.moneywallet.model.Place
@@ -85,7 +86,16 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
 
         const val TYPE = "NewEditDebtActivity::Argument::Type"
         const val PERSON_ID = "NewEditDebtActivity::Argument::PersonId"
+
+        /**
+         * Id of a payment that took its debt past its total. Only read in {@link Mode#NEW_ITEM},
+         * where it fills the editor for a debt of the other kind that takes the extra out of that
+         * payment when it is saved.
+         */
+        const val OVERPAID_TRANSACTION_ID = "NewEditDebtActivity::Argument::OverpaidTransactionId"
         const val SS_TYPE = "NewEditDebtActivity::SavedState::Type"
+
+        private const val SS_TAKES_OVERPAYMENT = "NewEditDebtActivity::SavedState::TakesOverpayment"
     }
 
     private var mAvatarImageView: ImageView? = null
@@ -108,6 +118,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
     private var mPlacePicker: PlacePicker? = null
 
     private var mDebtType: Contract.DebtType? = null
+    private var mTakesOverpayment = false
 
     private val mMoneyFormatter: MoneyFormatter = MoneyFormatter.getInstance()
 
@@ -255,6 +266,8 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
         var place: Place? = null
         if (savedInstanceState == null) {
             val contentResolver = contentResolver
+            val overpaidTransactionId = intent.getLongExtra(OVERPAID_TRANSACTION_ID, 0L)
+            val overpayment = if (intent.hasExtra(OVERPAID_TRANSACTION_ID)) DebtOverpayment.read(contentResolver, overpaidTransactionId) else null
             if (getMode() == Mode.EDIT_ITEM) {
                 var uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId())
                 val projection = arrayOf(
@@ -313,8 +326,23 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
                 // query to the database to obtain the full cursor.
                 uri = Uri.withAppendedPath(uri, "people")
                 people = readPeople(uri)
+            } else if (overpayment != null) {
+                mDebtType = overpayment.type
+                mTakesOverpayment = true
+                mDescriptionEditText!!.setText(overpayment.description)
+                mNoteEditText!!.setText(overpayment.note)
+                icon = overpayment.icon
+                money = overpayment.extra
+                date = overpayment.date
+                wallet = overpayment.wallet
+                place = overpayment.place
+                val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSACTIONS, overpaidTransactionId)
+                people = readPeople(Uri.withAppendedPath(uri, "people"))
             } else {
                 mDebtType = intent.getSerializableExtra(TYPE) as Contract.DebtType?
+                if (mDebtType == null && intent.hasExtra(OVERPAID_TRANSACTION_ID)) {
+                    mDebtType = Contract.DebtType.DEBT
+                }
                 val projection = arrayOf(
                         Contract.Wallet.ID,
                         Contract.Wallet.NAME,
@@ -353,6 +381,11 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
             }
         } else {
             mDebtType = savedInstanceState.getSerializable(SS_TYPE) as Contract.DebtType?
+            mTakesOverpayment = savedInstanceState.getBoolean(SS_TAKES_OVERPAYMENT)
+        }
+        if (mTakesOverpayment) {
+            mWalletEditText!!.isClickable = false
+            mDateEditText!!.isClickable = false
         }
         // now we can create pickers with default values or existing item parameters
         // and update all the views according to the data
@@ -397,6 +430,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
     public override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putSerializable(SS_TYPE, mDebtType)
+        outState.putBoolean(SS_TAKES_OVERPAYMENT, mTakesOverpayment)
     }
 
     override fun getActivityTileRes(mode: Mode?): Int {
@@ -426,6 +460,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
 
     private fun validate(): Boolean {
         return mDescriptionEditText!!.validate() && mWalletEditText!!.validate() && validateAmount()
+                && validateOverpaidAmount()
     }
 
     private fun validateAmount(): Boolean {
@@ -436,6 +471,23 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
         ThemedDialog.buildMaterialDialog(this)
                 .setTitle(R.string.title_error)
                 .setMessage(R.string.error_input_missing_amount)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        return false
+    }
+
+    private fun validateOverpaidAmount(): Boolean {
+        if (!mTakesOverpayment) {
+            return true
+        }
+        val extra = DebtOverpayment.read(contentResolver, intent.getLongExtra(OVERPAID_TRANSACTION_ID, 0L))?.extra ?: 0L
+        if (TransactionEditorRules.isWithinLimit(mMoneyPicker!!.getCurrentMoney(), extra)) {
+            return true
+        }
+        ThemedDialog.buildMaterialDialog(this)
+                .setTitle(R.string.title_error)
+                .setMessage(getString(R.string.error_debt_over_overpaid_extra,
+                        mMoneyFormatter.getNotTintedString(mMoneyPicker!!.getCurrentCurrency(), extra)))
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
         return false
@@ -461,8 +513,8 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
     }
 
     override fun onSaveChanges(mode: Mode?) {
-        if (validate()) {
-            if (mode == Mode.NEW_ITEM) {
+        if (!isFinishing && validate()) {
+            if (mode == Mode.NEW_ITEM && !mTakesOverpayment) {
                 // yes and no both save, and the answer only decides whether a master transaction
                 // comes with it, as the onAny callback this replaces did
                 val listener = object : DialogInterface.OnClickListener {
@@ -505,6 +557,9 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
             when (mode!!) {
                 Mode.NEW_ITEM -> {
                     contentValues.put(Contract.Debt.ARCHIVED, false)
+                    if (mTakesOverpayment) {
+                        contentValues.put(Contract.Debt.OVERPAID_TRANSACTION_ID, intent.getLongExtra(OVERPAID_TRANSACTION_ID, 0L))
+                    }
                     contentResolver.insert(DataContentProvider.CONTENT_DEBTS, contentValues)
                 }
                 Mode.EDIT_ITEM -> {
