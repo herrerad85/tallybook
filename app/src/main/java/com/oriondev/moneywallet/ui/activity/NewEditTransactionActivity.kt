@@ -48,6 +48,7 @@ import com.oriondev.moneywallet.camera.CameraCapture
 import com.oriondev.moneywallet.model.Attachment
 import com.oriondev.moneywallet.model.Category
 import com.oriondev.moneywallet.model.CurrencyUnit
+import com.oriondev.moneywallet.model.DebtOverpayment
 import com.oriondev.moneywallet.model.Event
 import com.oriondev.moneywallet.model.Person
 import com.oriondev.moneywallet.model.Place
@@ -1638,54 +1639,90 @@ class NewEditTransactionActivity : NewEditItemActivity(), MoneyPicker.Controller
             if (mRules.offersSplit()) {
                 contentValues.put(Contract.Transaction.SPLIT_PARTS, mSplitPartsEditor!!.encodeParts())
             }
-            val contentResolver = contentResolver
-            var data: Intent? = null
-            var itemUri: Uri? = null
-            try {
-                when (mode!!) {
-                    Mode.NEW_ITEM -> {
-                        itemUri = contentResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, contentValues)
-                        if (itemUri != null) {
-                            data = Intent()
-                            data.putExtra(ID, ContentUris.parseId(itemUri))
-                        }
-                        if (mRules.savingId != null && mRules.isSavingCompleted) {
-                            setSavingCompleted(contentResolver, mRules.savingId!!)
-                        }
-                    }
-                    Mode.EDIT_ITEM -> {
-                        val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSACTIONS, getItemId())
-                        contentResolver.update(uri, contentValues, null, null)
-                    }
-                }
-            } catch (e: SQLiteDataException) {
-                val message: Int
-                if (e.errorCode == Contract.ErrorCode.WALLETS_NOT_CONSISTENT) {
-                    message = R.string.error_debt_wallet_currency_not_consistent
-                } else if (e.errorCode == Contract.ErrorCode.SPLIT_NOT_VALID) {
-                    message = R.string.error_split_not_saved
-                } else {
-                    throw e
-                }
-                Log.w("NewEditTransactionActivity", "The save was refused", e)
-                ThemedDialog.buildMaterialDialog(this)
-                        .setTitle(R.string.title_error)
-                        .setMessage(message)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show()
-                return
+            val extra = DebtOverpayment.readExtra(contentResolver, contentValues,
+                    mCategoryPicker!!.getCurrentCategory()!!.tag, if (mode == Mode.EDIT_ITEM) getItemId() else null)
+            if (extra != null) {
+                askAboutOverpayment(mode, contentValues, extra)
+            } else {
+                writeChanges(mode, contentValues, false)
             }
-            val rulePattern = mCategoryPicker!!.getPendingRulePattern()
-            if (rulePattern != null && (mode != Mode.NEW_ITEM || itemUri != null)) {
-                val extras = Bundle()
-                extras.putString(DataContentProvider.KEY_PATTERN, rulePattern)
-                extras.putLong(DataContentProvider.KEY_CATEGORY_ID, mCategoryPicker!!.getCurrentCategory()!!.getId())
-                contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_PLACE_CATEGORY_RULE, null, extras)
-            }
-            mAttachmentPicker!!.cleanUp(false)
-            setResult(RESULT_OK, data)
-            finishSaveDatedAt(mDateTimePicker!!.getCurrentDateTime())
         }
+    }
+
+    private fun askAboutOverpayment(mode: Mode?, contentValues: ContentValues, extra: Long) {
+        val paid = contentValues.getAsInteger(Contract.Transaction.DIRECTION) == Contract.Direction.EXPENSE
+        val listener = object : DialogInterface.OnClickListener {
+
+            override fun onClick(dialog: DialogInterface?, which: Int) {
+                writeChanges(mode, contentValues, which == DialogInterface.BUTTON_POSITIVE)
+            }
+
+        }
+        ThemedDialog.buildMaterialDialog(this)
+                .setMessage(getString(if (paid) R.string.message_debt_overpaid else R.string.message_credit_overpaid,
+                        mMoneyFormatter.getNotTintedString(mWalletPicker!!.getCurrentWallet()!!.currency, extra)))
+                .setPositiveButton(if (paid) R.string.action_open_credit else R.string.action_open_debt, listener)
+                .setNegativeButton(R.string.action_keep_as_paid, listener)
+                .show()
+    }
+
+    private fun writeChanges(mode: Mode?, contentValues: ContentValues, opensNewDebt: Boolean) {
+        if (isFinishing) {
+            return
+        }
+        val contentResolver = contentResolver
+        var data: Intent? = null
+        var itemUri: Uri? = null
+        try {
+            when (mode!!) {
+                Mode.NEW_ITEM -> {
+                    itemUri = contentResolver.insert(DataContentProvider.CONTENT_TRANSACTIONS, contentValues)
+                    if (itemUri != null) {
+                        data = Intent()
+                        data.putExtra(ID, ContentUris.parseId(itemUri))
+                    }
+                    if (mRules.savingId != null && mRules.isSavingCompleted) {
+                        setSavingCompleted(contentResolver, mRules.savingId!!)
+                    }
+                }
+                Mode.EDIT_ITEM -> {
+                    val uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_TRANSACTIONS, getItemId())
+                    contentResolver.update(uri, contentValues, null, null)
+                }
+            }
+        } catch (e: SQLiteDataException) {
+            val message: Int
+            if (e.errorCode == Contract.ErrorCode.WALLETS_NOT_CONSISTENT) {
+                message = R.string.error_debt_wallet_currency_not_consistent
+            } else if (e.errorCode == Contract.ErrorCode.SPLIT_NOT_VALID) {
+                message = R.string.error_split_not_saved
+            } else {
+                throw e
+            }
+            Log.w("NewEditTransactionActivity", "The save was refused", e)
+            ThemedDialog.buildMaterialDialog(this)
+                    .setTitle(R.string.title_error)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            return
+        }
+        val rulePattern = mCategoryPicker!!.getPendingRulePattern()
+        if (rulePattern != null && (mode != Mode.NEW_ITEM || itemUri != null)) {
+            val extras = Bundle()
+            extras.putString(DataContentProvider.KEY_PATTERN, rulePattern)
+            extras.putLong(DataContentProvider.KEY_CATEGORY_ID, mCategoryPicker!!.getCurrentCategory()!!.getId())
+            contentResolver.call(DataContentProvider.CONTENT_ALL, DataContentProvider.CALL_PLACE_CATEGORY_RULE, null, extras)
+        }
+        mAttachmentPicker!!.cleanUp(false)
+        setResult(RESULT_OK, data)
+        if (opensNewDebt && (mode != Mode.NEW_ITEM || itemUri != null)) {
+            val intent = Intent(this, NewEditDebtActivity::class.java)
+            intent.putExtra(MODE, Mode.NEW_ITEM)
+            intent.putExtra(NewEditDebtActivity.OVERPAID_TRANSACTION_ID, if (itemUri != null) ContentUris.parseId(itemUri) else getItemId())
+            startActivity(intent)
+        }
+        finishSaveDatedAt(mDateTimePicker!!.getCurrentDateTime())
     }
 
     private fun setSavingCompleted(contentResolver: ContentResolver?, savingId: Long) {

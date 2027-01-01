@@ -4324,8 +4324,54 @@ import java.util.function.Supplier;
                 cv.putNull(Contract.Transaction.ATTACHMENT_IDS);
                 insertTransaction(cv);
             }
+            if (contentValues.containsKey(Contract.Debt.OVERPAID_TRANSACTION_ID)) {
+                moveOverpaidMoney(debtId, contentValues);
+            }
         }
         return debtId;
+    }
+
+    private void moveOverpaidMoney(long debtId, ContentValues contentValues) {
+        long paymentId = contentValues.getAsLong(Contract.Debt.OVERPAID_TRANSACTION_ID);
+        long money = contentValues.getAsLong(Contract.Debt.MONEY);
+        String[] projection = new String[] {
+                Contract.Transaction.MONEY,
+                Contract.Transaction.DATE,
+                Contract.Transaction.EVENT_ID,
+                Contract.Transaction.COUNT_IN_TOTAL
+        };
+        Cursor cursor = getTransaction(paymentId, projection);
+        try {
+            int indexMoney = cursor.getColumnIndexOrThrow(Contract.Transaction.MONEY);
+            if (!cursor.moveToFirst() || cursor.getLong(indexMoney) < money) {
+                throw new SQLiteException(String.format(Locale.ENGLISH, "The payment (id: %d) is missing or holds less than %d", paymentId, money));
+            }
+            long left = cursor.getLong(indexMoney) - money;
+            ContentValues cv = masterTransactionValues(contentValues,
+                    cursor.getString(cursor.getColumnIndexOrThrow(Contract.Transaction.DATE)),
+                    getSystemCategoryId(Schema.CategoryTag.DEBT), getSystemCategoryId(Schema.CategoryTag.CREDIT));
+            cv.put(Contract.Transaction.DEBT_ID, debtId);
+            if (left > 0L) {
+                int indexEvent = cursor.getColumnIndexOrThrow(Contract.Transaction.EVENT_ID);
+                cv.put(Contract.Transaction.TYPE, Contract.TransactionType.DEBT);
+                cv.put(Contract.Transaction.EVENT_ID, cursor.isNull(indexEvent) ? null : cursor.getLong(indexEvent));
+                cv.put(Contract.Transaction.CONFIRMED, true);
+                cv.put(Contract.Transaction.COUNT_IN_TOTAL,
+                        cursor.getInt(cursor.getColumnIndexOrThrow(Contract.Transaction.COUNT_IN_TOTAL)) == 1);
+                insertTransaction(cv);
+                cv = new ContentValues();
+                cv.put(Contract.Transaction.MONEY, left);
+                updateTransactionRow(paymentId, cv);
+            } else {
+                updateTransactionRow(paymentId, cv);
+                cv = new ContentValues();
+                cv.put(Schema.Transaction.TYPE, Contract.TransactionType.DEBT);
+                getWritableDatabase().update(Schema.Transaction.TABLE, cv, Schema.Transaction.ID + " = ?",
+                        new String[] {String.valueOf(paymentId)});
+            }
+        } finally {
+            cursor.close();
+        }
     }
 
     /**

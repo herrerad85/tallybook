@@ -275,6 +275,7 @@ public class Contract {
         public static final String PEOPLE_IDS = "debt_person_ids";
         public static final String TAG = Schema.Debt.TAG;
         public static final String INSERT_MASTER_TRANSACTION = "action_insert_master_transaction";
+        public static final String OVERPAID_TRANSACTION_ID = "action_overpaid_transaction_id";
     }
 
     public static final class Budget {

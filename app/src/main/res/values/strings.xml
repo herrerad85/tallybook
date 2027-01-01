@@ -75,6 +75,9 @@
     <string name="action_receive_debt_in_full">"Receive in full"</string>
     <string name="action_receive_debt">"Receive"</string>
     <string name="action_add_debt_interest">"Add interest"</string>
+    <string name="action_open_credit">"Open a credit"</string>
+    <string name="action_open_debt">"Open a debt"</string>
+    <string name="action_keep_as_paid">"Keep as paid"</string>
     <string name="action_withdraw">"Withdraw"</string>
     <string name="action_deposit">"Deposit"</string>
     <string name="action_withdraw_everything">"Withdraw everything"</string>
@@ -545,6 +548,7 @@
     <string name="title_failed">"Failed"</string>
     <string name="title_error">"Error"</string>
     <string name="error_saving_withdraw_over_balance">"You cannot withdraw more than %1$s from this saving."</string>
+    <string name="error_debt_over_overpaid_extra">"You cannot move more than %s from this payment."</string>
     <string name="error_split_total_below_parts">"The amount is less than the parts add up to. Raise the amount or lower the parts."</string>
     <string name="error_split_part_not_positive">"Every part needs an amount above zero."</string>
     <string name="error_split_part_wrong_type">"Every part needs a category of the same type as the main category, income or expense."</string>
@@ -692,6 +696,8 @@
     <string name="message_delete_place">"Are you sure you want to delete this place?"</string>
     <string name="message_delete_person">"Are you sure you want to delete this person?"</string>
     <string name="message_debt_insert_master_transaction">"Do you want to add a master transaction for this debt?"</string>
+    <string name="message_debt_overpaid">"You paid %s more than you owed. Open a credit for it?"</string>
+    <string name="message_credit_overpaid">"You received %s more than you were owed. Open a debt for it?"</string>
     <string name="message_error_legacy_upgrade_failed">"An error has occurred while upgrading the internal database. Please, be patient and notify this message to the developer. Do not uninstall the application or you will lose your data. You will be redirected to the application to check if something got corrupted. Error message: %s"</string>
     <string name="message_data_import_without_backup">"This is a feature that could fail and mess up your data, make sure you've backed up your existing data before continuing. Do you want to proceed anyway?"</string>
     <string name="message_data_import_running">"Importing…"</string>
