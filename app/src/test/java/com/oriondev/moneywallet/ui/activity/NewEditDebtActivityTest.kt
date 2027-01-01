@@ -171,6 +171,63 @@ class NewEditDebtActivityTest {
         }
     }
 
+    @Test
+    fun aNewDebtOpenedForAPersonShowsThemAndIsSavedWithThem() {
+        insertPerson("Bob")
+        val ann = insertPerson("Ann")
+        ActivityScenario.launch<NewEditDebtActivity>(newItemIntent(Contract.DebtType.DEBT)
+                .putExtra(NewEditDebtActivity.PERSON_ID, ann)).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("Ann", people(activity))
+                saveNewDebt(activity)
+            }
+        }
+        assertEquals("<$ann>", storedPeople())
+    }
+
+    @Test
+    fun aNewDebtOpenedForAPersonDeletedSinceIsSavedWithNobody() {
+        val ann = insertPerson("Ann")
+        mResolver.delete(ContentUris.withAppendedId(DataContentProvider.CONTENT_PEOPLE, ann), null, null)
+        ActivityScenario.launch<NewEditDebtActivity>(newItemIntent(Contract.DebtType.DEBT)
+                .putExtra(NewEditDebtActivity.PERSON_ID, ann)).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("", people(activity))
+                saveNewDebt(activity)
+            }
+        }
+        assertEquals(null, storedPeople())
+    }
+
+    @Test
+    fun aNewDebtOpenedWithoutAPersonIsSavedWithNobody() {
+        insertPerson("Ann")
+        ActivityScenario.launch<NewEditDebtActivity>(newItemIntent(Contract.DebtType.DEBT)).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("", people(activity))
+                saveNewDebt(activity)
+            }
+        }
+        assertEquals(null, storedPeople())
+    }
+
+    @Test
+    fun aStoredDebtSavedWithoutChangesKeepsAllItsPeople() {
+        val debt = insertDebt(20000L)
+        val people = "<${insertPerson("Ann")}>,<${insertPerson("Bob")}>"
+        val values = ContentValues()
+        values.put(Contract.Debt.PEOPLE_IDS, people)
+        mResolver.update(ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, debt), values, null, null)
+        ActivityScenario.launch<NewEditDebtActivity>(editIntent(debt)).use { scenario ->
+            scenario.onActivity { activity ->
+                assertEquals("Ann, Bob", people(activity))
+                save(activity)
+                assertTrue(activity.isFinishing)
+            }
+        }
+        assertEquals(people, storedPeople())
+    }
+
     private fun assertNewItemAtNothingRefused(type: Contract.DebtType) {
         ActivityScenario.launch<NewEditDebtActivity>(newItemIntent(type)).use { scenario ->
             scenario.onActivity { activity ->
@@ -220,6 +277,33 @@ class NewEditDebtActivityTest {
     private fun save(activity: NewEditDebtActivity) {
         val toolbar = activity.findViewById<Toolbar>(R.id.primary_toolbar)
         activity.onMenuItemClick(toolbar.menu.findItem(R.id.action_save_changes))
+    }
+
+    private fun saveNewDebt(activity: NewEditDebtActivity) {
+        description(activity).setText("Loan")
+        moneyPicker(activity).setMoney(5000L)
+        save(activity)
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.isFinishing)
+    }
+
+    private fun people(activity: NewEditDebtActivity): String {
+        return activity.findViewById<EditText>(R.id.people_edit_text).text.toString()
+    }
+
+    private fun storedPeople(): String? {
+        mResolver.query(DataContentProvider.CONTENT_DEBTS, arrayOf(Contract.Debt.PEOPLE_IDS), null, null, null)!!.use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            return cursor.getString(0)
+        }
+    }
+
+    private fun insertPerson(name: String): Long {
+        val values = ContentValues()
+        values.put(Contract.Person.NAME, name)
+        values.put(Contract.Person.ICON, ICON)
+        return ContentUris.parseId(mResolver.insert(DataContentProvider.CONTENT_PEOPLE, values)!!)
     }
 
     private fun countDebts(): Int {

@@ -159,23 +159,22 @@ class MoneyFormatter {
     }
 
     fun getNotTintedString(money: Money?): String {
-        val builder = StringBuilder()
-        val numberOfCurrencies = money!!.numberOfCurrencies
-        if (numberOfCurrencies == 0) {
-            builder.append(EMPTY_TEXT)
-        } else {
-            val currencyMode = if (money.numberOfCurrencies > 1) CurrencyMode.ALWAYS_SHOWN else CurrencyMode.USER_PREFERENCE
-            val currencyUnits = getPrintedCurrencyUnits(money)
-            for (entry in money.currencyMoneys.entries) {
-                if (builder.length > 0) {
-                    builder.append(mDivider)
-                }
-                val currencyUnit = currencyUnits[entry.key]
-                val currencyMoney: Long = entry.value
-                builder.append(getNotTintedString(currencyUnit, currencyMoney, currencyMode, FlowMode.AUTO_DETECT))
-            }
+        if (money!!.numberOfCurrencies == 0) {
+            return EMPTY_TEXT
         }
-        return builder.toString()
+        return getNotTintedStrings(money).values.joinToString(mDivider)
+    }
+
+    /**
+     * The text of each currency of an amount, by iso code. Currencies of the amount that share a
+     * symbol carry their iso code instead.
+     */
+    fun getNotTintedStrings(money: Money): Map<String?, String> {
+        val currencyMode = if (money.numberOfCurrencies > 1) CurrencyMode.ALWAYS_SHOWN else CurrencyMode.USER_PREFERENCE
+        val currencyUnits = getPrintedCurrencyUnits(money)
+        return money.currencyMoneys.mapValues { (currency, currencyMoney) ->
+            getNotTintedString(currencyUnits[currency], currencyMoney, currencyMode, FlowMode.AUTO_DETECT)
+        }
     }
 
     private fun getPrintedCurrencyUnits(money: Money): Map<String?, CurrencyUnit?> {

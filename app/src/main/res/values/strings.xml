@@ -494,6 +494,11 @@
     <string name="header_debts_completed">"Completed"</string>
     <string name="header_debts_archived">"Archived"</string>
 
+    <string name="person_balance_owes_you">"Owes you %s"</string>
+    <string name="person_balance_you_owe">"You owe %s"</string>
+    <string name="person_balance_even">"Even"</string>
+    <string name="all_wallets">"All wallets"</string>
+
     <string name="message_no_currency_found">"No currency found"</string>
     <string name="message_no_category_rule_found">"No rule yet. Add one to have a category filled in from what you type in the description."</string>
     <string name="message_no_category_rule_found_sort">"No rule to sort"</string>

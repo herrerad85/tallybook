@@ -84,6 +84,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
         private const val TAG_PLACE_PICKER = "NewEditDebtActivity::Tag::PlacePicker"
 
         const val TYPE = "NewEditDebtActivity::Argument::Type"
+        const val PERSON_ID = "NewEditDebtActivity::Argument::PersonId"
         const val SS_TYPE = "NewEditDebtActivity::SavedState::Type"
     }
 
@@ -256,7 +257,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
             val contentResolver = contentResolver
             if (getMode() == Mode.EDIT_ITEM) {
                 var uri = ContentUris.withAppendedId(DataContentProvider.CONTENT_DEBTS, getItemId())
-                var projection = arrayOf(
+                val projection = arrayOf(
                         Contract.Debt.ICON,
                         Contract.Debt.DESCRIPTION,
                         Contract.Debt.TYPE,
@@ -275,7 +276,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
                         Contract.Debt.PLACE_LATITUDE,
                         Contract.Debt.PLACE_LONGITUDE,
                 )
-                var cursor = contentResolver.query(uri, projection, null, null, null)
+                val cursor = contentResolver.query(uri, projection, null, null, null)
                 if (cursor != null) {
                     if (cursor.moveToFirst()) {
                         mDebtType = Contract.DebtType.fromValue(cursor.getInt(cursor.getColumnIndex(Contract.Debt.TYPE)))
@@ -311,27 +312,7 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
                 // we need instead to buildMaterialDialog the full person object so we must perform a separated
                 // query to the database to obtain the full cursor.
                 uri = Uri.withAppendedPath(uri, "people")
-                projection = arrayOf(
-                        Contract.Person.ID,
-                        Contract.Person.NAME,
-                        Contract.Person.ICON
-                )
-                cursor = contentResolver.query(uri, projection, null, null, null)
-                if (cursor != null) {
-                    if (cursor.moveToFirst()) {
-                        people = arrayOfNulls<Person>(cursor.count)
-                        var i = 0
-                        while (cursor.moveToPosition(i) && i < cursor.count) {
-                            people[i] = Person(
-                                    cursor.getLong(cursor.getColumnIndex(Contract.Person.ID)),
-                                    cursor.getString(cursor.getColumnIndex(Contract.Person.NAME)),
-                                    IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Person.ICON)))
-                            )
-                            i++
-                        }
-                    }
-                    cursor.close()
-                }
+                people = readPeople(uri)
             } else {
                 mDebtType = intent.getSerializableExtra(TYPE) as Contract.DebtType?
                 val projection = arrayOf(
@@ -366,6 +347,9 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
                     }
                     cursor.close()
                 }
+                if (intent.hasExtra(PERSON_ID)) {
+                    people = readPeople(ContentUris.withAppendedId(DataContentProvider.CONTENT_PEOPLE, intent.getLongExtra(PERSON_ID, 0L)))
+                }
             }
         } else {
             mDebtType = savedInstanceState.getSerializable(SS_TYPE) as Contract.DebtType?
@@ -382,6 +366,32 @@ class NewEditDebtActivity : NewEditItemActivity(), IconPicker.Controller,
         mPlacePicker = PlacePicker.createPicker(fragmentManager, TAG_PLACE_PICKER, place)
         // configure pickers
         mIconPicker!!.listenOn(mDescriptionEditText)
+    }
+
+    private fun readPeople(uri: Uri): Array<Person?>? {
+        var people: Array<Person?>? = null
+        val projection = arrayOf(
+                Contract.Person.ID,
+                Contract.Person.NAME,
+                Contract.Person.ICON
+        )
+        val cursor = contentResolver.query(uri, projection, null, null, null)
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                people = arrayOfNulls<Person>(cursor.count)
+                var i = 0
+                while (cursor.moveToPosition(i) && i < cursor.count) {
+                    people[i] = Person(
+                            cursor.getLong(cursor.getColumnIndex(Contract.Person.ID)),
+                            cursor.getString(cursor.getColumnIndex(Contract.Person.NAME)),
+                            IconLoader.parse(cursor.getString(cursor.getColumnIndex(Contract.Person.ICON)))
+                    )
+                    i++
+                }
+            }
+            cursor.close()
+        }
+        return people
     }
 
     public override fun onSaveInstanceState(outState: Bundle) {

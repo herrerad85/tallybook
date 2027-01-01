@@ -45,6 +45,7 @@ import com.oriondev.moneywallet.ui.activity.NewEditItemActivity
 import com.oriondev.moneywallet.ui.activity.NewEditPersonActivity
 import com.oriondev.moneywallet.ui.activity.NewEditTransactionActivity
 import com.oriondev.moneywallet.ui.activity.TransactionListActivity
+import com.oriondev.moneywallet.ui.fragment.base.PersonBalanceStrip
 import com.oriondev.moneywallet.ui.fragment.base.SecondaryPanelFragment
 import com.oriondev.moneywallet.ui.view.theme.ThemedDialog
 import com.oriondev.moneywallet.utils.IconLoader
@@ -65,6 +66,7 @@ class PersonItemFragment : SecondaryPanelFragment(), LoaderManager.LoaderCallbac
     private var mAvatarImageView: ImageView? = null
     private var mNameTextView: TextView? = null
     private var mNoteTextView: TextView? = null
+    private var mPersonBalanceStrip: PersonBalanceStrip? = null
 
     override fun onCreateHeaderView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?) {
         val view = inflater.inflate(R.layout.layout_header_show_icon_name_item, parent, true)
@@ -77,6 +79,7 @@ class PersonItemFragment : SecondaryPanelFragment(), LoaderManager.LoaderCallbac
         mProgressLayout = view.findViewById(R.id.secondary_panel_progress_wheel)
         mMainLayout = view.findViewById(R.id.secondary_panel_layout)
         mNoteTextView = view.findViewById(R.id.note_text_view)
+        mPersonBalanceStrip = PersonBalanceStrip(this, view.findViewById(R.id.person_balance_layout))
     }
 
     override fun getTitle(): String? {
@@ -134,6 +137,7 @@ class PersonItemFragment : SecondaryPanelFragment(), LoaderManager.LoaderCallbac
     override fun onShowItemId(itemId: Long) {
         setLoadingScreen(true)
         LoaderManager.getInstance(this).restartLoader(PERSON_LOADER_ID, null, this)
+        mPersonBalanceStrip!!.showPerson(itemId)
     }
 
     private fun setLoadingScreen(loading: Boolean) {

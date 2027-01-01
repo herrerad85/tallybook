@@ -34,15 +34,17 @@ import com.oriondev.moneywallet.ui.fragment.primary.DebtListFragment
 class DebtViewPagerAdapter : FragmentPagerAdapter {
 
     private val mContext: Context?
+    private val mPersonId: Long?
 
-    constructor(fm: FragmentManager, context: Context?) : super(fm) {
+    constructor(fm: FragmentManager, context: Context?, personId: Long?) : super(fm) {
         mContext = context
+        mPersonId = personId
     }
 
     override fun getItem(position: Int): Fragment {
         when (position) {
-            0 -> return DebtListFragment.newInstance(Contract.DebtType.DEBT)
-            1 -> return DebtListFragment.newInstance(Contract.DebtType.CREDIT)
+            0 -> return DebtListFragment.newInstance(Contract.DebtType.DEBT, mPersonId)
+            1 -> return DebtListFragment.newInstance(Contract.DebtType.CREDIT, mPersonId)
             else -> throw IllegalArgumentException("Invalid adapter position: " + position)
         }
     }

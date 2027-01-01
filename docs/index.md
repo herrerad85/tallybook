@@ -139,7 +139,7 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 
 ## People
 
-**People** lists who you attach to transactions. A person's toolbar has **Show transactions**, and its menu has **New transaction**, which opens one with that person already added.
+**People** lists who you attach to transactions. A person's toolbar has **Show transactions**, and its menu has **New transaction**, which opens one with that person already added. When someone has an open debt or credit, a line above their transactions and on their page says what they owe you or you owe them across all wallets, and tapping it opens those debts.
 
 ## Backup and restore
 
