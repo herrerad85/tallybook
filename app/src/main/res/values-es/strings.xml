@@ -582,7 +582,7 @@
     <string name="notification_channel_name_reminder">"Recordatorio"</string>
     <string name="notification_channel_name_exchange_rate">"Tipos de cambio"</string>
     <string name="notification_channel_name_error">"Error"</string>
-    <string name="app_name">Libro de recuento</string>
+    <string name="app_name">Tallybook</string>
     <string name="menu_recently_deleted">Eliminado recientemente</string>
     <string name="action_new_wallet_group">Nuevo grupo</string>
     <string name="wallet_group_none">Sin grupo</string>
@@ -593,7 +593,7 @@
     <string name="action_move">Mover</string>
     <string name="action_restore">Restaurar</string>
     <string name="action_delete_forever">Eliminar para siempre</string>
-    <string name="action_empty">Vacío</string>
+    <string name="action_empty">Vaciar</string>
     <string name="action_back">Atrás</string>
     <string name="action_discard">Desechar</string>
     <string name="action_keep_editing">Sigue editando</string>
@@ -614,12 +614,12 @@
     <string name="hint_budget_repeat">Repetir este presupuesto</string>
     <string name="hint_category_budgets">Presupuestos por categoría</string>
     <string name="hint_category_budget_limit">%1$s: %2$s</string>
-    <string name="hint_category_budgets_counted">Cuentas categorías presupuestos con las mismas fechas, dentro de estas carteras.</string>
+    <string name="hint_category_budgets_counted">Cuenta los presupuestos por categoría con las mismas fechas, dentro de estas carteras</string>
     <string name="hint_budget_follow_category_budgets">Utilice los presupuestos de la categoría que contiene como límite.</string>
     <string name="hint_debt">Deuda</string>
     <string name="hint_split_into_categories">Dividir entre categorías</string>
-    <string name="hint_split_add_part">Agregar una pieza</string>
-    <string name="hint_received">Recibió</string>
+    <string name="hint_split_add_part">Agregar una parte</string>
+    <string name="hint_received">Recibido</string>
     <string name="hint_transfers">Transferencias</string>
     <string name="hint_balance_currency">Saldo, %1$s</string>
     <string name="hint_balance">Saldo</string>
