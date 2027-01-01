@@ -99,6 +99,7 @@ android {
             includeAndroidResources = true
             all {
                 maxHeapSize = '1g'
+                forkEvery = 40
             }
         }
     }
