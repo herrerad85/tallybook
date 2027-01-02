@@ -174,7 +174,7 @@ public class SystemCategoryLocalizer {
     }
 
     /**
-     * The locale config lists this app's own twenty entries. getAssets().getLocales() lists over
+     * The locale config lists this app's own entries. getAssets().getLocales() lists over
      * a hundred, because it counts every language the bundled libraries were translated into, and
      * those resolve to the default and contribute nothing but cost.
      *
@@ -190,7 +190,7 @@ public class SystemCategoryLocalizer {
         XmlResourceParser parser = null;
         try {
             contexts.add(localizedContext(context, Locale.ROOT));
-            parser = context.getResources().getXml(R.xml._generated_res_locale_config);
+            parser = context.getResources().getXml(R.xml.locales_config);
             for (int event = parser.next(); event != XmlResourceParser.END_DOCUMENT; event = parser.next()) {
                 if (event == XmlResourceParser.START_TAG && "locale".equals(parser.getName())) {
                     String tag = parser.getAttributeValue("http://schemas.android.com/apk/res/android", "name");
