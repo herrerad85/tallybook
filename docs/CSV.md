@@ -10,7 +10,7 @@ The header row carries the raw column keys, and a file written by hand needs the
 "Everyday","USD","Salary","2026-08-12","2000.00","august"
 ```
 
-A row the importer will not read ends the import before anything from the file is saved, and the message names the line it stopped on. A row the CSV reader itself will not read, such as one with the wrong number of fields, ends it the same way but with the reader's own wording.
+Before anything is saved, the **Review import** screen lists every row. A row that cannot be read, such as one with the wrong number of fields, is listed with the reason and left out, and the other rows can still be imported. A file with more than 10,000 rows is too large to review. It can still be imported without the review, and then a single row that cannot be read stops the whole import before anything is saved.
 
 ## Split transactions
 

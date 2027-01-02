@@ -18,6 +18,7 @@ The first screen asks whether this is your first time. **First time** shows a sh
 A wallet has a name, a currency, an **Initial amount** and an optional **Group**. To switch wallets, open the navigation drawer and tap the wallet name at its top. The drawer swaps its sections for your wallets, grouped under their group names. Tap one to make it current. Most screens show only the current wallet.
 
 - The last entry, **Total**, adds up every wallet that has **Show this wallet in the total count** ticked.
+- When your wallets use more than one currency, Total shows a separate figure for each. Pick a **Main currency** in **Settings, Utilities** to see one converted figure instead. If a rate is missing, Total keeps the separate figures, and while Total is the current wallet the drawer names the currency that has no rate. Income, expenses and charts are never converted.
 - **Manage wallets**, at the bottom of the list, is where you edit, sort, archive or delete wallets. An archived wallet leaves the drawer but still counts toward Total.
 
 ## Adding a transaction or a transfer
@@ -28,6 +29,7 @@ On **Transactions**, the round + button opens **New transaction** on the Transac
 
 - A transaction or a transfer dated in the future shows at the top of its list with a calendar icon. The balance leaves it out until its date arrives, and the app says so when you save.
 - Long press the Tallybook icon on your home screen for **New transaction** and **New transfer** shortcuts.
+- After two characters of a description, the transaction editor suggests up to five you have used before, the most used first.
 - The paperclip in the toolbar of either editor attaches a file. **Take photo** opens your camera app and attaches the picture, and **Choose file** picks one already on the phone. **Take photo** is missing when no camera app is installed.
 
 ## Splitting a transaction
@@ -50,8 +52,11 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 
 - A category can have a **Parent category** of the same type, one level deep only.
 - **Settings, Utilities, Automatic categories** fills in the category of a new transaction when its description contains a rule's text, ignoring case. A category you picked yourself is never replaced.
+- You can also make a rule while you enter a transaction. Once its description has three characters, the category picker shows a box to always give descriptions containing that text the category you pick. The rule is added when you save the transaction.
+- After you save a rule in **Automatic categories**, or add a word while editing a category, the app offers to apply it to the past transactions it matches. **Undo** in the message that follows puts them back.
 - Editing a saved category lists the words that pick it, where you can add, change or remove them. These changes are kept even if you leave without saving the category. Adding a word that already picks another category moves it here.
 - Deleting a category that transactions, budgets, recurrences or models use offers to move them to another category of the same type, then deletes it. A category with subcategories, or one a split transaction uses as a part, still cannot be deleted.
+- To change an icon, tap it in the editor. The icon list has **Use an emoji** and **Change background color** in its toolbar. Wallets and other items with an icon work the same way.
 
 ## The transactions list and the day strip
 
@@ -62,6 +67,7 @@ One receipt can cover several categories. In **New transaction**, or when you ed
 - Long press a transaction to start a selection, then tap more. The toolbar offers **Delete**, **Move to wallet** and **Change category** for all of them. The two sides of a transfer cannot be selected.
 - Swipe a transaction to the right to delete it, with **Undo** in the message that follows. This works in the calendar and in search results too, but not while a selection is open. The two sides of a transfer cannot be swiped.
 - **Hide amounts**, the eye in the toolbar, shows amounts across the app as •••• until you tap it again. Editors, the Converter and exports still show the real numbers.
+- **Settings, User interface, Show the balance after each transaction** puts the wallet's balance beside each transaction that counts toward it. It is off until you turn it on, and it shows for a single wallet, not for Total.
 - **Calendar** in the toolbar opens a month row above a day strip. Days with transactions are marked, and tapping a day lists them under a header with the day's total.
 - A clock next to the category name means the transaction is not confirmed. It counts toward balances and budgets only after you open it, tick **Confirmed** and save. A calendar means its date is still ahead.
 
@@ -83,6 +89,9 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 ## Overview
 
 **Overview** shows the current wallet's money period by period. **Advanced settings** in its toolbar sets the dates, the grouping, and whether it shows **Cash flow** or one **Category**. Tapping a period opens the same charts as a transactions header.
+
+- Swipe the chart for more. The first page draws each period's incomes and expenses, and the last one draws your balance at the end of each period.
+- **Compare months** in the toolbar menu puts two to six months side by side, with a row for each category. **Change** is the newest month against the average of the earlier ones. While the newest month is still running, that average counts only the same days of the earlier months. Tap an amount to see its transactions.
 
 ## Budgets
 
@@ -114,6 +123,7 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 **Debts** has two tabs, Debt for money you owe and Credit for money owed to you. The + button creates the kind on the tab you are viewing. Cards offer **Pay** and **Pay in full**, or **Receive** and **Receive in full**.
 
 - Saving a new one asks whether to add a master transaction. Yes records the borrowed money arriving in the wallet, or the lent money leaving it. No leaves the balance alone.
+- A transaction you enter yourself can count toward a debt too. Pick it in the **Debt** field of the transaction editor, and the transaction keeps its own category. An expense pays down a debt you owe and an income adds to it, and for a credit it is the other way around. The field shows only when a debt or credit in the wallet's currency is not archived, and a split transaction cannot use it.
 - Saving a payment that goes over what is left asks whether to open a credit for the extra, or a debt when it is a credit that received too much.
 - Each tab lists the ones still open first, then **Completed** for those paid in full, then **Archived**. An archived one stays under **Archived** however much of it is paid.
 - **Show finished only** in the toolbar hides the open ones on both tabs.
@@ -147,6 +157,7 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 **Settings, Database, Backup services** offers External Memory, Local folder and WebDAV. Connect one, then the round + button creates a backup and tapping a backup file restores it. Automatic backups are in the [FAQ](FAQ.md).
 
 - A backup can carry a password. Leave the field empty for none.
+- If your WebDAV server asks for a client certificate, install the certificate on your phone first, then tap **Choose** beside **Client certificate** in the WebDAV form.
 - The **Auto backup** settings can also write your transactions as a CSV file, which is not password protected.
 - Before a restore replaces anything, the app saves a copy of your current data, with the same password as the file you restore, and the message at the end says where. That is usually Documents, Tallybook. The three newest copies are kept, and if the copy cannot be saved, nothing is restored.
 
@@ -154,6 +165,9 @@ Deleted transactions and transfers stay in **Recently deleted**, near the bottom
 
 **Settings, Database, Export data** writes CSV, XLS or PDF for the dates and wallets you choose. **Settings, Database, Import data** reads CSV only.
 
+- An import opens **Review import** before anything is saved. It counts the rows to import, the rows that cannot be read and the rows already in the wallet. **Show rows** lists them, and you can untick any you do not want. **Save** in the toolbar imports the rest.
+- A PDF can have a **Summary**, a **Categories** page and the **Transactions** themselves, each with its own box. **Landscape pages** is ticked at first, which leaves more room for the columns.
+- **Optional columns** can add **Balance**, the wallet's balance after each row, to any of the three formats.
 - A CSV export leaves out both sides of every transfer, because nothing in the file could pair them again. A transfer fee is still written, and XLS and PDF include transfers in full.
 
 ## The lock
@@ -181,4 +195,4 @@ Add **Wallet balance** from your home screen's widgets and choose a wallet. It s
 - **Settings, User interface, Calendar** offers Gregorian Calendar and Persian Calendar, also called Jalali or Solar Hijri. Dates, month and year headers, the calendar screen, the date picker, and new monthly or yearly recurrences and budgets follow it. So does a PDF export, while CSV and XLS exports keep Gregorian dates.
 - The recurrences and repeating budgets you already have stay on the calendar they were made with. To move one, edit it, tap **Recurrence**, press OK and save. After moving a recurrence, check the next date on its card, because one month can be added twice or skipped. A running budget moved this way first gets one short period with the whole limit.
 - Tallybook 1.23.0 and older cannot restore a backup that holds a recurrence or a repeating budget on the Persian calendar.
-- The Converter shows **Unknown** until it has a rate. **Settings, Utilities, Update exchange rates** downloads them.
+- The Converter shows **Unknown** until it has a rate. **Settings, Utilities, Update exchange rates** downloads them. **Update every day** does it once a day while your wallets and main currency use more than one currency.

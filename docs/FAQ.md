@@ -16,6 +16,20 @@ CSV import works the other way round. There is no category picker in a file, so 
 
 In the transactions list, tap the date header above the transactions, the one naming the period you are looking at. It opens three tabs: Incomes, Expenses and Summary.
 
+**Overview** in the navigation drawer has more, covering several periods at once. Swipe its chart to see incomes and expenses, and your balance over time.
+
+## Can I see my balance after each transaction?
+
+Yes. Turn on Settings, User interface, Show the balance after each transaction. It shows for a single wallet, not for Total.
+
+## How do I compare one month with another?
+
+Open Overview, then pick Compare months from the toolbar menu. It shows two to six months side by side, category by category.
+
+## Can I see one total when I use several currencies?
+
+Yes. Pick one in Settings, Utilities, Main currency, and Total is converted into it. The app needs an exchange rate for each currency, and picking a main currency downloads them.
+
 ## Is my CSV or XLS export a backup?
 
 No. Use Settings, Database, Backup services for anything you would be upset to lose.
